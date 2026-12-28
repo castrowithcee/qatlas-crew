@@ -122,8 +122,11 @@ func ownGuard(command string) bool {
 
 // agent is the one with id, also one that has a hook of Sentinel only.
 func agent(id string) target {
-	if id == geminiCLI.id {
+	switch id {
+	case geminiCLI.id:
 		return geminiCLI
+	case ampCLI.id:
+		return ampCLI
 	}
 	return targets[slices.IndexFunc(targets, func(t target) bool { return t.id == id })]
 }
@@ -147,6 +150,9 @@ func GuardStatuses(e Env, g Guard) []GuardStatus {
 	var out []GuardStatus
 	for _, a := range guarded {
 		t := agent(a.id)
+		if !t.supported(e.GOOS) {
+			continue
+		}
 		s := GuardStatus{ID: t.id, Name: t.name, State: GuardMissing}
 		dir, err := t.dir(e)
 		if err != nil {
@@ -202,7 +208,7 @@ func (g Guard) plan(e Env, remove bool) ([]*edit, error) {
 			errs = append(errs, err)
 			continue
 		}
-		if !a.present(e, t, dir) {
+		if !t.supported(e.GOOS) || !a.present(e, t, dir) {
 			continue
 		}
 		planned, err := a.plan(e, g, dir, remove)

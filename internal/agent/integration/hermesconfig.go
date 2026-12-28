@@ -22,27 +22,32 @@ var errHermesConfig = errors.New("the plugin list cannot be changed without chan
 
 // hermesSettings switches the plugin on in config.yaml.
 func hermesSettings(_ Env, dir, _ string, remove bool) (settingsPlan, error) {
-	return one(planFile(filepath.Join(dir, "config.yaml"), remove,
-		func(file []byte) ([]byte, error) { return setHermesPlugin(file, true) },
-		func(file []byte) ([]byte, error) { return setHermesPlugin(file, false) }))
+	return one(planHermes(dir, hermesPlugin, remove))
 }
 
-// setHermesPlugin returns the file with the plugin in its list, or without it.
+// planHermes switches the plugin name on in config.yaml, or off.
+func planHermes(dir, name string, remove bool) (*edit, error) {
+	return planFile(filepath.Join(dir, "config.yaml"), remove,
+		func(file []byte) ([]byte, error) { return setHermesPlugin(file, name, true) },
+		func(file []byte) ([]byte, error) { return setHermesPlugin(file, name, false) })
+}
+
+// setHermesPlugin returns the file with the plugin name in its list, or without it.
 // The list is plugins.enabled or plugins itself. All other bytes stay. A nil
 // file does not exist yet.
-func setHermesPlugin(file []byte, enable bool) ([]byte, error) {
+func setHermesPlugin(file []byte, name string, enable bool) ([]byte, error) {
 	data, marked := bytes.CutPrefix(file, byteOrderMark)
 	root, err := readYAML(data)
 	if err != nil {
 		return nil, err
 	}
 	text := newYAMLText(data)
-	changed, err := text.setPlugin(root, enable)
+	changed, err := text.setPlugin(root, name, enable)
 	if err != nil || !changed {
 		return file, err
 	}
 	out := []byte(strings.Join(text.lines, ""))
-	if err := checkHermes(data, out, enable); err != nil {
+	if err := checkHermes(data, out, name, enable); err != nil {
 		return nil, err
 	}
 	return withMark(out, marked), nil
@@ -113,19 +118,19 @@ func (t *yamlText) insert(at int, lines ...string) {
 	t.lines = slices.Insert(t.lines, at, lines...)
 }
 
-func (t *yamlText) setPlugin(root *yaml.Node, enable bool) (bool, error) {
+func (t *yamlText) setPlugin(root *yaml.Node, name string, enable bool) (bool, error) {
 	key, plugins := lookup(root, "plugins")
 	switch {
 	case key == nil:
 		if enable {
-			t.insert(len(t.lines), "plugins:", "  enabled:", "    - "+hermesPlugin)
+			t.insert(len(t.lines), "plugins:", "  enabled:", "    - "+name)
 		}
 		return enable, nil
 	case plugins.Kind == yaml.SequenceNode:
-		return t.setItem(key, plugins, enable)
+		return t.setItem(key, plugins, name, enable)
 	case isEmpty(plugins):
 		if enable {
-			t.insert(key.Line, "  enabled:", "    - "+hermesPlugin)
+			t.insert(key.Line, "  enabled:", "    - "+name)
 		}
 		return enable, nil
 	case plugins.Kind != yaml.MappingNode:
@@ -139,14 +144,14 @@ func (t *yamlText) setPlugin(root *yaml.Node, enable bool) (bool, error) {
 			if len(plugins.Content) > 0 {
 				indent = strings.Repeat(" ", plugins.Content[0].Column-1)
 			}
-			t.insert(key.Line, indent+"enabled:", indent+"  - "+hermesPlugin)
+			t.insert(key.Line, indent+"enabled:", indent+"  - "+name)
 		}
 		return enable, nil
 	case enabled.Kind == yaml.SequenceNode:
-		return t.setItem(enabledKey, enabled, enable)
+		return t.setItem(enabledKey, enabled, name, enable)
 	case isEmpty(enabled):
 		if enable {
-			t.insert(enabledKey.Line, strings.Repeat(" ", enabledKey.Column+1)+"- "+hermesPlugin)
+			t.insert(enabledKey.Line, strings.Repeat(" ", enabledKey.Column+1)+"- "+name)
 		}
 		return enable, nil
 	}
@@ -154,10 +159,10 @@ func (t *yamlText) setPlugin(root *yaml.Node, enable bool) (bool, error) {
 }
 
 // setItem changes the list under key.
-func (t *yamlText) setItem(key, list *yaml.Node, enable bool) (bool, error) {
+func (t *yamlText) setItem(key, list *yaml.Node, name string, enable bool) (bool, error) {
 	var ours []*yaml.Node
 	for _, item := range list.Content {
-		if item.Kind == yaml.ScalarNode && item.Value == hermesPlugin {
+		if item.Kind == yaml.ScalarNode && item.Value == name {
 			ours = append(ours, item)
 		}
 	}
@@ -167,22 +172,24 @@ func (t *yamlText) setItem(key, list *yaml.Node, enable bool) (bool, error) {
 	flow := list.Style&yaml.FlowStyle != 0
 	switch {
 	case enable && flow:
-		return true, t.addFlow(list)
+		return true, t.addFlow(list, name)
 	case enable:
 		at := t.dash(list.Content[0])
 		if at < 0 {
 			return false, errHermesConfig
 		}
 		line := t.lines[at]
-		t.insert(at, line[:len(line)-len(strings.TrimLeft(line, " "))]+"- "+hermesPlugin)
+		t.insert(at, line[:len(line)-len(strings.TrimLeft(line, " "))]+"- "+name)
 		return true, nil
 	}
 	for _, item := range slices.Backward(ours) {
-		drop := t.dropBlock
+		var err error
 		if flow {
-			drop = t.dropFlow
+			err = t.dropFlow(item, name)
+		} else {
+			err = t.dropBlock(item)
 		}
-		if err := drop(item); err != nil {
+		if err != nil {
 			return false, err
 		}
 	}
@@ -202,7 +209,7 @@ func (t *yamlText) column(n *yaml.Node) int {
 	return at
 }
 
-func (t *yamlText) addFlow(list *yaml.Node) error {
+func (t *yamlText) addFlow(list *yaml.Node, name string) error {
 	at := t.column(list)
 	line := t.lines[list.Line-1]
 	open := strings.IndexByte(line[at:], '[')
@@ -210,7 +217,7 @@ func (t *yamlText) addFlow(list *yaml.Node) error {
 		return errHermesConfig
 	}
 	at += open + 1
-	entry := hermesPlugin
+	entry := name
 	if len(list.Content) > 0 {
 		entry += ", "
 	}
@@ -219,14 +226,14 @@ func (t *yamlText) addFlow(list *yaml.Node) error {
 }
 
 // dropFlow takes an item out of a list in brackets, with its comma.
-func (t *yamlText) dropFlow(item *yaml.Node) error {
+func (t *yamlText) dropFlow(item *yaml.Node, name string) error {
 	from := t.column(item)
 	line := t.lines[item.Line-1]
-	length := len(hermesPlugin)
+	length := len(name)
 	if item.Style&(yaml.SingleQuotedStyle|yaml.DoubleQuotedStyle) != 0 {
 		length += 2
 	}
-	if from+length > len(line) || !strings.Contains(line[from:from+length], hermesPlugin) {
+	if from+length > len(line) || !strings.Contains(line[from:from+length], name) {
 		return errHermesConfig
 	}
 	head, tail := line[:from], line[from+length:]
@@ -281,7 +288,7 @@ func (t *yamlText) emptyList(at int) {
 
 // checkHermes makes sure that the two files differ by the plugin only: lines
 // alone cannot express every way YAML has.
-func checkHermes(before, after []byte, enable bool) error {
+func checkHermes(before, after []byte, name string, enable bool) error {
 	var want, got map[string]any
 	if yaml.Unmarshal(before, &want) != nil || yaml.Unmarshal(after, &got) != nil {
 		return errHermesConfig
@@ -291,9 +298,9 @@ func checkHermes(before, after []byte, enable bool) error {
 	}
 	change := func(list any) []any {
 		items, _ := list.([]any)
-		items = slices.DeleteFunc(slices.Clone(items), func(v any) bool { return v == hermesPlugin })
+		items = slices.DeleteFunc(slices.Clone(items), func(v any) bool { return v == name })
 		if enable {
-			items = slices.Insert(items, 0, any(hermesPlugin))
+			items = slices.Insert(items, 0, any(name))
 		}
 		if items == nil {
 			items = []any{}

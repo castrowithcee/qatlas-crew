@@ -721,8 +721,9 @@ program of the session, which the hook runs.
 
 Sentinel checks what an agent is about to run in Crew and refuses what would destroy work or read secrets, with a
 reason that the agent reads. It can protect Claude Code, Codex, Qwen Code, Droid, Kimi Code, GitHub Copilot CLI, Cursor
-Agent, Grok CLI, Devin CLI, Antigravity CLI and Gemini CLI; the other agents are not protected yet. It is off until you
-switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or newer.
+Agent, Grok CLI, Devin CLI, Antigravity CLI, Gemini CLI, OpenCode, Pi, Hermes Agent and Amp. Kilo, OMP, Letta, MastraCode
+and Qoder CLI are not protected, because the check does not support them. It is off until you switch it on in `Settings`,
+`Sentinel` or with the command, and it needs Node 22 or newer.
 
 ```sh
 qcrew sentinel status
@@ -740,9 +741,11 @@ registry. On Linux it needs glibc, so it does not run on Alpine, where you insta
 background while Sentinel is on, and keeps the old one until the new one runs.
 
 Switching on adds one hook to each of these agents that is on the machine, beside your own hooks and that of the
-integration, and keeps a copy of each file it changes. Switching off removes it. An agent that has not made its settings
-folder yet gets no hook; start it once, then add it with `Renew hook` in `Settings`, `Sentinel` or `qcrew sentinel on`.
-The switch and the files are those of the machine of the server.
+integration, and keeps a copy of each settings file it changes. OpenCode, Pi, Hermes Agent and Amp get a small plugin of
+Sentinel instead, a file of its own beside that of the integration; restart an agent that is running so that it loads
+it. Switching off removes them. An agent that has not made its settings folder yet gets no hook; start it once, then add
+it with `Renew hook` in `Settings`, `Sentinel` or `qcrew sentinel on`. The switch and the files are those of the machine
+of the server.
 
 | Agent | File | What to know |
 |---|---|---|
@@ -757,6 +760,15 @@ The switch and the files are those of the machine of the server.
 | Devin CLI | `config.json` | Runs the call if the hook crashes or times out. It has no switch against that. |
 | Antigravity CLI | `hooks.json` | Runs the call if the hook crashes or times out. It has no switch against that. |
 | Gemini CLI | `settings.json` | Runs the call if the hook times out or ends with another exit code than 0 or 2. It has no switch against that. Has no [integration](#integrations), only this hook. |
+| OpenCode | `plugins/qcrew-sentinel.js` | Always `not confirmed`: OpenCode 2 runs plugins in a background service, see below. OpenCode 1 needs 1.18.29 or newer. A refused call is reported as an error. |
+| Pi | `extensions/qcrew-sentinel.ts` | |
+| Hermes Agent | `plugins/qcrew-sentinel/`, switched on in `config.yaml` | |
+| Amp | `~/.config/amp/plugins/qcrew-sentinel.ts` | Always `not confirmed`: it is not established that Amp shows its plugins the environment of the pane or holds a call when a plugin fails. It has no [integration](#integrations). On Windows, Amp runs in WSL only, so use `qcrew` there. |
+
+OpenCode 2 shares one background service between all terminals, and the plugin sees the environment of the terminal
+that started it. If that was outside of Crew, the calls of agents in Crew run **unchecked**. If it was in Crew, the calls
+of OpenCode in other terminals are checked too. To have the check run in the pane, run
+`opencode service set disabled true`, or start it with `opencode --standalone`.
 
 Crew never gets around the trust Codex asks for. It reads whether Codex has noted any trust for the hook, but not
 whether that still fits it, so it shows Codex as `not protected` or `not confirmed`, never as `protected`. Check `/hooks`.

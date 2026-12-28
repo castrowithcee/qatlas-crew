@@ -33,18 +33,18 @@ func TestHermesPluginList(t *testing.T) {
 		{"nested value", "plugins:\n  enabled:\n    - options:\n        - " + ours + "\n",
 			"plugins:\n  enabled:\n    - " + ours + "\n    - options:\n        - " + ours + "\n", ""},
 	} {
-		installed, err := setHermesPlugin([]byte(tt.before), true)
+		installed, err := setHermesPlugin([]byte(tt.before), hermesPlugin, true)
 		if err != nil || string(installed) != tt.installed {
 			t.Errorf("%s: installed %q, %v, want %q", tt.name, installed, err, tt.installed)
 			continue
 		}
-		if again, err := setHermesPlugin(installed, true); err != nil || string(again) != tt.installed {
+		if again, err := setHermesPlugin(installed, hermesPlugin, true); err != nil || string(again) != tt.installed {
 			t.Errorf("%s: again %q, %v", tt.name, again, err)
 		}
 		if tt.removed == "" {
 			tt.removed = tt.before
 		}
-		if removed, err := setHermesPlugin(installed, false); err != nil || string(removed) != tt.removed {
+		if removed, err := setHermesPlugin(installed, hermesPlugin, false); err != nil || string(removed) != tt.removed {
 			t.Errorf("%s: removed %q, %v, want %q", tt.name, removed, err, tt.removed)
 		}
 	}
@@ -59,7 +59,7 @@ func TestHermesRemovesEveryForm(t *testing.T) {
 		"plugins:\n  enabled: &x\n    - qcrew-agent-state\n":                                      "plugins:\n  enabled: &x []\n",
 		"plugins:\n  enabled:\n    - qcrew-agent-state-2\n":                                       "plugins:\n  enabled:\n    - qcrew-agent-state-2\n",
 	} {
-		if got, err := setHermesPlugin([]byte(before), false); err != nil || string(got) != want {
+		if got, err := setHermesPlugin([]byte(before), hermesPlugin, false); err != nil || string(got) != want {
 			t.Errorf("%q: %q, %v, want %q", before, got, err, want)
 		}
 	}

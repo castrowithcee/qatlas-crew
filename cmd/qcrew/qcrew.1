@@ -475,15 +475,21 @@ dangerous commands of agents in Crew. It is a guard rail, not a security boundar
 .TP
 .BR "sentinel on" ", " "sentinel off"
 Switch Sentinel on the machine of the server and add or remove its hook for Claude Code, Codex, Qwen Code, Droid,
-Kimi Code, GitHub Copilot CLI, Cursor Agent, Grok CLI, Devin CLI, Antigravity CLI and Gemini CLI. It needs Node 22 or
+Kimi Code, GitHub Copilot CLI, Cursor Agent, Grok CLI, Devin CLI, Antigravity CLI and Gemini CLI, and its plugin for
+OpenCode, Pi, Hermes Agent and Amp. Kilo, OMP, Letta, MastraCode and Qoder CLI are not protected. It needs Node 22 or
 newer and never downloads it.
 Codex runs the hook only after you trust it with
 .B /hooks
 in Codex, and Droid only in a trusted folder.
 While it is on, a command that cannot be checked is refused. Kimi Code, Cursor Agent, Devin CLI and Antigravity CLI run
 it anyway if the hook crashes or times out, GitHub Copilot CLI if it times out, and Gemini CLI if it times out or ends
-with another exit code than 0 or 2. Cursor Agent, and Grok CLI on Windows, are shown as not confirmed. The files that
-change are shown first and a settings file is copied before it is changed. Without a terminal to ask in,
+with another exit code than 0 or 2. Cursor Agent, OpenCode, Amp, and Grok CLI on Windows, are shown as not confirmed.
+OpenCode\ 2 runs plugins in a background service with the environment of the terminal that started it: started outside
+of Crew, it does not check the calls of agents in Crew, unless you run
+.B opencode service set disabled true
+or start
+.BR "opencode \-\-standalone" .
+The files that change are shown first and a settings file is copied before it is changed. Without a terminal to ask in,
 .B \-\-yes
 is needed. The switch, rules and logs, which hold commands, are in
 .I ~/.qatlas/crew/sentinel/

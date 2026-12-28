@@ -100,3 +100,32 @@ func TestForeignHooksInGrok(t *testing.T) {
 		t.Errorf("grok: %q", answer)
 	}
 }
+
+// The plugins of OpenCode, Pi and Amp hand the call over in the shape of Codex, that of Hermes in its own.
+func TestCheckOfThePlugins(t *testing.T) {
+	needNode(t)
+	for _, agent := range []string{"opencode", "pi", "amp", "hermes"} {
+		t.Run(agent, func(t *testing.T) {
+			crew(t, true)
+			cwd := t.TempDir()
+			tool, event, deny := "Bash", "PreToolUse", `"permissionDecision":"deny"`
+			if agent == "hermes" {
+				tool, event, deny = "terminal", "pre_tool_call", `"action":"block"`
+			}
+			input := func(tool string, args map[string]string) map[string]any {
+				return map[string]any{"hook_event_name": event, "cwd": cwd, "tool_name": tool, "tool_input": args}
+			}
+			answer := askRaw(t, agent, input(tool, map[string]string{"command": "git reset --hard"}))
+			if !strings.Contains(answer, deny) || !strings.Contains(answer, "git reset") {
+				t.Errorf("git reset --hard: %q", answer)
+			}
+			if answer := askRaw(t, agent, input(tool, map[string]string{"command": "git status"})); answer != "" {
+				t.Errorf("git status: %q", answer)
+			}
+			read := input("read", map[string]string{"path": ".env"})
+			if answer := askRaw(t, agent, read); !strings.Contains(answer, deny) {
+				t.Errorf("read .env: %q", answer)
+			}
+		})
+	}
+}
