@@ -445,6 +445,9 @@ func (m *Model) View() tea.View {
 	v.Images = m.tip.Pictures(append(m.frameImages(c), icons...))
 	v.WindowTitle = m.title.set
 	m.view = v
+	if look.Shown != nil {
+		look.Shown(v.Content)
+	}
 	return v
 }
 

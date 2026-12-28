@@ -317,6 +317,7 @@ func (s *switcher) draw(m *Model, c *canvas) *tea.Cursor {
 	c.ClearArea(uv.Rect(0, 0, m.width, m.height))
 	tabs, body, button := m.switchParts()
 	m.drawSideHeads(c, sideParts{tabs: tabs})
+	m.markIcons(c, tabs, look.IconNames()...)
 	if body.Y > tabs.Height {
 		c.rule(Rect{0, tabs.Height, m.width, 1}, look.Current().Quiet)
 	}

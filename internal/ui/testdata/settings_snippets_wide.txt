@@ -5,7 +5,7 @@
 |     │  Sidebar          │ 0 snippets in ~/.qatlas/snippets/mine                                    │     |
 |     │  Tabs             │ Only on this device. Connect a private repository to have them on all    │     |
 |     │  Panes            │ of yours.                                                                │     |
-|     │  Mouse            │   \U0010e01d Connect repository                                          │     |
+|     │  Mouse            │   + Connect repository                                                   │     |
 |     │  Terminal         │                                                                          │     |
 |     │  Machines         │ More snippets                                                            │     |
 |     │  Integrations     │ From other repositories. What changes there arrives by itself.           │     |
@@ -15,7 +15,7 @@
 |     │  Notifications    │ Off.                                                                     │     |
 |     │  Updates          │   ○ off                                                                  │     |
 |     │  Input methods    │                                                                          │     |
-|     │                   │   \U0010e01d Add repository                                              │     |
+|     │                   │   + Add repository                                                       │     |
 |     │                   │                                                                          │     |
 |     │                   │                                                                          │     |
 |     │                   │                                                                          │     |
@@ -36,7 +36,7 @@
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....b.....|
 |.....b...................e.eeeeeeeee................................................................b.....|
-|.....b...................e.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........................................b.....|
+|.....b...................e.aaaaaaaaaaaaaaaaaaaaaaaa.................................................b.....|
 |.....b...................e..........................................................................b.....|
 |.....b...................e.ddddddddddddd............................................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........b.....|
@@ -46,7 +46,7 @@
 |.....b...................e..........................................................................b.....|
 |.....b...................e.aaaaaaaaa................................................................b.....|
 |.....b...................e..........................................................................b.....|
-|.....b...................e.aaaaaaaaaaaaaaaaaaaaaaaaaaaaa............................................b.....|
+|.....b...................e.aaaaaaaaaaaaaaaaaaaa.....................................................b.....|
 |.....b...................e..........................................................................b.....|
 |.....b...................e..........................................................................b.....|
 |.....b...................e..........................................................................b.....|
