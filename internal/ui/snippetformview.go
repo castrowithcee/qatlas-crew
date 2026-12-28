@@ -57,6 +57,7 @@ func (f *snippetForm) layout(m *Model) snippetFormLayout {
 	// The column beside the content is for the mark of its scrolling.
 	width := max(w.room(m)-1, 1)
 	var l snippetFormLayout
+	f.styles = m.iconStyles()
 	general := f.msgs[""]
 	l.notes = m.messageRows(general.level, width, general.text)
 	// First as if the screen were all view, to know how high the window wants to be.
@@ -144,7 +145,7 @@ func (f *snippetForm) shownRows(m *Model) int {
 // textView draws the text into r, without the status row of the editor.
 func (f *snippetForm) textView(r Rect) (lines []string, targets []tui.Target) {
 	f.text.SetFocused(f.focus == partText)
-	view, all := f.text.View(look.Styles(), r.Width, r.Height+1)
+	view, all := look.FrameEditor(f.styles, f.text, r.Width, r.Height+1)
 	lines = strings.Split(look.Restyle(view, all), "\n")
 	for _, t := range all {
 		if t.Rect.Y < r.Height {

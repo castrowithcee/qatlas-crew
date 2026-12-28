@@ -39,7 +39,7 @@ func (m *Model) promptPage(place promptPlace) promptPage {
 	if out.framed() {
 		out.inner = Rect{out.box.X + 1, out.box.Y + 1, out.box.Width - 2, out.box.Height - 2}
 	}
-	w, styles, in := place.w, look.Styles(), out.inner
+	w, styles, in := place.w, m.iconStyles(), out.inner
 	bars, barTargets := out.actions(m.promptActions(w, place), m.iconStyles().Icon(look.ActionIcon("Copy all")))
 	out.targets = append(out.targets, tui.OffsetTargets(barTargets, in.X, in.Y)...)
 	foot, feet := m.promptFoot(w, in)

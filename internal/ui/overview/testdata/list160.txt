@@ -1,7 +1,9 @@
  ≡ Menu   + New space    │  ❯ 1     ⊞ Overview ×   +   ◫ Split                                                     ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 1  │/ filter by name, folder, branch, language  ● all 15  ○ changed 5  ○ to push 3  ○ to pull 2                       ⊞ Cards   ↻ Refresh
- ● demo                  │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   main                  │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last
+ ❖ Spaces 1  ⚇ Agents 1  │╭──────────────────────────────────────────────╮                                                                  ⊞ Cards   ↻ Refresh
+ ● demo                  ││ ⌕ filter by name, folder, branch, language   │ ● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
+   main                  │╰──────────────────────────────────────────────╯
+                         │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                         │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last
                          │  Agents 1 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │  ● claude working · tab 1
                          │
@@ -27,8 +29,6 @@
                          │  mailcheck                                        main                          3         =        ████████████████████    5.2k   13d
                          │  timer                                            next                          clean     =        ████████████████████    1.8k   14d
                          │  漢字-repo                                        main                          clean     =        ████████████████████     100   15d
-                         │
-                         │
                          │
       « Hide sidebar
 

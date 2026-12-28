@@ -1,6 +1,6 @@
  ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │  demo
- · demo                  │ ┌──────────────────────────────────┐
+ · demo                  │ ╭──────────────────────────────────╮
                          │─│ ✎ Edit                         e │───────────────────────────
                          │ │ ↗ Open                     enter │ED  OWNER
                          │ │ ◍ Preview in browser             │─────────
@@ -20,5 +20,5 @@
                          │ │ ↦ Insert path into shell         │
                          │ ├──────────────────────────────────┤
                          │ │ ⌫ Delete                  delete │
-      « Hide sidebar       └──────────────────────────────────┘rs first   ◉   ⎇   ▦
+      « Hide sidebar       ╰──────────────────────────────────╯rs first   ◉   ⎇   ▦
 

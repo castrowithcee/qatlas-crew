@@ -58,7 +58,7 @@ func TestPromptButtonsAboveTheText(t *testing.T) {
 	f.clickButton(promptSearch)
 	f.typeText("o")
 	screen := f.screen()
-	for _, want := range []string{"search", "2 matches", "next match"} {
+	for _, want := range []string{"Replace with…", "2 matches", "next match"} {
 		if !strings.Contains(screen, want) {
 			t.Errorf("no %q while searching\n%s", want, screen)
 		}

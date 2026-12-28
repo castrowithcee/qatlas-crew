@@ -123,7 +123,7 @@ func (m *Model) linePage(place promptPlace) promptPage {
 	top := len(out.lines)
 	if rows := in.Height - top; rows > 0 && w.editor != nil && !w.leaving {
 		w.editor.SetFocused(m.prompt() == w)
-		view, targets := editorView(w.editor, look.Styles(), cols, rows)
+		view, targets := editorView(w.editor, m.iconStyles(), cols, rows)
 		out.targets = tui.OffsetTargets(targets, in.X+1, in.Y+top)
 		for _, line := range strings.Split(look.Restyle(view, targets), "\n") {
 			out.lines = append(out.lines, " "+line)
