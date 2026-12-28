@@ -120,6 +120,10 @@ func desktopKeysIn(f *fixture, query func() string) {
 	host.copied = "from elsewhere"
 	f.press(ctrl('v'))
 	want("pasting what another program copied", "from elsewhere", "from elsewhere")
+	x, y := f.at("from elsewhere")
+	f.tap(x+4, y)
+	f.type_("!")
+	want("a click", "from! elsewhere", "from elsewhere")
 }
 
 func TestDesktopKeysInFieldsOfTheKit(t *testing.T) {
@@ -209,18 +213,5 @@ func TestTheSearchTakesNoMoreThanTheServer(t *testing.T) {
 	f.type_("y")
 	if got := f.area.at.grep.input.String(); got != strings.Repeat("x", maxQuery) {
 		t.Errorf("%d characters", len(got))
-	}
-}
-
-// A click into the box of a search field of the kit puts the cursor where it was, the frame taken into account.
-func TestClickInTheFramedSearchOfTheKit(t *testing.T) {
-	f := opened(t, 100, 24, demo())
-	f.type_("/")
-	f.type_("one two")
-	x, y := f.at("one two")
-	f.tap(x+3, y)
-	f.type_("!")
-	if got := f.fieldText(0); got != "one! two" {
-		t.Errorf("the field holds %q", got)
 	}
 }
