@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
@@ -46,6 +47,8 @@ type SSH struct {
 	// connection if one is open and never starts one, learns no host keys, and ends with what it has started.
 	ReadOnly bool
 	Program  string // "" for the ssh in PATH
+	// Renewed, if set, hears from Connect what became of an older server on the target.
+	Renewed func(session.Renewal)
 	// Timeout replaces queryTimeout and connectTimeout, for tests.
 	Timeout time.Duration
 }

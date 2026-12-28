@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -45,15 +46,33 @@ func State(l store.Layout, name string, out io.Writer) error {
 	return err
 }
 
+// tellRenewal writes the line about an older server before the marker, where a client that does not know it takes it for
+// words of the login shell.
+func tellRenewal(out io.Writer, r session.Renewal) error {
+	if r == (session.Renewal{}) {
+		return nil
+	}
+	b, err := json.Marshal(r)
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintf(out, "\n%s%s\n", renewalLine, b)
+	return err
+}
+
 // Bridge connects in and out with the server of a session on this machine,
-// which it starts, if start is set, when none runs. It returns when either side ends; the server
-// goes on.
+// which it starts, if start is set, when none runs. An older server than this program is then replaced first, if
+// nothing ends with it. It returns when either side ends; the server goes on.
 func Bridge(l store.Layout, name string, start bool, in io.Reader, out io.Writer) error {
 	s, err := session.Open(l, name)
 	if err != nil {
 		return err
 	}
-	if !start {
+	if start {
+		if err := tellRenewal(out, s.Refresh()); err != nil {
+			return err
+		}
+	} else {
 		conn, err := s.Connect()
 		if err != nil {
 			return err

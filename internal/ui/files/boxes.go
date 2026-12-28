@@ -27,7 +27,7 @@ func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
 		drawn += boxWidth
 	}
 	// The status line of the kit takes more lines than the bar, which the list is given back.
-	bar, buttons := look.Toolbar(width, a.options(p.browser))
+	bar, buttons := look.Toolbar(width, a.options(p))
 	spare := max(statusLines(p, drawn)-len(bar), 0)
 	view, targets := p.browser.View(a.host.WithIcons(a.styles), drawn, height+spare)
 	lines := strings.Split(view, "\n")
@@ -46,6 +46,7 @@ func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
 		targets = unboxed(lines, targets, width, first)
 	}
 	if len(controls) > 0 {
+		controls = append(controls, tui.Target{Zone: controls[0].Zone, Action: keyGit, Tip: "Show or hide .git"})
 		from := max(min(len(lines), height)-len(bar), first) // the bar stays at the bottom
 		lines = slices.Concat(lines[:first], make([]string, from-first), bar)
 		controls = tui.OffsetTargets(placed(controls, buttons), 0, from)
@@ -54,11 +55,15 @@ func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
 		lines = lines[:height]
 	}
 	targets = slices.DeleteFunc(append(targets, controls...), func(t tui.Target) bool { return t.Rect.Y >= height })
+	if p == a.at {
+		a.sayOnlyGit(p, lines, targets, width)
+	}
 	return strings.Join(lines, "\n"), targets
 }
 
-// options are the switches of the browser with their state. The ID of each is its action of the kit.
-func (a *Area) options(b *tui.FileBrowser) []look.Action {
+// options are the switches of the browser with their state. The ID of each is its action of the kit, but for .git.
+func (a *Area) options(p *place) []look.Action {
+	b := p.browser
 	var out []look.Action
 	add := func(id tui.ActionID, label string, on bool) {
 		out = append(out, look.Action{ID: string(id), Label: label, Active: on})
@@ -75,6 +80,9 @@ func (a *Area) options(b *tui.FileBrowser) []look.Action {
 		add(keyDirsFirst, "Folders first", sort.DirsFirst)
 	}
 	add(keyHidden, "Hidden", b.ShowsHidden())
+	if p == a.at { // choosing a folder to move to keeps to the setting
+		add(keyGit, ".git", p.git)
+	}
 	add(keyColumns, "Columns", false)
 	return look.Iconed(a.iconStyles(), out)
 }

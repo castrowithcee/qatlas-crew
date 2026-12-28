@@ -134,9 +134,10 @@ var settingsSections = []settingsSection{
 		settingRow{"prompt_layout", "Opens", "Where you last put the editor. The narrow view has the line or the whole screen", promptLayouts()},
 		settingRow{"prompt_always_open", "Always open", "A line under every agent, without the agent's / and @ lists. enter starts a new line, ctrl+enter sends", onOff},
 	)},
-	{name: sectionSnippets, items: settingRows(
-		settingRow{"snippet_run", "Run button", "Off: a snippet is only put in, you send it yourself", onOff},
-	)},
+	{name: sectionSnippets, items: func(m *Model, p *settingsPage) []settingsItem {
+		run := settingRow{"snippet_run", "Run button", "Off: a snippet is only put in, you send it yourself", onOff}
+		return append(m.syncItems(), settingRows(run)(m, p)...)
+	}},
 	{name: "Files", items: settingRows(
 		settingRow{"file_editor", "Edit with", "",
 			[]settingChoice{{"builtin", config.EditorBuiltin}, {"$EDITOR", config.EditorExternal}}},
@@ -145,6 +146,8 @@ var settingsSections = []settingsSection{
 			[]settingChoice{{"each time", config.SudoOnce}, {"5 minutes", config.SudoFiveMinutes},
 				{"15 minutes", config.SudoFifteenMinutes}, {"until disconnect", config.SudoConnection}}},
 		settingRow{"preview_port", "Port for previews", "On this machine. 0: a free one, or 8765 where no browser can be reached", nil},
+		settingRow{"files_show_hidden", "Hidden entries", "Those whose name starts with a dot", onOff},
+		settingRow{"files_show_git", ".git", "Shows only while hidden entries do", onOff},
 	)},
 	{name: "Notifications", items: settingRows(
 		settingRow{"notify_delivery", "Tell about waiting agents", "", []settingChoice{{"off", config.DeliveryOff},

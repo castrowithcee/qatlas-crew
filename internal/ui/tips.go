@@ -194,6 +194,10 @@ var areaTips = map[string]string{
 
 func (m *Model) statusTip(action string) string {
 	switch action {
+	case statusSync:
+		return Tip("", "Snippets. "+m.syncText()+" Click for the settings", "", 0)
+	case statusSnippets:
+		return Tip("", "Open your snippets", "", 0)
 	case statusKeys: // also the button "Actions" of the tab row
 		key := ""
 		if keys := m.actionsKeys(); len(keys) > 0 {
