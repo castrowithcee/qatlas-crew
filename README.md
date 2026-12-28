@@ -94,14 +94,15 @@ Add-Content $PROFILE 'qcrew completion powershell | Out-String | Invoke-Expressi
 qcrew                 # open the session "default" and start it if it does not run
 ```
 
-Press `ctrl+space` for the list of everything you can do, and type what you want: `split` finds `Split right`, and so do
+Press `ctrl+space` to search for everything in Crew, and type what you want: `split` finds `Split right`, and so do
 its first letters `sr`. `enter` or a click does it, `esc` closes the list. A split opens a new terminal in a group of
 its own, with its own row of tabs. `Files`, `Git` and `Overview` open as tabs too. Then pick `Detach`: the
 programs keep running, and `qcrew` shows them and your tabs again as you left them.
 
-- The list starts with what is about the active tab, `Edit prompt` in a pane with an agent, then comes the
-  rest, each with its description and the key you gave it. Once you type, it also finds spaces, tabs, agents and
-  [snippets](#snippets).
+- Before you type, the list is short. `Here` holds what can be done with the active pane or tab, `Edit prompt` first
+  in a pane with an agent, and `Always` holds `Go to`, `Snippets`, `Settings`, `Keys` and `Detach`.
+- Once you type, it finds every action, single settings, spaces, tabs, agents, [snippets](#snippets) and your own
+  commands, each with its kind and the key you gave it. A setting opens at its place in `Settings`.
 - `ctrl+b` opens the same list, as does `Actions` in the top row, in the `Menu` and in the switcher of the
   [narrow view](#narrow-view), and in Files, Git and Overview also `:`. Some systems keep `ctrl+space` for themselves:
   macOS can switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
@@ -405,7 +406,7 @@ Open it with `Snippets` in the list of actions, in the menu, the menu of a pane 
 own snippets come first, the last used on top and then by name, followed by a section for each other source in the same
 way. Without a search a source that is not yours shows only the snippets you have used, and a line says how many more a
 search finds. A search finds what you type as one piece of text in the name, the text or a tag, whatever the capitals.
-The list of actions also shows each snippet by these rules and inserts it.
+Once you type, the list of actions finds them too, and inserts the one you pick.
 
 - With several sources, `All`, `Mine` and one button per source filter the list, and `qcrew` remembers your choice. A
   click on a tag shows the snippets with that tag, until you click its `×`. `backspace` in an empty search drops a
