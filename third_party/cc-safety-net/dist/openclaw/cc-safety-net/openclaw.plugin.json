@@ -1,0 +1,14 @@
+{
+  "id": "cc-safety-net",
+  "name": "CC Safety Net",
+  "description": "Block destructive commands and secret-file access before OpenClaw runs a tool.",
+  "version": "2.12.5",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}
