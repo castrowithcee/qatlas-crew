@@ -3,6 +3,9 @@
 | Name                                 ┃ |
 |                                      ┃ |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ |
+| Source                               ┃ |
+| Mine                                 ┃ |
+|                                      ┃ |
 | Kind                                 ┃ |
 |  ● Command   ○ Text   ○ Script       ┃ |
 |                                      ┃ |
@@ -13,13 +16,10 @@
 |                                      ┃ |
 | Tags                                 ┃ |
 |  Type a tag, enter adds it           ┃ |
-| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ |
-| + ops                                ┃ |
-|                                      ┃ |
-| Offered on, all of them while none i…┃ |
-|  ○ Linux   ○ macOS   ○ Windows       ┃ |
-|                                      ┃ |
-| Written for                            |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  |
+| + ops                                  |
+|                                        |
+| Offered on, all of them while none i…  |
 |                                        |
 |                         Cancel   Save  |
 
@@ -28,6 +28,9 @@
 |accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
 |aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeca|
 |afffffffffffffffffffffffffffffffffffffca|
+|accccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
 |accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
 |agggggggggggaeeeeeeeeaeeeeeeeeeeaaaaaaca|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
@@ -38,13 +41,10 @@
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
 |accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
 |aeiiiiiiiiiiiiiiiiiiiiiiiiieeeeeeeeeeeca|
-|acccccccccccccccccccccccccccccccccccccca|
-|acccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
-|acccccccccccccccccccccccccccccccccccccca|
-|aeeeeeeeeeaeeeeeeeeeaeeeeeeeeeeeaaaaaaca|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
-|acccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|acccccccccccccccccccccccccccccccccccccaa|
+|acccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|acccccccccccccccccccccccccccccccccccccaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeajjjjjja|
 
