@@ -37,7 +37,7 @@ func (a *Area) iconStyles() tui.Styles {
 // Icons implements ui.IconArea.
 func (a *Area) Icons() map[tui.IconName]uv.Style {
 	out := map[tui.IconName]uv.Style{}
-	for _, name := range look.IconNames() {
+	for _, name := range append(look.MessageIcons(), look.IconNames()...) {
 		out[name] = uv.Style{} // they take the style of their button
 	}
 	return out

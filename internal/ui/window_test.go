@@ -42,6 +42,10 @@ var testWindows = map[string]struct {
 	"snippet": {main: "Save", back: true, open: func(m *Model) {
 		m.editSnippet(m.readSnippets(m.client.Focused()), nil)
 	}},
+	"snippet_refused": {main: "Save", back: true, open: func(m *Model) {
+		m.editSnippet(m.readSnippets(m.client.Focused()), nil)
+		m.pop.(*snippetForm).save(m)
+	}},
 	"worktree": {main: "Create", open: func(m *Model) {
 		m.show(&createForm{at: api.GitAt{Space: m.space().ID}, focus: focusBranch, name: field("topic"), path: field("/work/topic")})
 	}},

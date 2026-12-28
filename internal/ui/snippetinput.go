@@ -5,6 +5,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // The keyboard and the mouse of the form of a snippet.
@@ -29,14 +31,15 @@ func (f *snippetForm) key(m *Model, k tea.Key) {
 
 // editorKey gives a key to the text and reports whether it took it.
 func (f *snippetForm) editorKey(m *Model, k tea.Key) bool {
+	before := f.values()
 	res, handled := f.text.Update(tea.KeyPressMsg(k))
 	if handled {
-		f.edited(m, res)
+		f.edited(m, res, before)
 	}
 	return handled
 }
 
-func (f *snippetForm) edited(m *Model, r tui.EditorResult) {
+func (f *snippetForm) edited(m *Model, r tui.EditorResult, before snippetValues) {
 	if r.Copy {
 		m.clip = r.Text
 	}
@@ -45,11 +48,11 @@ func (f *snippetForm) edited(m *Model, r tui.EditorResult) {
 	}
 	f.syncVars()
 	f.follow = true
-	note := ""
+	f.settle(m, before)
 	if r.Err != nil {
-		note = "The text would become too long."
+		f.sayAt(partText, look.LevelWarning, "The text would become too long.")
+		m.relayout()
 	}
-	f.say(m, note)
 }
 
 func (f *snippetForm) footKey(m *Model, k tea.Key) {
@@ -68,7 +71,7 @@ func (f *snippetForm) partKey(m *Model, k tea.Key) {
 	if !ok {
 		return
 	}
-	enter := k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter
+	enter, before := k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter, f.values()
 	switch {
 	case part.field == nil:
 		if enter || k.Code == tea.KeySpace {
@@ -90,7 +93,7 @@ func (f *snippetForm) partKey(m *Model, k tea.Key) {
 		f.syncVars()
 	}
 	f.follow = true
-	f.say(m, "")
+	f.settle(m, before)
 }
 
 // order are the parts that can have the keyboard, as tab goes through them.
@@ -118,12 +121,13 @@ func (f *snippetForm) move(m *Model, back bool) {
 // press does what a button of the content says. The keyboard stays where it
 // is, unless that is gone afterwards.
 func (f *snippetForm) press(m *Model, p formPart) {
+	before := f.values()
 	p.act()
 	if !slices.Contains(f.order(m), f.focus) {
 		f.focus = partTag
 	}
 	f.follow = true
-	f.say(m, "")
+	f.settle(m, before)
 }
 
 func (f *snippetForm) part(m *Model, key string) (formPart, bool) {
@@ -137,16 +141,18 @@ func (f *snippetForm) part(m *Model, key string) (formPart, bool) {
 
 func (f *snippetForm) paste(m *Model, text string) {
 	if f.focus == partText {
+		before := f.values()
 		res, _ := f.text.Paste(text)
-		f.edited(m, res)
+		f.edited(m, res, before)
 		return
 	}
 	if part, ok := f.part(m, f.focus); ok && part.field != nil {
+		before := f.values()
 		part.field.Insert(text)
 		f.commitTags(false)
 		f.syncVars()
 		f.follow = true
-		f.say(m, "")
+		f.settle(m, before)
 	}
 }
 

@@ -74,7 +74,7 @@ func (s sounded) fire(m *Model) {
 	m.bell = true
 	if s.NoPlayer && !m.alerts.saidSound {
 		m.alerts.saidSound = true
-		m.alerts.toasts.Add(m.now(), notify.Toast{Title: "No program for sounds is installed.",
+		m.alerts.toasts.Add(m.now(), notify.Toast{Level: notify.Warning, Title: "No program for sounds is installed.",
 			Body: "qcrew rings the terminal bell instead."})
 		m.tellDue()
 	}
@@ -85,7 +85,7 @@ func (m *Model) fallBack(t notify.Toast, why string) {
 	m.alerts.toasts.Add(m.now(), t)
 	if !m.alerts.saidNotify {
 		m.alerts.saidNotify = true
-		m.alerts.toasts.Add(m.now(), notify.Toast{Title: why, Body: "qcrew shows notifications itself instead."})
+		m.alerts.toasts.Add(m.now(), notify.Toast{Level: notify.Warning, Title: why, Body: "qcrew shows notifications itself instead."})
 	}
 }
 
@@ -250,9 +250,10 @@ func (m *Model) toastBox(area Rect) (Rect, []string) {
 	if !ok || room < 1 || area.Height < 1 {
 		return Rect{}, nil
 	}
-	lines := []string{t.Title}
+	lead := m.iconStyles().Icon(toastLevel(t).Icon()) + " "
+	lines := []string{lead + t.Title}
 	if t.Body != "" && area.Height > 1 {
-		lines = append(lines, t.Body)
+		lines = append(lines, strings.Repeat(" ", m.method.StringWidth(lead))+t.Body)
 	}
 	width := 0
 	for i, line := range lines {
@@ -281,13 +282,32 @@ func (m *Model) toastBox(area Rect) (Rect, []string) {
 	return r, lines
 }
 
+// toastLevel is the kind of message a toast is, which gives it its icon and color.
+func toastLevel(t notify.Toast) look.Level {
+	switch {
+	case t.Level == notify.Failure:
+		return look.LevelCritical
+	case t.Level == notify.Warning, t.Kind == notify.Blocked:
+		return look.LevelWarning
+	case t.Kind == notify.Finished:
+		return look.LevelSuccess
+	}
+	return look.LevelHint
+}
+
 // drawToast draws the toast, if there is one, and returns where it is.
 func (m *Model) drawToast(c *canvas, area Rect) Rect {
 	r, lines := m.toastBox(area)
-	for i, line := range lines {
-		c.text(r.X, r.Y+i, r.Width, strings.Repeat(" ", r.Width), look.Current().Toast)
-		c.text(r.X+1, r.Y+i, r.Width-2, line, look.Current().Toast)
+	if len(lines) == 0 {
+		return r
 	}
+	t, _ := m.alerts.toasts.Shown()
+	level := toastLevel(t)
+	for i, line := range lines {
+		c.text(r.X, r.Y+i, r.Width, strings.Repeat(" ", r.Width), level.Banner())
+		c.text(r.X+1, r.Y+i, r.Width-2, line, level.Banner())
+	}
+	m.markIcons(c, Rect{r.X, r.Y, r.Width, 1}, level.Icon())
 	return r
 }
 

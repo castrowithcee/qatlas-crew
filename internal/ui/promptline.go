@@ -153,7 +153,7 @@ func (m *Model) drawLine(c *canvas, place promptPlace, p promptPage) {
 		c.line(box.X+1, box.Y, max(box.Width-2, 0), span{" " + m.askedNote(box.Width-4) + " ", look.Current().Mode})
 	}
 	drawStyled(c, p.inner, strings.Join(p.lines, "\n"))
-	m.markIcons(c, box, look.IconNames()...)
+	m.markIcons(c, box, append(look.MessageIcons(), look.IconNames()...)...)
 	notes, cols := m.lineSize(w, box.Width)
 	if w.editor == nil || w.writing || len(notes) >= p.inner.Height {
 		return
