@@ -139,7 +139,7 @@ func TestNothingIsSentToAProvidedSource(t *testing.T) {
 		t.Errorf("the status says %q", got)
 	}
 	f.openSources()
-	f.wantScreen("stay on this device, as nothing is")
+	f.wantBelow("stay on this device, as nothing is")
 
 	if err := os.Remove(file); err != nil {
 		t.Fatal(err)
