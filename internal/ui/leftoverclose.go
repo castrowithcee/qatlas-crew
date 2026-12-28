@@ -39,9 +39,6 @@ func detachedLines(found api.CloseCheck, now time.Time) []string {
 		}
 		out = append(out, line)
 	}
-	if !all && endablePanes(found) == nil && slices.ContainsFunc(found.Detached, func(l api.Leftover) bool { return l.ID == "" }) {
-		out = append(out, "Update qcrew there to end them from here.")
-	}
 	return out
 }
 
@@ -51,7 +48,7 @@ func endablePanes(found api.CloseCheck) (panes []state.ID) {
 		return nil
 	}
 	for _, one := range found.Detached {
-		if one.ID != "" && one.Service == "" && !slices.Contains(panes, one.Pane) {
+		if one.Service == "" && !slices.Contains(panes, one.Pane) {
 			panes = append(panes, one.Pane)
 		}
 	}
@@ -68,8 +65,19 @@ func offerEnding(d *dialog, found api.CloseCheck) {
 	d.buttons = []string{"End all and close", "Close, keep running", "Cancel"}
 	d.tips = []string{"End the listed processes, then close (known services stay)", "Close and leave them running",
 		"Keep it open"}
-	d.picks = []func(*Model){func(m *Model) { m.endThenClose(panes, closes) }, closes, nil}
+	ends := func(m *Model) { m.endThenClose(panes, closes) }
+	if tooOldToEnd(found.Detached) {
+		ends = (*Model).tellCannotEnd
+	}
+	d.picks = []func(*Model){ends, closes, nil}
 }
+
+// tooOldToEnd reports that the server that found the processes has no way to end them.
+func tooOldToEnd(found []api.Leftover) bool {
+	return slices.ContainsFunc(found, func(one api.Leftover) bool { return one.ID == "" })
+}
+
+func (m *Model) tellCannotEnd() { m.tellOutdated(m.machine.now.ID, "Ending leftover processes") }
 
 // endThenClose ends what detached from the panes and then closes. If the server refuses, nothing closes.
 func (m *Model) endThenClose(panes []state.ID, closes func(*Model)) {

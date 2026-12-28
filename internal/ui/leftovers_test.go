@@ -41,7 +41,7 @@ func TestClosingWithDetachedProcesses(t *testing.T) {
 			want: []string{`tab.close {"id":%q}`}},
 		{name: "cancel", press: 2, buttons: []string{"End all and close", "Close, keep running", "Cancel"}},
 		{name: "windows", ends: api.EndsAll, buttons: []string{"Close", "Cancel"}, want: []string{`tab.close {"id":%q}`}},
-		{name: "older server", older: true, buttons: []string{"Close", "Cancel"}, want: []string{`tab.close {"id":%q}`}},
+		{name: "older server", older: true, buttons: []string{"End all and close", "Close, keep running", "Cancel"}},
 		{name: "ended by the setting", ends: api.EndsOthers, want: []string{`tab.close {"id":%q}`}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -68,6 +68,9 @@ func TestClosingWithDetachedProcesses(t *testing.T) {
 				f.settle()
 			}
 			wantRequests(t, f, c.want, tab, pane)
+			if d, ok := f.model.pop.(*dialog); c.older != (ok && d.title == outdatedTitle) {
+				t.Errorf("after an older server %+v", f.model.pop)
+			}
 		})
 	}
 }
@@ -158,9 +161,11 @@ func TestLeftoverListNarrowAndOlder(t *testing.T) {
 	})
 	f.model.showLeftovers()
 	f.settle()
-	f.press("delete")
 	f.press("ctrl+e")
 	f.settle()
+	if d, ok := f.model.pop.(*dialog); !ok || d.title != outdatedTitle {
+		t.Errorf("no word about the older server: %+v", f.model.pop)
+	}
 	if slices.ContainsFunc(f.requests(), func(r string) bool { return strings.HasPrefix(r, "leftover.end") }) {
 		t.Error("an older server was asked to end")
 	}

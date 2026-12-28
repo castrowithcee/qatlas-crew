@@ -25,12 +25,11 @@ const (
 
 // leftoverList is what the window of the leftover processes shows.
 type leftoverList struct {
-	list  []api.Leftover
-	read  bool
-	busy  string // what is under way, "" for nothing
-	said  string // how the last ending went
-	fail  string // why the list cannot be read
-	older bool   // the server cannot end them
+	list []api.Leftover
+	read bool
+	busy string // what is under way, "" for nothing
+	said string // how the last ending went
+	fail string // why the list cannot be read
 }
 
 // showLeftovers opens the list of the processes that terminals left behind.
@@ -44,19 +43,18 @@ func (m *Model) showLeftovers() {
 		}
 		title += " on " + name
 	}
-	can := func(one api.Leftover) bool { return w.busy == "" && !w.older && one.ID != "" }
+	can := func(id string) bool {
+		return w.busy == "" && slices.ContainsFunc(w.list, func(one api.Leftover) bool { return rowID(one) == id })
+	}
 	m.show(&searchList{
 		title: title, hint: "Search processes", height: leftoversHigh, pickOnly: true,
 		below: []string{"Known services stay unless you end them one by one."},
 		rows:  w.rows,
 		buttons: []listButton{
 			{key: "delete", label: "End", tip: "End the chosen process (delete)", manage: !m.narrow(),
-				with: func(id string) bool {
-					i := slices.IndexFunc(w.list, func(one api.Leftover) bool { return rowID(one) == id })
-					return i >= 0 && can(w.list[i])
-				},
+				with: can,
 				run: func(m *Model, _ *searchList, id string) {
-					if i := slices.IndexFunc(w.list, func(one api.Leftover) bool { return rowID(one) == id }); i >= 0 && can(w.list[i]) {
+					if can(id) {
 						w.end(m, api.LeftoverEnd{IDs: []string{id}})
 					}
 				}},
@@ -75,8 +73,8 @@ func (m *Model) showLeftovers() {
 }
 
 func (w *leftoverList) endable() bool {
-	return w.busy == "" && !w.older && slices.ContainsFunc(w.list, func(one api.Leftover) bool {
-		return one.ID != "" && one.Service == ""
+	return w.busy == "" && slices.ContainsFunc(w.list, func(one api.Leftover) bool {
+		return one.Service == ""
 	})
 }
 
@@ -91,17 +89,21 @@ func (w *leftoverList) load(m *Model) {
 		var e *proto.Error
 		switch {
 		case errors.As(err, &e) && e.Code == api.CodeUnknownMethod:
-			w.fail = "Update qcrew there to list them."
+			w.fail = "The processes cannot be listed."
+			m.tellOutdated(m.machine.now.ID, "Listing leftover processes")
 		case err != nil:
 			w.fail = "The processes cannot be read: " + clean(err.Error(), false)
 		}
-		w.older = slices.ContainsFunc(w.list, func(one api.Leftover) bool { return one.ID == "" })
 		m.relayout()
 	})
 }
 
 // end ends processes and reads the list again.
 func (w *leftoverList) end(m *Model, p api.LeftoverEnd) {
+	if tooOldToEnd(w.list) {
+		m.tellCannotEnd()
+		return
+	}
 	w.busy, w.said = "Ending...", ""
 	m.client.Call(api.MethodLeftoverEnd, p, func(res json.RawMessage, err error) {
 		var done api.LeftoverEnded
@@ -112,8 +114,6 @@ func (w *leftoverList) end(m *Model, p api.LeftoverEnd) {
 		switch {
 		case errors.As(err, &e) && e.Code == api.CodeNotFound:
 			w.said = "That process had already ended."
-		case errors.As(err, &e) && e.Code == api.CodeUnknownMethod:
-			w.said = "Update qcrew there to end processes."
 		case err != nil:
 			w.said = "Not ended: " + clean(err.Error(), false)
 		case len(done.Left) > 0:
@@ -149,9 +149,6 @@ func (w *leftoverList) rows(m *Model, words []string, _, width int) (out []listR
 		if text != "" {
 			note(text, behindStyle())
 		}
-	}
-	if w.older {
-		note("Update qcrew there to end processes from here.", behindStyle())
 	}
 	if w.read && w.fail == "" && len(w.list) == 0 {
 		note("No leftover processes.", quiet)
