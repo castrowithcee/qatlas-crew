@@ -1,7 +1,8 @@
 | Keys                                             × |
 | ────────────────────────────────────────────────── |
-|  Search key or action                              |
-| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
+| ╭────────────────────────────────────────────────╮ |
+| │ ⌕ Search key or action                         │ |
+| ╰────────────────────────────────────────────────╯ |
 |  In a terminal                                    ▐|
 |  ──────────────────────────────────────────────── ▕|
 |  Actions, search for anything          ctrl+space ▕|
@@ -13,27 +14,25 @@
 |  Focus the group on the left       ctrl+b h, left ▕|
 |  Focus the group below             ctrl+b j, down ▕|
 |  Focus the group above               ctrl+b k, up ▕|
-|  Focus the group on the right     ctrl+b l, right ▕|
 
 |.aaaab..............................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|..bbbbbbbbbbbbbbbbbbbb..............................|
+|.cccccccccccccccccccccccccccccccccccccccccccccccccc.|
+|.c.ccbbbbbbbbbbbbbbbbbbbb.........................c.|
 |.cccccccccccccccccccccccccccccccccccccccccccccccccc.|
 |..aaaaaaaaaaaaa.....................................|
 |..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b|
-|........................................dddddddddd.b|
-|............................................dddddd.b|
-|...............................ddddddddddddddddddd.b|
-|....................................dddddddddddddd.b|
-|..........................................dddddddd.b|
-|..........................................dddddddd.b|
-|....................................dddddddddddddd.b|
-|....................................dddddddddddddd.b|
-|......................................dddddddddddd.b|
-|...................................ddddddddddddddd.b|
+|........................................cccccccccc.b|
+|............................................cccccc.b|
+|...............................ccccccccccccccccccc.b|
+|....................................cccccccccccccc.b|
+|..........................................cccccccc.b|
+|..........................................cccccccc.b|
+|....................................cccccccccccccc.b|
+|....................................cccccccccccccc.b|
+|......................................cccccccccccc.b|
 
 a "\x1b[1m"
 b "\x1b[90m"
-c "\x1b[34m"
-d "\x1b[1;34m"
-cursor 2,2 shape 0 blink true
+c "\x1b[1;34m"
+cursor 5,3 shape 0 blink true

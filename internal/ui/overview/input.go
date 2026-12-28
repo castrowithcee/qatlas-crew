@@ -182,7 +182,12 @@ func (a *Area) gesture(g ui.Gesture) {
 func (a *Area) inFilter(g ui.Gesture) bool {
 	x, y := g.Origin()
 	i := slices.IndexFunc(a.spots, func(s spot) bool { return s.id == spotFilter })
-	return i >= 0 && a.spots[i].holds(x, y) && ui.LineGesture(&a.at.query, g, len(filterSign), look.FieldWidth)
+	if i < 0 || !a.spots[i].holds(x, y) {
+		return false
+	}
+	r := a.spots[i].rect
+	at, _, _ := look.SearchText(a.iconStyles(), r.Width, r.Height)
+	return ui.LineGesture(&a.at.query, g, at, look.FieldWidth)
 }
 
 func (a *Area) onBar(x, y int) bool {

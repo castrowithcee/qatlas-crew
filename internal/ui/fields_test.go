@@ -9,21 +9,25 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 )
 
+// boxText is the column of the text in a framed search box.
+const boxText = 4
+
 // testFields open every field of the frame to type in.
 var testFields = map[string]struct {
 	width   int // 0 for wide
 	open    func(f *fixture)
 	surface string // "field" if empty
 	at      int    // the column of the text in it
+	row     int    // and its row, 1 in a framed search box
 	text    func(m *Model) string
 }{
 	"dialog":        {open: func(f *fixture) { f.model.renameSpace(f.model.space().ID) }, at: 1, text: dialogText},
 	"dialog narrow": {width: 40, open: func(f *fixture) { f.model.renamePane(f.model.client.Focused()) }, at: 1, text: dialogText},
-	"list": {open: func(f *fixture) { f.model.showSnippets(f.model.client.Focused()) }, at: 1,
+	"list": {open: func(f *fixture) { f.model.showSnippets(f.model.client.Focused()) }, at: boxText, row: 1,
 		text: func(m *Model) string { return m.pop.(*searchList).input.String() }},
-	"go to": {open: func(f *fixture) { f.model.showGoTo() }, at: 1,
+	"go to": {open: func(f *fixture) { f.model.showGoTo() }, at: boxText, row: 1,
 		text: func(m *Model) string { return m.pop.(*searchList).input.String() }},
-	"keys": {open: func(f *fixture) { f.model.showKeys() }, at: 1,
+	"keys": {open: func(f *fixture) { f.model.showKeys() }, at: boxText, row: 1,
 		text: func(m *Model) string { return m.pop.(*searchList).input.String() }},
 	"snippet name": {open: func(f *fixture) { testWindows["snippet"].open(f.model) }, surface: "form:name", at: 1,
 		text: func(m *Model) string { return m.pop.(*snippetForm).name.String() }},
@@ -40,7 +44,7 @@ var testFields = map[string]struct {
 		text: func(m *Model) string { return m.pop.(*createForm).name.String() }},
 	"worktree folder": {open: func(f *fixture) { testWindows["worktree"].open(f.model) }, surface: "form:3", at: 1,
 		text: func(m *Model) string { return m.pop.(*createForm).path.String() }},
-	"folder": {open: func(f *fixture) { testWindows["folder"].open(f.model) }, surface: "pickfilter", at: 1,
+	"folder": {open: func(f *fixture) { testWindows["folder"].open(f.model) }, surface: "pickfilter", at: boxText, row: 1,
 		text: func(m *Model) string { return m.picker.filter.String() }},
 	"setting": {open: func(f *fixture) {
 		f.model.openSettings()
@@ -56,7 +60,7 @@ var testFields = map[string]struct {
 	"tab name": {open: func(f *fixture) { f.model.renameCurrent() }, surface: "tab", at: 1,
 		text: func(m *Model) string { return m.rename.String() }},
 	"tab name narrow": {width: 40, open: func(f *fixture) { f.model.renameCurrent() }, at: 1, text: dialogText},
-	"copy mode": {open: func(f *fixture) { f.press("ctrl+b", "[", "/") }, surface: "modesearch",
+	"copy mode": {open: func(f *fixture) { f.press("ctrl+b", "[", "/") }, surface: "modesearch", at: boxText, row: 1,
 		text: func(m *Model) string { return m.mode.search.String() }},
 	"copy mode narrow": {width: 40, open: func(f *fixture) { f.press("ctrl+b", "[", "?") }, surface: "modesearch",
 		text: func(m *Model) string { return m.mode.search.String() }},
@@ -136,7 +140,7 @@ func TestTheMouseInEveryField(t *testing.T) {
 		f.typeText("one two")
 		f.model.View()
 		x, y := f.find(surface)
-		x += field.at
+		x, y = x+field.at, y+field.row
 		again := func() { f.clock.advance(2 * DoubleClickWindow) }
 		again()
 		f.tap(x+5, y)

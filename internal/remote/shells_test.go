@@ -134,7 +134,7 @@ func TestPowershellLines(t *testing.T) {
 	program := dir + strings.Repeat("x", maxWindowsPath-len(dir)-len("qcrew.exe")) + "qcrew.exe"
 	files := []string{licenseFile, "share/doc/qcrew/THIRD_PARTY_NOTICES.md"}
 	token := strings.Repeat("0", 32)
-	with, without := windowsInstall{program, files, token}, windowsInstall{program, nil, token}
+	with, without := windowsInstall{program, files, token, sum}, windowsInstall{program, nil, token, sum}
 	for name, line := range map[string]string{
 		"bridge": powershell(startQcrew(BridgeCommand + " work")), "sessions": qcrewLine("session list").windows,
 		"detect": powershell(sayReady + detectWindows), "receive": with.receive(files[1], sum),

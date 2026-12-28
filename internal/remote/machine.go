@@ -35,6 +35,8 @@ type Machine struct {
 	Enabled bool   `json:"enabled"`
 	// SSHConfig is the absolute path of the file ssh reads for it, "" for its usual ones.
 	SSHConfig string `json:"ssh_config,omitempty"`
+	// NoAutoUpdate keeps qcrew there from being updated by itself, whatever the settings say.
+	NoAutoUpdate bool `json:"no_auto_update,omitempty"`
 }
 
 // CheckTarget accepts what can be handed to ssh as a destination.

@@ -5,6 +5,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
@@ -43,7 +45,8 @@ func TestDesktopKeysAndTheMouseInTheFilter(t *testing.T) {
 	want("redoing and pasting", "one two", "one two")
 	f.press("enter")
 
-	x, y := 120-f.area.width+len(filterSign), 1
+	text, _, _ := look.SearchText(f.area.iconStyles(), 40, look.SearchHeight)
+	x, y := 120-f.area.width+text, 2
 	at := func(x, y int) tea.Mouse { return tea.Mouse{Button: tea.MouseLeft, X: x, Y: y} }
 	f.send(tea.MouseClickMsg(at(x+5, y)), tea.MouseReleaseMsg(at(x+5, y)), tea.MouseClickMsg(at(x+5, y)), tea.MouseReleaseMsg(at(x+5, y)), ctrl('c'))
 	want("a double click", "one two", "two")
