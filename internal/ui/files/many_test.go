@@ -160,7 +160,7 @@ func TestASelectionIsOnlyOfWhatIsSeen(t *testing.T) {
 	f.press(tea.Key{Code: '.', Text: "."})
 	f.gone("selected")
 	f.ctrlClick(mainGo)
-	f.click("hidden entries")
+	f.click("Hidden")
 	f.gone("selected")
 	f.ctrlClick(mainGo)
 	f.ctrlClick("notes.txt")

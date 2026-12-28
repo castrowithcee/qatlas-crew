@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -27,6 +28,12 @@ func TestMain(m *testing.M) {
 		os.Exit(RunLogin(os.Args[2:], os.Stderr))
 	}
 	if mode := os.Getenv(envFake); mode != "" {
+		// "proxy:mode" is mode behind a proxy, whose words only a connection that is not shared shows.
+		if behind, ok := strings.CutPrefix(mode, "proxy:"); ok {
+			if mode = "hidden"; slices.Contains(os.Args, "none") {
+				mode = behind
+			}
+		}
 		os.Exit(fakeSSH(mode, os.Args[len(os.Args)-1]))
 	}
 	os.Exit(m.Run())
@@ -41,6 +48,7 @@ var failures = map[string]struct {
 	"unknown-key": {255, "No ED25519 host key is known for example.com and you have requested strict checking.\r\nHost key verification failed."},
 	"changed-key": {255, "@ WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! @\r\n\x1b[31mHost key verification failed."},
 	"unreachable": {255, "ssh: connect to host example.com port 22: Connection refused"},
+	"hidden":      {255, "Connection closed by UNKNOWN port 65535\r"},
 	"missing":     {127, "/bin/sh: 1: exec: qcrew: not found"},
 	"old":         {2, `qcrew: unknown command "remote-bridge"`},
 	// PowerShell as the shell of the SSH service makes every status 1.

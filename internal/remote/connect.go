@@ -48,12 +48,14 @@ func (s SSH) connect(ctx context.Context, sessionName, mode string, capabilities
 }
 
 func (s SSH) dial(ctx context.Context, line string, capabilities []string) (*proto.Conn, error) {
-	t, err := s.start(line)
-	if err != nil {
+	t, stop, err := s.reach(ctx, line, false)
+	if t == nil {
 		return nil, err
 	}
-	stop := context.AfterFunc(ctx, t.kill)
-	conn, err := handshake(t, capabilities)
+	var conn *proto.Conn
+	if err == nil {
+		conn, err = handshake(t, capabilities)
+	}
 	if !stop() {
 		err = &Error{Target: s.Target, Config: s.Config, Kind: ErrUnreachable, Status: -1, Detail: "no answer: " + ctx.Err().Error()}
 	}
@@ -65,9 +67,6 @@ func (s SSH) dial(ctx context.Context, line string, capabilities []string) (*pro
 }
 
 func handshake(t *stream, capabilities []string) (*proto.Conn, error) {
-	if err := t.skipPreamble(); err != nil {
-		return nil, err
-	}
 	conn, err := proto.ClientHandshake(t, proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: capabilities, Program: buildinfo.Version,
@@ -94,20 +93,20 @@ func handshake(t *stream, capabilities []string) (*proto.Conn, error) {
 // nil, and stdout. It never asks for anything. A command that fails returns an
 // *Error of kind ErrFailed. What it writes to stdout is not cleaned.
 func (s SSH) run(ctx context.Context, line string, stdin io.Reader, stdout io.Writer) error {
-	t, err := s.start(line)
-	if err != nil {
+	t, stop, err := s.reach(ctx, line, stdin == nil)
+	if t == nil {
 		return err
 	}
 	defer t.Close()
-	stop := context.AfterFunc(ctx, t.kill)
 	defer stop()
-	go func() {
+	if err == nil {
+		// Only now: an attempt that reach gives up must not have taken any of it.
 		if stdin != nil {
-			_, _ = io.Copy(t.in, stdin) // a command may end without reading all
+			go func() {
+				_, _ = io.Copy(t.in, stdin) // a command may end without reading all
+				_ = t.in.Close()
+			}()
 		}
-		_ = t.in.Close()
-	}()
-	if err = t.skipPreamble(); err == nil {
 		if _, err = io.Copy(stdout, t); err == nil {
 			err = t.failure()
 		}
