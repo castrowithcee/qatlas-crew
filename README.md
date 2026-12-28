@@ -1004,6 +1004,11 @@ pane behind another one, with `--direction` into a new group beside it, or with 
 keeps its ID and name. `qcrew stack` works on the groups themselves. `qcrew pane neighbor`, `edges` and `processes` tell
 which pane is in the group beside, on which sides the group reaches the edge of the space and which programs run in a
 pane. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
+`qcrew leftover list` shows the processes that detached from their terminal and those that closed terminals left behind,
+with their command line, age, processor time and memory; `qcrew doctor` counts them and what they use. Both only read and
+end nothing. Missing are processes that cleared their environment, programs that macOS protects, programs that cannot be
+read on Linux, such as `ssh-agent`, and on Windows those started through WMI. On Windows closing a terminal ends its
+processes, so only detached ones of open terminals show there.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
 `qcrew space get`, `tab get`, `pane get` and `pane current` show one of what the `list` commands show, and
 `qcrew space move-block w3 w4 --before w1` moves several spaces together. `qcrew pane input --right-click pane` hands the

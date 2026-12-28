@@ -323,6 +323,13 @@ sets the zoom instead of switching it, and
 .B pane read \-\-colors
 keeps colors and styles.
 .TP
+.B leftover list
+List the processes that detached from their terminal and those that closed terminals left behind, with their age,
+processor time and memory. It ends nothing. Missing are processes that cleared their environment, programs that macOS
+protects, programs that cannot be read on Linux, such as
+.BR ssh\-agent ,
+and on Windows those started through WMI. On Windows closing a terminal ends its processes.
+.TP
 .BR "layout export " [ TAB | SPACE ]
 Print the stacks with their ratios and tabs, names, directories and start commands of a space, or one tab, as JSON.
 .TP
