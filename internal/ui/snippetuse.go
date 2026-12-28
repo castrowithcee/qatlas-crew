@@ -171,6 +171,17 @@ func (m *Model) snippetLineNow(u snippetUse) (line, why string) {
 	return line, ""
 }
 
+const tooOldForLines = "Not inserted: the running session is too old for line breaks"
+
+// sayUnfit says why a line cannot go where it was to, with the update if versions are the reason.
+func (m *Model) sayUnfit(why string) {
+	if why == tooOldForLines {
+		m.tellOutdated(m.machine.now.ID, "Inserting line breaks")
+		return
+	}
+	m.hintRefused(why)
+}
+
 // unfit is why line cannot go where u wants it, "" if it can.
 func (m *Model) unfit(u snippetUse, line string) string {
 	_, tab := m.paneByID(u.pane)
@@ -186,14 +197,14 @@ func (m *Model) unfit(u snippetUse, line string) string {
 	case len(line) > pasteChunk:
 		return "Not inserted: the text is too long"
 	case !m.client.Can(proto.CapPasteGuard) && strings.ContainsFunc(line, unicode.IsControl):
-		return "Not inserted: the running session is too old for line breaks"
+		return tooOldForLines
 	}
 	return ""
 }
 
 func (m *Model) snippetToPrompt(u snippetUse, line string) {
 	if why := m.unfit(u, line); why != "" {
-		m.hintRefused(why)
+		m.sayUnfit(why)
 		return
 	}
 	m.promptPaste(u.prompt, snippetValue(line))
@@ -207,7 +218,7 @@ func (m *Model) sendSnippet(u snippetUse, line string) { m.withScripts(u, line, 
 // paste is through.
 func (m *Model) pasteSnippet(u snippetUse, line string) {
 	if why := m.unfit(u, line); why != "" {
-		m.hintRefused(why)
+		m.sayUnfit(why)
 		return
 	}
 	pane := u.pane

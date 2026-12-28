@@ -88,6 +88,8 @@ type Sidebar struct {
 	FileSwitches func() config.FileSwitches `json:"-"`
 	// Host names the machine of the server if it is not this one.
 	Host string `json:"-"`
+	// Session is the name of the session this client opened, "" if it is not known.
+	Session string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 

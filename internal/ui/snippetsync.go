@@ -141,6 +141,8 @@ func syncRound(ctx context.Context, manager *snippetsource.Manager, dir string, 
 		switch {
 		case errors.As(err, &problem) && problem.Kind == snippetsource.ProblemBusy:
 			out.held = true
+		case errors.As(err, &problem) && (problem.Kind == snippetsource.ProblemUnsent || problem.Kind == snippetsource.ProblemProvided):
+			out.tried = true // it waits for the person, and the other sources do not wait longer for it
 		case err != nil:
 			out.tried, out.failed = true, true
 		default:

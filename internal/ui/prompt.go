@@ -56,12 +56,14 @@ type promptWindow struct {
 	kept    bool    // the text was given to a file of the client
 	insert  bool    // the field is not read, the text is pasted into it
 	placed  bool    // a send has left the text in the field, or may have sent it
-	idle    bool    // the agent has the keyboard, not the window
-	as      string  // the layout the user wants for it
-	view    paneView
-	size    *promptSize
-	asked   *client.Client // whose answer it waits for, nil for none
-	told    insetTold
+	// restored is set for text that came over an update and is nowhere else yet.
+	restored bool
+	idle     bool   // the agent has the keyboard, not the window
+	as       string // the layout the user wants for it
+	view     paneView
+	size     *promptSize
+	asked    *client.Client // whose answer it waits for, nil for none
+	told     insetTold
 
 	// of a line that stays under its agent, see followAlways
 	stays  bool
@@ -80,7 +82,7 @@ type promptWindow struct {
 }
 
 func (w *promptWindow) modified() bool {
-	if w.editor == nil || !w.editor.Modified() && !w.joined {
+	if w.editor == nil || !w.editor.Modified() && !w.joined && !w.restored {
 		return false
 	}
 	if !w.late || w.as != config.PromptLine {
@@ -182,6 +184,11 @@ func (m *Model) failedPrompt(w *promptWindow, key *hostKey, err error) {
 		return
 	}
 	why := reason(err)
+	if unknownMethod(err) {
+		m.removePrompt(w)
+		m.tellOutdated(w.home.id, "Editing a prompt")
+		return
+	}
 	if errors.Is(err, tui.ErrEditorTooLarge) {
 		why = "the text is too long to edit"
 	}
@@ -223,6 +230,12 @@ func (m *Model) insertPrompt(id state.ID) {
 	m.relayout()
 }
 
+// unknownMethod reports that the server is too old to know what it was asked.
+func unknownMethod(err error) bool {
+	var e *proto.Error
+	return errors.As(err, &e) && e.Code == api.CodeUnknownMethod
+}
+
 // reason is what the server says about an error.
 func reason(err error) string {
 	var e *proto.Error
@@ -232,16 +245,22 @@ func reason(err error) string {
 	return err.Error()
 }
 
+// promptHighlight colors the text of a prompt as markdown. Tests in a bubble of synctest replace it, as the clock of
+// the pattern matching does not stop in one.
+var promptHighlight = func() func(string) [][]tui.TextSpan {
+	syntax := code.New()
+	return func(s string) [][]tui.TextSpan { return syntax.Highlight("prompt.md", s) }
+}
+
 func newPromptEditor(text string) (*tui.Editor, error) {
 	keys, ids := look.EditorKeys()
 	translator, err := tui.NewTranslator(i18n.English, i18n.Catalogs[tui.TextID]{}, keys)
 	if err != nil {
 		return nil, err
 	}
-	syntax := code.New()
 	e, err := tui.NewEditor(tui.EditorSpec{
 		Keys: ids, MaxBytes: maxPrompt, Wrap: true, Lists: true,
-		Highlight: func(s string) [][]tui.TextSpan { return syntax.Highlight("prompt.md", s) },
+		Highlight: promptHighlight(),
 	}, keys, translator)
 	if err != nil {
 		return nil, err
@@ -286,6 +305,9 @@ func (m *Model) putPrompt(w *promptWindow, text string, send bool) {
 			m.closePrompt(w)
 		case send:
 			m.failedSend(w, err)
+		case unknownMethod(err):
+			w.note = failed + "the server there is too old"
+			m.tellOutdated(w.home.id, "Writing a prompt")
 		default:
 			w.note = failed + reason(err)
 		}
@@ -321,7 +343,8 @@ func (m *Model) failedSend(w *promptWindow, err error) {
 	case !errors.As(err, &e):
 		w.placed, w.note = true, "It is not known whether the text was sent: "+err.Error()
 	case e.Code == api.CodeUnknownMethod:
-		w.note = "Not sent: the server there is too old, update it"
+		w.note = "Not sent: the server there is too old"
+		m.tellOutdated(w.home.id, "Sending a prompt")
 	default:
 		w.placed, w.note = e.Code == api.CodePromptUnsent, "Not sent: "+e.Message
 	}

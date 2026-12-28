@@ -40,6 +40,7 @@ var buttonTips = map[string]string{
 	"Use ~/.ssh/config": "Read your own ssh config", "Write text": "Write the text into the field",
 	"Install": "Set this up", "Open": "Open the file with sudo", "Upload": "Upload what is marked",
 	"Download here": "Download into the shown folder",
+	"Pack":          "Pack into one archive",
 	"Detach":        "Leave this window, the programs go on", "Switch": "Go to the other machine", "OK": "Do it",
 	"Stash": "Put the changes aside", "Restore": "Go on with the text that was not saved", "Rename": "Give it this name",
 	"Open again": "Bring the tab back with your changes",
@@ -53,6 +54,8 @@ var buttonTips = map[string]string{
 	"Use this key": "Write it to the settings file", "Another key": "Record again",
 	"Move here": "Take it from what has it now", "Move and reset": "Take the default key back",
 	"Reset all": "Give every key its default",
+	updateThere: "Bring that machine up to date", updateHere: "Bring this qcrew up to date",
+	restartThere: "Restart the server on that machine", openDoctor: "Check and repair the setup here",
 }
 
 // sourceTips say what the buttons of the snippet sources do, by the ID the panel gives them up to its colon.
