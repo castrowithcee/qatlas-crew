@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
@@ -140,8 +141,9 @@ func (m *Model) barClick(t target, x, y int) {
 	case onClose:
 		m.closeTabID(t.id)
 	case onNewTab:
-		if sp, tab := m.tab(m.client.ActiveTab(t.stack)); tab != nil {
-			m.newTabIn(sp.ID, tab.Group, t.stack)
+		stack := cmp.Or(t.stack, m.client.Stack()) // the row over a view is of no group
+		if sp, tab := m.tab(m.client.ActiveTab(stack)); tab != nil {
+			m.newTabIn(sp.ID, tab.Group, stack)
 		}
 	case onPrev:
 		m.scrollTabs(t.stack, -1)

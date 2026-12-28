@@ -132,7 +132,7 @@ func TestHookFallsBackToTheDownloadedNode(t *testing.T) {
 			t.Fatalf("call %d: the mark is wrong", i)
 		}
 		// "current" prints its version, which is no answer of the check: it ran, which is what counts.
-		_, err := tryNodes(context.Background(), dir, lookNode(l), strings.NewReader("{}"), nodeEnv(), "hook")
+		_, err := tryNodes(context.Background(), hosts["claude"], dir, lookNode(l), strings.NewReader("{}"), nodeEnv(), "hook")
 		if err == nil || !strings.Contains(err.Error(), "not understood") {
 			t.Fatal(err)
 		}

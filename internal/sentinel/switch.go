@@ -20,11 +20,13 @@ type Status struct {
 	Agents  []Agent
 }
 
-// Agent is an agent that Sentinel can protect. Reason says why it is not protected.
+// Agent is an agent that Sentinel can protect. Reason says why it is not protected, Unknown that qcrew cannot
+// tell whether it is.
 type Agent struct {
 	integration.GuardStatus
 	Protected bool
 	Reason    string
+	Unknown   bool
 }
 
 // Read returns how Sentinel stands.
@@ -42,12 +44,16 @@ func Read(ctx context.Context, l store.Layout, e integration.Env) Status {
 			a.Reason = g.Problem
 		case !g.Found && !g.HasDir:
 			a.Reason = "not found"
+		case !g.HasDir:
+			a.Reason = "it has not made its settings folder yet, start it once and add its hook then"
 		case g.State == integration.GuardMissing:
 			a.Reason = "the hook is missing"
 		case g.State == integration.GuardOutdated:
 			a.Reason = "the hook is out of date"
 		case s.Node.Err != nil:
 			a.Reason = "Node.js cannot run the check, every call is denied"
+		case g.Doubt != "":
+			a.Reason, a.Unknown = g.Doubt, g.Unsure
 		default:
 			a.Protected = true
 		}

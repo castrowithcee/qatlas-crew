@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │ ❯ 1  ×   +   ◫    ⊞ Overview   ▱   ⎇   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  ❯ 1     +        ⊞ Overview   ▱   ⎇   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │ ▱ Files                                            × |
 | · one                   │                                                      |
 |   1 repos               │54x9 focused true                                     |
@@ -11,10 +11,10 @@
 |      « Hide sidebar                                                            |
 |                                                                                |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaa..aaaaaaaaaaaa.ddd.aaa.aaa.aaaaaaaaaaa|
-|eeeeeeeeeeeeaaaaaaaaaaaaabeeeeeeeee..........................................aaa|
-|cccfffcccccccccccccccccccb......................................................|
-|cccgggggggcccccccccccccccb......................................................|
+|aaaaaaaa.aaaaaaaaaaaaa...baaaaaaaa.aaa......aaaaaaaaaaaa.ccc.aaa.aaa.aaaaaaaaaaa|
+|ddddddddddddaaaaaaaaaaaaabddddddddd..........................................aaa|
+|eeefffeeeeeeeeeeeeeeeeeeeb......................................................|
+|eeegggggggeeeeeeeeeeeeeeeb......................................................|
 |.........................bhhhh..................................................|
 |.........................b......................................................|
 |.........................b......................................................|
@@ -26,9 +26,9 @@
 
 a "\x1b[2;7m"
 b "\x1b[90m"
-c "\x1b[7m"
-d "\x1b[1;7;4;34m"
-e "\x1b[1;7;34m"
+c "\x1b[1;7;4;34m"
+d "\x1b[1;7;34m"
+e "\x1b[7m"
 f "\x1b[1;7m"
 g "\x1b[7;34m"
 h "\x1b[1m"

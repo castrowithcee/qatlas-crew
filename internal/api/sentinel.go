@@ -67,6 +67,9 @@ type SentinelAgent struct {
 	Protected bool   `json:"protected"`
 	Hook      string `json:"hook"`
 	Reason    string `json:"reason,omitempty"` // why it is not protected
+	// Unknown says that Crew cannot tell whether the agent runs its hook.
+	Unknown bool   `json:"unknown,omitempty"`
+	Note    string `json:"note,omitempty"` // what to know about this agent
 }
 
 // SentinelPlan asks for what switching would change.

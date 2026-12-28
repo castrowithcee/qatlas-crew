@@ -16,8 +16,9 @@ type layout struct {
 	lines  []groupLine // between groups side by side
 	status Rect        // the status line, under the whole width
 	edge   Rect        // the line at the left of the second sidebar
+	room   api.Size    // of the groups for the server, also while a view covers them
 	dock   []dockBox
-	// covered says that a view shows in place of the groups, of which only the rows at the top are left.
+	// covered says that a view shows in place of the groups, of which only one row with all tabs is left.
 	covered bool
 }
 
@@ -59,8 +60,9 @@ func (m *Model) layout() layout {
 		l = narrowArrange(m.width, m.height, m.full, m.leadsBack())
 	} else {
 		l = wideArrange(m.width, m.height, m.full, m.sideWidth(), m.side.statusLine())
-		l.giveDock(m.dockWidth())
+		l.giveDock(m.dockRoom())
 	}
+	l.room = roomOf(l.panes)
 	m.placeGroups(&l)
 	l.clearFoot()
 	m.placeDock(&l)
@@ -108,7 +110,7 @@ func (m *Model) relayout() {
 	look.Narrow = m.narrow()
 	l := m.layout()
 	m.followAreas(l)
-	room := roomOf(l.panes)
+	room := l.room
 	room.Cell, room.OneTab = m.cell.size, m.narrow()
 	if m.width > 0 && room != m.room {
 		m.room = room

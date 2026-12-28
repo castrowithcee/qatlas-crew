@@ -102,6 +102,17 @@ func (d Deps) offerDownload(f *kit.Finding, home string) {
 	}
 }
 
+// doubtFinding says why an agent may not run its installed hook.
+func doubtFinding(f kit.Finding, g integration.GuardStatus) kit.Finding {
+	f.Cause, f.NextStep = g.Doubt, "Run 'qcrew sentinel status' to see it again after that."
+	if g.Unsure {
+		f.Severity, f.Cause, f.Reason = kit.SeverityUnchecked, "", g.Doubt
+	}
+	return f
+}
+
+func absent(g integration.GuardStatus) bool { return !g.Found && !g.HasDir }
+
 // guardFinding is what is wrong with the hook of an agent, if anything.
 func (d Deps) guardFinding(env integration.Env, g integration.GuardStatus, on bool) (kit.Finding, bool) {
 	f := kit.Finding{ID: "sentinel." + g.ID, Subject: "Sentinel hook of " + g.Name, Severity: kit.SeverityWarning}
@@ -115,10 +126,16 @@ func (d Deps) guardFinding(env integration.Env, g integration.GuardStatus, on bo
 		f.Severity, f.Reason = kit.SeverityUnchecked, "qcrew cannot read its settings"
 		f.NextStep = "Run 'qcrew sentinel status' to see why. \"protected\" means all is well."
 		return f, true
+	case on && g.State == integration.GuardPresent && g.Doubt != "":
+		return doubtFinding(f, g), true
 	case !on && g.State != integration.GuardMissing:
 		f.Cause, command, remove = "Sentinel is off, but its hook is left", sentinelOff, true
-	case !on || !g.Found && !g.HasDir || g.State == integration.GuardPresent:
+	case !on || absent(g) || g.State == integration.GuardPresent:
 		return f, false
+	case !g.HasDir:
+		f.Cause = "it has not made its settings folder yet, so it has no hook"
+		f.NextStep = "Start it once, then run '" + command + "'."
+		return f, true
 	case g.State == integration.GuardOutdated:
 		f.Cause = "the hook is out of date"
 	default:

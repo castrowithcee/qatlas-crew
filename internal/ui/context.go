@@ -5,6 +5,7 @@
 package ui
 
 import (
+	"cmp"
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -33,7 +34,7 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 	case onTab, onClose:
 		open = func() { m.tabMenu(t.id, g.X, g.Y) }
 	case onNewTab:
-		open = func() { m.newTabMenu(t.stack, g.X, g.Y) }
+		open = func() { m.newTabMenu(cmp.Or(t.stack, m.client.Stack()), g.X, g.Y) }
 	case onScreen, onFrame:
 		open = func() { m.paneMenu(t.tile.id, g.X, g.Y) }
 	case onAgent:

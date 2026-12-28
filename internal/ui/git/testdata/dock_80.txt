@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │ ❯ 1  ×   +   ◫    ⊞ Overview   ▱   ⎇   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  ❯ 1     +        ⊞ Overview   ▱   ⎇   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │ ⎇ Git                                              ×
  · demo                  │demo  main  ↑2 to push ↓1 to pull
    main                  │ + Stage   ✓ Commit   ⇡   ⇣   ⌕   ⎇   ◷   ▤   ⋯

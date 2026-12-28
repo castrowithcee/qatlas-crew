@@ -75,6 +75,18 @@ func TestSentinelAsksBeforeSwitchingOn(t *testing.T) {
 	}
 }
 
+// The other agents say what Crew cannot tell and where their hook has a gap.
+func TestSentinelAgentsWithNotes(t *testing.T) {
+	state := sentinelState(true)
+	state.Agents = append(state.Agents,
+		api.SentinelAgent{ID: "codex", Name: "Codex", Found: true, Hook: "installed", Unknown: true,
+			Reason: "Crew cannot tell whether Codex trusts the current hook, check /hooks in Codex",
+			Note:   "Codex runs a new or changed hook only after you trust it: open /hooks in Codex."},
+		api.SentinelAgent{ID: "kimi", Name: "Kimi Code", Found: true, Protected: true, Hook: "installed",
+			Note: "Kimi Code runs the call anyway if the hook crashes or times out, and has no switch against that."})
+	sentinelPage(t, wide, 30, state).snapshot("settings_sentinel_agents")
+}
+
 func TestSentinelSwitchesOff(t *testing.T) {
 	f := sentinelPage(t, wide, 30, sentinelState(true))
 	f.requests()

@@ -1,0 +1,20 @@
+ ≡ Menu   + New space    │  ❯ 1     +                                      ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │ ⎇ Git                                                                    ❯ With terminal   ×
+ · demo                  │demo  main  ↑2 to push ↓1 to pull
+   main                  │ + Stage   ✓ Commit   ⇡ Push ↑2   ⇣ Pull ↓1   ⌕ Find   ⎇ Branches   ◷ History   ▤ Stashes   ⋯
+                         │──────────────────────────────────────────────────────────────────────────────────────────────
+                         │Conflicts                            │bad.go
+                         │  ! bad.go                           │Mode 100644 is now 100755.
+                         │Staged                               │The diff is cut, not all of it is here.
+                         │  M main.go                          │>@@ -1,1 +1,1 @@
+                         │  R old.go -> moved.go               │      1 + x
+                         │Changes                              │
+                         │  M main.go                          │
+                         │  M docs/guide.md                    │
+                         │Untracked                            │
+                         │  ? new.txt                          │
+                         │                                     │
+                         │                                     │
+                         │                                     │
+      « Hide sidebar                                           │
+

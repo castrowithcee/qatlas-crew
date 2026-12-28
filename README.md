@@ -228,7 +228,8 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
-on), `toggle_sidebar`, `fullscreen`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`, `leftovers`.
+on), `toggle_sidebar`, `fullscreen`, `full_width`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`,
+`leftovers`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
@@ -406,13 +407,18 @@ long-press. If you sent right-clicks to that pane, hold a modifier key to open t
   shows, or `×` at the right end of the sidebar's tabs, closes it. Without a view the sidebar is gone.
 - The views are about the folder of the active tab: the space, the worktree, or the folder of an agent shown beside. Each
   folder keeps its own selection and search.
+- `□` beside `×` shows the view in full width: over the whole space, with the tabs of all its groups in the top row. A
+  click on one of them leads to it, with the view beside it again, as does anything else that brings up a tab, and
+  `With terminal`. The other open views stay as tabs. The terminals behind the view keep their size. In a space a view
+  opens again in the size in which it was closed there.
 - Drag the line at its left to change the width, double-click it for the default of about a third. It is at least 30
-  columns wide and leaves the terminals at least 40. Which views are open, their order, the one in front and the width
+  columns wide and leaves the terminals at least 40. Which views are open, their order, the one in front and their sizes
   are remembered by the `qcrew` you sit at, for each session. Every client has its own.
 - Where there is no room for both, the view with the keyboard shows in place of the terminals, and `esc` leads back.
 - `cycle_area` goes from the terminal through `Overview`, `Files` and `Git` and back. `focus_pane_right` in the rightmost
   group goes into the sidebar, `focus_pane_left` and `esc` back to the terminal, unless the view uses `esc` itself.
-  `close_tab` closes the view that has the keyboard. The `Here` part of the list of actions is about that view.
+  `full_width` shows a view in full width, and back. `close_tab` closes the view that has the keyboard. The `Here` part
+  of the list of actions is about that view.
 - A file opened from a view shows in a tab of the space. Unsaved work, such as a commit message you have begun, stays
   when its view closes.
 - In little width the actions of a view lose their names and keep their signs.
@@ -734,8 +740,9 @@ if it is bash.
 ### Sentinel
 
 Sentinel checks what an agent is about to run in Crew and refuses what would destroy work or read secrets, with a
-reason that the agent reads. It can protect Claude Code; the other agents are not protected yet. It is off until you
-switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or newer.
+reason that the agent reads. It can protect Claude Code, Codex, Qwen Code, Droid and Kimi Code; the other agents are not
+protected yet. It is off until you switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or
+newer.
 
 ```sh
 qcrew sentinel status
@@ -752,11 +759,24 @@ registry. On Linux it needs glibc, so it does not run on Alpine, where you insta
 `qcrew` brings a newer version, the earlier agreement covers it: the server replaces the downloaded one in the
 background while Sentinel is on, and keeps the old one until the new one runs.
 
-Switching on adds one hook to `settings.json` of Claude Code, beside your own hooks and that of the integration, and
-keeps a copy of the file. Switching off removes it. The switch and the files are those of the machine of the server.
+Switching on adds one hook to each of these agents that is on the machine, beside your own hooks and that of the
+integration, and keeps a copy of each file it changes. Switching off removes it. An agent that has not made its settings
+folder yet gets no hook; start it once, then add it with `Renew hook` in `Settings`, `Sentinel` or `qcrew sentinel on`.
+The switch and the files are those of the machine of the server.
+
+| Agent | File | What to know |
+|---|---|---|
+| Claude Code | `settings.json` | |
+| Codex | `hooks.json` | Open `/hooks` in Codex and trust the hook, again after it changes. |
+| Qwen Code | `settings.json` | |
+| Droid | `settings.json`, or `hooks.json` where your `PreToolUse` hooks are | Runs no hooks in a folder until you trust it. |
+| Kimi Code | `config.toml` | Runs the call if the hook crashes or times out. It has no switch against that. |
+
+Crew never gets around the trust Codex asks for. It reads whether Codex has noted any trust for the hook, but not
+whether that still fits it, so it shows Codex as `not protected` or `not confirmed`, never as `protected`. Check `/hooks`.
 The check works only in Crew: the same agent elsewhere runs as before. Rules that a repository brings can only make it
-stricter. Once on, a call that cannot be checked is refused, for example without Node; `qcrew sentinel off` or
-`Settings`, `Sentinel` switches it off, and `qcrew doctor` names what is wrong.
+stricter. Once on, a call that cannot be checked is refused, for example without Node, except where the table says
+otherwise; `qcrew sentinel off` or `Settings`, `Sentinel` switches it off, and `qcrew doctor` names what is wrong.
 
 Sentinel is a guard rail against mistakes, not a security boundary:
 

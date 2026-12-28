@@ -495,9 +495,13 @@ Show the switch of Sentinel, the Node.js that runs its check and which agents ar
 dangerous commands of agents in Crew. It is a guard rail, not a security boundary.
 .TP
 .BR "sentinel on" ", " "sentinel off"
-Switch Sentinel on the machine of the server and add or remove its hook for Claude Code. It needs Node 22 or newer and
-never downloads it.
-While it is on, a command that cannot be checked is refused. The files that change are shown first and a settings file
+Switch Sentinel on the machine of the server and add or remove its hook for Claude Code, Codex, Qwen Code, Droid and
+Kimi Code. It needs Node 22 or newer and never downloads it.
+Codex runs the hook only after you trust it with
+.B /hooks
+in Codex, and Droid only in a trusted folder.
+While it is on, a command that cannot be checked is refused; Kimi Code runs it anyway if the hook crashes or times
+out. The files that change are shown first and a settings file
 is copied before it is changed. Without a terminal to ask in,
 .B \-\-yes
 is needed. The switch, rules and logs, which hold commands, are in
