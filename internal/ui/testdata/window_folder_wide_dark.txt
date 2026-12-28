@@ -1,11 +1,12 @@
 | ≡ Menu  + New space     │ ❯ 1  ×   +   ◫ Split                                              ⤢  ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                                |
-| · one                 ┌──────────────────────────────────────────────────────────┐                       |
+| · one                 ╭──────────────────────────────────────────────────────────╮                       |
 |                       │ New space                                              × │                       |
 |                       │ ──────────────────────────────────────────────────────── │                       |
 |                       │ /work                                                    │                       |
-|                       │  type to filter                                          │                       |
-|                       │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                       |
+|                       │ ╭──────────────────────────────────────────────────────╮ │                       |
+|                       │ │ ⌕ type to filter                                     │ │                       |
+|                       │ ╰──────────────────────────────────────────────────────╯ │                       |
 |                       │  Open this folder                                        │                       |
 |                       │  api                                                     │                       |
 |                       │                                                          │                       |
@@ -18,8 +19,7 @@
 |                       │                                                          │                       |
 |                       │                                                          │                       |
 |                       │                                                          │                       |
-|                       │                                                          │                       |
-|                       └──────────────────────────────────────────────────────────┘                       |
+|                       ╰──────────────────────────────────────────────────────────╯                       |
 |      « Hide sidebar                                                                                      |
 |                                                                                                        § |
 
@@ -29,11 +29,11 @@
 |bbbbbbbbbbbbbbbbbbbbbbbgbhhhhhhhhhibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbgbccccccccccccccccccccccccccccccccccccccccccccccccccccccccbgbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbgbhhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbgbajjjjjjjjjjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabgbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbgbggggggggggggggggggggggggggggggggggggggggggggggggggggggggbgbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbgbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbgbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbgbjbjjiiiiiiiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbgbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbgbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbgbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbgbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebgbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbibgbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbbbb|
@@ -57,5 +57,5 @@ f "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
 g "\x1b[38;2;137;180;250;48;2;30;30;46m"
 h "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
 i "\x1b[38;2;135;140;165;48;2;30;30;46m"
-j "\x1b[38;2;135;140;165;48;2;51;52;70m"
-cursor 26,6 shape 0 blink true
+j "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
+cursor 29,7 shape 0 blink true

@@ -1,4 +1,4 @@
-| ≡ ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐ns |
+| ≡ ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮ns |
 | ❖ │ Settings saved at once                                                                         × │   |
 | · │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
 |   │ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │   |
@@ -13,15 +13,15 @@
 |   │  Terminal         │ or the whole screen                                                          │   |
 |   │  Machines         │                                                                              │   |
 |   │  Integrations     │ Always open                                                           ○ off  │   |
-|   │  Sentinel         │ A line under every agent, without the agent's / and @ lists. enter           │   |
-|   │  Prompt editor    │ starts a new line, ctrl+enter sends                                          │   |
-|   │  Snippets         │                                                                              │   |
+|   │  Prompt editor    │ A line under every agent, without the agent's / and @ lists. enter           │   |
+|   │  Snippets         │ starts a new line, ctrl+enter sends                                          │   |
 |   │  Files            │                                                                              │   |
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
 |   │  Input methods    │                                                                              │   |
 |   │                   │                                                                              │   |
-|   └──────────────────────────────────────────────────────────────────────────────────────────────────┘pt |
+|   │                   │                                                                              │   |
+|   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯pt |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
 |cccb.ddddddddeeeeeeeeeeeeee...........................................................................b...|
@@ -38,8 +38,8 @@
 |...b...................e.eeeeeeeeeeeeeeeeeee..........................................................b...|
 |...b...................e..............................................................................b...|
 |...b...................e.ddddddddddd..........................................................eeeeeee.b...|
-|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........b...|
-|...b.iiiiiiiiiiiiiiiiiie.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..........................................b...|
+|...b.iiiiiiiiiiiiiiiiiie.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..........................................b...|
 |...b...................e..............................................................................b...|
 |...b...................e..............................................................................b...|
 |...b...................e..............................................................................b...|

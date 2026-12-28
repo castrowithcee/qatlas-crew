@@ -41,6 +41,7 @@ type Area struct {
 	// counting is set while the one request for code lines is open.
 	counting bool
 	width    int // of the last drawing
+	height   int
 	cmds     []tea.Cmd
 	dragging bool // the thumb of the scrollbar is held
 
@@ -72,7 +73,7 @@ type spot struct {
 }
 
 func (s spot) holds(x, y int) bool {
-	return y == s.rect.Y && x >= s.rect.X && x < s.rect.X+s.rect.Width
+	return y >= s.rect.Y && y < s.rect.Y+s.rect.Height && x >= s.rect.X && x < s.rect.X+s.rect.Width
 }
 
 // target is what an item opens: a pane, or else a repository, or one of its working trees, whose folder is

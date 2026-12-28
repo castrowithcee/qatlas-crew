@@ -18,9 +18,9 @@
 |                         │                                       │                                        |
 |                         │                                       │                                        |
 |                         │                                       │                                        |
-|                         │┌──────────────────────────────────────────────┐                                |
+|                         │╭──────────────────────────────────────────────╮                                |
 |                         ││● 4 copied, paste in any folder on any machine│                                |
-|      « Hide sidebar      └──────────────────────────────────────────────┘                                |
+|      « Hide sidebar      ╰──────────────────────────────────────────────╯                                |
 |                                                                                             2 copies 0 % |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
