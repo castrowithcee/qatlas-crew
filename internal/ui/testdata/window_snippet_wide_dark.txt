@@ -21,7 +21,7 @@
 |           │ + ops                                                                            │           |
 |           │                                                                                  │           |
 |      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
-|           └──────────────────────────────────────────────────────────────────────────────────┘           |
+|           └──────────────────────────────────────────────────────────────────────────────────┘         § |
 
 |aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|
 |cccccccccccbdeeeeeeeeeeefdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|

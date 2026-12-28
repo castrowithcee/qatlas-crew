@@ -380,3 +380,21 @@ func TestSSHOptions(t *testing.T) {
 		t.Error(cfg, probs)
 	}
 }
+
+func TestUpdateSettings(t *testing.T) {
+	if cfg := Default(); cfg.PreviewChannel() || cfg.AutoUpdates() || cfg.UpdateChannel != ChannelStable {
+		t.Errorf("defaults: %q, %t", cfg.UpdateChannel, cfg.UpdateAuto)
+	}
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nupdate_channel: preview\nupdate_auto: true\n"))
+	if len(probs) != 0 || !cfg.PreviewChannel() || !cfg.AutoUpdates() {
+		t.Errorf("%v, %q, %t", probs, cfg.UpdateChannel, cfg.UpdateAuto)
+	}
+	if cfg, _ = Parse("config.yaml", []byte("format: 1\nupdate_auto: true\nupdate_check: false\n")); cfg.AutoUpdates() {
+		t.Error("update_check: false does not turn automatic updates off")
+	}
+	for _, bad := range []string{"update_channel: beta", "update_auto: maybe"} {
+		if _, probs := Parse("config.yaml", []byte("format: 1\n"+bad+"\n")); len(probs) != 1 {
+			t.Errorf("%s: %v", bad, probs)
+		}
+	}
+}

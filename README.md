@@ -46,7 +46,7 @@ open by one of the new version, and all programs in it go on, see [Sessions](#se
 ### Updating
 
 ```sh
-qcrew update           # install the newest stable release, asks first
+qcrew update           # install the newest release of your channel, asks first
 qcrew update --check   # only show whether there is one
 ```
 
@@ -64,7 +64,18 @@ that fails, you read why and return to the session with the version you have. Wi
 `Check for updates...`, which asks the release server at once. After an update, what is new shows once on its own and
 then under `What's new` in the menu.
 
-It only updates what the installer has installed. A pre-release is not offered, install it as above.
+The setting `Versions` under `Updates`, `update_channel` in `config.yaml`, chooses the channel: `stable`, the default,
+or `preview`, which also takes release candidates, the newer of both. It holds for the look, `qcrew update` and what is
+new. Going back to `stable` never installs an older version.
+
+With `Install new versions` (`update_auto: true`, off by default) `qcrew` installs a new version when it starts, before
+it opens the session, and the programs of running sessions go on. A window that is already open only offers it. If the
+update fails or takes too long, or you press `ctrl+c`, the session opens with the version you have and says why; the same
+version is tried again after a day at the earliest. Scripts, servers and other machines never update this way, and with
+`--remote` only the program of your machine does. `update_check: false` turns this off too. Where `qcrew` cannot replace
+itself, it only tells you of the new version.
+
+It only updates what the installer has installed.
 
 ### Shell completion
 
@@ -303,8 +314,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. At its right end are `Edit prompt` for a pane with an agent and the version, or
-  `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the version give way.
+  repositories. At its right end are the [icons of the snippets](#snippets), `Edit prompt` for a pane with an agent and
+  the version, or `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the
+  version give way.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
@@ -397,10 +409,16 @@ repository`. `qatlas`, from `github.com/castrowithcee/qatlas-snippets`, is offer
 source that is off is not listed or searched. The git login of your machine is used. Where it does not suffice, `Give
 access` offers a token, which stays on this device and works for every repository on that host it may open, or a deploy
 key, which opens one repository and is added there by you. Errors stand in the settings with what to do, and your
-snippets stay usable without a network. Crew gets what is new when it starts, sends what you save, change or delete, and
-looks again now and then, less often after a failure. Only connected sources that are on take part, and `Sync now` does
-it at once. While `qatlas` is off, the list of snippets offers it, until you click `×`. In the settings, `up` or `down`
-move into these sources, `up` from the first button leaves them again.
+snippets stay usable without a network. Crew syncs by itself: it gets what is new when it starts, sends what you save,
+change or delete at once, and looks again every 15 minutes, after a failure in waits from 1 minute up to 2 hours. Only
+connected sources that are on take part, and `Sync now` does it at once. While `qatlas` is off, the list of snippets
+offers it, until you click `×`. In the settings, `up` or `down` move into these sources, `up` from the first button
+leaves them again.
+
+With a connected source, the status line shows how the transfer stands: `✓` all is well, `▲` a problem that passes,
+such as no network, or changes that wait, `⊗` something for you to do, which a notification tells once. Its tooltip says
+when it last synced and why not, and a click opens `Settings`, `Snippets`. `§` beside it opens the list. In little room
+both icons give way to the branch and the changes.
 
 Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the narrow view. Your
 own snippets come first, the last used on top and then by name, followed by those of each other source in the same way.
@@ -582,8 +600,10 @@ page sets another key, `""` none. `prompt_layout` says how the editor opens; wit
 
 An integration makes an agent report its session through a hook or a plugin, so that `qcrew` knows which conversation
 runs in which pane. Those of Kimi Code, MastraCode, Pi, OMP, OpenCode and Kilo Code also report whether the agent
-works, is blocked or is idle. `Settings`, `Integrations` installs, updates and removes them and shows how each stands:
-installed, older version, not installed or not found. The command does the same:
+works, is blocked or is idle. `Settings`, `Integrations` connects agents to Crew this way, updates the connection and
+disconnects them. It shows for each agent whether it was found on the machine and whether it is connected: connected,
+connection out of date or not connected. Agents that were found come first. The command does the same with the same
+words; to connect is `install` there, to disconnect `remove`:
 
 ```sh
 qcrew integration list
@@ -1289,9 +1309,9 @@ replace the rules in use, also in running panes. They are kept in `cache/agent-d
 network. Your own files always win. `agent_rules_url` names another `https://` folder, `agent_rules_update: false`
 stops fetching; rules fetched before stay in use until you delete that cache folder.
 
-A client looks for a new version of qcrew when it opens and now and then while it is open, asking the release server
-at most twice a day. The answer is kept in `cache/update.json`. `update_check: false` stops these looks, the action
-`update` still looks when you use it.
+A client looks for a new version of qcrew when it opens and now and then while it is open, asking the release server at
+most twice a day, with `update_auto` also at a start once the last answer is an hour old. The answer is kept in
+`cache/update.json`. `update_check: false` stops these looks, the action `update` still looks when you use it.
 
 `save_contents: true` lets each server keep what its panes show in `state/sessions/NAME/contents/`, one file per pane,
 for the time after a [restart of the machine](#sessions). These files can hold secrets, see there. A server saves panes
@@ -1359,14 +1379,14 @@ the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the na
 `{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
 detaching, terminals that can remember a title show the earlier one again.
 
-`config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
-file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
-the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
-in the menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
-`notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
-`redraw_on_focus_gained`, `tooltips`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
-`preview_port`, `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`,
+`config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a file
+with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and the
+next step. The server reads the file when it starts, after a change on the settings page and with `Reload config` in the
+menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once,
+`mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the `notify_`,
+`tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
+`confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
+`show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`, `prompt_key`, `prompt_layout`,
 `prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
@@ -1430,6 +1450,8 @@ mouse_scroll_lines: 3     # lines per step of the wheel, 1 to 65535
 right_click_passthrough_modifier: ""   # keys that send a right click to the program: ctrl, alt, super, meta, hyper
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
+update_channel: stable    # stable, or preview with release candidates too
+update_auto: false        # install a new version when qcrew starts
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 ssh_options: true         # whether qcrew adds its own options to ssh for other machines
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/

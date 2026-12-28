@@ -38,11 +38,17 @@ const (
 // attach shows a session in the terminal of this process, and starts it if it
 // does not run. A client that is asked to update leaves for it, and comes back
 // with this program if the update fails.
-func attach(s *session.Session, stdout io.Writer) error { return attachTo(s, nil, stdout) }
+func attach(s *session.Session, stdout io.Writer) error {
+	done, note, err := updateAtStart(s, []string{"session", "attach", s.Name()}, stdout)
+	if done {
+		return err
+	}
+	return attachTo(s, nil, note, stdout)
+}
 
 // attachTo is attach, or with f shows the session on another machine, for which
-// s only names the settings here.
-func attachTo(s *session.Session, f *far, stdout io.Writer) error {
+// s only names the settings here. note is what the window has to say about the start, "" for nothing.
+func attachTo(s *session.Session, f *far, note string, stdout io.Writer) error {
 	if err := refuseNested(s); err != nil {
 		return err
 	}
@@ -51,7 +57,8 @@ func attachTo(s *session.Session, f *far, stdout io.Writer) error {
 		name, args = f.session, f.arguments()
 	}
 	for {
-		version, next, err := showSession(s, f, stdout)
+		version, next, err := showSession(s, f, note, stdout)
+		note = ""
 		if next != "" && err == nil {
 			if s, err = switchSession(next); err != nil {
 				return err
@@ -95,7 +102,7 @@ func switchSession(next string) (*session.Session, error) {
 
 // showSession returns the version the user wants to update to, or the session to open instead, each "" if the
 // client ended for another reason.
-func showSession(s *session.Session, f *far, stdout io.Writer) (version, next string, err error) {
+func showSession(s *session.Session, f *far, note string, stdout io.Writer) (version, next string, err error) {
 	if !term.IsTerminal(os.Stdin.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {
 		return "", "", errors.New("a session can only be opened in a terminal, but input or output is redirected")
 	}
@@ -108,6 +115,7 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (version, next st
 	if err != nil {
 		return "", "", err
 	}
+	side.NotRenewed = note // a server that stays old says so instead
 	conn, err := open(s, f, side, stdout)
 	if err != nil {
 		return "", "", err
@@ -134,7 +142,7 @@ func sidebarFor(s *session.Session, f *far, stdout io.Writer) (*ui.Sidebar, stor
 	if err != nil {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
-	check := readSettings(s, side, stdout)
+	settings := readSettings(s, side, stdout)
 	side.ConfigFile = s.ConfigFile()
 	// Without a home folder the window says that there is no folder.
 	side.SnippetsDir, _ = store.SnippetsDir()
@@ -142,7 +150,7 @@ func sidebarFor(s *session.Session, f *far, stdout io.Writer) (*ui.Sidebar, stor
 	if err != nil {
 		return nil, layout, err
 	}
-	side.Updates = updates(layout, check)
+	side.Updates = updates(layout, settings)
 	side.Doctor = doctorDeps
 	side.Setup = &ui.Setup{Layout: layout, Host: func(to, file string) ui.SetupHost { return sshTo(layout, to, file) }, Wanted: setup.Wanted,
 		SSHConfig: remote.DefaultSSHConfig()}

@@ -63,7 +63,7 @@ func (m *Model) newSourcePanel() (*snippetmanage.Panel, error) {
 	if err != nil {
 		return nil, err
 	}
-	return snippetmanage.New(snippetmanage.Spec{Keys: ids, Manager: manager}, keys, sourceTexts{text, m})
+	return snippetmanage.New(snippetmanage.Spec{Keys: ids, Manager: manager, Changed: m.syncSnippetsSoon}, keys, sourceTexts{text, m})
 }
 
 // followSources starts the panel when the settings show it and closes it when
