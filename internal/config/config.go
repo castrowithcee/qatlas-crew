@@ -92,6 +92,8 @@ type Config struct {
 	Sudo SudoSettings `yaml:",inline"`
 	// Preview says how files are shown in the browser.
 	Preview PreviewSettings `yaml:",inline"`
+	// Files says which entries Files shows.
+	Files FileSwitches `yaml:",inline"`
 }
 
 // Keymap returns the keys in effect.
@@ -319,7 +321,7 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return setOneOf(name, v, &c.PromptLayout, knownPromptLayout, `"below", "beside", "free" or "large"`)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
-		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set, c.Preview.set, c.setUpdate} {
+		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set, c.Preview.set, c.Files.set, c.setUpdate} {
 		if msg := set(name, v); msg != unknownSetting {
 			return msg
 		}

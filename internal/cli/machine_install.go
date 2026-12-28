@@ -138,8 +138,8 @@ func (o offer) restart(ctx context.Context, in remote.Install) {
 	list := strings.Join(names, ", ")
 	if !o.confirm(fmt.Sprintf("Restart the server of %s on %s with the new version? Programs in them go on.",
 		list, o.ssh.Target)) {
-		fmt.Fprintf(o.out, "The server of %s on %s keeps running the version before, with its programs, until you run "+
-			"'qcrew session restart NAME' there.\n", list, o.ssh.Target)
+		fmt.Fprintf(o.out, "The server of %s on %s keeps running the version before, with its programs, until you open the session "+
+			"or run 'qcrew session restart NAME' there.\n", list, o.ssh.Target)
 		return
 	}
 	for _, name := range names {

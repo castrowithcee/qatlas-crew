@@ -11,6 +11,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -159,4 +160,34 @@ func TestRenewedServerIsSaid(t *testing.T) {
 	if got := f.model.noticeText(); got != "" {
 		t.Errorf("notice %q after closing it", got)
 	}
+}
+
+func TestRenewedServersElsewhereAreSaid(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f := newFleet(t, "one", "two")
+		f.model.side.Renewals = &Renewals{}
+		busy := session.Renewal{Version: "v1.0.0", Kept: "a command runs\nthere"}
+		const one, two = "The server on one is still of version v1.0.0: a command runs there", "The server on two is still of version v1.0.0: a command runs there"
+		says := func(machine string, r session.Renewal, notice string) {
+			t.Helper()
+			f.model.side.Renewals.Add(machine, r)
+			f.send(wakeMsg{})
+			if got := f.model.side.NotRenewed; got != notice {
+				t.Errorf("notice %q, want %q", got, notice)
+			}
+		}
+		says("one", busy, one)
+		says("two", busy, one+"\n"+two)
+		f.model.closeNotice()
+		says("one", busy, "") // a connection that came back
+		says("two", session.Renewal{Version: "v1.0.0", Kept: "other"}, "The server on two is still of version v1.0.0: other")
+		if f.model.hint.shows {
+			t.Errorf("hint %+v", f.model.hint)
+		}
+		says("two", session.Renewal{Version: "v1.1.0"}, "")
+		if got := f.model.hint; !got.shows || got.text != "Updated the server on two to v1.1.0. All programs keep running." {
+			t.Errorf("hint %+v", got)
+		}
+		says("two", busy, two) // it may be old again
+	})
 }

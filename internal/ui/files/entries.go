@@ -39,11 +39,11 @@ func plainName(name string) string {
 	return strings.NewReplacer("/", "⧵", `\`, "⧵", "\x00", "?").Replace(name)
 }
 
-// convert makes entries of the browser. A name that had to be changed, or that
+// convert makes entries of the browser, .git only with git. A name that had to be changed, or that
 // the server cannot take back, is shown and cannot be opened.
-func (n names) convert(in []api.FileEntry, m marks) []tui.FileEntry {
+func (n names) convert(in []api.FileEntry, m marks, git bool) []tui.FileEntry {
 	out := make([]tui.FileEntry, 0, len(in))
-	for _, e := range in {
+	for _, e := range visible(in, git) {
 		shown := plainName(e.Name)
 		usable := shown == e.Name && !e.Broken
 		for i := 2; ; i++ {

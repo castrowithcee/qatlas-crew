@@ -10,6 +10,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
 // machineCapabilities are clientCapabilities without the handover: beside other machines the client stays, and only
@@ -17,8 +18,8 @@ import (
 var machineCapabilities = slices.DeleteFunc(slices.Clone(clientCapabilities), func(c string) bool { return c == proto.CapHandover })
 
 // dialer connects to the session here and to those of saved machines. Neither
-// asks for anything.
-func dialer(s *session.Session, layout store.Layout) manager.Dial {
+// asks for anything. renewals gets what became of older servers there.
+func dialer(s *session.Session, layout store.Layout, renewals *ui.Renewals) manager.Dial {
 	return func(ctx context.Context, to remote.Machine, start bool) (*proto.Conn, error) {
 		if to.ID == manager.Own {
 			dial := s.Connect
@@ -27,11 +28,12 @@ func dialer(s *session.Session, layout store.Layout) manager.Dial {
 			}
 			return dialUntil(ctx, func() (*proto.Conn, error) { return dial(clientCapabilities...) })
 		}
-		dial := sshTo(layout, to.Target, to.SSHConfig).Join
-		if start {
-			dial = sshTo(layout, to.Target, to.SSHConfig).Connect
+		ssh := sshTo(layout, to.Target, to.SSHConfig)
+		if !start {
+			return ssh.Join(ctx, to.Session, machineCapabilities...)
 		}
-		return dial(ctx, to.Session, machineCapabilities...)
+		ssh.Renewed = func(r session.Renewal) { renewals.Add(to.Name, r) }
+		return ssh.Connect(ctx, to.Session, machineCapabilities...)
 	}
 }
 

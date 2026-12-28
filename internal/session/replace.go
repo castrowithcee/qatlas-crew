@@ -23,11 +23,11 @@ func (s *Session) turnLock() string {
 }
 
 // takeTurn waits until nobody else replaces the server of the session.
-func (s *Session) takeTurn() (*os.File, error) {
+func (s *Session) takeTurn(patience time.Duration) (*os.File, error) {
 	if err := s.layout.Ensure(); err != nil {
 		return nil, err
 	}
-	turn, err := takeLock(s.turnLock(), replaceTimeout+startTimeout, nil)
+	turn, err := takeLock(s.turnLock(), patience, nil)
 	if errors.Is(err, errLocked) {
 		return nil, fmt.Errorf("session %q: another qcrew is replacing its server", s.name)
 	}
@@ -41,12 +41,12 @@ func (s *Session) Restart() error {
 	if err := s.mustExist(); err != nil {
 		return err
 	}
-	turn, err := s.takeTurn()
+	turn, err := s.takeTurn(replaceTimeout + startTimeout)
 	if err != nil {
 		return err
 	}
 	defer turn.Close()
-	_, err = s.replace(false)
+	_, err = s.replace(false, time.Now().Add(replaceTimeout))
 	return err
 }
 
@@ -55,7 +55,12 @@ func (s *Session) Restart() error {
 // replaces it. ended reports whether the older server has ended, which can be so
 // with an error.
 func (s *Session) Renew() (ended bool, err error) {
-	turn, err := s.takeTurn()
+	return s.renew(replaceTimeout+startTimeout, replaceTimeout)
+}
+
+// renew waits that long for its turn and then for the end of the older server, which may still come later.
+func (s *Session) renew(forTurn, forEnd time.Duration) (ended bool, err error) {
+	turn, err := s.takeTurn(forTurn)
 	if err != nil {
 		return false, err
 	}
@@ -72,12 +77,12 @@ func (s *Session) Renew() (ended bool, err error) {
 	if !Older(peer, buildinfo.Version) {
 		return true, nil
 	}
-	return s.replace(true)
+	return s.replace(true, time.Now().Add(forEnd))
 }
 
 // replace is called with the turn taken. ended is that of Renew. With keepAll
 // the server stays if anything ends with it.
-func (s *Session) replace(keepAll bool) (ended bool, err error) {
+func (s *Session) replace(keepAll bool, deadline time.Time) (ended bool, err error) {
 	held, err := isLocked(s.holderLock())
 	if err != nil {
 		return false, err
@@ -85,7 +90,6 @@ func (s *Session) replace(keepAll bool) (ended bool, err error) {
 	if err := s.checkHolder(); err != nil {
 		return false, err
 	}
-	deadline := time.Now().Add(replaceTimeout)
 	conn, err := s.connect(nil)
 	server := readPID(s.lockFile())
 	switch {
