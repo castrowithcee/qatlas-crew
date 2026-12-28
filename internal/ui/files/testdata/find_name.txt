@@ -13,8 +13,8 @@
                          │
                          │
                          │
-                         │  Only the first 1 matches are shown.
                          │
-                         │  [ ] hidden entries · [ ] .git · columns
+                         │  Only the first 1 matches are shown.
+                         │ ◉ Hidden   ⎇ .git   ▦ Columns
       « Hide sidebar                                                       Cancel   Apply
 

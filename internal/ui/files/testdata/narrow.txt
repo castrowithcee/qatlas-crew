@@ -5,8 +5,8 @@
       ─────────────
 >       ..         ▐
     ▸ 􎁅 current ->…▐
-  • ▸ 􎁅 docs/      ▕
-  sort: name
-  ▲ ascending
-  [x] folders first
-  [ ] hidden entries
+  • ▸ 􎁅 docs/      ▐
+      􎁄 logo.png   ▐
+  M   􎁋 main.go    ▕
+ 􎀐   􎂪   􎁅   􎀄   􎂤
+ 􎂋

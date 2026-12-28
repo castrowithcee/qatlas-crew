@@ -437,11 +437,12 @@ func team(t *testing.T, path string) []snippets.Stored {
 	return contents.Snippets
 }
 
-func TestSnippetSaveIn(t *testing.T) {
+func TestSnippetFormSource(t *testing.T) {
 	f, path, _ := snipping(t, wide, 40, "")
 	b, _ := otherSource(t, f, path, false)
 	f.model.editSnippet(b, nil)
-	f.says("Save in")
+	f.says("Source")
+	f.says("● Mine")
 	f.put("mine first")
 	f.formTo(partText)
 	f.put("ls")
@@ -467,9 +468,10 @@ func TestSnippetOwnVersionWithoutWriteAccess(t *testing.T) {
 	b, e := otherSource(t, f, path, true)
 	f.model.editSnippet(b, &e)
 	f.says("your own version, it replaces the one from Team")
-	if strings.Contains(f.screen(), "Save in") {
-		t.Error("only one source can be written")
-	}
+	f.says("Source")
+	f.says(" Mine ")
+	f.lacks("○ Mine") // only one source can be written
+	f.lacks("● Mine")
 	f.formTo(partText)
 	f.put(" -p")
 	f.press("ctrl+s")
@@ -486,6 +488,8 @@ func TestSnippetFormNarrow(t *testing.T) {
 	f, path, _ := snipping(t, 40, 20, "", func(s *Sidebar) { s.Narrow = nil })
 	f.press("ctrl+b", "&")
 	f.clickText("New")
+	f.says("Source")
+	f.says(" Mine ")
 	f.put("n")
 	f.formTo(partText)
 	f.put("ls {{dir}}")

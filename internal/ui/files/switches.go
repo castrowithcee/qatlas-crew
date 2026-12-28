@@ -4,7 +4,6 @@ import (
 	"slices"
 	"strings"
 
-	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/x/ansi"
 
@@ -92,18 +91,6 @@ func (a *Area) save(key string, value bool) {
 	}
 }
 
-// withGit adds the control for .git after that of the hidden entries, whose text it appends to a copy of lines.
-func (a *Area) withGit(lines []string, chips []tui.Target) ([]string, []tui.Target) {
-	i := slices.IndexFunc(chips, func(t tui.Target) bool { return t.Action == keyHidden })
-	if i < 0 {
-		return lines, chips
-	}
-	text := a.styles.TickBox(a.switches().ShowGit) + " .git"
-	chip := tui.Target{Zone: chips[i].Zone, Item: chips[i].Item, Action: keyGit, Tip: "Show or hide .git",
-		Rect: tui.Rect{Y: len(lines), Width: lipgloss.Width(text), Height: 1}}
-	return append(slices.Clip(lines), text), slices.Insert(chips, i+1, chip)
-}
-
 // onlyGit reports that all a folder holds is the .git that is kept back.
 func (p *place) onlyGit(l *listing) bool {
 	return !p.git && !l.loading && l.failed == "" && len(l.entries) > 0 &&
@@ -114,7 +101,7 @@ func (p *place) onlyGit(l *listing) bool {
 func (a *Area) sayOnlyGit(p *place, lines []string, targets []tui.Target, width int) {
 	say := "Only .git here. Turn on .git below."
 	if !a.switches().ShowHidden {
-		say = "Only .git here. Turn on hidden entries and .git."
+		say = "Only .git here. Turn on Hidden and .git below."
 	}
 	replace := func(y int) {
 		lines[y] = ansi.Truncate(strings.Replace(lines[y], a.text.Lookup(tui.TextFileEmpty), say, 1), width, "") // which cuts the padding of the row

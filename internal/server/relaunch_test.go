@@ -251,8 +251,15 @@ func TestProgramThatEndsBeforeTheServer(t *testing.T) {
 	s, term = m.startAgain(nil, "vim 'a b'\r")
 
 	// Without a shutdown it is forgotten.
+	term.front(editorJob)
+	term.say(t, altScreen)
+	s.lookNow(pane, true)
 	term.front(promptJob)
+	term.say(t, mainScreen)
 	s.lookNow(pane, false)
+	if _, ended := s.pane(pane).programNow(); !ended {
+		t.Error("the end is not seen")
+	}
 	p := s.pane(pane)
 	p.infoMu.Lock()
 	p.front.end = p.front.end.Add(-settle)
@@ -260,6 +267,32 @@ func TestProgramThatEndsBeforeTheServer(t *testing.T) {
 	if got := p.saved(false, false).Program; got != nil {
 		t.Errorf("%q is kept", got)
 	}
+}
+
+// The shell may still be starting when a look comes, and then the server stops.
+func TestTypedProgramHasNotEndedBeforeItStarts(t *testing.T) {
+	m := machine{t, t.TempDir()}
+	s, fake := m.start()
+	c, _ := s.attach(80, 24)
+	pane := c.space(api.Launch{}).Pane
+	term := fake.next(t)
+	term.front(editorJob)
+	term.say(t, altScreen)
+	s.waitProgram(pane, editorJob.Args...)
+	s.stop()
+	s, term = m.startAgain(nil, "vim 'a b'\r")
+	term.front(promptJob)
+	s.lookNow(pane, false)
+	s.stop()
+
+	// Once the user types, the shell in front means that it has ended.
+	s, term = m.startAgain(nil, "vim 'a b'\r")
+	term.front(promptJob)
+	c, _ = s.attach(80, 24)
+	c.typeText(pane, "x")
+	s.lookNow(pane, false)
+	s.stop()
+	m.startAgain(nil, "")
 }
 
 func TestNextServerTypesNothing(t *testing.T) {

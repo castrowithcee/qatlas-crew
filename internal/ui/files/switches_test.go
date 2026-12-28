@@ -19,7 +19,7 @@ func switched(t *testing.T, path string, d *disk) *fixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	f := start(t, 90, 20, d)
+	f := start(t, 130, 20, d)
 	f.side.ConfigFile = path
 	f.side.Alerts.Reload = func() { settings.Reload() }
 	f.area.Switches = func() config.FileSwitches { return settings.Config().Files }
@@ -43,14 +43,14 @@ func TestSwitchesAreKept(t *testing.T) {
 	f := switched(t, path, gitDisk())
 	f.gone(".env", " .git/")
 
-	f.click("hidden entries")
+	f.click("Hidden")
 	f.see(".env")
 	f.gone(" .git/")
 	f.open("tree/")
 	f.see("a.go")
 	f.gone("▯ .git")
 
-	f.click("] .git")
+	f.click("⎇ .git")
 	f.see(" .git/", "▯ .git")
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -71,7 +71,7 @@ func TestSwitchesAreKept(t *testing.T) {
 		t.Fatal(err)
 	}
 	again.side.Alerts.Reload()
-	again.send(tea.WindowSizeMsg{Width: 90, Height: 20}) // draws again, as the frame does after it saved
+	again.send(tea.WindowSizeMsg{Width: 130, Height: 20}) // draws again, as the frame does after it saved
 	again.gone(".env", " .git/")
 }
 
@@ -83,6 +83,6 @@ func TestFolderWithOnlyGitSaysSo(t *testing.T) {
 	f := switched(t, path, gitDisk())
 	f.open("bare/")
 	f.see("Only .git here. Turn on .git below.")
-	f.click("] .git")
+	f.click("⎇ .git")
 	f.gone("Only .git here")
 }

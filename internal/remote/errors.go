@@ -94,6 +94,19 @@ func classify(status int, stderr string, ready bool) error {
 	return ErrFailed
 }
 
+// proxyHidesWhy says that a connection through ProxyJump or ProxyCommand ended with no other reason than that. With
+// ControlPersist, ssh discards what the proxy writes, such as a refused login or an unknown host key.
+func proxyHidesWhy(err error) bool {
+	var e *Error
+	if !errors.As(err, &e) || e.Kind != ErrUnreachable || e.Status != exitSSH {
+		return false
+	}
+	low := strings.ToLower(e.Detail)
+	// ssh has no address for the other end of a proxy.
+	return strings.Contains(low, "connection closed by unknown port 65535") ||
+		strings.Contains(low, "connection reset by unknown port 65535")
+}
+
 // needsLogin is narrow, as in herdr: a refused file is not a refused login.
 func needsLogin(low string) bool {
 	if strings.Contains(low, "too many authentication failures") {

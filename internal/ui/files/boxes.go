@@ -5,9 +5,10 @@ import (
 	"slices"
 	"strings"
 
-	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/x/ansi"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -18,47 +19,108 @@ const (
 )
 
 // entries draws the browser. The kit puts a box before every entry and controls for a selection below, which Files
-// shows in its head instead: the boxes only while selecting, the controls never.
+// shows in its head instead: the boxes only while selecting, the controls never. The options are a bar of Files.
 func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
 	boxes := p.selecting || p.count() > 0
 	drawn := width
 	if !boxes {
 		drawn += boxWidth
 	}
-	// The controls of the selection take lines, which the list is given back.
-	view, targets := p.browser.View(a.host.WithIcons(a.styles), drawn, height+a.controlLines(p, drawn))
+	// The status line of the kit takes more lines than the bar, which the list is given back.
+	bar, buttons := look.Toolbar(width, a.options(p))
+	spare := max(statusLines(p, drawn)-len(bar), 0)
+	view, targets := p.browser.View(a.host.WithIcons(a.styles), drawn, height+spare)
 	lines := strings.Split(view, "\n")
-	first, targets := a.controls(lines, targets, width, height, p == a.at)
-	if len(lines) > height {
-		lines = lines[:height]
-		targets = slices.DeleteFunc(targets, func(t tui.Target) bool { return t.Rect.Y >= height })
+	first := controlsFrom(targets)
+	if first < 0 {
+		first = len(lines)
 	}
+	var controls []tui.Target
+	targets = slices.DeleteFunc(targets, func(t tui.Target) bool {
+		if t.Rect.Y >= first {
+			controls = append(controls, t)
+		}
+		return t.Rect.Y >= first
+	})
 	if !boxes {
 		targets = unboxed(lines, targets, width, first)
 	}
+	if len(controls) > 0 {
+		controls = append(controls, tui.Target{Zone: controls[0].Zone, Action: keyGit, Tip: "Show or hide .git"})
+		from := max(min(len(lines), height)-len(bar), first) // the bar stays at the bottom
+		lines = slices.Concat(lines[:first], make([]string, from-first), bar)
+		controls = tui.OffsetTargets(placed(controls, buttons), 0, from)
+	}
+	if len(lines) > height {
+		lines = lines[:height]
+	}
+	targets = slices.DeleteFunc(append(targets, controls...), func(t tui.Target) bool { return t.Rect.Y >= height })
 	if p == a.at {
 		a.sayOnlyGit(p, lines, targets, width)
 	}
 	return strings.Join(lines, "\n"), targets
 }
 
-// controlLines is how many lines of the status line the controls of the selection fill alone.
-func (a *Area) controlLines(p *place, width int) int {
+// options are the switches of the browser with their state. The ID of each is its action of the kit, but for .git.
+func (a *Area) options(p *place) []look.Action {
+	b := p.browser
+	var out []look.Action
+	add := func(id tui.ActionID, label string, on bool) {
+		out = append(out, look.Action{ID: string(id), Label: label, Active: on})
+	}
+	if sort := b.Sort(); sort.By != tui.FileSortNone && !b.Searching() {
+		by := map[tui.FileSortBy]string{tui.FileSortName: "name", tui.FileSortSize: "size",
+			tui.FileSortModified: "date", tui.FileSortType: "type"}
+		add(keySort, "Sort: "+by[sort.By], false)
+		way := "Ascending"
+		if sort.Descending {
+			way = "Descending"
+		}
+		add(keyReverse, way, false)
+		add(keyDirsFirst, "Folders first", sort.DirsFirst)
+	}
+	add(keyHidden, "Hidden", b.ShowsHidden())
+	if p == a.at { // choosing a folder to move to keeps to the setting
+		add(keyGit, ".git", p.git)
+	}
+	add(keyColumns, "Columns", false)
+	return look.Iconed(a.iconStyles(), out)
+}
+
+// statusLines is how many lines the status line of the kit fills.
+func statusLines(p *place, width int) int {
+	chips := []string{fmt.Sprintf("%d selected", p.count()), "range", "clear selection"}
+	if sort := p.browser.Sort(); sort.By != tui.FileSortNone && !p.browser.Searching() {
+		way := "ascending"
+		if sort.Descending {
+			way = "descending"
+		}
+		chips = append(chips, "sort: name", "^ "+way, "[x] folders first") // the other orders are as long
+	}
 	lines, x := 1, 2
-	chips := []string{fmt.Sprintf("%d selected", p.count()), "range", "clear selection", "sort: name"}
-	for i, chip := range chips {
+	for _, chip := range append(chips, "[x] hidden entries", "columns") {
 		if x > 2 && x+3+len(chip) > width {
 			lines, x = lines+1, 2
-			if i == len(chips)-1 {
-				return lines - 1 // the next control starts a line of its own
-			}
 		}
 		if x > 2 {
 			x += 3
 		}
 		x += len(chip)
 	}
-	return lines - 1
+	return lines
+}
+
+// placed gives the controls of the kit the places of the buttons that stand for them.
+func placed(controls, buttons []tui.Target) (out []tui.Target) {
+	for _, b := range buttons {
+		id, _ := look.ActionClicked(tui.MouseResult{Item: b.Item})
+		if i := slices.IndexFunc(controls, func(c tui.Target) bool { return string(c.Action) == id }); i >= 0 {
+			c := controls[i]
+			c.Rect = b.Rect
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // pathLine draws the path of the folder for the head from a browser of its own, so that the one on the screen is
@@ -83,58 +145,6 @@ func controlsFrom(targets []tui.Target) int {
 		}
 	}
 	return first
-}
-
-// controls writes the status line anew, without the controls of the selection and with git with that for .git, at
-// the bottom of height lines. It returns its first line, len(lines) if there is none.
-func (a *Area) controls(lines []string, targets []tui.Target, width, height int, git bool) (int, []tui.Target) {
-	first := controlsFrom(targets)
-	if first < 0 {
-		return len(lines), targets
-	}
-	var out, chips []tui.Target
-	for _, t := range targets {
-		switch {
-		case t.Rect.Y < first:
-			out = append(out, t)
-		case t.Action != keyRange && t.Action != keyUnselect:
-			chips = append(chips, t)
-		}
-	}
-	drawn := lines
-	if git {
-		drawn, chips = a.withGit(lines, chips)
-	}
-	text, chips := a.wrapped(drawn, chips, width, len(lines)-first)
-	// The status line stays at the bottom.
-	gap := max(min(len(lines), height)-first-len(text), 0)
-	clear(lines[first:])
-	copy(lines[first+gap:], text)
-	return first, append(out, tui.OffsetTargets(chips, 0, first+gap)...)
-}
-
-// wrapped puts the controls the targets point to into at most rows lines, and moves their targets along.
-func (a *Area) wrapped(lines []string, targets []tui.Target, width, rows int) (text []string, out []tui.Target) {
-	sep := a.styles.Glyph(tui.GlyphKeySeparator)
-	x := 0
-	for _, t := range targets {
-		chip := ansi.Cut(lines[t.Rect.Y], t.Rect.X, t.Rect.X+t.Rect.Width)
-		w := lipgloss.Width(chip)
-		if len(text) == 0 || x+lipgloss.Width(sep)+w > width {
-			if len(text) == rows {
-				break
-			}
-			text, x = append(text, "  "), 2
-		} else {
-			text[len(text)-1] += sep
-			x += lipgloss.Width(sep)
-		}
-		text[len(text)-1] += chip
-		t.Rect.X, t.Rect.Y = x, len(text)-1
-		out = append(out, t)
-		x += w
-	}
-	return text, out
 }
 
 // unboxed cuts the cells of the boxes out of lines drawn boxWidth wider than the area.
