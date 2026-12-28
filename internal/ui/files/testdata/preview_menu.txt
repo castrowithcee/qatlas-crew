@@ -20,5 +20,5 @@
                          │ │ ↦ Insert path into shell         │
                          │ ├──────────────────────────────────┤
                          │ │ ⌫ Delete                  delete │
-      « Hide sidebar       └──────────────────────────────────┘rs first   ◉ Hidden   ▦
+      « Hide sidebar       └──────────────────────────────────┘rs first   ◉   ⎇   ▦
 

@@ -10,6 +10,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 )
@@ -82,6 +83,9 @@ type Host interface {
 	StopPreview()
 	// ToTerminal gives the keyboard to the terminal used last.
 	ToTerminal()
+	// SaveSetting writes one setting as the settings page does. It returns why it was not written, "" if it was or if
+	// there is no settings file.
+	SaveSetting(key string, value any) string
 	// OpenRepo opens the tab with the repositories of the same space with one of them, named as git.repos does.
 	OpenRepo(repo string)
 	// OpenFile opens a file, named by Root and Path, in a tab of its own.
@@ -323,6 +327,16 @@ func (h areaHost) FocusPane(pane state.ID) {
 	}
 	h.ToTerminal()
 	h.m.focusPane(pane)
+}
+
+func (h areaHost) SaveSetting(key string, value any) string {
+	path := h.m.side.ConfigFile
+	if h.gone() || path == "" {
+		return ""
+	}
+	p := &settingsPage{path: path, file: config.ReadFile(path)}
+	h.m.saveSetting(p, key, value)
+	return p.note
 }
 
 // unsaved is the work of an area that is not saved.

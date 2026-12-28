@@ -2,29 +2,29 @@
 | ────────────────────────────────────── |
 |  Integrations ▾                        |
 | ────────────────────────────────────── |
-| With an integration an agent reports   |
-| its session, so that Crew knows which  |
-| conversation runs in which pane.       |
+| Connected to Crew, an agent reports    |
+| which conversation runs in which pane. |
+| Some agents also report when they wait |
+| for you.                               |
 |                                        |
-| Claude Code  older version             |
-|  ↻ Update   ⌫ Remove                   |
+| Claude Code                            |
+| found, connection out of date          |
+| Connected, it continues after a        |
+| restart.                               |
+|  ↻ Update connection   ✕ Disconnect    |
 | ────────────────────────────────────── |
-| Codex  not installed                   |
-|  ⇩ Install                             |
+| Codex  found, not connected            |
+| Connected, it continues after a        |
+| restart.                               |
+|  + Connect to Crew                     |
+| ────────────────────────────────────── |
+| Cursor  found, connected               |
+| Connected, it continues after a        |
+| restart.                               |
+|  ✕ Disconnect                          |
 | ────────────────────────────────────── |
 | OpenCode  not found                    |
 | ────────────────────────────────────── |
-| Cursor  installed                      |
-|  ⌫ Remove                              |
-| ────────────────────────────────────── |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
 |                                        |
 |                                        |
 |                                        |
@@ -33,29 +33,29 @@
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.cccccccccccccccccccccccccccccccccccccc.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......|
-|........................................|
-|.aaaaaaaaaaabbbbbbbbbbbbbbb.............|
-|.dddddddddd.cccccccccc..................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.aaaaabbbbbbbbbbbbbbb...................|
-|.ccccccccccc............................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbb...............................|
+|........................................|
+|.aaaaaaaaaaa............................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbb..........|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
+|.bbbbbbbb...............................|
+|.ddddddddddddddddddddd.cccccccccccccc...|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.aaaaabbbbbbbbbbbbbbbbbbbbbb............|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
+|.bbbbbbbb...............................|
+|.ccccccccccccccccccc....................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.aaaaaabbbbbbbbbbbbbbbbbb...............|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
+|.bbbbbbbb...............................|
+|.cccccccccccccc.........................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaaaabbbbbbbbbbb....................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.aaaaaabbbbbbbbbbb......................|
-|.cccccccccc.............................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
 |........................................|
 |........................................|
 |........................................|

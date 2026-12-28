@@ -11734,6 +11734,10 @@
                       "description": "integration, such as claude",
                       "type": "string"
                     },
+                    "missing": {
+                      "description": "the agent is not on the machine, whatever the state",
+                      "type": "boolean"
+                    },
                     "name": {
                       "description": "name of the agent",
                       "type": "string"

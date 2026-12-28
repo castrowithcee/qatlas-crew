@@ -8,6 +8,8 @@ import (
 
 	uv "github.com/charmbracelet/ultraviolet"
 
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -20,6 +22,9 @@ const (
 	statusKeys   = "keys"
 	statusUpdate = "update"
 	statusPrompt = "prompt"
+
+	statusSync     = "sync"
+	statusSnippets = "snippets"
 )
 
 const (
@@ -46,8 +51,9 @@ type statusText struct {
 }
 
 // statusParts lays out the status line in r: the stand of the focused pane on the left, only as wide as its text,
-// "Edit prompt", what is being copied and the version or the update on the right. In little room the folder is cut
-// first, then the version goes, then the branch is cut. The others stay.
+// the icons of the snippets, "Edit prompt", what is being copied and the version or the update on the right. In little
+// room the folder is cut first, then the version goes, then the icons of the snippets, then the branch is cut. The
+// others stay.
 func (m *Model) statusParts(r Rect) []statusPart {
 	if r.Height == 0 {
 		return nil
@@ -60,11 +66,19 @@ func (m *Model) statusParts(r Rect) []statusPart {
 	if right.at.Width > r.Width || right.action == "" && m.spansWidth(text.spans) > room {
 		right, room = statusPart{}, all
 	}
+	var snippets []statusPart
+	for _, p := range m.statusSnippetParts() {
+		if m.spansWidth(text.spans)+p.at.Width > room {
+			break
+		}
+		room -= p.at.Width
+		snippets = append(snippets, p)
+	}
 	left := statusPart{action: text.action, spans: m.fitStatus(text, room)}
 	left.at = Rect{r.X + 1, r.Y, min(m.spansWidth(left.spans), room), 1}
 	out := []statusPart{left}
 	end := r.X + r.Width
-	for _, p := range []statusPart{right, transfers, prompt} {
+	for _, p := range append([]statusPart{right, transfers, prompt}, snippets...) {
 		if p.at.Width > 0 {
 			end -= p.at.Width
 			p.at.X, p.at.Y = end, r.Y
@@ -217,8 +231,11 @@ func (m *Model) drawStatusLine(c *canvas, r Rect) {
 			p.spans[i].style = barFill(p.spans[i].style)
 		}
 		c.line(p.at.X, p.at.Y, p.at.Width, p.spans...)
-		if p.action == statusPrompt {
+		switch p.action {
+		case statusPrompt:
 			m.markIcons(c, p.at, look.IconPrompt)
+		case statusSync, statusSnippets:
+			m.markIcons(c, p.at, icons.Check, icons.Warning, icons.CircleCross, look.IconSnippet)
 		}
 	}
 }
@@ -257,5 +274,9 @@ func (m *Model) statusClick(action string) {
 		m.openPrompt(m.client.Focused(), nil)
 	case statusTransfers:
 		m.showTransfers()
+	case statusSync:
+		m.openSnippetSettings()
+	case statusSnippets:
+		m.showSnippets(m.client.Focused())
 	}
 }

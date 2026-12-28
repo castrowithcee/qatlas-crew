@@ -23,10 +23,14 @@ func (c *control) integrationList(m api.Method, cmd *cobra.Command) {
 			return err
 		}
 		out := output.Collection{Columns: []string{"id", "name", "state", "dir", "problem"}}
-		for _, i := range res.Integrations {
+		agents, people := res.Integrations, c.program.Format() != output.FormatJSON
+		if people {
+			agents = res.FoundFirst()
+		}
+		for _, i := range agents {
 			state := i.State
-			if c.program.Format() != output.FormatJSON {
-				state = api.IntegrationStateText(state)
+			if people {
+				state = i.StateText()
 			}
 			out.Rows = append(out.Rows, output.Row{"id": i.ID, "name": i.Name, "state": state,
 				"dir": i.Dir, "problem": i.Problem})
