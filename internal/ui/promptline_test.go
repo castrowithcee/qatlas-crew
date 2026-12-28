@@ -59,7 +59,7 @@ func TestPromptLineGrowsAndScrolls(t *testing.T) {
 	f.wantRows("deleted", 1)
 	for i := 1; i <= 9; i++ {
 		if i > 1 {
-			f.press("ctrl+j")
+			f.press("enter")
 		}
 		f.typeText(fmt.Sprintf("line %d", i))
 		f.wantRows(fmt.Sprintf("%d lines", i), min(i, 8))
@@ -79,14 +79,15 @@ func TestPromptLineGrowsAndScrolls(t *testing.T) {
 
 func TestPromptLineKeys(t *testing.T) {
 	f, id := lined(t, "one")
-	f.press("ctrl+j")
+	f.press("enter")
 	f.typeText("two")
-	if got := f.promptText(); got != "one\ntwo" {
-		t.Fatalf("ctrl+j: %q", got)
+	f.press("left", "enter")
+	if got := f.promptText(); got != "one\ntw\no" {
+		t.Fatalf("enter: %q", got)
 	}
 	f.want()
-	f.press("enter")
-	f.want(sent(id, "s", "one\ntwo"))
+	f.press("ctrl+enter")
+	f.want(sent(id, "s", "one\ntw\no"))
 	if f.model.prompt() != nil {
 		t.Error("the line stays after sending")
 	}
@@ -95,9 +96,14 @@ func TestPromptLineKeys(t *testing.T) {
 	f.press("ctrl+s")
 	f.want(wrotePrompt(id, "one"))
 
-	f, id = lined(t, "one")
-	f.press("ctrl+enter")
-	f.want(sent(id, "s", "one"))
+	f, id = lined(t, "- one")
+	f.press("enter")
+	if got := f.promptText(); got != "- one\n- " {
+		t.Errorf("enter in a list: %q", got)
+	}
+	f.clickButton(promptSend)
+	f.settle()
+	f.want(sent(id, "s", "- one\n- "))
 }
 
 func TestPromptLineNeverSendsPastedText(t *testing.T) {
@@ -173,7 +179,7 @@ func TestPromptLineAndTheOtherLayouts(t *testing.T) {
 			t.Fatalf("it is %q, want %q", f.placed().as, as)
 		}
 		keeps(as)
-		f.press("enter") // a new line in the larger ones
+		f.press("enter")
 		if got := f.promptText(); got != "one\ntw\no" {
 			t.Errorf("%s: enter: %q", as, got)
 		}

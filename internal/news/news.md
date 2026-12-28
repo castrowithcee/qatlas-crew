@@ -20,7 +20,7 @@ A tab shows exactly one terminal; terminals that shared a tab before get a tab e
 Drag an agent from the sidebar or pick `Open beside` to work with it here, while it stays in its own space.
 
 ### A line that grows as you write to an agent
-`Edit prompt` or `ctrl+g` opens a line under the agent that grows with your text and sends it with `enter`; every agent keeps its own, and other layouts can be moved and resized.
+`Edit prompt` or `ctrl+g` opens a line under the agent that grows with your text, where `enter` starts a new line and `ctrl+enter` or `Send` sends it; every agent keeps its own, and other layouts can be moved and resized.
 
 ### A line under every agent for good
 Turn on `Always open` in the settings to have the line under every agent; what you type there never answers a question of the agent.

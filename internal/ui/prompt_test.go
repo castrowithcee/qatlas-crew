@@ -427,6 +427,17 @@ func promptTarget(f *fixture, id string) Gesture {
 	return Gesture{}
 }
 
+func TestPromptSaysWhatToDoAboutABlock(t *testing.T) {
+	f, _ := claude(t, wide, 24)
+	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) {
+		return api.PromptFolded, api.CodePromptRefused
+	})
+	f.press("ctrl+e")
+	if s := f.screen(); strings.Contains(s, "Not possible") || !strings.Contains(s, "A folded text or an image") {
+		t.Fatalf("screen\n%s", s)
+	}
+}
+
 func TestPromptOfferedAfterAFailedRead(t *testing.T) {
 	f, id := claude(t, wide, 24)
 	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) {
