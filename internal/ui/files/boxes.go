@@ -21,6 +21,13 @@ const (
 // entries draws the browser. The kit puts a box before every entry and controls for a selection below, which Files
 // shows in its head instead: the boxes only while selecting, the controls never. The options are a bar of Files.
 func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
+	return look.FrameSearch(a.iconStyles(), width, height, look.ListSearch, func(w, h int) (string, []tui.Target) {
+		return a.browse(p, w, h)
+	})
+}
+
+// browse is the browser of p without the frame of its search field.
+func (a *Area) browse(p *place, width, height int) (string, []tui.Target) {
 	boxes := p.selecting || p.count() > 0
 	drawn := width
 	if !boxes {

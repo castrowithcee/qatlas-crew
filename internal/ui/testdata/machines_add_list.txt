@@ -1,11 +1,10 @@
 | ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫   ▱ Files   ⤢   ↯ Actions |
-| ❖ Spaces 2  ⚇ Ag┌──────────────────────────────────────────────────────────────────────┐                 |
+| ❖ Spaces 2  ⚇ Ag╭──────────────────────────────────────────────────────────────────────╮                 |
 | ▾ this machine  │ Add machine                                                        × │                 |
 | · home          │ ──────────────────────────────────────────────────────────────────── │                 |
 | ▾ one           │  From your ssh config    Enter by hand                               │                 |
 | · on one        │                                                                      │                 |
-|                 │  Find a host                                                         │                 |
-|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
+|                 │  ⌕ Find a host                                                       │                 |
 |                 │  web-server                                             ~/.ssh/work  │                 |
 |                 │  db                                                     ~/.ssh/work  │                 |
 |                 │  build                                                ~/.ssh/config  │                 |
@@ -16,11 +15,12 @@
 |                 │                                                                      │                 |
 |                 │                                                                      │                 |
 |                 │                                                                      │                 |
+|                 │                                                                      │                 |
 |                 │ User, port, key and agent come from your ssh config, now and after   │                 |
 |                 │ every change to it.                                                  │                 |
 |                 │ ~/.ssh/config                                                        │                 |
 |                 │                                                          Other file  │                 |
-|      « Hide side└──────────────────────────────────────────────────────────────────────┘                 |
+|      « Hide side╰──────────────────────────────────────────────────────────────────────╯                 |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
@@ -29,12 +29,12 @@
 |dddhhhhdddddddddde.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
 |.eefff...........e.cccccccccccccccccccccc..aaaaaaaaaaaaaaa..............................e.................|
 |.b...............e......................................................................e.................|
-|.................e..bbbbbbbbbbb.........................................................e.................|
-|.................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.e.................|
+|.................e..iibbbbbbbbbbb.......................................................e.................|
 |.................e.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.e.................|
 |.................e.........................................................bbbbbbbbbbb..e.................|
 |.................e.......................................................bbbbbbbbbbbbb..e.................|
 |.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..e.................|
+|.................e......................................................................e.................|
 |.................e......................................................................e.................|
 |.................e......................................................................e.................|
 |.................e......................................................................e.................|
@@ -56,4 +56,5 @@ e "\x1b[34m"
 f "\x1b[1;90m"
 g "\x1b[1m"
 h "\x1b[1;7m"
-cursor 20,6 shape 0 blink true
+i "\x1b[1;34m"
+cursor 22,6 shape 0 blink true

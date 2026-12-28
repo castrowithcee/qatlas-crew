@@ -46,6 +46,7 @@ type snippetForm struct {
 	file, args renaming
 	tail       string
 	text       *tui.Editor
+	styles     tui.Styles // with the icons, as of the last layout
 	kind       string
 	shell      string
 	os         []string
@@ -78,7 +79,7 @@ func newSnippetEditor(text string) (*tui.Editor, error) {
 	if err != nil {
 		return nil, err
 	}
-	e, err := tui.NewEditor(tui.EditorSpec{Keys: ids, MaxBytes: maxPrompt, Wrap: true}, keys, translator)
+	e, err := tui.NewEditor(tui.EditorSpec{Keys: ids, MaxBytes: maxPrompt, Wrap: true, FieldLook: tui.FieldsFlat}, keys, translator)
 	if err != nil {
 		return nil, err
 	}

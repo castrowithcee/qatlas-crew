@@ -38,3 +38,15 @@ func (l sideList) wheeled(steps int) int {
 	}
 	return at
 }
+
+// reveal brings the chosen row back into view and reports whether the wheel or the bar had taken it out.
+func (s *searchList) reveal(m *Model) bool {
+	l := s.layout(m)
+	at := s.chosenRow(l.rows)
+	if at < 0 || l.body.Height <= 0 || !outOfView(at, s.first, l.body.Height) {
+		return false
+	}
+	s.shown = listPlace{}
+	m.relayout()
+	return true
+}

@@ -1,4 +1,4 @@
-| ≡ Menu  + ┌──────────────────────────────────────────────────────────────────────────────────┐ ↯ Actions |
+| ≡ Menu  + ╭──────────────────────────────────────────────────────────────────────────────────╮ ↯ Actions |
 | ❖ Spaces 1│ New snippet                                                                    × │           |
 | · one     │ ──────────────────────────────────────────────────────────────────────────────── │           |
 |           │ Name                                                                           ┃ │           |
@@ -21,7 +21,7 @@
 |           │  Type a tag, enter adds it                                                       │           |
 |           │                                                                                  │           |
 |      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
-|           └──────────────────────────────────────────────────────────────────────────────────┘         § |
+|           ╰──────────────────────────────────────────────────────────────────────────────────╯         § |
 
 |aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|
 |cccccccccccbdeeeeeeeeeeefdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|

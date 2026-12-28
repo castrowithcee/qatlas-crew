@@ -171,7 +171,7 @@ var settingsSections = []settingsSection{
 		settingRow{"update_check", "Look for new versions", "qcrew tells you in the menu", onOff},
 		settingRow{"update_channel", "Versions", "preview also finds release candidates",
 			[]settingChoice{{"stable", config.ChannelStable}, {"preview", config.ChannelPreview}}},
-		settingRow{"update_auto", "Install new versions", "When qcrew starts. Your programs keep running", onOff},
+		settingRow{"update_auto", "Install new versions", "When qcrew starts. Your programs keep running, also on your other machines", onOff},
 		settingRow{"agent_rules_update", "Fetch newer agent detection rules", "So that new versions of agents are recognized without an update of qcrew", onOff},
 	)},
 	{name: "Input methods", items: settingRows(
