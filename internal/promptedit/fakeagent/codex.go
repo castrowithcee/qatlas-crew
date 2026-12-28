@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"slices"
 	"strings"
-	"unicode/utf16"
 
 	"github.com/charmbracelet/x/ansi"
 )
@@ -18,8 +17,12 @@ import (
 const maxCodexPaste = 1000
 
 func (a *Agent) codexPaste(text string) {
-	if n := len(utf16.Encode([]rune(text))); n > maxCodexPaste {
-		a.insert(fmt.Sprintf("[Pasted Content %d chars]", n))
+	if n := len([]rune(text)); n > maxCodexPaste {
+		block := fmt.Sprintf("[Pasted Content %d chars]", n)
+		if same := strings.Count(a.Text(), block); same > 0 {
+			block += fmt.Sprintf(" #%d", same+1)
+		}
+		a.insert(block)
 		return
 	}
 	a.insert(string([]rune(text)[min(a.Swallow, len([]rune(text))):]))

@@ -16,12 +16,14 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/release"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
-const updateLong = `Install the newest stable release of qcrew in place of this one, after a question.
+const updateLong = `Install the newest release of qcrew in place of this one, after a question. It is a stable one, or
+with "update_channel: preview" in config.yaml also a release candidate, the newer of both.
 
 The signature and the checksum of the release are checked before anything changes. If the update fails, this version
 stays. Afterwards the servers of the running sessions are replaced as with "qcrew session restart", so the programs in
@@ -66,6 +68,11 @@ func (u *update) run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	layout, err := store.Home()
+	if err != nil {
+		return err
+	}
+	up.Preview(config.ReadFile(layout.ConfigFile()).Config.PreviewChannel())
 	latest, newer, err := up.Check(ctx)
 	if err != nil {
 		return err

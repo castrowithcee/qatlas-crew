@@ -132,7 +132,7 @@ var settingsSections = []settingsSection{
 	{name: "Prompt editor", items: settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
 		settingRow{"prompt_layout", "Opens", "Where you last put the editor. The narrow view has the line or the whole screen", promptLayouts()},
-		settingRow{"prompt_always_open", "Always open", "A line under every agent. It does not show the agent's / and @ lists", onOff},
+		settingRow{"prompt_always_open", "Always open", "A line under every agent, without the agent's / and @ lists. enter starts a new line, ctrl+enter sends", onOff},
 	)},
 	{name: sectionSnippets, items: settingRows(
 		settingRow{"snippet_run", "Run button", "Off: a snippet is only put in, you send it yourself", onOff},
@@ -158,7 +158,10 @@ var settingsSections = []settingsSection{
 			config.TopRight, config.BottomLeft, config.BottomCenter, config.BottomRight)},
 	)},
 	{name: "Updates", items: settingRows(
-		settingRow{"update_check", "Look for new versions", "", onOff},
+		settingRow{"update_check", "Look for new versions", "qcrew tells you in the menu", onOff},
+		settingRow{"update_channel", "Versions", "preview also finds release candidates",
+			[]settingChoice{{"stable", config.ChannelStable}, {"preview", config.ChannelPreview}}},
+		settingRow{"update_auto", "Install new versions", "When qcrew starts. Your programs keep running", onOff},
 		settingRow{"agent_rules_update", "Fetch newer agent detection rules", "", onOff},
 	)},
 	{name: "Input methods", items: settingRows(
@@ -280,7 +283,7 @@ func (m *Model) applySettings(p *settingsPage, key string) {
 			m.relayout()
 		}
 	})
-	if key == "update_check" {
+	if key == "update_check" || key == "update_channel" {
 		m.lookAgain()
 	}
 	m.relayout()

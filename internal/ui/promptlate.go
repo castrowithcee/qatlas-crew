@@ -35,7 +35,7 @@ func (m *Model) catchUp(w *promptWindow, done bool) {
 		switch {
 		case b.paste != "":
 			m.promptPaste(w, b.paste)
-		case done || b.key.Code != tea.KeyEnter && b.key.Code != tea.KeyKpEnter:
+		case done || !sendsPrompt(b.key):
 			m.promptKeyPress(w, b.key)
 		}
 	}

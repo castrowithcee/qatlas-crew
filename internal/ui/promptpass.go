@@ -29,7 +29,7 @@ func (m *Model) promptKeyOf(w *promptWindow, k hostKey, name string) {
 		}
 	case held && m.leaseOf(k.Code) >= 0: // the agent got its press
 		m.passKey(k)
-	case held && isEnter(k.Key): // it has sent the text
+	case held && w.sentWith(k.Key):
 	case !held && m.promptImage(w, k, name):
 	case !held && w.leaves(k.Key, name) && !m.lineUndo(w, k.Key, name):
 		if !m.directKey(k.Key, name) {
@@ -50,6 +50,11 @@ func (m *Model) leaveLine(w *promptWindow) {
 	m.goToPrompt(w, true)
 }
 
+// sentWith reports a held enter that has sent the text, so that its repeats are nobody's. ctrl may be up by then.
+func (w *promptWindow) sentWith(k tea.Key) bool {
+	return isEnter(k) && (k.Mod != 0 || w.writing || w.blank())
+}
+
 func isEnter(k tea.Key) bool { return k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter }
 
 func (m *Model) passKey(k hostKey) {
@@ -68,7 +73,7 @@ func (w *promptWindow) leaves(k tea.Key, name string) bool {
 		return true
 	case name == "ctrl+c":
 		return !w.editor.Selected()
-	case k.Text != "" && k.Mod&^tea.ModShift == 0, name == "ctrl+v", name == "ctrl+j":
+	case k.Text != "" && k.Mod&^tea.ModShift == 0, name == "ctrl+v":
 		return false
 	case k.Code == tea.KeyBackspace, k.Code == tea.KeyDelete:
 		return false // held to delete the text, it would go on in the field of the agent

@@ -46,7 +46,7 @@ open by one of the new version, and all programs in it go on, see [Sessions](#se
 ### Updating
 
 ```sh
-qcrew update           # install the newest stable release, asks first
+qcrew update           # install the newest release of your channel, asks first
 qcrew update --check   # only show whether there is one
 ```
 
@@ -64,7 +64,18 @@ that fails, you read why and return to the session with the version you have. Wi
 `Check for updates...`, which asks the release server at once. After an update, what is new shows once on its own and
 then under `What's new` in the menu.
 
-It only updates what the installer has installed. A pre-release is not offered, install it as above.
+The setting `Versions` under `Updates`, `update_channel` in `config.yaml`, chooses the channel: `stable`, the default,
+or `preview`, which also takes release candidates, the newer of both. It holds for the look, `qcrew update` and what is
+new. Going back to `stable` never installs an older version.
+
+With `Install new versions` (`update_auto: true`, off by default) `qcrew` installs a new version when it starts, before
+it opens the session, and the programs of running sessions go on. A window that is already open only offers it. If the
+update fails or takes too long, or you press `ctrl+c`, the session opens with the version you have and says why; the same
+version is tried again after a day at the earliest. Scripts, servers and other machines never update this way, and with
+`--remote` only the program of your machine does. `update_check: false` turns this off too. Where `qcrew` cannot replace
+itself, it only tells you of the new version.
+
+It only updates what the installer has installed.
 
 ### Shell completion
 
@@ -495,14 +506,16 @@ it leads one level out, and ends the list on the outermost. `tab` indents an ite
 Markdown files that you edit in `Files` do the same.
 
 At first the editor is a line. It is one row high, grows with the wrapped text up to eight rows and then scrolls; the
-program keeps its size, only less of it shows. In the line `enter` sends, `ctrl+j` starts a new line and `ctrl+s`
-applies without sending. Pasted text is only inserted and never sent, also with line breaks. Behind the last row are the
-buttons `Layout`, `Send` and `Close`, the last like `esc`.
+program keeps its size, only less of it shows. Behind the last row are the buttons `Layout`, `Send` and `Close`, the
+last like `esc`.
 
-In the larger layouts `enter` starts a new line. The actions of the editor are at the top of the window: undo, redo,
-search and `Copy all`, then the layouts. `Cancel`, `Apply` or `Paste` and `Send` are at the lower right, with a blank
-row between them and the text. Undo, redo, search and the layouts show only their icon. `qcrew` remembers the last
-layout you clicked, and the text and the cursor stay while you change it:
+In every layout `enter` starts a new line, `Send` or `ctrl+enter` sends and `ctrl+s` applies without sending. Pasted
+text is only inserted and never sent, also with line breaks.
+
+In the larger layouts the actions of the editor are at the top of the window: undo, redo, search and `Copy all`, then
+the layouts. `Cancel`, `Apply` or `Paste` and `Send` are at the lower right, with a blank row between them and the text.
+Undo, redo, search and the layouts show only their icon. `qcrew` remembers the last layout you clicked, and the text and
+the cursor stay while you change it:
 
 - `Line`: the line described above.
 - `Below`: under the last lines of the agent, a third of the height at first. Drag its upper line to make it higher or
@@ -545,15 +558,15 @@ With every other agent the field cannot be read: the window starts empty, and `P
 without removing what the field holds. If the program does not take pasted text as one block, text of more than one line
 is not pasted; copy it instead. `ctrl+s` does the same as `Apply` or `Paste`.
 
-`Send`, `ctrl+enter` or `enter` in the line does that too and then presses `enter`, so the agent gets the prompt. Where
-the window pastes, whatever the field already holds is sent along. Many terminals report `ctrl+enter` as `enter`, which
-only starts a new line in a larger layout; use the button there. Empty text is not sent. While the agent asks something,
-such as for a permission, nothing is pasted or sent, and the text stays in the window. If the question only comes up
-after the text has reached the field, the window says so and offers no `Send` any more: answer the question and send the
-field off in the agent.
+`Send` or `ctrl+enter` does that too and then presses `enter`, so the agent gets the prompt. Where the window pastes,
+whatever the field already holds is sent along. Many terminals report `ctrl+enter` as `enter`, which only starts a new
+line; use the button there. Empty text is not sent. While the agent asks something, such as for a permission, nothing is
+pasted or sent, and the text stays in the window. If the question only comes up after the text has reached the field,
+the window says so and offers no `Send` any more: answer the question and send the field off in the agent.
 
-- A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
-  new text and paste it, as it does whenever reading fails.
+- A block of pasted text opens in full if it was pasted through `qcrew` since the prompt was last sent, and if its
+  length tells it apart. `qcrew` keeps such texts in memory only, never on disk. Otherwise, and with an image, the
+  field is not read: delete the block and paste the text again, or write new text in the window and paste that.
 - A line break of yours can look like one the agent made to fit its field. The window says in how many places it
   may have read one as something else.
 - Codex does not say how many rows of a long prompt are out of view, so the window reads it row by row. It does not
@@ -1281,9 +1294,9 @@ replace the rules in use, also in running panes. They are kept in `cache/agent-d
 network. Your own files always win. `agent_rules_url` names another `https://` folder, `agent_rules_update: false`
 stops fetching; rules fetched before stay in use until you delete that cache folder.
 
-A client looks for a new version of qcrew when it opens and now and then while it is open, asking the release server
-at most twice a day. The answer is kept in `cache/update.json`. `update_check: false` stops these looks, the action
-`update` still looks when you use it.
+A client looks for a new version of qcrew when it opens and now and then while it is open, asking the release server at
+most twice a day, with `update_auto` also at a start once the last answer is an hour old. The answer is kept in
+`cache/update.json`. `update_check: false` stops these looks, the action `update` still looks when you use it.
 
 `save_contents: true` lets each server keep what its panes show in `state/sessions/NAME/contents/`, one file per pane,
 for the time after a [restart of the machine](#sessions). These files can hold secrets, see there. A server saves panes
@@ -1351,14 +1364,14 @@ the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the na
 `{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
 detaching, terminals that can remember a title show the earlier one again.
 
-`config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
-file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
-the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
-in the menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
-`notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
-`redraw_on_focus_gained`, `tooltips`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
-`preview_port`, `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`,
+`config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a file
+with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and the
+next step. The server reads the file when it starts, after a change on the settings page and with `Reload config` in the
+menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once,
+`mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the `notify_`,
+`tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
+`confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
+`show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`, `prompt_key`, `prompt_layout`,
 `prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
@@ -1422,6 +1435,8 @@ mouse_scroll_lines: 3     # lines per step of the wheel, 1 to 65535
 right_click_passthrough_modifier: ""   # keys that send a right click to the program: ctrl, alt, super, meta, hyper
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
+update_channel: stable    # stable, or preview with release candidates too
+update_auto: false        # install a new version when qcrew starts
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 ssh_options: true         # whether qcrew adds its own options to ssh for other machines
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
