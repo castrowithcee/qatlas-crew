@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/castrowithcee/qatlas-kit/selfupdate"
+
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/release"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
@@ -29,7 +31,7 @@ func Wanted(ctx context.Context, in remote.Install) (*remote.Delivery, error) {
 		if err != nil || in.State != remote.Missing && in.SHA256 == remote.Sum(program) {
 			return nil, err
 		}
-		return &remote.Delivery{Label: "the program " + file, Load: func(context.Context, func(done, total int64)) ([]byte, map[string][]byte, error) {
+		return &remote.Delivery{Label: "the program " + file, Local: true, Load: func(context.Context, func(done, total int64)) ([]byte, map[string][]byte, error) {
 			return program, nil, nil
 		}}, nil
 	}
@@ -38,12 +40,16 @@ func Wanted(ctx context.Context, in remote.Install) (*remote.Delivery, error) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("this is a development build, which has no release to install. Name a program for "+
-			"%s/%s in %s", in.OS, in.Arch, EnvProgram)
+			"%s in %s", in.System(), EnvProgram)
 	}
 	if in.Version == buildinfo.Version {
 		return nil, nil
 	}
 	found, err := release.FindForeign(ctx, buildinfo.Version, in.Version, in.OS, in.Arch)
+	var none *selfupdate.TargetError
+	if errors.As(err, &none) {
+		return nil, fmt.Errorf("there is no qcrew %s for %s to install: %w", buildinfo.Version, in.System(), none)
+	}
 	if err != nil || found.Newer {
 		return nil, err
 	}

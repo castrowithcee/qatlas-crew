@@ -41,6 +41,12 @@ func (s *snippetFill) key(m *Model, k tea.Key) {
 // partKey is for the field or button with the keyboard.
 func (s *snippetFill) partKey(m *Model, k tea.Key, enter bool) {
 	part, ok := s.part(m, s.focus)
+	if ok && (enter || k.Code == tea.KeySpace && part.field == nil) {
+		if l := s.layout(m); shownPart(l.view, s.top, part.r).Height == 0 {
+			s.typed(m)
+			return
+		}
+	}
 	switch {
 	case !ok:
 		if enter || k.Code == tea.KeySpace {
@@ -153,7 +159,11 @@ func (s *snippetFill) wheel(m *Model, t target, g Gesture) {
 	switch {
 	case g.Sideways:
 	case t.action == partPreview:
-		s.scroll(m, &s.ptop, g.Steps)
+		before := s.ptop
+		s.scroll(m, &s.ptop, g.Steps*wheelRows)
+		if s.layout(m); s.ptop == before { // the preview is at its end, so the fields go on
+			s.scroll(m, &s.top, g.Steps*wheelRows)
+		}
 	default:
 		s.scroll(m, &s.top, g.Steps*wheelRows)
 	}

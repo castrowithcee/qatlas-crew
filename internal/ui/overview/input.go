@@ -16,6 +16,9 @@ import (
 
 func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 	p, key := a.at, msg.String()
+	if p != nil && a.onSelection(key) && a.revealSelected() {
+		return false
+	}
 	switch {
 	case p == nil:
 		return key == "esc"
@@ -69,6 +72,36 @@ func (a *Area) listKey(key string) (done bool) {
 		a.menuOfSelected()
 	}
 	return false
+}
+
+// onSelection reports that key moves the selection or acts on it.
+func (a *Area) onSelection(key string) bool {
+	switch key {
+	case "up", "down":
+		return true
+	case "k", "j", "home", "end", "enter":
+		return a.paged || !a.at.typing
+	case "left", "right", "m":
+		return !a.paged && !a.at.typing
+	}
+	return false
+}
+
+// revealSelected scrolls back to the selected item and reports whether the wheel had taken it out of view.
+func (a *Area) revealSelected() bool {
+	sel := *a.sel()
+	if sel < 0 || sel >= len(a.items) || len(a.hits) == 0 {
+		return false
+	}
+	for _, line := range a.hits {
+		for _, h := range line {
+			if h.item == sel {
+				return false
+			}
+		}
+	}
+	a.at.reveal = true
+	return true
 }
 
 // move takes the keys that move the selection and open it.

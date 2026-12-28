@@ -149,7 +149,10 @@ func (f *fixture) run(cmd tea.Cmd) {
 // settle takes in everything until the server has answered all requests.
 func (f *fixture) settle() {
 	f.t.Helper()
-	for range 3 { // answers may cause further requests
+	received := f.server.Received()
+	// Answers may cause further requests. One sent in a round may reach the server in the next and be answered in the
+	// one after that.
+	for quiet := 0; quiet < 3; quiet++ {
 		answered := false
 		f.client.Call(api.MethodStateGet, nil, func(json.RawMessage, error) { answered = true })
 		testutil.WaitFor(f.t, deadline, "the answers", func() bool {
@@ -159,6 +162,9 @@ func (f *fixture) settle() {
 			}
 			return answered
 		})
+		if now := f.server.Received(); now != received {
+			received, quiet = now, -1
+		}
 	}
 }
 

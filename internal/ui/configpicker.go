@@ -31,10 +31,10 @@ func (m *Model) configPicker(under, back overlay) *searchList {
 		rows:  func(*Model, []string, int, int) []listRow { return p.rows(func(string) string { return "" }) }}
 	p.list.buttons = []listButton{
 		{key: "enter", main: true, run: func(m *Model, _ *searchList, name string) { p.choose(m, under, name) }},
-		{label: "Cancel", run: func(m *Model, s *searchList, _ string) { s.close(m) }},
+		{label: "Cancel", free: true, run: func(m *Model, s *searchList, _ string) { s.close(m) }},
 	}
 	if setup.config != "" {
-		p.list.buttons = append(p.list.buttons, listButton{label: "Use ~/.ssh/config", run: func(m *Model, _ *searchList, _ string) {
+		p.list.buttons = append(p.list.buttons, listButton{label: "Use ~/.ssh/config", free: true, run: func(m *Model, _ *searchList, _ string) {
 			m.machine.setup.config = ""
 			m.addMachine(under)
 		}})

@@ -284,7 +284,9 @@ func (s *switcher) place(m *Model, add func(Surface, target)) {
 func (s *switcher) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
-		s.scroll(m, g.Steps)
+		_, l := s.list(m)
+		s.first = l.wheeled(g.Steps)
+		m.relayout()
 	case t.kind == onOutside && clicked(g):
 		m.closePopup()
 	case t.kind == onSwitchItem && (clicked(g) || asksForMenu(g)):

@@ -20,3 +20,10 @@ func (s *Server) Requests() []Request {
 	s.requests = nil
 	return out
 }
+
+// Received counts what the client asked for since the start, as Requests lists it.
+func (s *Server) Received() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.received
+}
