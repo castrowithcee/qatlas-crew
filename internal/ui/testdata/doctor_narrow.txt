@@ -1,41 +1,41 @@
 | Doctor                 Copy report   × |
 | ────────────────────────────────────── |
-| 0 errors, 1 warning, 5 not checked.   ▐|
+| 0 errors, 1 warning, 4 unknown.       ▐|
 |                                       ▐|
 | Fix does this:                        ▐|
 | · Replace the older server of session ▐|
-| api, its programs go on               ▐|
-|   qcrew session restart api           ▐|
+| api, its programs go on               ▕|
+|   qcrew session restart api           ▕|
 |                                       ▕|
 | Version                               ▕|
-| warning      session api              ▕|
-|   its server is v1.1.0, this program  ▕|
-|   is v1.2.0                           ▕|
-|   Run 'qcrew session restart api',    ▕|
-|   which keeps the programs.           ▕|
-| not checked  qcrew v1.2.0             ▕|
-|   PATH is empty                       ▕|
-|                                       ▕|
+|    warning  session api               ▕|
+|             its server is v1.1.0, this▕|
+|             program is v1.2.0         ▕|
+|             Run 'qcrew session restart▕|
+|             api', which keeps the     ▕|
+|             programs.                 ▕|
+|    unknown  qcrew v1.2.0              ▕|
+|             qcrew cannot search for   ▕|
 |                                        |
 |                           Close   Fix  |
 
 |.aaaaaab............cccccccccccccccc....|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........|
 |........................................|
 |........................................|
 |........................................|
-|........................................|
-|...bbbbbbbbbbbbbbbbbbbbbbbbb............|
+|.......................................b|
+|...bbbbbbbbbbbbbbbbbbbbbbbbb...........b|
 |.......................................b|
 |.ddddddd...............................b|
-|.eeeeeeeeeeeee.........................b|
+|.ee.eeeeeeeee..........................b|
 |.......................................b|
 |.......................................b|
 |.......................................b|
 |.......................................b|
-|.bbbbbbbbbbbbb.........................b|
 |.......................................b|
+|.bb.bbbbbbbbb..........................b|
 |.......................................b|
 |........................................|
 |..........................fffffff.ggggg.|
