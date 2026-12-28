@@ -34,7 +34,8 @@ func sentinelItems(_ *Model, p *settingsPage) []settingsItem {
 		return append(out, settingsItem{hint: "Looking for Node and agents..."})
 	}
 	out = append(out, sentinelSwitch(s), sentinelNode(s))
-	return append(out, sentinelAgents(s, p.agents)...)
+	out = append(out, sentinelAgents(s, p.agents)...)
+	return append(out, sentinelRules(s.Rules)...)
 }
 
 func sentinelSwitch(s *api.Sentinel) settingsItem {

@@ -88,6 +88,8 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodSentinelEnable:       (*control).sentinelSwitch,
 	api.MethodSentinelDisable:      (*control).sentinelSwitch,
 	api.MethodSentinelNodeDownload: (*control).sentinelDownload,
+	api.MethodSentinelRule:         (*control).sentinelRule,
+	api.MethodSentinelHint:         (*control).sentinelHint,
 
 	api.MethodLeftoverList: (*control).leftoverList,
 	api.MethodLeftoverEnd:  (*control).leftoverEnd,

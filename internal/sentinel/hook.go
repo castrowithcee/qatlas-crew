@@ -87,16 +87,23 @@ func check(l store.Layout, h host, stdin io.Reader) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if s, err := readSaved(dir); err == nil {
+		syncTests(dir, s.hint()) // an update of Crew may bring other commands
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), hookDeadline)
 	defer cancel()
-	env := nodeEnv(
-		"CC_SAFETY_NET_HOME="+dir,
-		"CC_SAFETY_NET_AUDIT_HOME="+dir,
+	return tryNodes(ctx, h, dir, lookNode(l), stdin, checkEnv(dir), filepath.Join(program, gateFile), "hook", h.flag)
+}
+
+// checkEnv keeps the rules, settings and logs of cc-safety-net below home.
+func checkEnv(home string) []string {
+	return nodeEnv(
+		"CC_SAFETY_NET_HOME="+home,
+		"CC_SAFETY_NET_AUDIT_HOME="+home,
 		"CC_SAFETY_NET_PROJECT_TIGHTEN_ONLY=1",
 		"CC_SAFETY_NET_BLOCK_ON_HOOK_FAILURE=1",
 		"CC_SAFETY_NET_NO_UPDATE_CHECK=1",
 	)
-	return tryNodes(ctx, h, dir, lookNode(l), stdin, env, filepath.Join(program, gateFile), "hook", h.flag)
 }
 
 // tryNodes runs the check with the first Node that can. One in front that could not is remembered and left out from

@@ -17,6 +17,9 @@ func init() {
 	methods[api.MethodSentinelDisable] = handle((*client).sentinelDisable)
 	methods[api.MethodSentinelNodeDownload] = handle((*client).sentinelNodeDownload)
 	methods[api.MethodSentinelNodeRead] = handle((*client).sentinelNodeRead)
+	methods[api.MethodSentinelRule] = handle((*client).sentinelRule)
+	methods[api.MethodSentinelHint] = handle((*client).sentinelHint)
+	methods[api.MethodSentinelCopy] = handle((*client).sentinelCopy)
 }
 
 func (c *client) sentinelStatus(none) (any, error) {
@@ -36,6 +39,7 @@ func (c *client) sentinelStatus(none) (any, error) {
 		if s.Enabled {
 			c.s.renewNode(l)
 		}
+		out.Rules = sentinelRules(sentinel.ReadRules(context.Background(), l))
 		if d := c.s.node.read(); d.Running || d.Problem != "" {
 			out.Node.Download = &d
 		}
