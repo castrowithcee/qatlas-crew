@@ -61,11 +61,11 @@ func (o offer) run(ctx context.Context) error {
 	return o.install(ctx, in, d)
 }
 
-func (o offer) progress() func(done, total int64) {
+func (o offer) progress(in remote.Install) func(done, total int64) {
 	if o.terminal == nil {
 		return nil
 	}
-	return downloadProgress(o.out, buildinfo.Version)
+	return downloadProgress(o.out, buildinfo.Version+" for "+in.System())
 }
 
 // consent asks before qcrew is installed. Without a terminal or a yes nothing changes: that is an error
@@ -120,7 +120,7 @@ func (o offer) install(ctx context.Context, in remote.Install, d *remote.Deliver
 	// Not earlier: an interrupt has to end a question too.
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	defer stop()
-	if err := o.ssh.Deliver(ctx, in, d, o.progress()); err != nil {
+	if err := o.ssh.Deliver(ctx, in, d, o.progress(in)); err != nil {
 		return err
 	}
 	fmt.Fprintf(o.out, "Installed qcrew (%s) on %s.\n", d.Label, o.ssh.Target)

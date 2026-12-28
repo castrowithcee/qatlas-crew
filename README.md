@@ -1206,11 +1206,11 @@ last picture stays and takes no input.
   there, the version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same
   for a saved machine whose `qcrew` does not fit.
 - **Automatic updates:** with `Install new versions` on, connecting to a saved machine first brings an older `qcrew`
-  there up to your version, without asking: it is copied and checked as above, the server is replaced, all programs
-  go on, and a hint names the machine and the version. It never replaces a newer version, one that cannot be compared,
-  such as a development build, or a `qcrew` installed some other way, which is only reported. If it fails, you are
-  connected to the version there and told once. `More` under Settings, Machines leaves one machine out,
-  `Do not update automatically`. Commands, file transfers, previews and `--remote` never update a machine.
+  there up to your version, without asking: it is downloaded, put there and checked as above, the server is replaced,
+  all programs go on, and a hint names the machine and the version. It never replaces a newer version, one that cannot
+  be compared, such as a development build, or a `qcrew` installed some other way, which is only reported. If it fails,
+  you are connected to the version there and told once. `More` under Settings, Machines leaves one machine out, `Do not
+  update automatically`. Commands, file transfers, previews and `--remote` never update a machine.
 - **Different versions:** they only block what the older side lacks, and the message names both versions and the older
   side. Where `qcrew` can help, it has a button: `Update qcrew there` asks before it installs, or only connects anew if
   a newer program is installed there already. `Update qcrew here` asks before it updates this one, and the text and
