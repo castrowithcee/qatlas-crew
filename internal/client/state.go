@@ -145,12 +145,12 @@ func (c *Client) Notice() string { return c.notice }
 // empty without one. It is untrusted.
 func (c *Client) WindowTitle() string { return c.windowTitle }
 
-// Copied returns the text a program put on the clipboard since the last call.
-// Of several only the last counts.
-func (c *Client) Copied() (string, bool) {
-	text := c.copied
-	c.copied = ""
-	return text, text != ""
+// Copied returns the text a program put on the clipboard since the last call,
+// and its pane. Of several only the last counts.
+func (c *Client) Copied() (text string, pane state.ID, ok bool) {
+	text, pane = c.copied, c.copiedBy
+	c.copied, c.copiedBy = "", ""
+	return text, pane, text != ""
 }
 
 // Rang reports whether a program rang the bell since the last call.
@@ -219,7 +219,7 @@ func (c *Client) takeAside(m *proto.Message) {
 			c.notices = append(c.notices, *e.Notification)
 		}
 	case e.Text != "":
-		c.copied = e.Text
+		c.copied, c.copiedBy = e.Text, e.Pane
 	}
 }
 
