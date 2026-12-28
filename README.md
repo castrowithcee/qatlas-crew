@@ -156,7 +156,7 @@ view the rows below the terminal, names the space it is on.
 | `1` to `9` | show the space or worktree of that row in the list and leave |
 | `h` `j` `k` `l`, `left`, `right` | focus the group on that side, the mode goes on |
 | `tab`, `shift+tab` | focus the next group, the previous one, and leave |
-| `space` | with [other machines](#other-machines): collapse or expand the machine of that space |
+| `space` | with [other machines](#other-machines): collapse or expand the section of that space, its machine or `Pinned` |
 | any other [key of yours](#your-own-keys) after the prefix | do that and leave |
 | `ctrl+space`, `ctrl+b` | the list of actions; `esc` leads back, an action leaves |
 | `esc` | leave |
@@ -216,7 +216,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
-on), `toggle_sidebar`, `fullscreen`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`.
+on), `toggle_sidebar`, `fullscreen`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`, `leftovers`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
@@ -265,6 +265,14 @@ command has no terminal to type into, and what it leaves running ends with it, a
   unless unsaved changes would be lost. Commands and scripts never ask. `Overview`, `Files`, `Git` and files end no
   program and ask only about unsaved changes. If something else closes such a tab, `qcrew` offers to open it again with
   changes that are kept nowhere else.
+- If processes detached from the terminal and would go on after closing it, the question names them with their age and
+  offers `End all and close` and `Close, keep running`. Known services such as tmux are marked and never ended this way.
+  `close_ends_leftovers: true` ends the others without a question. On Windows closing a terminal ends all of them, known
+  services included, so the question only says so. What closes without a question, such as a command, a script, a
+  program that exits or a whole space, is told afterwards: a note leads to the list.
+- `Leftover processes` in the menu, among the actions and in Doctor lists what terminals left behind on the machine you
+  look at, with terminal, age, processor time and memory. `End` ends the chosen one, `End all` every one but known
+  services.
 - The sidebar has two tabs with their number of entries: `Spaces` and the `Agents` that run in them. Each list has
   the full height, and `qcrew` remembers the tab. The dot is the status: red needs you, yellow works, cyan is done and
   not yet looked at, a green circle is idle. It shows in terminals wider than 64 columns. Narrower ones get the
@@ -280,8 +288,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   The wheel scrolls the list, `by space ▾` or `by urgency ▾` sorts the agents. The keys for spaces and agents choose
   their tab.
 - `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
-  order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
-  use `qcrew space pin`, `unpin` and `move`.
+  order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. With
+  [other machines](#other-machines) the pinned spaces of all of them stand under `Pinned`, and their order there is kept
+  by the `qcrew` you sit at. Scripts use `qcrew space pin`, `unpin` and `move`.
 - `New space` beside `Menu` opens a space: pick its folder in the list, or type to filter. `esc` or a click
   beside the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named
   after the folder; with `prompt_new_workspace_name: true` it asks for the name first.
@@ -1059,8 +1068,11 @@ keeps its ID and name. `qcrew stack` works on the groups themselves. `qcrew pane
 which pane is in the group beside, on which sides the group reaches the edge of the space and which programs run in a
 pane. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
 `qcrew leftover list` shows the processes that detached from their terminal and those that closed terminals left behind,
-with their command line, age, processor time and memory; `qcrew doctor` counts them and what they use. Both only read and
-end nothing. Missing are processes that cleared their environment, programs that macOS protects, programs that cannot be
+with their command line, age, processor time, memory and id; `qcrew doctor` counts them and what they use. Both only read
+and end nothing. `qcrew leftover end ID...` ends processes of that list, and `--all` every one but known services (tmux,
+screen, `ssh-agent`, `gpg-agent` and an inner `qcrew`), with `--pane` only those of a pane. Each is asked to end and then
+killed; a process id of the system is refused. The setting `close_ends_leftovers`, off by default and also under `Tabs`
+in the settings, does this for what a closing terminal leaves behind. Missing are processes that cleared their environment, programs that macOS protects, programs that cannot be
 read on Linux, such as `ssh-agent`, and on Windows those started through WMI. On Windows closing a terminal ends its
 processes, so only detached ones of open terminals show there.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
@@ -1192,9 +1204,12 @@ A plain `qcrew` also connects to all saved machines that are on, starts `qcrew` 
 them in the background. It opens on the one you looked at last. Lost connections come back by themselves. Until then the
 last picture stays and takes no input.
 
-- **Lists:** with a saved machine, the spaces stand below a heading for each machine that says how its connection
-  stands. A click on `▾` collapses a machine, which then still shows the status of its agents. A click beside it leads
-  to the settings, or to `Sign in` if the machine needs that. A right click or a long press opens its menu.
+- **Lists:** with a saved machine, every machine is a section of its own, below a heading that says how its connection
+  stands. The pinned spaces of all machines stand above them under `Pinned`, each with the name of its machine and only
+  there, also after a restart while a machine is not reached. Drag them into any order. A click on a heading collapses
+  its section, which then shows the most urgent status and the number of its spaces. If the machine needs a login, the
+  click leads to `Sign in`. A right click or a long press on the heading of a machine opens its menu, with `Machines`
+  among the entries.
 - **Settings, Machines:** every saved machine with its state, its address and the reason if it is not connected. The
   switch turns it off and on: one that is off stays here and leaves the sidebar. `More` reconnects, renames and removes
   it, and sets whether it is updated automatically. Neither switching off nor removing ends anything over there.
@@ -1437,7 +1452,7 @@ next step. The server reads the file when it starts, after a change on the setti
 menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once,
 `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the `notify_`,
 `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
-`confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
+`confirm_close`, `close_ends_leftovers`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
 `show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`, `prompt_key`, `prompt_layout`,
 `prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
@@ -1464,6 +1479,7 @@ prompt_new_workspace_name: false   # true: a new space asks for its name
 tab_ask_name: true        # whether a new tab asks for its name
 tab_close_sign: active    # which tabs have the close sign: active, every or none
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
+close_ends_leftovers: false  # true: closing a terminal ends what detached from it, but no known services
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 sidebar_width: 26         # until the edge is dragged; 1 to 65535

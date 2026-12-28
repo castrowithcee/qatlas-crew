@@ -20,6 +20,9 @@ type Tabs struct {
 	CloseSign string `yaml:"tab_close_sign"`
 	// MinWidth is the least width of a tab in columns: 4, 8 or 12.
 	MinWidth int `yaml:"tab_min_width"`
+	// EndLeftovers says whether closing a terminal ends the processes that detached from it, but no known
+	// services.
+	EndLeftovers bool `yaml:"close_ends_leftovers"`
 }
 
 // The values of confirm_close. Unless it is ConfirmNever, the last tab or pane of a space always asks.
@@ -65,6 +68,8 @@ func (t *Tabs) set(name string, v *yaml.Node) string {
 	case "confirm_close":
 		return setOneOf(name, v, &t.ConfirmClose, knownConfirm,
 			fmt.Sprintf("%q, %q or %q", ConfirmRunning, ConfirmAlways, ConfirmNever))
+	case "close_ends_leftovers":
+		return setSwitch(name, v, &t.EndLeftovers)
 	case "tab_close_sign":
 		return setOneOf(name, v, &t.CloseSign, knownCloseSign,
 			fmt.Sprintf("%q, %q or %q", CloseSignActive, CloseSignEvery, CloseSignNone))

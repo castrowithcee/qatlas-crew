@@ -55,7 +55,7 @@ const (
 	onListHead // of stacked lists
 	onSpaces   // the list
 	onHost     // the heading of a machine
-	onHostFold
+	onPinned   // the heading of the pinned spaces
 	onSpace
 	onGroups // folds the groups of a space
 	onSpaceBar
@@ -151,7 +151,11 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 		add(Surface{ID: "notice", Rect: r}, target{kind: onNotice})
 	}
 	if r, _ := m.toastBox(l.panes); r.Height > 0 {
-		add(Surface{ID: "toast", Rect: r}, target{kind: onToast})
+		tip := ""
+		if t, _ := m.alerts.toasts.Shown(); t.Leftovers {
+			tip = "Show the leftover processes"
+		}
+		add(Surface{ID: "toast", Rect: r}, target{kind: onToast, tip: tip})
 	}
 	m.placeFoot(l, add) // over what reaches below the terminal
 	if m.full {         // on the left, where no frame has a button

@@ -2,7 +2,26 @@
 
 package pty
 
-import "os"
+import (
+	"os"
+	"syscall"
+)
+
+var endSignals = [...]syscall.Signal{syscall.SIGHUP, syscall.SIGTERM, syscall.SIGKILL}
+
+const endStages = len(endSignals)
+
+// running reports whether the pid still names the process.
+func running(id ProcessID) bool {
+	st, ok := readStat(id.PID)
+	return ok && st.start == id.Start && st.state != 'Z'
+}
+
+// signalLeftover reports whether the process was asked to end.
+func signalLeftover(id ProcessID, stage int) bool {
+	// Pids below 2 would reach a whole group or the system.
+	return id.PID > 1 && running(id) && syscall.Kill(id.PID, endSignals[stage]) == nil
+}
 
 // findLeftovers reads the processes of the user. A process is detached from an
 // open terminal if its session is not that of a program the terminal started.

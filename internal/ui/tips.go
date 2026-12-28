@@ -7,6 +7,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -145,6 +146,9 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 	if t.kind == onMode && t.action == actSpaceList {
 		return "Pick a space from the list"
 	}
+	if v, ok := m.viewOf(t.machine); t.kind == onHost && ok && v.State == machines.LoginNeeded {
+		return "" // a click signs in
+	}
 	at := frameTips[t.kind]
 	return Tip("", at.sentence, m.tipKey(t.kind, at.action), r.Width)
 }
@@ -162,8 +166,9 @@ var frameTips = map[targetKind]struct{ sentence, action string }{
 	onNewSpace:   {"Open a folder on this or another machine", "new_workspace"},
 	onSort:       {"Order the agents by space or by urgency", ""},
 	onSpacesTab:  {"List the spaces", ""}, onAgentsTab: {"List the agents of all spaces", ""},
-	onMenu:     {"Settings, keys, snippets and everything about Crew", ""},
-	onHostFold: {"Fold or unfold the spaces of this machine", ""}, onGroups: {"Fold or unfold the worktrees", ""},
+	onMenu:   {"Settings, keys, snippets and everything about Crew", ""},
+	onHost:   {"Fold or unfold the spaces of this machine", ""},
+	onPinned: {"Fold or unfold the pinned spaces", ""}, onGroups: {"Fold or unfold the worktrees", ""},
 	onFloatClose: {"Close this popup", ""}, onMode: {"Leave this mode", ""},
 }
 
