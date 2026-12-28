@@ -63,13 +63,22 @@ type Renewals struct {
 type machineRenewal struct {
 	machine string
 	session.Renewal
+	note string // why qcrew there was not updated, instead of the rest
 }
 
 // Add may be called from any goroutine.
 func (r *Renewals) Add(machine string, what session.Renewal) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.news = append(r.news, machineRenewal{machine, what})
+	r.news = append(r.news, machineRenewal{machine: machine, Renewal: what})
+}
+
+// Tell is Add for a note that stays until the user closes it, see NotUpdated and ForeignInstall. The caller
+// gives it only once.
+func (r *Renewals) Tell(note string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.news = append(r.news, machineRenewal{note: note})
 }
 
 func (r *Renewals) take() []machineRenewal {
@@ -87,6 +96,10 @@ func (r *Renewals) take() []machineRenewal {
 // again and again with the same reason does not repeat it.
 func (m *Model) takeRenewals() {
 	for _, one := range m.side.Renewals.take() {
+		if one.note != "" {
+			m.side.NotRenewed = strings.TrimPrefix(m.side.NotRenewed+"\n"+clean(one.note, false), "\n")
+			continue
+		}
 		before := m.machine.kept[one.machine]
 		renewed, kept := RenewalText(one.machine, one.Renewal)
 		if kept = clean(kept, false); kept != "" && kept == before {
