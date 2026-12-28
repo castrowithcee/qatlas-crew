@@ -63,11 +63,15 @@ func (i windowsInstall) commit(sum string) string {
 	if len(i.files) > 0 {
 		others = "foreach($f in " + i.names() + `){[IO.File]::Copy("$x\$f$new","$x\$f",$true);Drop "$x\$f$new"}`
 	}
+	unchanged := ""
+	if i.replaces != "" {
+		unchanged = "if((Sum $d) -ne " + literal(i.replaces) + "){throw " + literal(changedThere) + "}\n"
+	}
 	return powershell(sayReady + receiveWindows + i.paths() + `$n="$d$new"
 try{Receive $n '` + sum + `'
 $r=1;try{$r=Run $n 'version'}catch{};if($r -ne 0){throw 'the new program does not run there'}
 if([IO.Directory]::Exists($d) -or ([IO.File]::Exists($d) -and (IsLink $d))){throw 'the program there is no regular file'}
-` + others + "\n" + replaceWindows + `}catch{$e=$_;Drop $n;throw $e}`)
+` + unchanged + others + "\n" + replaceWindows + `}catch{$e=$_;Drop $n;throw $e}`)
 }
 
 func (i windowsInstall) discard() string {

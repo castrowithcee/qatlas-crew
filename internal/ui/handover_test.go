@@ -189,5 +189,11 @@ func TestRenewedServersElsewhereAreSaid(t *testing.T) {
 			t.Errorf("hint %+v", got)
 		}
 		says("two", busy, two) // it may be old again
+		f.model.closeNotice()
+		f.model.side.Renewals.Tell(NotUpdated("one", errors.New("the line\x1b broke")))
+		f.send(wakeMsg{})
+		if got, want := f.model.side.NotRenewed, "qcrew on one was not updated, the connection uses what is there: the line broke"; got != want {
+			t.Errorf("notice %q, want %q", got, want)
+		}
 	})
 }

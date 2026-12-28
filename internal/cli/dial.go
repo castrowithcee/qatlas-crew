@@ -18,8 +18,10 @@ import (
 var machineCapabilities = slices.DeleteFunc(slices.Clone(clientCapabilities), func(c string) bool { return c == proto.CapHandover })
 
 // dialer connects to the session here and to those of saved machines. Neither
-// asks for anything. renewals gets what became of older servers there.
-func dialer(s *session.Session, layout store.Layout, renewals *ui.Renewals) manager.Dial {
+// asks for anything. side hears what became of older servers there. Where a
+// server may be started, qcrew there is first brought up to date if the settings say so.
+func dialer(s *session.Session, layout store.Layout, side *ui.Sidebar) manager.Dial {
+	renewals, updates := side.Renewals, newMachineUpdates(side.Setup.AutoUpdates)
 	return func(ctx context.Context, to remote.Machine, start bool) (*proto.Conn, error) {
 		if to.ID == manager.Own {
 			dial := s.Connect
@@ -32,8 +34,23 @@ func dialer(s *session.Session, layout store.Layout, renewals *ui.Renewals) mana
 		if !start {
 			return ssh.Join(ctx, to.Session, machineCapabilities...)
 		}
-		ssh.Renewed = func(r session.Renewal) { renewals.Add(to.Name, r) }
-		return ssh.Connect(ctx, to.Session, machineCapabilities...)
+		updated, note, err := updates.run(ctx, ssh, to)
+		if err != nil {
+			return nil, err
+		}
+		if note != "" {
+			renewals.Tell(note)
+		}
+		said := false
+		ssh.Renewed = func(r session.Renewal) {
+			said = true
+			renewals.Add(to.Name, r)
+		}
+		conn, err := ssh.Connect(ctx, to.Session, machineCapabilities...)
+		if err == nil && updated && !said { // no server ran, so none was replaced
+			renewals.Add(to.Name, session.Renewal{Version: updates.version})
+		}
+		return conn, err
 	}
 }
 

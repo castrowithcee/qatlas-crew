@@ -80,3 +80,65 @@ func TestConnectingReplacesAnOlderServer(t *testing.T) {
 		}
 	}
 }
+
+// Connecting to a saved machine with an older qcrew updates it, with automatic updates on. A program there goes on.
+func TestConnectingUpdatesASavedMachine(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in for ssh is a shell script")
+	}
+	before, after := updateProgram(t, oldVersion), updateProgram(t, newVersion)
+	far, here := newMachine(t, before), newMachine(t, after)
+	here.sshTo(far)
+	here.write("new", after)
+	if err := os.Chmod(filepath.Join(here.root, "new"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	here.env = append(here.env, "QCREW_REMOTE_BINARY="+filepath.Join(here.root, "new"))
+	settings, err := os.ReadFile(filepath.Join(here.root, "crew", "config.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	here.write("crew/config.yaml", append(settings, "update_auto: true\n"...))
+	for _, m := range []*machine{far, here} {
+		m.startServer()
+		t.Cleanup(func() {
+			if t.Failed() {
+				for _, p := range []string{"logs/default.log", "state/machines.json"} {
+					b, _ := os.ReadFile(filepath.Join(m.root, "crew", p))
+					t.Logf("%s:\n%s", p, b)
+				}
+				m.qcrew(0, "session", "stop")
+			}
+		})
+	}
+	far.pane = far.openPane("test-tick", filepath.Join(far.root, "tick"))
+	testutil.WaitFor(t, deadline, "the program", func() bool { far.tickPID, _ = far.ticks(); return far.tickPID != 0 })
+	far.pids = append(far.pids, far.tickPID)
+	far.wantProgramGoesOn("before")
+	server, _, _ := far.serverNow()
+
+	here.qcrew(0, "machine", "add", "dev@example.com", "--name", "far")
+	done := filepath.Join(here.root, "done")
+	pane := here.openPane("test-run", done, here.program(), "session", "attach", "ui")
+	t.Cleanup(func() {
+		if t.Failed() {
+			t.Log(here.qcrew(0, "pane", "read", pane))
+		}
+	})
+	here.qcrew(0, "pane", "wait", pane, "--regex", "Updated the", "--timeout", "30s")
+	far.wantServer(newVersion, server)
+	far.wantProgramGoesOn("after")
+
+	here.qcrew(0, "pane", "keys", pane, "ctrl+b", "q")
+	testutil.WaitFor(t, deadline, "the end of the client", func() bool {
+		b, _ := os.ReadFile(done)
+		return strings.TrimSpace(string(b)) == "0"
+	})
+	here.qcrew(0, "session", "stop", "ui")
+	for _, m := range []*machine{far, here} {
+		m.qcrew(0, "session", "stop")
+		for _, pid := range m.pids {
+			testutil.WaitFor(t, deadline, fmt.Sprintf("the end of process %d", pid), func() bool { return !testutil.Alive(pid) })
+		}
+	}
+}
