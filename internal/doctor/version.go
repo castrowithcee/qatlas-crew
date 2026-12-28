@@ -111,9 +111,14 @@ func (d Deps) checkServers(ctx context.Context) ([]kit.Finding, error) {
 	return out, nil
 }
 
+// sessionID is the part of a finding ID that stands for a session.
+func sessionID(name string) string {
+	sum := sha256.Sum256([]byte(name))
+	return "s" + hex.EncodeToString(sum[:4])
+}
+
 func (d Deps) server(s Server) kit.Finding {
-	sum := sha256.Sum256([]byte(s.Session))
-	f := kit.Finding{ID: "server.s" + hex.EncodeToString(sum[:4]), Subject: "session " + clean(s.Session),
+	f := kit.Finding{ID: "server." + sessionID(s.Session), Subject: "session " + clean(s.Session),
 		Severity: kit.SeverityOK}
 	restart := "qcrew session restart " + s.Session
 	switch {

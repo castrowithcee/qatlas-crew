@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -53,5 +54,16 @@ func TestAPISnapshot(t *testing.T) {
 	var st api.State
 	if err := json.Unmarshal([]byte(out), &st); err != nil || len(st.Spaces) != 1 || st.View != nil {
 		t.Errorf("snapshot: %v\n%s", err, out)
+	}
+}
+
+func TestProgramHandsOverEveryMethodCommand(t *testing.T) {
+	for _, m := range api.Methods {
+		if m.Command == nil {
+			continue
+		}
+		if name, _, _ := strings.Cut(m.Command.Path, " "); !slices.Contains(ControlCommands, name) {
+			t.Errorf("%s: qcrew does not know %q", m.Name, name)
+		}
 	}
 }
