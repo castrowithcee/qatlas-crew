@@ -115,10 +115,8 @@ func unpinned(v *machineView) (out []placedSpace) {
 // new ones at the end.
 func (m *Model) pinnedSpaces(views []*machineView) (out []placedSpace) {
 	for _, v := range views {
-		for _, sp := range v.c.Spaces() {
-			if sp.Pinned {
-				out = append(out, placedSpace{v, sp})
-			}
+		for _, sp := range m.pinnedOf(v) {
+			out = append(out, placedSpace{v, sp})
 		}
 	}
 	at := func(p placedSpace) int {

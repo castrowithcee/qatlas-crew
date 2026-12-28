@@ -220,8 +220,8 @@ func (m *Model) spaceGesture(t target, g Gesture) {
 	key := scopedID(t.machine, t.id)
 	i := slices.IndexFunc(v.c.Spaces(), func(sp *state.Space) bool { return sp.ID == t.id })
 	// The order below "Pinned" is the client's, also for a machine that is away.
-	pinned := i >= 0 && v.c.Spaces()[i].Pinned && m.grouped()
-	movable := i >= 0 && !m.flat() && (pinned || v.State == machines.Connected)
+	pinned := m.grouped() && slices.ContainsFunc(m.pinnedSpaces(m.views()), func(p placedSpace) bool { return p.key() == key })
+	movable := !m.flat() && (pinned || i >= 0 && v.State == machines.Connected)
 	switch {
 	case clicked(g):
 		m.client.Ordered(func() { m.openSpace(t.machine, t.id) })

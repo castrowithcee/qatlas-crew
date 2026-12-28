@@ -33,15 +33,16 @@ type fleet struct {
 	*fixture
 	layout  store.Layout
 	all     *machines.Manager
-	mu      sync.Mutex                    // for connections that are made at the same time
-	servers map[string]*clienttest.Server // the newest by target, "" for this machine
-	refuse  map[string]error              // instead of a server
-	block   map[string]bool               // connections that never end
-	areas   []*testKeeper                 // in the order their tabs were shown
-	files   bool                          // every session has a tab with files from the start
-	disks   map[string]*clienttest.Files  // by target
-	lacks   map[string][]string           // capabilities a server does not have
-	extras  []*proto.Conn                 // the connections for copying files
+	mu      sync.Mutex                      // for connections that are made at the same time
+	servers map[string]*clienttest.Server   // the newest by target, "" for this machine
+	refuse  map[string]error                // instead of a server
+	block   map[string]bool                 // connections that never end
+	areas   []*testKeeper                   // in the order their tabs were shown
+	files   bool                            // every session has a tab with files from the start
+	disks   map[string]*clienttest.Files    // by target
+	lacks   map[string][]string             // capabilities a server does not have
+	extras  []*proto.Conn                   // the connections for copying files
+	changes map[string]func(*state.Session) // to the session of a new connection
 }
 
 // The ids on every machine.
@@ -83,6 +84,9 @@ func (f *fleet) serve(target string) *proto.Conn {
 		}
 	}, f.lacks[target]...)
 	f.disk(target).Serve(s)
+	if change := f.changes[target]; change != nil {
+		s.Change(change)
+	}
 	f.servers[target] = s
 	return conn
 }
@@ -114,6 +118,12 @@ func newFleet(t *testing.T, targets ...string) *fleet {
 // fleetWith is newFleet, with files as in fleet.
 func fleetWith(t *testing.T, files bool, targets ...string) *fleet {
 	t.Helper()
+	return fleetStarted(t, files, nil, targets...)
+}
+
+// fleetStarted is fleetWith, with what before sets up ahead of the first connection.
+func fleetStarted(t *testing.T, files bool, before func(*fleet, *Sidebar), targets ...string) *fleet {
+	t.Helper()
 	f := &fleet{files: files, fixture: &fixture{t: t, clock: &clock{}}, servers: map[string]*clienttest.Server{}, refuse: map[string]error{}, block: map[string]bool{},
 		disks: map[string]*clienttest.Files{}, lacks: map[string][]string{}}
 	f.layout = store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
@@ -128,6 +138,9 @@ func fleetWith(t *testing.T, files bool, targets ...string) *fleet {
 		},
 		Env: func(string) string { return "" }, System: &teller{},
 	}}
+	if before != nil {
+		before(f, side)
+	}
 	room := PaneRoom(wide, 24, side)
 	own, err := client.Attach(f.serve(""), room, "/work")
 	if err != nil {

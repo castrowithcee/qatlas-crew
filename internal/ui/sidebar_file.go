@@ -101,6 +101,8 @@ type Sidebar struct {
 	// PinOrder are the keys of the pinned spaces of all machines as the user
 	// dragged them below "Pinned".
 	PinOrder []state.ID `json:"pin_order,omitempty"`
+	// Remembered are the pinned spaces of other machines, see notePinned.
+	Remembered []rememberedSpace `json:"pinned_elsewhere,omitempty"`
 	// Collapsed are the spaces that hide their worktree groups, and the collapsed headings.
 	Collapsed []state.ID `json:"collapsed,omitempty"`
 	// Cards shows the repositories of a space as cards, not as a table.

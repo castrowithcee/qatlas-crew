@@ -11,6 +11,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -258,7 +259,7 @@ func (m *Model) section(head sideEntry, spaces []placedSpace) []sideEntry {
 	for _, p := range spaces {
 		out = append(out, m.entriesOf(p, head.pin)...)
 	}
-	if len(spaces) == 0 {
+	if len(spaces) == 0 && head.view.State == machines.Connected {
 		out = append(out, sideEntry{view: head.view, empty: true})
 	}
 	return out
@@ -383,8 +384,9 @@ func hasGit(c *client.Client, space state.ID) bool {
 }
 
 // noteAgents remembers the order in which agents changed. The server does not
-// tell, so it starts with this client.
+// tell, so it starts with this client. It takes in the pinned spaces as well.
 func (m *Model) noteAgents() {
+	m.notePinned()
 	before := m.side.status
 	m.side.status = map[state.ID]string{}
 	for _, v := range m.views() {

@@ -1188,9 +1188,10 @@ last picture stays and takes no input.
 
 - **Lists:** with a saved machine, every machine is a section of its own, below a heading that says how its connection
   stands. The pinned spaces of all machines stand above them under `Pinned`, each with the name of its machine and only
-  there. Drag them into any order. A click on a heading collapses its section, which then shows the most urgent status
-  and the number of its spaces. If the machine needs a login, the click leads to `Sign in`. A right click or a long press
-  on the heading of a machine opens its menu, with `Machines` among the entries.
+  there, also after a restart while a machine is not reached. Drag them into any order. A click on a heading collapses
+  its section, which then shows the most urgent status and the number of its spaces. If the machine needs a login, the
+  click leads to `Sign in`. A right click or a long press on the heading of a machine opens its menu, with `Machines`
+  among the entries.
 - **Settings, Machines:** every saved machine with its state, its address and the reason if it is not connected. The
   switch turns it off and on: one that is off stays here and leaves the sidebar. `More` reconnects, renames and removes
   it. Neither switching off nor removing ends anything over there.

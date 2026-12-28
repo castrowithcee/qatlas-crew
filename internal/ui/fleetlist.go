@@ -65,7 +65,13 @@ func (m *Model) foldID(id state.ID) state.ID { return scopedID(m.machine.now.ID,
 
 // openSpace shows a space or group, on whichever machine it is.
 func (m *Model) openSpace(machine string, id state.ID) {
-	if machine == m.machine.now.ID {
+	v, ok := m.viewOf(machine)
+	unreached := ok && m.unreached(v)
+	switch {
+	case unreached && v.State == machines.LoginNeeded:
+		m.signIn(machine, nil, false)
+		return
+	case machine == m.machine.now.ID && !unreached:
 		m.openEntry(id)
 		return
 	}
