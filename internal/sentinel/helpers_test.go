@@ -26,6 +26,12 @@ func TestMain(m *testing.M) {
 	if mode == "" || !strings.HasPrefix(filepath.Base(os.Args[0]), "node") {
 		os.Exit(m.Run())
 	}
+	playNode(mode)
+	os.Exit(0)
+}
+
+// playNode behaves as a Node of this mode does.
+func playNode(mode string) {
 	switch mode {
 	case "current":
 		fmt.Println("v22.0.0")
@@ -43,6 +49,13 @@ func TestMain(m *testing.M) {
 		fmt.Println("hello")
 	case "allow":
 		fmt.Println(`{"hookSpecificOutput":{"permissionDecision":"allow"}}`)
+	case "ask":
+		fmt.Println(`{"hookSpecificOutput":{"permissionDecision":"ask"}}`)
+	case "deny-exit":
+		fmt.Println(`{"hookSpecificOutput":{"permissionDecision":"deny"}}`)
+		os.Exit(2)
+	case "silent-exit":
+		os.Exit(2)
 	case "error":
 		fmt.Fprintln(os.Stderr, "CC Safety Net error: boom")
 	case "hang":
@@ -57,7 +70,6 @@ func TestMain(m *testing.M) {
 	case "sleep":
 		time.Sleep(time.Minute)
 	}
-	os.Exit(0)
 }
 
 // useFakeNode leaves only a fake node of this mode in PATH.

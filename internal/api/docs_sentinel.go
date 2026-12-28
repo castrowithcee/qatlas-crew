@@ -30,5 +30,7 @@ var sentinelDocs = map[string]string{
 	"api.SentinelAgent.protected":     "Sentinel is on and checks the tool calls of this agent in Crew",
 	"api.SentinelAgent.hook":          "installed, outdated or missing",
 	"api.SentinelAgent.reason":        "why it is not protected, untrusted",
+	"api.SentinelAgent.unknown":       "Crew cannot tell whether the agent runs its hook",
+	"api.SentinelAgent.note":          "what to know about this agent, such as a trust step or a gap",
 	"api.SentinelPlan.off":            "what switching off changes, else switching on",
 }

@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -19,9 +18,6 @@ import (
 // hookDeadline bounds one call of the hook, below HookTimeout. It is replaced in tests.
 var hookDeadline = 20 * time.Second
 
-// hostFlags are the agents that RunHook knows, with the flag cc-safety-net takes for each.
-var hostFlags = map[string]string{"claude": "--claude-code"}
-
 // RunHook runs "qcrew sentinel-hook AGENT": it reads the input of the hook of an agent from stdin and writes its
 // answer to stdout, nothing to allow the call. Outside of Crew and with Sentinel off it allows without doing
 // anything. Once on, every failure denies. It always returns 0, the answer carries the denial.
@@ -31,7 +27,7 @@ func RunHook(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	answer, err := decide(args, stdin)
 	if err != nil {
-		answer = denial(err)
+		answer = denial(args, err)
 	}
 	if _, err := stdout.Write(answer); err != nil {
 		fmt.Fprintln(stderr, "qcrew: Sentinel could not answer:", err)
@@ -41,15 +37,13 @@ func RunHook(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 }
 
 // denial is the answer of Crew when the check itself cannot run.
-func denial(cause error) []byte {
-	b, _ := json.Marshal(map[string]any{"hookSpecificOutput": map[string]string{
-		"hookEventName":      "PreToolUse",
-		"permissionDecision": "deny",
-		"permissionDecisionReason": "Qatlas Crew Sentinel blocked this call because it could not check it: " +
-			cause.Error() + ". Tell the user, who can turn Sentinel off in Settings, Sentinel, " +
-			"or with 'qcrew sentinel off'.",
-	}}) // strings only
-	return append(b, '\n')
+func denial(args []string, cause error) []byte {
+	deny := claudeDeny
+	if len(args) == 1 && hosts[args[0]].deny != nil {
+		deny = hosts[args[0]].deny
+	}
+	return deny("Qatlas Crew Sentinel blocked this call because it could not check it: " + cause.Error() +
+		". Tell the user, who can turn Sentinel off in Settings, Sentinel, or with 'qcrew sentinel off'.")
 }
 
 func decide(args []string, stdin io.Reader) ([]byte, error) {
@@ -64,10 +58,14 @@ func decide(args []string, stdin io.Reader) ([]byte, error) {
 	if !on {
 		return nil, nil
 	}
-	if len(args) != 1 || hostFlags[args[0]] == "" {
+	var h host
+	if len(args) == 1 {
+		h = hosts[args[0]]
+	}
+	if h.flag == "" {
 		return nil, fmt.Errorf("the hook names no known agent: %q", args)
 	}
-	return check(l, hostFlags[args[0]], unmarked(stdin))
+	return check(l, h, unmarked(stdin))
 }
 
 // unmarked drops a byte order mark, which PowerShell may put in front of what it passes on.
@@ -80,7 +78,7 @@ func unmarked(r io.Reader) io.Reader {
 }
 
 // check lets cc-safety-net decide. Its rules, settings and logs stay in the folder of Sentinel.
-func check(l store.Layout, flag string, stdin io.Reader) ([]byte, error) {
+func check(l store.Layout, h host, stdin io.Reader) ([]byte, error) {
 	dir, err := ownDir(l)
 	if err != nil {
 		return nil, err
@@ -98,12 +96,13 @@ func check(l store.Layout, flag string, stdin io.Reader) ([]byte, error) {
 		"CC_SAFETY_NET_BLOCK_ON_HOOK_FAILURE=1",
 		"CC_SAFETY_NET_NO_UPDATE_CHECK=1",
 	)
-	return tryNodes(ctx, dir, lookNode(l), stdin, env, filepath.Join(program, gateFile), "hook", flag)
+	return tryNodes(ctx, h, dir, lookNode(l), stdin, env, filepath.Join(program, gateFile), "hook", h.flag)
 }
 
 // tryNodes runs the check with the first Node that can. One in front that could not is remembered and left out from
 // then on, so that not every call starts twice. It never downloads.
-func tryNodes(ctx context.Context, dir string, nodes []string, stdin io.Reader, env []string, args ...string,
+func tryNodes(ctx context.Context, h host, dir string, nodes []string, stdin io.Reader, env []string,
+	args ...string,
 ) ([]byte, error) {
 	var input []byte
 	if len(nodes) > 1 {
@@ -125,11 +124,11 @@ func tryNodes(ctx context.Context, dir string, nodes []string, stdin io.Reader, 
 		switch {
 		case ctx.Err() != nil:
 			return nil, fmt.Errorf("the check did not answer within %s", hookDeadline)
-		case err == nil:
+		case err == nil || h.denies(err, out):
 			if i > 0 {
 				skip(dir, nodes[0])
 			}
-			return understood(out, errOut)
+			return understood(h, out, errOut)
 		case errors.As(err, &exit) && exit.ExitCode() == exitTooOld:
 			err = fmt.Errorf("%w: %s is %s", ErrNodeTooOld, node, bytes.TrimSpace(errOut))
 		default:
@@ -168,20 +167,21 @@ func skip(dir, node string) {
 	}
 }
 
-// understood passes on what cc-safety-net answers: nothing to allow, else a decision that denies or asks.
-func understood(out, errOut []byte) ([]byte, error) {
+// denies reports whether the check ended as it does for this agent after a denial.
+func (h host) denies(err error, out []byte) bool {
+	var exit *exec.ExitError
+	return h.denyExit != 0 && errors.As(err, &exit) && exit.ExitCode() == h.denyExit && h.acts(out)
+}
+
+// understood passes on what cc-safety-net answers: nothing to allow, else a decision the agent acts on.
+func understood(h host, out, errOut []byte) ([]byte, error) {
 	if len(bytes.TrimSpace(out)) == 0 {
 		if bytes.Contains(errOut, []byte("CC Safety Net error:")) {
 			return nil, errors.New("the check reported an error and gave no answer")
 		}
 		return nil, nil
 	}
-	var answer struct {
-		Output struct {
-			Decision string `json:"permissionDecision"`
-		} `json:"hookSpecificOutput"`
-	}
-	if json.Unmarshal(out, &answer) != nil || answer.Output.Decision != "deny" && answer.Output.Decision != "ask" {
+	if !h.acts(out) {
 		return nil, errors.New("the check gave an answer that is not understood")
 	}
 	return out, nil

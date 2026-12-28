@@ -41,7 +41,7 @@ func (c *client) sentinelStatus(none) (any, error) {
 		}
 		for _, a := range s.Agents {
 			out.Agents = append(out.Agents, api.SentinelAgent{ID: a.ID, Name: a.Name, Found: a.Found,
-				Protected: a.Protected, Hook: string(a.State), Reason: a.Reason})
+				Protected: a.Protected, Hook: string(a.State), Reason: a.Reason, Unknown: a.Unknown, Note: a.Note})
 		}
 		return out, nil
 	})
