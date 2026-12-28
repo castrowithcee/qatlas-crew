@@ -1,5 +1,11 @@
 # Third-party source
 
+`origins.json` names the version and origin of each original with its commit, tree and checksums. `just
+check-third-party` downloads them and compares them with this folder. It names every changed, missing and extra file.
+The check of a pull request runs it if `third_party/` or `tools/checkthirdparty/` changed, the final check always.
+
+## libghostty-vt
+
 The terminal core of `qcrew`, libghostty-vt, is built from the source in this folder. It is here so that anyone can read
 and debug it, and so that a build does not download it.
 
@@ -12,16 +18,7 @@ and debug it, and so that a build does not download it.
 `tools/buildvt` builds this source with Zig into `build/`. It builds again whenever a file in `libghostty-vt/` or
 `libghostty-vt-deps/` changes. Licenses are listed in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
-## Origin
-
-libghostty-vt 1.1.0, from <https://release.files.ghostty.org/libghostty-vt/1.1.0/>:
-
-| Archive | Folder | SHA-256 |
-| --- | --- | --- |
-| `libghostty-vt-1.1.0.tar.gz` | `libghostty-vt/` | `e6bc7f1299b57c74c61fbf8d8a05cc102974d0a848731dae568bb7a362eee570` |
-| `libghostty-vt-1.1.0-deps.tar.gz` | `libghostty-vt-deps/` | `a4165a3ad16193a0740eb77d1b1379d43cfd90f42d42a89bf74ce21794eb5ac8` |
-
-## Change the source
+### Change the source
 
 1. Edit the files in `libghostty-vt/` and run `just deps`.
 2. Write the change as a patch file into `patches/libghostty-vt/`, with paths relative to `libghostty-vt/`. While the
@@ -37,7 +34,7 @@ libghostty-vt 1.1.0, from <https://release.files.ghostty.org/libghostty-vt/1.1.0
 
 Never change `libghostty-vt-deps/`.
 
-## Update to another release
+### Update to another release
 
 Run all commands in the root of the repository, in a shell with `bash`, `curl`, `tar` and `sha256sum` (on macOS
 `shasum -a 256`). Start on a new branch without uncommitted changes.
@@ -55,7 +52,8 @@ Run all commands in the root of the repository, in a shell with `bash`, `curl`, 
    sha256sum "$dir"/*.tar.gz
    ```
 
-   Compare the sums with those the release publishes, if it does, and enter version and sums under "Origin" above.
+   Compare the sums with those the release publishes, if it does, and enter version, addresses and sums in
+   `origins.json`.
 2. Replace both folders with the unchanged source and commit that alone. `-f` is needed because the source brings its
    own `.gitignore` files:
 
@@ -65,7 +63,7 @@ Run all commands in the root of the repository, in a shell with `bash`, `curl`, 
    cp -R "$dir/libghostty-vt-$new" third_party/libghostty-vt
    cp -R "$dir/libghostty-vt-$new-deps" third_party/libghostty-vt-deps
    git add -f third_party/libghostty-vt third_party/libghostty-vt-deps
-   git add third_party/README.md
+   git add third_party/origins.json
    git commit -m "Import libghostty-vt $new"
    ```
 
@@ -102,5 +100,47 @@ Run all commands in the root of the repository, in a shell with `bash`, `curl`, 
    ```sh
    just deps
    just test-fast
+   just check-third-party
    git status --short third_party   # the build leaves nothing behind
    ```
+
+## cc-safety-net
+
+[cc-safety-net](https://github.com/kenryu42/cc-safety-net) detects dangerous commands of coding agents. It is here so
+that `qcrew` can use it instead of a checker of its own, and so that anyone can read it. `cc-safety-net/` is the
+unchanged tree of the commit of a release tag, with its built `dist/`, which equals the package on npm. Its files for
+agents, such as `AGENTS.md`, `CLAUDE.md` and `.claude/`, belong to that project and do not apply here. Its license is in
+`cc-safety-net/LICENSE`.
+
+### Update to another release
+
+Start on a new branch without uncommitted changes, in the root of the repository.
+
+1. Fetch the tag and note its commit and tree:
+
+   ```sh
+   new=2.13.0
+   dir=$(mktemp -d)
+   git clone -q --depth 1 --branch "v$new" https://github.com/kenryu42/cc-safety-net "$dir/source"
+   git -C "$dir/source" rev-parse HEAD 'HEAD^{tree}'
+   curl -fL -o "$dir/package.tgz" "https://registry.npmjs.org/cc-safety-net/-/cc-safety-net-$new.tgz"
+   sha256sum "$dir/package.tgz"
+   ```
+
+2. Enter version, commit, tree, address and checksum of the package in `origins.json`.
+3. Replace the folder with the tree of the commit and commit that alone. `-f` is needed because the source brings its
+   own `.gitignore` files:
+
+   ```sh
+   git rm -rq third_party/cc-safety-net
+   rm -rf third_party/cc-safety-net
+   mkdir third_party/cc-safety-net
+   git -C "$dir/source" archive HEAD | tar -x -C third_party/cc-safety-net
+   git add -f third_party/cc-safety-net
+   git commit -m "Import cc-safety-net $new"
+   git rev-parse HEAD:third_party/cc-safety-net   # the tree from step 1
+   ```
+
+   If the tree differs, `git archive` left out or changed files through `.gitattributes`. Copy them from `$dir/source`.
+4. Check license and copyright in `THIRD_PARTY_NOTICES.md`, run `just check-third-party`, then commit the rest and open
+   a pull request.

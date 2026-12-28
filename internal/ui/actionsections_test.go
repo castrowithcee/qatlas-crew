@@ -29,7 +29,7 @@ func (f *fixture) sections(here ...string) {
 }
 
 var paneHere = []string{"do:split_vertical", "do:split_horizontal", "do:copy_mode", "do:edit_scrollback",
-	"do:clear_pane", "do:new_tab", "do:rename_pane", "do:rename_tab", "do:close_pane"}
+	"do:clear_pane", "do:new_tab", "do:new_agent", "do:rename_pane", "do:rename_tab", "do:close_pane"}
 
 func TestSectionsOfATerminal(t *testing.T) {
 	f := start(t, wide, 60, onePane)
@@ -53,7 +53,7 @@ func TestSectionsOfTheAreas(t *testing.T) {
 		f.model.openArea(c.kind)
 		f.settle()
 		f.sections("area:Turn the view", "area:Rename", "do:split_vertical", "do:split_horizontal", "do:new_tab",
-			"do:rename_tab", "do:close_tab")
+			"do:new_agent", "do:rename_tab", "do:close_tab")
 	}
 }
 

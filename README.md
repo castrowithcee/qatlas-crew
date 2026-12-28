@@ -117,6 +117,10 @@ programs keep running, and `qcrew` shows them and your tabs again as you left th
 - `ctrl+b` opens the same list, as does `Actions` in the top row, in the `Menu` and in the switcher of the
   [narrow view](#narrow-view), and in Files, Git and Overview also `:`. Some systems keep `ctrl+space` for themselves:
   macOS can switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
+- `New agent` starts one of the agents found on the machine of the space: a click on it opens a terminal in the folder of
+  the space or worktree and starts the agent there, in a new tab or with `new group beside` next to the active group.
+  The one you started last comes first, and when the agent ends its shell stays. You find it in the list, in the menu of
+  a space, in the window that asks for the name of a new tab, and with a right-click or a long press on `+`.
 - All other keys go to the program in the focused pane. `ctrl+space` or `ctrl+b` pressed twice sends the second one
   there too.
 - `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
@@ -206,8 +210,8 @@ keys:
 
 The actions are those of herdr where it has them: `help`, `settings`, `new_workspace`, `rename_workspace`,
 `close_workspace`, `workspace_picker`, `goto`, `snippets`, `session`, `detach`, `reload_config`, `open_notification_target`,
-`previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
-`previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
+`previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `new_agent`,
+`rename_tab`, `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
