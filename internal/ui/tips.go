@@ -22,7 +22,7 @@ var buttonTips = map[string]string{
 	"Undo": "Take back the last change", "Redo": "Do the change again", "Search": "Find in the text",
 	"Copy text":   "Copy the texts of the prompts",
 	"Copy report": "Copy what the checks found", "Create": "Create it", newAgentTitle: "Choose an agent and start it instead", "Delete": "Delete it for good",
-	"Discard": "Throw your changes away", "Edit": "Change the marked snippet", "Fix": "Repair what the checks found",
+	"Discard": "Throw your changes away", "Download": "Download it now", "Edit": "Change the marked snippet", "Fix": "Repair what the checks found",
 	"Go on": "Continue", "Insert": "Put it into the focused pane", "Keep both": "Copy under another name",
 	"Keep editing": "Go back to your text", "Keep it": "Join the server that is there",
 	"Layout": "Choose where the editor sits",

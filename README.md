@@ -721,13 +721,22 @@ program of the session, which the hook runs.
 
 Sentinel checks what an agent is about to run in Crew and refuses what would destroy work or read secrets, with a
 reason that the agent reads. It can protect Claude Code; the other agents are not protected yet. It is off until you
-switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or newer, which it does not install.
+switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or newer.
 
 ```sh
 qcrew sentinel status
-qcrew sentinel on    # shows the files it changes and asks; --yes without a terminal
+qcrew sentinel download   # shows version, size, source and folder and asks; --yes without a terminal
+qcrew sentinel on         # shows the files it changes and asks; --yes without a terminal
 qcrew sentinel off
 ```
+
+A Node 22 or newer in `PATH` is used first. Without one, `qcrew` can download a fixed version from nodejs.org, only
+after you agree: with `Download Node` in the settings, when you switch Sentinel on there, with `qcrew sentinel
+download`, or with the repair of `qcrew doctor`. The download is checked against a recorded checksum and kept in
+`~/.qatlas/crew/tools/` for `qcrew` alone. It needs no administrator and changes neither `PATH`, shell files nor the
+registry. On Linux it needs glibc, so it does not run on Alpine, where you install Node yourself. When an update of
+`qcrew` brings a newer version, the earlier agreement covers it: the server replaces the downloaded one in the
+background while Sentinel is on, and keeps the old one until the new one runs.
 
 Switching on adds one hook to `settings.json` of Claude Code, beside your own hooks and that of the integration, and
 keeps a copy of the file. Switching off removes it. The switch and the files are those of the machine of the server.
@@ -1414,9 +1423,10 @@ build has none of. It has to be built for the system of the target.
 ## Settings and data
 
 Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
-`state/`, `cache/`, `run/`, `logs/`, `plugins/`, `tmp/` and `sentinel/`, which holds the switch, rules and logs of
-[Sentinel](#sentinel). `qcrew` creates the folders itself, readable only by you (`0700`, files `0600`) on Linux and
-macOS.
+`state/`, `cache/`, `run/`, `logs/`, `plugins/`, `tmp/`, `sentinel/`, which holds the switch, rules and logs of
+[Sentinel](#sentinel), and `tools/`, which holds programs downloaded with your consent, such as Node.js. To remove
+that Node.js, switch Sentinel off or install Node 22 or newer, then delete `tools/node/`. `qcrew` creates the folders
+itself, readable only by you (`0700`, files `0600`) on Linux and macOS.
 
 Every new pane gets a folder of its own for temporary files in `tmp/`, named to its programs with `TMPDIR` on Linux and
 macOS, `TEMP` and `TMP` on Windows, and `CLAUDE_CODE_TMPDIR`. A value you set for a pane yourself wins. The folder goes

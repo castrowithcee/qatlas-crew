@@ -14,7 +14,7 @@
 |   │  Machines         │ Protect agents                                                        ○ off ▐│   |
 |   │  Integrations     │ On this machine. Your own hooks stay as they are.                           ▐│   |
 |   │  Sentinel         │                                                                             ▐│   |
-|   │  Prompt editor    │ Node  not usable                                                            ▐│   |
+|   │  Prompt editor    │ Node  not found                                                             ▐│   |
 |   │  Keys             │ Node.js was not found in PATH. Install Node 22 or newer, then switch        ▐│   |
 |   │  Snippets         │ Sentinel on.                                                                ▐│   |
 |   │  Files            │                                                                             ▐│   |
@@ -45,7 +45,7 @@
 |...b...................e.dddddddddddddd.......................................................hhhhhhh.b...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee............................b...|
 |...b.iiiiiiiiiiiiiiiiiie..............................................................................b...|
-|...b...................e.ddddeeeeeeeeeeee.............................................................b...|
+|...b...................e.ddddeeeeeeeeeee..............................................................b...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.........b...|
 |...b...................e.eeeeeeeeeeee.................................................................b...|
 |...b...................e..............................................................................b...|

@@ -439,6 +439,8 @@
             "sentinel.preview",
             "sentinel.enable",
             "sentinel.disable",
+            "sentinel.node.download",
+            "sentinel.node.read",
             "prompt.open",
             "prompt.write",
             "prompt.insert",
@@ -12399,6 +12401,32 @@
           "node": {
             "description": "Node.js that runs the check",
             "properties": {
+              "download": {
+                "description": "download that runs or failed last",
+                "properties": {
+                  "done": {
+                    "description": "bytes that have arrived",
+                    "type": "integer"
+                  },
+                  "problem": {
+                    "description": "why it failed, untrusted",
+                    "type": "string"
+                  },
+                  "running": {
+                    "description": "the download goes on",
+                    "type": "boolean"
+                  },
+                  "total": {
+                    "description": "bytes there are, -1 while unknown",
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "own": {
+                "description": "Crew downloaded it",
+                "type": "boolean"
+              },
               "path": {
                 "description": "program, untrusted",
                 "type": "string"
@@ -12406,6 +12434,34 @@
               "problem": {
                 "description": "why it cannot be used, untrusted",
                 "type": "string"
+              },
+              "release": {
+                "description": "Node.js that Crew can download",
+                "properties": {
+                  "dir": {
+                    "description": "folder it goes into, untrusted",
+                    "type": "string"
+                  },
+                  "size": {
+                    "description": "size of the download in bytes",
+                    "type": "integer"
+                  },
+                  "url": {
+                    "description": "address of the archive",
+                    "type": "string"
+                  },
+                  "version": {
+                    "description": "version",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "version",
+                  "url",
+                  "size",
+                  "dir"
+                ],
+                "type": "object"
               },
               "version": {
                 "description": "version it reports, untrusted",
@@ -12583,6 +12639,70 @@
         "required": [
           "files"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "sentinel.node.download",
+      "summary": "Download the Node.js that runs the check of Sentinel",
+      "command": "qcrew sentinel download",
+      "args": {
+        "properties": {
+          "version": {
+            "description": "version the user agreed to download",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "done": {
+            "description": "bytes that have arrived",
+            "type": "integer"
+          },
+          "problem": {
+            "description": "why it failed, untrusted",
+            "type": "string"
+          },
+          "running": {
+            "description": "the download goes on",
+            "type": "boolean"
+          },
+          "total": {
+            "description": "bytes there are, -1 while unknown",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "sentinel.node.read",
+      "summary": "Read how the download of Node.js stands",
+      "protocol_only": true,
+      "result": {
+        "properties": {
+          "done": {
+            "description": "bytes that have arrived",
+            "type": "integer"
+          },
+          "problem": {
+            "description": "why it failed, untrusted",
+            "type": "string"
+          },
+          "running": {
+            "description": "the download goes on",
+            "type": "boolean"
+          },
+          "total": {
+            "description": "bytes there are, -1 while unknown",
+            "type": "integer"
+          }
+        },
         "type": "object"
       }
     },

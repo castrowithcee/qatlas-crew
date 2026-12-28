@@ -33,6 +33,8 @@ func (c *control) doctorCommand() (*cobra.Command, error) {
 	}
 	// A failure here must only fail doctor, not every command of the tree.
 	d, failed := doctorDeps()
+	blanket := false
+	d.NamedOnly = func() bool { return blanket }
 	var reg *kit.Registry
 	if failed == nil {
 		d.Terminal = c.doctorTerminal(d)
@@ -56,6 +58,11 @@ func (c *control) doctorCommand() (*cobra.Command, error) {
 		if failed != nil {
 			return failed
 		}
+		confirmed, err := cmd.Flags().GetBool("confirm")
+		if err != nil {
+			return err
+		}
+		blanket = confirmed && len(args) == 0
 		if c.program.Format() == output.FormatTable && !c.program.Agent() {
 			return table.run(cmd, args)
 		}

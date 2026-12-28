@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
 const (
@@ -24,26 +26,52 @@ var (
 )
 
 // Node is what the search for Node found. Path and Version are empty where unknown, Err is nil for a usable one.
+// Own says that Crew downloaded it.
 type Node struct {
 	Path, Version string
+	Own           bool
 	Err           error
 }
 
-// lookNode is the one place that says which Node runs the check.
-func lookNode() (string, error) {
-	path, err := exec.LookPath("node")
-	if err != nil {
-		return "", ErrNodeMissing
+// lookNode is the one place that says which Node runs the check: the programs to try, the one in PATH first and
+// then those that Crew downloaded.
+func lookNode(l store.Layout) []string {
+	var out []string
+	if path, err := exec.LookPath("node"); err == nil {
+		out = append(out, path)
 	}
-	return path, nil
+	return append(out, downloadedNodes(l)...)
 }
 
-// FindNode looks for Node and starts it once to read its version.
-func FindNode(ctx context.Context) Node {
-	path, err := lookNode()
-	if err != nil {
-		return Node{Err: err}
+// FindNode returns the first Node that starts and is recent enough, else what is wrong with the first one.
+func FindNode(ctx context.Context, l store.Layout) Node {
+	first := pathNode(ctx)
+	if first.Err == nil {
+		return first
 	}
+	for _, path := range downloadedNodes(l) {
+		n := probe(ctx, path)
+		n.Own = true
+		if n.Err == nil {
+			return n
+		}
+		if errors.Is(first.Err, ErrNodeMissing) {
+			first = n
+		}
+	}
+	return first
+}
+
+func pathNode(ctx context.Context) Node {
+	path, err := exec.LookPath("node")
+	if err != nil {
+		return Node{Err: ErrNodeMissing}
+	}
+	return probe(ctx, path)
+}
+
+// probe starts Node once to read its version.
+func probe(ctx context.Context, path string) Node {
 	ctx, cancel := context.WithTimeout(ctx, probeTimeout)
 	defer cancel()
 	out, errOut, err := runTree(ctx, path, nil, nodeEnv(), "--version")

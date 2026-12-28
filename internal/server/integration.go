@@ -27,12 +27,17 @@ func (c *client) onAgentFiles(fn func(integration.Env) (any, error)) (any, error
 	return deferred(func() (any, error) {
 		c.s.integrationMu.Lock()
 		defer c.s.integrationMu.Unlock()
-		environ := c.s.opts.Environ
-		if environ == nil {
-			environ = os.Environ()
-		}
-		return fn(integration.FromEnviron(runtime.GOOS, environ))
+		return fn(c.s.agentEnv())
 	}), nil
+}
+
+// agentEnv is where the server finds the agents and their files.
+func (s *Server) agentEnv() integration.Env {
+	environ := s.opts.Environ
+	if environ == nil {
+		environ = os.Environ()
+	}
+	return integration.FromEnviron(runtime.GOOS, environ)
 }
 
 func (c *client) integrationList(none) (any, error) {

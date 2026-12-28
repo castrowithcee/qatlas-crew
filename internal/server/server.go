@@ -79,6 +79,8 @@ type Options struct {
 	// Environ is the environment in which integrations find the agents and
 	// their files, nil for that of the process. Tests set a temporary one.
 	Environ []string
+	// RenewNode lets the server replace at its start a Node.js of Sentinel that an earlier version downloaded.
+	RenewNode bool
 	// StateDir is where the session is saved and restored from, empty for a
 	// session that is not saved. It must exist.
 	StateDir string
@@ -159,6 +161,7 @@ type Server struct {
 
 	syncs    gitSyncs
 	archives archiveJobs
+	node     nodeDownload  // of Sentinel
 	notices  notices       // guarded by mu
 	counting chan struct{} // capacity 1: held while a repository is counted
 	onlySudo sync.Map      // see noteSudo
@@ -232,12 +235,7 @@ func (s *Server) Serve(l proto.Listener) error {
 		defer close(accepting)
 		s.accept(l)
 	}()
-	s.paneWork.Add(1)
-	go s.watchGit()
-	if s.opts.RuleClient != nil {
-		s.paneWork.Add(1)
-		go s.watchRules()
-	}
+	s.startWatching()
 	<-s.quit
 	s.log.Info("stopping")
 	s.readDirs()
