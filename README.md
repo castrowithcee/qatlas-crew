@@ -474,7 +474,12 @@ you pick.
   the others stay, and the window says why. A folder of a newer format is never written.
 
 `Save as snippet` in the menu of a pane, or in the list of actions, opens the window of `New` with the text you have
-selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Without a selection it is empty.
+selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Some programs take the mouse and
+select by themselves. Without a selection in `qcrew` the window therefore takes the text that the program in the pane
+copied last, as long as nothing else was copied since, and else, for a program that takes the mouse, the clipboard of
+the machine you sit at. It says where the text is from, and warns at once if it looks like a password or token. Where
+that clipboard cannot be read, such as through SSH without a forwarded display, the window has only what the program
+copied, or stays empty and says so. `qcrew` then does not notice what you copied since in another application.
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
@@ -816,7 +821,13 @@ edge of a group or pick `Move right` in its menu.
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.
 - In a space on another machine, `Upload` brings files from the machine `qcrew` runs on into the marked folder, or beside
   the marked file. `Download` puts the selected entries, or else the marked one, there. See
-  [Upload and download](#upload-and-download).
+  [Upload and download](#upload-and-download). `Download as ZIP`, in the menu, packs them into one zip file on the way
+  there. That archive lies in a private folder of the other machine and is removed afterwards, also when you stop.
+- `Pack`, in the menu and above a selection, makes a `.zip` or `.tar.gz` archive of the entries, which have to share a
+  folder, in that folder. `Unpack`, in the menu of a `.zip`, `.tar`, `.tar.gz` or `.tgz` file, puts its content into a
+  new folder beside it. A name that is taken gets a number, nothing is replaced. Both run on the machine of the files,
+  show under [`Transfers`](#copying-files-between-machines) with `Stop`, and go on there if you disconnect. What stayed
+  out is listed with the reason. Neither uses `sudo`.
 - Files and folders that you drag from your desktop onto the list are copied into the marked folder, or beside the marked
   file, on this or another machine. `qcrew` cannot tell a drop from a paste, so it always asks first.
   The files have to be on the machine `qcrew` runs on. If they are not, it says so: start `qcrew` on the computer you sit

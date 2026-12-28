@@ -46,15 +46,16 @@ type Client struct {
 	failMu sync.Mutex
 	fail   error // why the connection ended
 
-	lastID  uint64
-	pending map[uint64]func(json.RawMessage, error)
-	latest  map[string]*latest
-	unknown map[string]bool // methods the server does not have
-	refusal string          // why the server refused
-	copied  string          // by a program, not yet taken
-	rang    bool            // a program rang the bell, not yet taken
-	cleared []state.ID      // panes that were cleared, not yet taken
-	ended   []api.Event     // of commands, not yet taken
+	lastID   uint64
+	pending  map[uint64]func(json.RawMessage, error)
+	latest   map[string]*latest
+	unknown  map[string]bool // methods the server does not have
+	refusal  string          // why the server refused
+	copied   string          // by a program, not yet taken
+	copiedBy state.ID        // its pane
+	rang     bool            // a program rang the bell, not yet taken
+	cleared  []state.ID      // panes that were cleared, not yet taken
+	ended    []api.Event     // of commands, not yet taken
 
 	notices []api.Notification // to show, not yet taken
 

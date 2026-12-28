@@ -41,6 +41,9 @@ type job struct {
 	m      *Manager
 	stop   context.CancelFunc
 	answer chan Choice
+	asked  Order // as given to Start, for a Retry that starts over
+	// dropped is set by Drop, guarded by Manager.mu.
+	dropped bool
 
 	// The rest belongs to the goroutine that runs the job, unless noted. It lasts from one try to the next.
 	below  []string // paths that others of the order may take along, nil once that is settled
@@ -215,6 +218,16 @@ func (j *job) run(ctx context.Context) error {
 	if len(j.Order.Paths) == 0 {
 		return errEmpty
 	}
+	switch {
+	case j.Order.Work.stays():
+		return j.remote(ctx)
+	case j.Order.Work == WorkZip:
+		return j.zip(ctx)
+	}
+	return j.copies(ctx)
+}
+
+func (j *job) copies(ctx context.Context) error {
 	e, leave, err := j.join(ctx)
 	if err != nil {
 		return err

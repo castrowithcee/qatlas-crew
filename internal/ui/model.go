@@ -274,9 +274,7 @@ func (m *Model) sync() {
 	}
 	m.bell = m.client.Rang() || m.bell
 	m.refused(m.client.Refused())
-	if text, ok := m.client.Copied(); ok {
-		m.clip = text
-	}
+	m.takeProgramCopy()
 	if _, tab := m.client.Tab(); tab != nil {
 		m.started = true
 	} else if m.started && len(m.client.Spaces()) == 0 && !m.sessions.ends() {
@@ -402,6 +400,7 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 
 func (m *Model) paste(text string) {
 	m.dropTip()
+	m.texts.program.outdatedBy(text)
 	if m.pop == nil { // else it goes there
 		m.clearSelection()
 	}

@@ -19,6 +19,7 @@ type copiedPath struct {
 func (m *Model) noteCopied(text string) {
 	s := &m.machine.setup
 	s.copied = copiedPath{strings.TrimSpace(text), m.machine.now.ID, machineName(m.machine.now), s.copied.path && s.copied.text == text}
+	m.texts.program.outdatedBy(text)
 }
 
 // pathLike reports a text that is a path alone, as terminals paste files that are
