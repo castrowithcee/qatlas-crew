@@ -91,9 +91,9 @@ func TestListFoldersHiddenAndMarks(t *testing.T) {
 		t.Errorf("no mark of git\n%s", strings.Join(got, "\n"))
 	}
 	f.snapshot("list")
-	f.click("hidden entries")
+	f.click("Hidden")
 	f.see(".env")
-	f.click("hidden entries")
+	f.click("Hidden")
 	f.gone(".env")
 
 	f.open("docs/")
@@ -220,8 +220,8 @@ func TestMouseSortsScrollsAndWraps(t *testing.T) {
 	d.files[key(d.root, "current")] = text("through a link\n")
 	d.folders[key(d.root, "")] = append(d.folders[key(d.root, "")], api.FileEntry{Name: "also", Kind: api.FileKindLink, Target: "main.go"})
 	f := opened(t, 90, 16, d)
-	f.click("sort: name")
-	f.see("sort: size")
+	f.click("Sort: name")
+	f.see("Sort: size")
 	f.open("also ->") // a link to a file opens
 	f.see("This file is gone.")
 	f.listed()
