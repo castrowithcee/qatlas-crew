@@ -189,6 +189,7 @@
             "client.view",
             "client.focus",
             "session.notice",
+            "session.leftovers",
             "state.reset",
             "pane.clipboard",
             "pane.bell",
@@ -391,6 +392,7 @@
             "pane.edges",
             "pane.processes",
             "leftover.list",
+            "leftover.end",
             "layout.export",
             "layout.apply",
             "pane.clear",
@@ -8698,6 +8700,10 @@
                   "description": "the process id of the topmost process of its group",
                   "type": "integer"
                 },
+                "id": {
+                  "description": "names this process for leftover.end, another one with the same pid has another id",
+                  "type": "string"
+                },
                 "memory": {
                   "description": "resident memory in bytes",
                   "minimum": 0,
@@ -8736,6 +8742,14 @@
               "type": "object"
             },
             "type": "array"
+          },
+          "ends_detached": {
+            "description": "which of detached closing ends by itself: all, or all but known services; empty for none",
+            "enum": [
+              "all",
+              "others"
+            ],
+            "type": "string"
           },
           "programs": {
             "description": "what runs, at most one program or agent per pane, untrusted",
@@ -9337,6 +9351,10 @@
                       "description": "the process id of the topmost process of its group",
                       "type": "integer"
                     },
+                    "id": {
+                      "description": "names this process for leftover.end, another one with the same pid has another id",
+                      "type": "string"
+                    },
                     "memory": {
                       "description": "resident memory in bytes",
                       "minimum": 0,
@@ -9385,6 +9403,195 @@
         },
         "required": [
           "processes"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "leftover.end",
+      "summary": "End processes that terminals left behind",
+      "command": "qcrew leftover end",
+      "args": {
+        "properties": {
+          "all": {
+            "description": "every process but known services, instead of ids",
+            "type": "boolean"
+          },
+          "ids": {
+            "description": "the ids of the processes, as the list has them",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "panes": {
+            "description": "with all: only what came from these panes",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "ended": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "args": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "the command line, untrusted and possibly secret"
+                    },
+                    "closed": {
+                      "description": "that pane is gone; else the process detached from it",
+                      "type": "boolean"
+                    },
+                    "cpu_ms": {
+                      "description": "processor time used, in milliseconds",
+                      "type": "integer"
+                    },
+                    "group": {
+                      "description": "the process id of the topmost process of its group",
+                      "type": "integer"
+                    },
+                    "id": {
+                      "description": "names this process for leftover.end, another one with the same pid has another id",
+                      "type": "string"
+                    },
+                    "memory": {
+                      "description": "resident memory in bytes",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "name": {
+                      "description": "the program, empty if it cannot be read, untrusted",
+                      "type": "string"
+                    },
+                    "pane": {
+                      "description": "the pane it came from",
+                      "type": "string"
+                    },
+                    "pid": {
+                      "description": "the process id",
+                      "type": "integer"
+                    },
+                    "service": {
+                      "description": "a known program that is meant to stay running: tmux, screen, ssh-agent, gpg-agent or qcrew",
+                      "type": "string"
+                    },
+                    "started_ms": {
+                      "description": "when it started, in milliseconds since 1970",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "pane",
+                    "pid",
+                    "group",
+                    "name",
+                    "args",
+                    "cpu_ms",
+                    "memory"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the processes that are gone"
+          },
+          "left": {
+            "description": "the processes that are still running",
+            "items": {
+              "properties": {
+                "args": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "the command line, untrusted and possibly secret"
+                },
+                "closed": {
+                  "description": "that pane is gone; else the process detached from it",
+                  "type": "boolean"
+                },
+                "cpu_ms": {
+                  "description": "processor time used, in milliseconds",
+                  "type": "integer"
+                },
+                "group": {
+                  "description": "the process id of the topmost process of its group",
+                  "type": "integer"
+                },
+                "id": {
+                  "description": "names this process for leftover.end, another one with the same pid has another id",
+                  "type": "string"
+                },
+                "memory": {
+                  "description": "resident memory in bytes",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "name": {
+                  "description": "the program, empty if it cannot be read, untrusted",
+                  "type": "string"
+                },
+                "pane": {
+                  "description": "the pane it came from",
+                  "type": "string"
+                },
+                "pid": {
+                  "description": "the process id",
+                  "type": "integer"
+                },
+                "service": {
+                  "description": "a known program that is meant to stay running: tmux, screen, ssh-agent, gpg-agent or qcrew",
+                  "type": "string"
+                },
+                "started_ms": {
+                  "description": "when it started, in milliseconds since 1970",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "pane",
+                "pid",
+                "group",
+                "name",
+                "args",
+                "cpu_ms",
+                "memory"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ended"
         ],
         "type": "object"
       }
@@ -14047,6 +14254,10 @@
     {
       "name": "session.notice",
       "summary": "the notice about the session changed"
+    },
+    {
+      "name": "session.leftovers",
+      "summary": "processes are left after a close by a script or the end of a program, pane is one of the closed"
     },
     {
       "name": "state.reset",

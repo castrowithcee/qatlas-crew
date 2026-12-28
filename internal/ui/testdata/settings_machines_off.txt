@@ -15,11 +15,11 @@
 |   │  Integrations     │                                                                              │   |
 |   │  Sentinel         │ ● two  connected, 1 space                                     ● on   ⋯ More  │   |
 |   │  Prompt editor    │ two                                                                          │   |
-|   │  Snippets         │                                                                              │   |
-|   │  Files            │ Pick one from your ssh config or enter it once. qcrew asks before it         │   |
-|   │  Notifications    │ installs itself there.                                                       │   |
-|   │  Updates          │  + Add machine                                                               │   |
-|   │  Input methods    │                                                                              │   |
+|   │  Keys             │                                                                              │   |
+|   │  Snippets         │ Pick one from your ssh config or enter it once. qcrew asks before it         │   |
+|   │  Files            │ installs itself there.                                                       │   |
+|   │  Notifications    │  + Add machine                                                               │   |
+|   │  Updates          │                                                                              │   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 

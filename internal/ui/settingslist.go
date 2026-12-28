@@ -105,6 +105,11 @@ func (p *settingsPage) choose(m *Model, s settingsList, i int) {
 
 func (p *settingsPage) listKey(m *Model, k tea.Key, s settingsList) {
 	last, page := len(s.choices)-1, max(s.rows.Height-1, 1)
+	if k.Code != tea.KeyEscape && s.now >= 0 && outOfView(s.now, p.listFirst, s.rows.Height) {
+		p.reveal = true // the wheel has taken the value out of sight: the key only brings it back
+		m.relayout()
+		return
+	}
 	switch k.Code {
 	case tea.KeyEscape, tea.KeyEnter, tea.KeyKpEnter:
 		p.closeList(m)
@@ -136,7 +141,12 @@ func (s settingsList) place(m *Model, add func(Surface, target)) {
 func (p *settingsPage) listGesture(m *Model, t target, g Gesture, s settingsList) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
-		p.listFirst = max(p.listFirst+g.Steps, 0) // layout holds it back at the end
+		before := p.listFirst
+		p.listFirst = max(p.listFirst+g.Steps*wheelRows, 0) // layout holds it back at the end
+		p.layout(m)
+		if p.listFirst == before { // the list is at its end, so the page goes on
+			p.first = max(p.first+g.Steps*wheelRows, 0)
+		}
 		m.relayout()
 	case !clicked(g):
 	case t.action == "shut":

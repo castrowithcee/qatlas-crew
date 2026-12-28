@@ -9,13 +9,13 @@
 | Kind                                 ┃ |
 |  ● Command   ○ Text                  ┃ |
 |                                      ┃ |
+| Offered on                             |
+|  ● All   ○ Linux   ○ macOS             |
+|  ○ Windows                             |
+|                                        |
 | Command                  Large editor  |
 | cp {} {{target}}                       |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  |
-| Asks for                               |
-| target                                 |
-|  Comment or example                    |
-|  Default                               |
 |                                        |
 |                         Cancel   Save  |
 
@@ -30,13 +30,13 @@
 |.bbbb.................................b.|
 |.ddddddddddd.eeeeeeee.................b.|
 |......................................b.|
+|.bbbbbbbbbb.............................|
+|.ddddddd.eeeeeeeee.eeeeeeeee............|
+|.eeeeeeeeeee............................|
+|........................................|
 |.bbbbbbb..................ffffffffffff..|
 |........................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
-|.bbbbbbbb...............................|
-|.ffffff.................................|
-|..bbbbbbbbbbbbbbbbbb....................|
-|..bbbbbbb...............................|
 |........................................|
 |........................eeeeeeee.gggggg.|
 

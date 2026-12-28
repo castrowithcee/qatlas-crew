@@ -15,11 +15,11 @@
 |   │  Integrations     │ When qcrew starts. Your programs keep running, also on your other            │   |
 |   │  Sentinel         │ machines                                                                     │   |
 |   │  Prompt editor    │                                                                              │   |
-|   │  Snippets         │ Fetch newer agent detection rules                                      ● on  │   |
-|   │  Files            │ So that new versions of agents are recognized without an update of           │   |
-|   │  Notifications    │ qcrew                                                                        │   |
+|   │  Keys             │ Fetch newer agent detection rules                                      ● on  │   |
+|   │  Snippets         │ So that new versions of agents are recognized without an update of           │   |
+|   │  Files            │ qcrew                                                                        │   |
+|   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
-|   │  Input methods    │                                                                              │   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -43,8 +43,8 @@
 |...b...................e.ddddddddddddddddddddddddddddddddd.....................................hhhhhh.b...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........b...|
 |...b...................e.eeeee........................................................................b...|
-|...b.ffffffffffffffffffe..............................................................................b...|
 |...b...................e..............................................................................b...|
+|...b.ffffffffffffffffffe..............................................................................b...|
 |aaab...................e..............................................................................b...|
 |...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
 

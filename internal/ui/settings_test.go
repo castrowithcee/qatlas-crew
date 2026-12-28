@@ -152,7 +152,7 @@ func TestSettingsTypedValue(t *testing.T) {
 
 func TestSettingsKeyboardReachesValues(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
-	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Files
+	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Files
 	f.press("enter", "down", "enter")
 	f.wantFile(path, settingsFile+"file_editor: external\n")
 	f.press("down", "enter")
@@ -201,7 +201,7 @@ func TestSettingsScroll(t *testing.T) {
 	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Notifications
 	x, y := f.find("scroll:0")
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x, Y: y})
-	if f.page().first != 1 {
+	if f.page().first != wheelRows {
 		t.Errorf("first line %d", f.page().first)
 	}
 }

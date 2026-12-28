@@ -1,0 +1,56 @@
+| Settings saved at once               × |
+| ────────────────────────────────────── |
+| ╭────────────────────────────────────╮ |
+| │ ⌕ Search all settings              │ |
+| ╰────────────────────────────────────╯ |
+|                                        |
+|  Keys ▾                                |
+| ────────────────────────────────────── |
+| Find                                  ▐|
+| Part of an action or of a key         ▕|
+|  Search                               ▕|
+|                                       ▕|
+|  Press a key   Reset all              ▕|
+|                                       ▕|
+| Everywhere                            ▕|
+|                                       ▕|
+| Prefix                                ▕|
+| Opens the list of actions             ▕|
+|  ctrl+b ×   Add key                   ▕|
+|                                       ▕|
+| Prompt editor                         ▕|
+| In a pane with an agent               ▕|
+|  ctrl+g ×   Change                    ▕|
+|                                        |
+
+|.aaaaaaaabbbbbbbbbbbbbb.................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.b.ccbbbbbbbbbbbbbbbbbbb..............b.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|........................................|
+|.dddddddddddddddddddddddddddddddddddddd.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.aaaa...................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbb.........b|
+|.eeeeeeeeeeeeee........................b|
+|.......................................b|
+|.ddddddddddddd.ddddddddddd.............b|
+|.......................................b|
+|.cccccccccc............................b|
+|.......................................b|
+|.aaaaaa................................b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbb.............b|
+|.dddddddddd.ddddddddd..................b|
+|.......................................b|
+|.aaaaaaaaaaaaa.........................b|
+|.bbbbbbbbbbbbbbbbbbbbbbb...............b|
+|.dddddddddd.dddddddd...................b|
+|........................................|
+
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[1;34m"
+d "\x1b[2;7m"
+e "\x1b[4m"
+cursor none

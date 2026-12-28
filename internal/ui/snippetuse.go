@@ -109,16 +109,18 @@ func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 		}
 		return
 	}
+	b.program = m.client.Pane(b.pane).Program // as of now, not as the list was opened
 	if why := b.problem(e); why != "" {
 		m.hintRefused("Not possible: " + why)
 		return
 	}
 	source, _ := b.source(e.source)
+	e.Snippet = fitted(e.Snippet, b.program)
 	w := m.prompt()
 	u := snippetUse{pane: b.pane, prompt: w, sn: e.Snippet, values: map[string]string{}, run: run && w == nil,
 		list: b.list, listed: e.listed, key: e.key(), from: b.label(e.source), contents: source.Contents,
-		program: m.client.Pane(b.pane).Program, system: b.system}
-	u.shell = snippetShell(u.program)
+		program: b.program, system: b.system}
+	u = u.at(u.program)
 	m.placeScripts(u, func(u snippetUse) {
 		if u.run {
 			if _, ok := m.checkRun(u); !ok { // before anybody fills in values
@@ -136,6 +138,11 @@ func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 
 func (m *Model) finishSnippet(u snippetUse) {
 	// What runs in the pane may have changed while the values were typed.
+	program := m.client.Pane(u.pane).Program
+	if u = u.at(program); u.stale(program) {
+		m.hintRefused("Not possible: the snippet is written for another shell than the one in front")
+		return
+	}
 	var err error
 	if u.files, err = m.scriptFiles(u); err != nil {
 		m.hintRefused("Not possible: " + err.Error())
@@ -194,6 +201,8 @@ func (m *Model) unfit(u snippetUse, line string) string {
 		return ""
 	case tab == nil:
 		return "The pane has ended, nothing was put in"
+	case u.stale(m.client.Pane(u.pane).Program):
+		return "Not inserted: another shell runs in the terminal now"
 	case len(line) > pasteChunk:
 		return "Not inserted: the text is too long"
 	case !m.client.Can(proto.CapPasteGuard) && strings.ContainsFunc(line, unicode.IsControl):

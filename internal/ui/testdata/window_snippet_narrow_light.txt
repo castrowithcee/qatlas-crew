@@ -9,17 +9,17 @@
 | Kind                                 ┃ |
 |  ● Command   ○ Text   ○ Script       ┃ |
 |                                      ┃ |
+| Offered on                           ┃ |
+|  ● All   ○ Linux   ○ macOS           ┃ |
+|  ○ Windows                           ┃ |
+|                                      ┃ |
 | Command                  Large editor┃ |
 |                                      ┃ |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ |
 | {{name}} asks for a value when you u…┃ |
-|                                      ┃ |
-| Tags                                 ┃ |
-|  Type a tag, enter adds it           ┃ |
-| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  |
-| + ops                                  |
 |                                        |
-| Offered on, all of them while none i…  |
+| Tags                                   |
+|  Type a tag, enter adds it             |
 |                                        |
 |                         Cancel   Save  |
 
@@ -34,17 +34,17 @@
 |accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
 |agggggggggggaeeeeeeeeaeeeeeeeeeeaaaaaaca|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|accccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|agggggggaeeeeeeeeeaeeeeeeeeeaaaaaaaaaaca|
+|aeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
 |acccccccaaaaaaaaaaaaaaaaaahhhhhhhhhhhhca|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
 |acccccccccccccccccccccccccccccccccccccca|
 |acccccccccccccccccccccccccccccccccccccca|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
-|accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
-|aeiiiiiiiiiiiiiiiiiiiiiiiiieeeeeeeeeeeca|
-|acccccccccccccccccccccccccccccccccccccaa|
-|acccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|acccccccccccccccccccccccccccccccccccccaa|
+|accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aeiiiiiiiiiiiiiiiiiiiiiiiiieeeeeeeeeeeaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeajjjjjja|
 

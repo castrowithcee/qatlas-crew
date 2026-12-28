@@ -2,7 +2,7 @@
 |────────────────────────────────────────|
 | ▾ this machine                         |
 | · home                                 |
-| ▾ one                        ! sign in |
+|   one                        ! sign in |
 | · on one                               |
 | ▾ two                        ○ offline |
 | · on two                               |
@@ -32,8 +32,8 @@
 |  Keys                                  |
 |  Reload config                         |
 |  Doctor                                |
+|  Leftover processes                    |
 |  Detach                                |
-|                                        |
 |                                        |
 |                                        |
 | × Close   home · ❯ 1                   |

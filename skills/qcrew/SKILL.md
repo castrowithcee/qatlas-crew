@@ -70,13 +70,15 @@ everything that follows:
 
 ```sh
 qcrew pane send PANE 'make test' --enter
-qcrew pane wait PANE --regex '^(PASS|FAIL)' --timeout 5m
+qcrew pane wait PANE --regex '(PASS|FAIL)$' --timeout 5m
 qcrew pane read PANE --source history --unwrap --lines 100
 ```
 
 - `qcrew pane send PANE 'make test' --enter` returns once the text is sent, not when the command is done.
 - `qcrew pane wait PANE --text 'ready'` looks at what was printed since you last sent something. The line you typed is
   part of that, so wait for a text that is not in your command. It exits with 3 on a timeout and 4 if the pane ended.
+- Right after a split the shell may still be starting. Its prompt can then stand before the first output on the same
+  line, so do not tie a pattern to the start of a line with `^`.
 - Always give a wait a timeout.
 
 ## Start another agent and give it work

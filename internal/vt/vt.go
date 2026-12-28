@@ -37,6 +37,7 @@ type Emulator struct {
 	// sources is nil unless EnableImages was called.
 	sources     *sourceScan
 	sourcesHeld bool
+	temporary   func() string // see AllowTemporary
 
 	// out collects replies and events while libghostty runs callbacks.
 	out    Output

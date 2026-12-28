@@ -65,7 +65,13 @@ func (m *Model) foldID(id state.ID) state.ID { return scopedID(m.machine.now.ID,
 
 // openSpace shows a space or group, on whichever machine it is.
 func (m *Model) openSpace(machine string, id state.ID) {
-	if machine == m.machine.now.ID {
+	v, ok := m.viewOf(machine)
+	unreached := ok && m.unreached(v)
+	switch {
+	case unreached && v.State == machines.LoginNeeded:
+		m.signIn(machine, nil, false)
+		return
+	case machine == m.machine.now.ID && !unreached:
 		m.openEntry(id)
 		return
 	}
@@ -105,10 +111,8 @@ type spaceRef struct {
 // allSpaces lists the spaces in the order the lists show them.
 func (m *Model) allSpaces() []spaceRef {
 	var out []spaceRef
-	for _, v := range m.views() {
-		for _, sp := range v.c.Spaces() {
-			out = append(out, spaceRef{v, sp.ID})
-		}
+	for _, p := range m.listed() {
+		out = append(out, spaceRef{p.view, p.space.ID})
 	}
 	return out
 }

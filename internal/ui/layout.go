@@ -19,8 +19,9 @@ type layout struct {
 
 // arrange splits a terminal. side is the width of the sidebar.
 func arrange(width, height int, full bool, side int) layout {
-	if full {
-		return layout{panes: Rect{0, 0, width, height}}
+	if full { // the status line stays, with the way back, even in a single row
+		foot := min(height, 1)
+		return layout{panes: Rect{0, 0, width, height - foot}, status: Rect{0, height - foot, width, foot}}
 	}
 	main := width - side
 	return layout{
@@ -33,7 +34,7 @@ func arrange(width, height int, full bool, side int) layout {
 const minStatusHeight = 3
 
 // wideArrange is arrange for the wide view, with the status line under it if
-// there is one. Full screen has none.
+// there is one. Full screen always has it.
 func wideArrange(width, height int, full bool, side int, status bool) layout {
 	if full || !status || height < minStatusHeight {
 		return arrange(width, height, full, side)
@@ -43,9 +44,9 @@ func wideArrange(width, height int, full bool, side int, status bool) layout {
 	return l
 }
 
-// hasStatusLine reports that the wide view shows a status line now.
+// hasStatusLine reports that a status line shows now.
 func (m *Model) hasStatusLine() bool {
-	return !m.full && m.side.statusLine() && m.height >= minStatusHeight
+	return m.full || m.side.statusLine() && m.height >= minStatusHeight
 }
 
 func (m *Model) layout() layout {

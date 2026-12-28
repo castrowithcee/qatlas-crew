@@ -28,6 +28,8 @@ const (
 type Prompts struct {
 	Key  func() string         // of the settings, "" for none
 	Keys func() *config.Keymap // of the settings
+	// FromServer says that Key and Keys are those of the server, not of the settings file here.
+	FromServer bool
 	// Layout is the prompt_layout setting, nil for the default.
 	Layout func() string
 	// Always is the prompt_always_open setting, nil for off.
@@ -54,6 +56,8 @@ type promptWindow struct {
 	kept    bool    // the text was given to a file of the client
 	insert  bool    // the field is not read, the text is pasted into it
 	placed  bool    // a send has left the text in the field, or may have sent it
+	// doubted says that the connection ended while text was written, so the agent may have it already.
+	doubted bool
 	// restored is set for text that came over an update and is nowhere else yet.
 	restored bool
 	idle     bool   // the agent has the keyboard, not the window
@@ -298,6 +302,8 @@ func (m *Model) putPrompt(w *promptWindow, text string, send bool) {
 	done := func(err error) {
 		w.writing = false
 		w.editor.SetReadOnly(false)
+		var e *proto.Error
+		w.doubted = w.doubted || err != nil && !errors.As(err, &e)
 		switch {
 		case err == nil:
 			m.closePrompt(w)
@@ -349,7 +355,7 @@ func (m *Model) failedSend(w *promptWindow, err error) {
 	if !w.stays || !w.placed {
 		return
 	}
-	// The line reads the field before it writes there again, so nothing is put there twice.
+	// The line reads the field before it writes there again, or asks where it cannot, so nothing is put there twice.
 	if note := w.note; e != nil {
 		m.closePrompt(w) // the text is in the field
 		w.note = note

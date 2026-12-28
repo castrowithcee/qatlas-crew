@@ -15,12 +15,12 @@
 |   │  Integrations     │ From other repositories. What changes there arrives by itself.               │   |
 |   │  Sentinel         │                                                                              │   |
 |   │  Prompt editor    │ qatlas                                                                       │   |
-|   │  Snippets         │ https://github.com/castrowithcee/qatlas-snippets                             │   |
-|   │  Files            │ Off.                                                                         │   |
-|   │  Notifications    │   ○ off                                                                      │   |
-|   │  Updates          │                                                                              │   |
-|   │  Input methods    │   + Add repository                                                           │   |
-|   │                   │                                                                              │   |
+|   │  Keys             │ https://github.com/castrowithcee/qatlas-snippets                             │   |
+|   │  Snippets         │ Off.                                                                         │   |
+|   │  Files            │   ○ off                                                                      │   |
+|   │  Notifications    │                                                                              │   |
+|   │  Updates          │   + Add repository                                                           │   |
+|   │  Input methods    │                                                                              │   |
 |   │                   │                                                                              │   |
 |   │                   │                                                                              │   |
 |   │                   │ Run button                                                             ● on  │   |
@@ -46,8 +46,8 @@
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...............b...|
 |...b...................e..............................................................................b...|
 |...b...................e.dddddd.......................................................................b...|
-|...b.ffffffffffffffffffe.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.............................b...|
-|...b...................e..............................................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.............................b...|
+|...b.ffffffffffffffffffe..............................................................................b...|
 |...b...................e.aaaaaaaaa....................................................................b...|
 |...b...................e..............................................................................b...|
 |...b...................e.aaaaaaaaaaaaaaaaaaaa.........................................................b...|

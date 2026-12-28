@@ -46,6 +46,7 @@ var Events = []Entry{
 	{state.EvClientView, "a client looks at something else"},
 	{state.EvClientFocus, "a client focused another pane"},
 	{state.EvNotice, "the notice about the session changed"},
+	{state.EvLeftovers, "processes are left after a close by a script or the end of a program, pane is one of the closed"},
 	{EventReset, "events are lost, read the state again; it carries no data"},
 	{EventClipboard, "a program copied text"},
 	{EventBell, "a program rang the bell"},

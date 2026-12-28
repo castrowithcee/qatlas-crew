@@ -36,6 +36,7 @@ const (
 	terminalTimeout = 2 * time.Second
 	tmuxTimeout     = 500 * time.Millisecond
 	leftoverTimeout = 2 * time.Second
+	tempTimeout     = 2 * time.Second
 	machineTimeout  = 12 * time.Second
 	sentinelTimeout = 3 * time.Second
 	// grace is what the kit allows beyond the own limit of a check, to end its processes.
@@ -151,6 +152,8 @@ func (d Deps) checks() []kit.Check {
 		quick("config", "config.yaml", AreaSettings, d.checkConfig),
 		quick("rights", "rights in the data folder", AreaSettings, d.checkRights),
 		quick("space", "free space", AreaSettings, d.checkSpace),
+		{ID: "temp", Title: "temporary files of terminals", Area: AreaSettings, Timeout: tempTimeout + grace,
+			Run: d.checkTemp},
 	}, terminal...),
 		quick("git", "git", AreaTools, d.checkTool("git", "git --version", "Install git and make sure it is in PATH.")),
 		quick("ssh", "ssh", AreaTools, d.checkTool("ssh", "ssh -V", "Install the OpenSSH client and make sure it is in PATH.")),

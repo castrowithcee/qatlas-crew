@@ -96,8 +96,11 @@ func (d Deps) checkLeftovers(ctx context.Context) ([]kit.Finding, error) {
 	}
 }
 
+// LeftoversID is the ID of the finding about the leftover processes of a session.
+func LeftoversID(session string) string { return "leftovers." + sessionID(session) }
+
 func (d Deps) leftovers(ctx context.Context, name string) kit.Finding {
-	f := kit.Finding{ID: "leftovers." + sessionID(name), Subject: "leftover processes of session " + clean(name),
+	f := kit.Finding{ID: LeftoversID(name), Subject: "leftover processes of session " + clean(name),
 		Severity: kit.SeverityOK}
 	found, err := d.Leftovers(ctx, name)
 	if err != nil {

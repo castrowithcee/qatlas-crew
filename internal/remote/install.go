@@ -38,6 +38,20 @@ type Install struct {
 	SHA256   string // of the program there
 }
 
+// System names the system and architecture of the target for people, such as "Linux (amd64)".
+func (in Install) System() string {
+	name := in.OS
+	switch in.OS {
+	case "linux":
+		name = "Linux"
+	case "darwin":
+		name = "macOS"
+	case "windows":
+		name = "Windows"
+	}
+	return name + " (" + in.Arch + ")"
+}
+
 // Detect finds out which system the target has and what qcrew on it is. It changes nothing.
 func (s SSH) Detect(ctx context.Context) (Install, error) {
 	c := commandLine{answering(detectScript), powershell(sayReady + detectWindows)}
@@ -136,8 +150,17 @@ const (
 // Delivery is what is to be installed on a target.
 type Delivery struct {
 	Label string // of the version, for the question before
+	Local bool   // the program is a file of this machine, not a release
 	// Load returns the program and the files next to it by their path below the prefix. progress may be nil.
 	Load func(ctx context.Context, progress func(done, total int64)) (program []byte, companions map[string][]byte, err error)
+}
+
+// Way says how it gets to the target, for the question before.
+func (d *Delivery) Way() string {
+	if d.Local {
+		return "This computer puts the program you named there over SSH."
+	}
+	return "This computer downloads the version for that system and puts it there over SSH."
 }
 
 // Deliver loads d and installs it at in.Path. It leaves the previous version unchanged if anything fails.

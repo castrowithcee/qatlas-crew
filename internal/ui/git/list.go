@@ -70,6 +70,21 @@ func (s *scroll) by(n int) {
 	s.clamp()
 }
 
+// wheel scrolls by steps of the wheel, each about as many lines as in any other list.
+func (s *scroll) wheel(steps int) {
+	s.by(steps * ((tui.WheelTextLines + max(s.height, 1) - 1) / max(s.height, 1)))
+}
+
+// bring reveals the selected entry i and reports whether the wheel had taken it out of view. A key or button that
+// acts on it then does nothing else.
+func (s *scroll) bring(i int) bool {
+	if i < 0 || i >= s.total || s.rows == 0 || i >= s.top && i < s.top+s.rows {
+		return false
+	}
+	s.reveal(i)
+	return true
+}
+
 // reveal scrolls so that entry i shows.
 func (s *scroll) reveal(i int) {
 	s.top = max(min(s.top, i), i-max(s.rows, 1)+1, 0)

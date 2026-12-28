@@ -141,7 +141,7 @@ func (s *snippetFill) layout(m *Model) snippetFillLayout {
 	// The column beside the content is for the mark of its scrolling.
 	width := max(w.room(m)-1, 1)
 	var l snippetFillLayout
-	parts, err := snippetPreview(s.use, s.names, s.values())
+	parts, err := snippetPreview(s.use.at(m.client.Pane(s.use.pane).Program), s.names, s.values())
 	why := s.problem(m)
 	if err != nil {
 		why = err.Error()

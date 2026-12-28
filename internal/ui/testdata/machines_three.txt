@@ -2,7 +2,7 @@
 | ❖ Spaces 4  ⚇ Agents 2  │                                       │                                        |
 | ▾ this machine          │                                       │                                        |
 | · home                  │                                       │                                        |
-| ▾ one         ! sign in │                                       │                                        |
+|   one         ! sign in │                                       │                                        |
 | · on one                │                                       │                                        |
 | ▾ two         ○ offline │                                       │                                        |
 | · on two                │                                       │                                        |

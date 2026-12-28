@@ -66,7 +66,7 @@ func (m *Model) saveSelection(pane state.ID) {
 		m.listSnippets(b, "") // says why
 		return
 	}
-	f := &snippetForm{book: b, focus: partName, in: ownSource, kind: snippets.KindCommand, shell: b.shell, alone: true}
+	f := &snippetForm{book: b, focus: partName, in: ownSource, kind: snippets.KindCommand, alone: true}
 	if m.client.Pane(pane).Agent != "" {
 		f.kind = snippets.KindText
 	}

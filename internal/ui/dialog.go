@@ -337,7 +337,7 @@ func (d *dialog) place(m *Model, add func(Surface, target)) {
 func (d *dialog) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
-		d.scroll(m, g.Steps)
+		d.scroll(m, g.Steps*wheelRows)
 	case t.action == actField && m.fieldGesture(d.input, g):
 		m.relayout()
 	case d.selects(m, g):

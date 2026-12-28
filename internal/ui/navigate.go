@@ -65,8 +65,8 @@ func (m *Model) movePreview(by int) {
 		i = (i + by + n) % n
 	}
 	m.mode.preview = entries[i].key()
-	if on := entries[i].view.ID; m.hostFolded(on) { // it opens for the preview, as in herdr
-		m.foldHost(on)
+	if key := entries[i].foldKey(); m.folded(key) { // it opens for the preview, as in herdr
+		m.fold(key)
 	}
 	m.relayout()
 }
@@ -86,6 +86,9 @@ func (m *Model) navigateKey(k tea.Key, name string) {
 		return
 	}
 	bound, _ := m.keymap().InNavigate(name)
+	if m.revealPreview(k, name) {
+		return
+	}
 	switch {
 	case bound.Action == "navigate_workspace_up":
 		m.movePreview(-1)
@@ -99,6 +102,23 @@ func (m *Model) navigateKey(k tea.Key, name string) {
 	case !m.navigatePane(name, bound.Action):
 		m.navigatePrefixed(name)
 	}
+}
+
+// revealPreview scrolls the list of spaces back to the previewed one for a key that acts on it, and reports whether it
+// was out of view.
+func (m *Model) revealPreview(k tea.Key, name string) bool {
+	side := m.layout().side
+	if name != "enter" && name != "space" && k.Code != tea.KeyKpEnter || side.Width == 0 || m.narrow() {
+		return false
+	}
+	spaces, list := m.spaceList(m.side.parts(side))
+	i := slices.IndexFunc(spaces, func(e sideEntry) bool { return m.marks(e, m.mode.preview) })
+	if i < 0 || list.body.Height == 0 || !outOfView(i, list.first, list.end()-list.first) {
+		return false
+	}
+	m.side.seenSpace = sideSeen{}
+	m.relayout()
+	return true
 }
 
 // openNumbered opens the space or group in that row of the list, if there is one.

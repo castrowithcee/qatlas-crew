@@ -15,7 +15,7 @@ import (
 var actionIcons = map[string]tui.IconName{
 	// the tab row
 	"Overview": IconOverview, "Files": IconFiles, "Git": IconGit, "Edit prompt": IconPrompt, "Split": IconSplit,
-	"Terminal": IconTerminal, "Full screen": IconZoom, "Actions": IconActions,
+	"Terminal": IconTerminal, "Full screen": IconZoom, "Exit full screen": IconZoom, "Actions": IconActions,
 	"Split right": IconSplit, "Split left": IconSplit, "Split up": IconStack, "Split down": IconStack,
 	// the sidebar
 	"Menu": IconMenu, "New space": icons.Plus, "Spaces": icons.Stack, "Agents": IconAgent,
@@ -77,7 +77,7 @@ var actionIcons = map[string]tui.IconName{
 	"Previous agent": icons.Location, "Agent by number": icons.Location, "Go to a space or pane": icons.Location,
 	"Go to the pane of the notification": icons.Location, "Next area": icons.Location,
 	"Open a worktree": IconGit, "Delete the worktree checkout": icons.Trash,
-	"All keys": icons.Key, "Snippets": IconSnippet, "Save as snippet": IconSnippet, "Transfers": icons.Exchange, "Doctor": icons.Tool, "Session": icons.Server, "Restart": IconRefresh,
+	"All keys": icons.Key, "Snippets": IconSnippet, "Save as snippet": IconSnippet, "Transfers": icons.Exchange, "Doctor": icons.Tool, "Leftover processes": icons.CircleCross, "End": icons.CircleCross, "End all": icons.Trash, "Session": icons.Server, "Restart": IconRefresh,
 	"Show or hide the sidebar": icons.LayoutSidebar, "Read the settings file again": IconRefresh,
 	"Update qcrew": icons.Sparkles, "What's new": icons.Sparkles, "Detach, programs go on": IconDetach,
 	// menus

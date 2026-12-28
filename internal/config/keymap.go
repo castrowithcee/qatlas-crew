@@ -165,12 +165,12 @@ func (b *keymapBuilder) prefixes(u *userBinding) []string {
 		if item.Kind == yaml.ScalarNode && item.Value == "" {
 			continue
 		}
-		c, ok := parseChord(item.Value)
-		if item.Kind != yaml.ScalarNode || !ok || c.key == rangeMark || !c.direct() {
-			b.fail(item.Line, fmt.Sprintf("prefix %q is not allowed: use a key with ctrl or alt, or f1 to f12.", item.Value))
+		name, ok := prefixName(item.Value)
+		if item.Kind != yaml.ScalarNode || !ok {
+			b.fail(item.Line, fmt.Sprintf("prefix %q is not allowed: %s.", item.Value, prefixRule))
 			continue
 		}
-		out = append(out, c.name())
+		out = append(out, name)
 	}
 	if len(out) == 0 {
 		if !slices.ContainsFunc(u.items, func(n *yaml.Node) bool { return n.Value != "" }) {
@@ -179,6 +179,17 @@ func (b *keymapBuilder) prefixes(u *userBinding) []string {
 		return []string{DefaultPrefix}
 	}
 	return out
+}
+
+const prefixRule = "use a key with ctrl or alt, or f1 to f12"
+
+// prefixName reads a key of the prefix.
+func prefixName(s string) (string, bool) {
+	c, ok := parseChord(s)
+	if !ok || c.key == rangeMark || !c.direct() {
+		return "", false
+	}
+	return c.name(), true
 }
 
 // user takes the keys of one entry. It reports whether the entry replaces the

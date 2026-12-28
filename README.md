@@ -135,8 +135,9 @@ move a border, and `esc` or `×` leaves.
 
 `Go to a space or pane` lists every space with its panes. Type to search by space, branch, folder, tab or
 agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
-narrow the list to one agent status. `up`, `down` or the wheel choose a line, `enter` or a click goes there, `esc`
-closes. A pane that ends while it is chosen leaves nothing chosen.
+narrow the list to one agent status. `up` and `down` choose a line, `enter` or a click goes there, `esc` closes. A
+pane that ends while it is chosen leaves nothing chosen. Here as in every list and window the wheel scrolls and leaves
+the chosen line; a key or button that would act on it out of view only brings it back.
 
 `Clear the screen` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
 The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in
@@ -155,7 +156,7 @@ view the rows below the terminal, names the space it is on.
 | `1` to `9` | show the space or worktree of that row in the list and leave |
 | `h` `j` `k` `l`, `left`, `right` | focus the group on that side, the mode goes on |
 | `tab`, `shift+tab` | focus the next group, the previous one, and leave |
-| `space` | with [other machines](#other-machines): collapse or expand the machine of that space |
+| `space` | with [other machines](#other-machines): collapse or expand the section of that space, its machine or `Pinned` |
 | any other [key of yours](#your-own-keys) after the prefix | do that and leave |
 | `ctrl+space`, `ctrl+b` | the list of actions; `esc` leads back, an action leaves |
 | `esc` | leave |
@@ -192,13 +193,25 @@ have set another prefix; PageUp always does.
 
 ### Your own keys
 
-No action has a key until you give it one with `keys` in `config.yaml`. Only `ctrl+g` opens [the prompt
-editor](#editing-the-prompt-of-an-agent) from the start, in a pane with an agent; `prompt_key` changes it, and an action
-you give `ctrl+g` to takes it over. A key acts at once and needs `ctrl` or `alt`, or is `f1` to `f12`. With `prefix+`
-any key will do: it acts as the first one in the list of actions, so press the prefix, `ctrl+b` or `ctrl+space`, and
-then that key. Once something is typed there, all keys are text. An action takes one key or a list, and `1..9` stands
-for the number keys. A symbol is written as the character it types. `prefix` sets another key than `ctrl+b`;
-`ctrl+space` opens the list all the same, unless you give it to an action.
+No action has a key until you give it one, in `Settings` under `Keys` or with `keys` in `config.yaml`. Only `ctrl+g`
+opens [the prompt editor](#editing-the-prompt-of-an-agent) from the start, in a pane with an agent; `prompt_key`
+changes it, and an action you give `ctrl+g` to takes it over. A key acts at once and needs `ctrl` or `alt`, or is `f1`
+to `f12`. With `prefix+` any key will do: it acts as the first one in the list of actions, so press the prefix,
+`ctrl+b` or `ctrl+space`, and then that key. Once something is typed there, all keys are text. An action takes one key
+or a list, and `1..9` stands for the number keys. A symbol is written as the character it types. `prefix` sets another
+key than `ctrl+b`; `ctrl+space` opens the list all the same, unless you give it to an action.
+
+`Keys` in the settings lists the prefix, the prompt editor, every action and your commands with their keys. The search
+there finds an action by its name or by a key, and `Press a key` shows what has the key you press.
+
+- `Add key` records a key by pressing it. For an action you first choose whether it follows the prefix or acts on its
+  own. While it records, every key counts as the new one, also `enter` and `ctrl+space`; `esc` cancels.
+- A key that is in use names what has it and moves only if you say so, `Cancel` is chosen. The only prefix and the key
+  of a command of yours cannot be moved.
+- A click on a key removes it, `Reset` gives a row its default. `Reset all` does that for the prefix, the prompt editor
+  and all actions after asking, keeps your commands and copies the file beside itself first.
+
+A change holds at once and keeps the comments and other entries of the file.
 
 ```yaml
 keys:
@@ -215,14 +228,14 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
-on), `toggle_sidebar`, `fullscreen`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`.
+on), `toggle_sidebar`, `fullscreen`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`, `leftovers`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
 They alone have a default, and `""` switches one off.
 
 A wrong, unknown or doubled entry is reported with its line, and all others apply.
-`Reload config` applies changes at once.
+`Reload config` applies what you have changed in the file.
 
 ### Your own commands
 
@@ -264,6 +277,14 @@ command has no terminal to type into, and what it leaves running ends with it, a
   unless unsaved changes would be lost. Commands and scripts never ask. `Overview`, `Files`, `Git` and files end no
   program and ask only about unsaved changes. If something else closes such a tab, `qcrew` offers to open it again with
   changes that are kept nowhere else.
+- If processes detached from the terminal and would go on after closing it, the question names them with their age and
+  offers `End all and close` and `Close, keep running`. Known services such as tmux are marked and never ended this way.
+  `close_ends_leftovers: true` ends the others without a question. On Windows closing a terminal ends all of them, known
+  services included, so the question only says so. What closes without a question, such as a command, a script, a
+  program that exits or a whole space, is told afterwards: a note leads to the list.
+- `Leftover processes` in the menu, among the actions and in Doctor lists what terminals left behind on the machine you
+  look at, with terminal, age, processor time and memory. `End` ends the chosen one, `End all` every one but known
+  services.
 - The sidebar has two tabs with their number of entries: `Spaces` and the `Agents` that run in them. Each list has
   the full height, and `qcrew` remembers the tab. The dot is the status: red needs you, yellow works, cyan is done and
   not yet looked at, a green circle is idle. It shows in terminals wider than 64 columns. Narrower ones get the
@@ -279,8 +300,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   The wheel scrolls the list, `by space ▾` or `by urgency ▾` sorts the agents. The keys for spaces and agents choose
   their tab.
 - `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
-  order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
-  use `qcrew space pin`, `unpin` and `move`.
+  order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. With
+  [other machines](#other-machines) the pinned spaces of all of them stand under `Pinned`, and their order there is kept
+  by the `qcrew` you sit at. Scripts use `qcrew space pin`, `unpin` and `move`.
 - `New space` beside `Menu` opens a space: pick its folder in the list, or type to filter. `esc` or a click
   beside the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named
   after the folder; with `prompt_new_workspace_name: true` it asks for the name first.
@@ -314,16 +336,16 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `Split` in the row of a group puts a new terminal to its right, left, above or below. The menu of a terminal
   offers the same.
 - `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
-- `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
-  the pointer to the top row and click `⤢` there.
+- `⤢` at the right of the top row shows only the terminals and the status line. `⤢ Exit full screen` at its left
+  end leads back; in the narrow view, a tap anywhere on the line does.
 - The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
   repositories. At its right end are the [icons of the snippets](#snippets), `Edit prompt` for a pane with an agent and
   the version, or `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the
   version give way.
-  `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
-  of changed files of the space.
+  `status_line: false` turns it off. The narrow view has none. Full screen always has the line, in the narrow view
+  too. `Git` in the top row shows the number of changed files of the space.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
   with more than one group, one to zoom its group.
 - `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or
@@ -438,8 +460,8 @@ you pick.
   drops a filter too.
 - Snippets for another system than that of the terminal, which is that of the server, are left out. A button such as
   `Linux ×` says so: click it to show all, and `○ Linux only` to filter again. Nothing is left out while `ssh` runs in
-  the terminal or if the server does not name its system. `powershell` snippets are listed in PowerShell, other commands
-  elsewhere.
+  the terminal or if the server does not name its system. The shell does not matter here, except for a file that names
+  one with `shell:`: with `powershell` it is listed in PowerShell only, with `sh` everywhere else.
 - `Insert` or `enter` puts the snippet into the pane that was focused when the window opened, and sends nothing.
   `Run` or `ctrl+enter` also presses enter there. While you [edit a prompt](#editing-the-prompt-of-an-agent), the list of
   actions puts it into that text at the cursor. A terminal that cannot tell `ctrl+enter` from `enter` inserts, so click
@@ -452,9 +474,10 @@ you pick.
   `pagedown`. Each name has its comment, a field that starts with its default, and its choices to click, and any other
   value can be typed. `enter` goes to the next field and from the last one does what you opened the page with, `Insert` or
   `Run`. `ctrl+enter` runs. An empty value goes in as it is, in a command as an empty argument. What you type is not saved.
-- In a command the values are quoted for the shell in front. `cmd.exe` cannot take a value apart from the command, so
-  such snippets are refused there, and `fish` refuses a value with a backslash. Snippets with `{}`, which stands for
-  chosen files, cannot be used here.
+- In a command the values are quoted for the shell in front. Where `qcrew` cannot tell it, such as with `ssh` or an
+  agent in front, a snippet offered on Windows alone is quoted for PowerShell and every other for `sh`. `cmd.exe` cannot
+  take a value apart from the command, so such snippets are refused there, and `fish` refuses a value with a backslash.
+  Snippets with `{}`, which stands for chosen files, cannot be used here.
 - Every file in `scripts/` of a source, such as `mine/scripts/backup/db.sh`, is listed as a script, also without
   metadata. `Insert` and `Run` put in its call with the path of the file and its quoted arguments. The first line with
   `#!`, or else the ending, names the program that runs it.
@@ -491,6 +514,7 @@ The window of `New` and `Edit` has these fields, each for the mouse and for `tab
 - `Name`, then `Source`, which is where the snippet is saved. Where you can write to several, choose one.
 - `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a command or
   text later, nor the other way round.
+- `Offered on`: `All`, or one or more of Linux, macOS and Windows. A new snippet starts with `All`.
 - For a script, `File in your scripts folder`, such as `backup/db.sh`, its text, and `Arguments`, such as
   `{{database}} {{days}}`, whose names get rows like those of a command. A new file name in `qcrew` also changes the
   references to the script in the snippets of its source. A file renamed outside of it has to be chosen again. An
@@ -502,9 +526,6 @@ The window of `New` and `Edit` has these fields, each for the mouse and for `tab
   What you wrote there stays until you save, even while the name is missing from the text.
 - `Tags`: `enter` or a comma makes a chip, `×` or `backspace` in the empty field removes it, and the tags you already
   use are offered below. What is still typed counts when you save.
-- `Offered on`: Linux, macOS and Windows. With none chosen it is offered on all of them.
-- `Written for`, for commands: `sh, bash, zsh` or PowerShell. A new snippet starts with the shell of the terminal in
-  front.
 
 `ctrl+s` or `Save` saves, `esc` or `Cancel` closes and asks first if you have changed something. If the text looks like
 it holds a password or token, `Save` warns once and then offers `Save anyway`.
@@ -568,7 +589,8 @@ is off at first.
   your text. Closing or sending there leads back to the line as well.
 - The line reads the input of the agent only when you send or apply. If it holds a text you have not seen, that comes
   in front of yours and nothing is written yet: check it and send again. If it cannot be read, `qcrew` asks before it
-  pastes your text behind it. Other agents than Claude Code and Codex get your text at their cursor.
+  pastes your text behind it. Other agents than Claude Code and Codex get your text at their cursor. If the connection
+  ended while it was sent, they may have it already, so `qcrew` asks before it pastes it again.
 - The program has three rows less, also for other clients of the session, and keeps that size while the line grows. A
   terminal with less than eight rows gets no line.
 
@@ -1041,9 +1063,9 @@ terminal: it lists the sessions of this machine with their state, marks the curr
   question, and says so for a moment. For a session on [another machine](#other-machines) the `qcrew` installed there
   counts. Every program in a pane goes on. A newer server always stays, and so does one whose version cannot be compared,
   such as a development build. The switch waits up to ten seconds for a git action like a push or commit. If that still
-  runs, or a popup or a command in the background would end, the session opens with the server it has and tells why. On
-  another machine, a server older than v0.3 stays too, as it cannot tell whether something would end. Commands that
-  control a session and scripts never replace a server.
+  runs, or a popup or a command in the background would end, the session opens with the server it has and tells why. A
+  server older than v0.3 stays too, as it cannot tell whether something would end, and `qcrew` names the command that
+  replaces it. Commands that control a session and scripts never replace a server.
 - **Open windows:** when the server is replaced, by whatever way, the other windows of the session open it again by
   themselves, with the `qcrew` that is installed then. Unsaved text in Files is kept as a draft before. A window with text
   that is nowhere else, such as a commit message or a prompt you are writing, stays as it is and only connects again.
@@ -1095,8 +1117,11 @@ keeps its ID and name. `qcrew stack` works on the groups themselves. `qcrew pane
 which pane is in the group beside, on which sides the group reaches the edge of the space and which programs run in a
 pane. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
 `qcrew leftover list` shows the processes that detached from their terminal and those that closed terminals left behind,
-with their command line, age, processor time and memory; `qcrew doctor` counts them and what they use. Both only read and
-end nothing. Missing are processes that cleared their environment, programs that macOS protects, programs that cannot be
+with their command line, age, processor time, memory and id; `qcrew doctor` counts them and what they use. Both only read
+and end nothing. `qcrew leftover end ID...` ends processes of that list, and `--all` every one but known services (tmux,
+screen, `ssh-agent`, `gpg-agent` and an inner `qcrew`), with `--pane` only those of a pane. Each is asked to end and then
+killed; a process id of the system is refused. The setting `close_ends_leftovers`, off by default and also under `Tabs`
+in the settings, does this for what a closing terminal leaves behind. Missing are processes that cleared their environment, programs that macOS protects, programs that cannot be
 read on Linux, such as `ssh-agent`, and on Windows those started through WMI. On Windows closing a terminal ends its
 processes, so only detached ones of open terminals show there.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
@@ -1208,12 +1233,14 @@ the reason shown, and no other file takes its place. Once such a machine is save
 
 **Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
 missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
-without a terminal nothing on the target changes. Your machine downloads the release, checks its signature and checksums
-and transfers it, so the target needs no internet. It goes to `~/.local`, on Windows to `%LOCALAPPDATA%\Programs\qcrew`,
-without `sudo` or administrator rights, is checked there and replaces the old program in one step. Windows does not let
-a running program be replaced, so there it is moved aside first. The `PATH` of the target is not changed. A `qcrew` that
-was installed some other way is left alone. After an installation `qcrew` offers to restart the servers that already run
-there, and their programs go on. If you decline, each keeps the version before until its session is opened, see below.
+without a terminal nothing on the target changes. The target needs its own `qcrew`, so that spaces and agents go on
+there without your machine. Your machine downloads the release for the system of the target, which the question names,
+checks its signature and checksums and transfers it, so the target needs no internet. It goes to `~/.local`, on Windows
+to `%LOCALAPPDATA%\Programs\qcrew`, without `sudo` or administrator rights, is checked there and replaces the old
+program in one step. Windows does not let a running program be replaced, so there it is moved aside first. The `PATH` of
+the target is not changed. A `qcrew` that was installed some other way is left alone. After an installation `qcrew`
+offers to restart the servers that already run there, and their programs go on. If you decline, each keeps the version
+before until its session is opened, see below.
 
 **After an update there:** connecting is enough. `--remote`, `add` and the user interface replace the server of the
 session if the `qcrew` installed on the target is newer, as described for an older server under [Sessions](#sessions).
@@ -1226,25 +1253,28 @@ A plain `qcrew` also connects to all saved machines that are on, starts `qcrew` 
 them in the background. It opens on the one you looked at last. Lost connections come back by themselves. Until then the
 last picture stays and takes no input.
 
-- **Lists:** with a saved machine, the spaces stand below a heading for each machine that says how its connection
-  stands. A click on `▾` collapses a machine, which then still shows the status of its agents. A click beside it leads
-  to the settings, or to `Sign in` if the machine needs that. A right click or a long press opens its menu.
+- **Lists:** with a saved machine, every machine is a section of its own, below a heading that says how its connection
+  stands. The pinned spaces of all machines stand above them under `Pinned`, each with the name of its machine and only
+  there, also after a restart while a machine is not reached. Drag them into any order. A click on a heading collapses
+  its section, which then shows the most urgent status and the number of its spaces. If the machine needs a login, the
+  click leads to `Sign in`. A right click or a long press on the heading of a machine opens its menu, with `Machines`
+  among the entries.
 - **Settings, Machines:** every saved machine with its state, its address and the reason if it is not connected. The
   switch turns it off and on: one that is off stays here and leaves the sidebar. `More` reconnects, renames and removes
   it, and sets whether it is updated automatically. Neither switching off nor removing ends anything over there.
 - **Adding:** pick a name from your ssh config or enter the address once. The list follows `Include`, shows the file of
-  each name, leaves out patterns, and runs and changes nothing. A picked name is saved as it is, so `ssh` reads the
-  rest on every connection. `Other file` picks another config file: type its path, `tab` completes it, `enter` or a
-  click opens a folder or takes a file. The form uses no such file. It saves `ssh://user@host:port` without the empty
-  fields, an IPv6 address as `user@address` without a port. If `qcrew` is missing or older there, a dialog names the
-  version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved
-  machine whose `qcrew` does not fit.
+  each name, leaves out patterns, and runs and changes nothing. A picked name is saved as it is, so `ssh` reads the rest
+  on every connection. `Other file` picks another config file: type its path, `tab` completes it, `enter` or a click
+  opens a folder or takes a file. The form uses no such file. It saves `ssh://user@host:port` without the empty fields,
+  an IPv6 address as `user@address` without a port. If `qcrew` is missing or older there, a dialog names the system
+  there, the version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same
+  for a saved machine whose `qcrew` does not fit.
 - **Automatic updates:** with `Install new versions` on, connecting to a saved machine first brings an older `qcrew`
-  there up to your version, without asking: it is copied and checked as above, the server is replaced, all programs
-  go on, and a hint names the machine and the version. It never replaces a newer version, one that cannot be compared,
-  such as a development build, or a `qcrew` installed some other way, which is only reported. If it fails, you are
-  connected to the version there and told once. `More` under Settings, Machines leaves one machine out,
-  `Do not update automatically`. Commands, file transfers, previews and `--remote` never update a machine.
+  there up to your version, without asking: it is downloaded, put there and checked as above, the server is replaced,
+  all programs go on, and a hint names the machine and the version. It never replaces a newer version, one that cannot
+  be compared, such as a development build, or a `qcrew` installed some other way, which is only reported. If it fails,
+  you are connected to the version there and told once. `More` under Settings, Machines leaves one machine out, `Do not
+  update automatically`. Commands, file transfers, previews and `--remote` never update a machine.
 - **Different versions:** they only block what the older side lacks, and the message names both versions and the older
   side. Where `qcrew` can help, it has a button: `Update qcrew there` asks before it installs, or only connects anew if
   a newer program is installed there already. `Update qcrew here` asks before it updates this one, and the text and
@@ -1369,10 +1399,22 @@ build has none of. It has to be built for the system of the target.
 ## Settings and data
 
 Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
-`state/`, `cache/`, `run/`, `logs/`, `plugins/`, `sentinel/`, which holds the switch, rules and logs of
+`state/`, `cache/`, `run/`, `logs/`, `plugins/`, `tmp/`, `sentinel/`, which holds the switch, rules and logs of
 [Sentinel](#sentinel), and `tools/`, which holds programs downloaded with your consent, such as Node.js. To remove
 that Node.js, switch Sentinel off or install Node 22 or newer, then delete `tools/node/`. `qcrew` creates the folders
 itself, readable only by you (`0700`, files `0600`) on Linux and macOS.
+
+Every new pane gets a folder of its own for temporary files in `tmp/`, named to its programs with `TMPDIR` on Linux and
+macOS, `TEMP` and `TMP` on Windows, and `CLAUDE_CODE_TMPDIR`. A value you set for a pane yourself wins. The folder goes
+when the pane is closed, read-only files and folders in it included. It stays while processes of the pane still run,
+known services such as tmux included, and on Linux and macOS while a socket in it takes connections, such as that of an
+`ssh-agent`, or this cannot be told. It goes once `qcrew` has ended the processes, else at a later close of a pane or at
+the next start of the server. `qcrew` cannot see every process, see `qcrew leftover list` under [Sessions](#sessions):
+such a process does not keep the folder unless it serves a socket there. Programs that write to `/tmp` whatever the
+variables say are not reached. A pane keeps the temporary folder of the system if the path of its own would be longer
+than 70 bytes, which Unix sockets could not bear. `terminal_temp_folder: false`, or `Own temp folder` on the settings
+page under `Terminal`, turns the folders off for new panes. `qcrew doctor` warns if `tmp/` has grown large.
+`qcrew session delete` removes the folders of the session too and names those still in use, which stay.
 
 The field on top of the settings page searches all sections by name, explanation and value. A match is changed right
 there; a section with its own content, such as `Machines`, has a button that opens it. `ctrl+f` jumps into the field,
@@ -1438,7 +1480,8 @@ entries stay. Click a value or move with the arrows and press `enter`, `tab` cha
 field with `▾` opens a list that stays while you try values, with the mouse or the arrows, until a click beside it,
 `esc` or `enter`. A number or path is typed and `enter` keeps it. The version before a change is kept in `backups/`
 beside the file. The page never writes a file with broken syntax or an unknown format number and names the reason. A
-file changed in the meantime is read again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
+file changed in the meantime is read again, not overwritten. Keys are set under [`Keys`](#your-own-keys); `commands`, the
+sound files and `agent_rules_url` are edited in the file.
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
@@ -1473,7 +1516,7 @@ next step. The server reads the file when it starts, after a change on the setti
 menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once,
 `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the `notify_`,
 `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
-`confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
+`confirm_close`, `close_ends_leftovers`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
 `show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`, `prompt_key`, `prompt_layout`,
 `prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
@@ -1500,6 +1543,7 @@ prompt_new_workspace_name: false   # true: a new space asks for its name
 tab_ask_name: true        # whether a new tab asks for its name
 tab_close_sign: active    # which tabs have the close sign: active, every or none
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
+close_ends_leftovers: false  # true: closing a terminal ends what detached from it, but no known services
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 sidebar_width: 26         # until the edge is dragged; 1 to 65535

@@ -4,7 +4,7 @@
 |   claude                                          ▐|
 | tabs in one ──────────────────────────────────────▐|
 |  · ❯ 1                                            ▐|
-|  · ❯ 2                                            ▐|
+|  · ❯ 2                                            ▕|
 |  · ❯ 3                                            ▕|
 |  + new tab                                        ▕|
 |  + new agent                                      ▕|
@@ -21,7 +21,7 @@
 |ddddddddddddddddddddddddddddddddddddddddddddddddddd.|
 |ggggggggggggccccccccccccccccccccccccccccccccccccccc.|
 |ddddddddddddddddddddddddddddddddddddddddddddddddddd.|
-|..c.................................................|
+|..c................................................c|
 |..c................................................c|
 |...................................................c|
 |...................................................c|

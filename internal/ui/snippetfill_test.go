@@ -293,11 +293,10 @@ func (f *fixture) wheelsBothApart(width int) {
 		}
 	}
 	up()
-	if f.values().ptop != 0 || f.values().top != top {
+	// The preview goes first, and at its end the fields go on.
+	if f.values().ptop != 0 || f.values().top != 0 || top == 0 {
 		f.t.Errorf("%d: preview at %d, fields at %d", width, f.values().ptop, f.values().top)
 	}
-	x, y = f.find("fill:var:l")
-	up()
 	if f.values().top != 0 || !f.has("fill:var:a") {
 		f.t.Errorf("%d: fields at %d", width, f.values().top)
 	}

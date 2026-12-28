@@ -98,13 +98,13 @@ func TestSettingsListScrollsAndStaysOnTheScreen(t *testing.T) {
 	}
 	x, y := f.find("choice:0")
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x, Y: y})
-	if f.page().listFirst != 1 {
+	if f.page().listFirst != wheelRows {
 		t.Errorf("first choice %d", f.page().listFirst)
 	}
 	f.find("scroll:0")
 	f.on("choice:0")
 	f.settle()
-	f.wantTheme(path, config.Themes()[1])
+	f.wantTheme(path, config.Themes()[wheelRows])
 }
 
 func TestSettingsListInTheNarrowView(t *testing.T) {

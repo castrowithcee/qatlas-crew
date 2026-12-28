@@ -166,8 +166,10 @@ func TestAlwaysOpenKeepsWhatIsTypedMeanwhile(t *testing.T) {
 	f.typeText("tw")
 	f.send(tea.PasteMsg{Content: "o"})
 	f.send(keys("ctrl+enter")...)
+	f.typeText("three")
+	f.send(keys("ctrl+enter")...)
 	f.typeText("x")
-	f.want(opened(id), sent(id, "s", "one"), opened(id), sent(id, "s", "two"))
+	f.want(opened(id), sent(id, "s", "one"), opened(id), sent(id, "s", "two"), opened(id), sent(id, "s", "three"))
 	f.wantLine("the rest", "x")
 
 	f.server.Answer(api.MethodPromptSend, func(json.RawMessage) (any, string) { return "why", api.CodePromptRefused })

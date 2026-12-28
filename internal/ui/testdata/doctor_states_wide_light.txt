@@ -48,9 +48,9 @@
 |                 │                                                                     ▐│                 |
 |                 │ Settings                                                            ▐│                 |
 |                 │ ✓ ok       config.yaml                                              ▐│                 |
-|                 │ ✓ ok       rights in the data folder                                ▐│                 |
+|                 │ ✓ ok       rights in the data folder                                ▕│                 |
 |                 │ ✓ ok       free space                                               ▕│                 |
-|                 │                                                                     ▕│                 |
+|                 │ ✓ ok       temporary files of terminals                             ▕│                 |
 |                 │                                                                      │                 |
 |      « Hide side│                                                         Close   Fix  │                 |
 |                 ╰──────────────────────────────────────────────────────────────────────╯               § |
@@ -105,9 +105,9 @@
 |cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
 |cccccccccccccccccbcjjjjjjjjccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
 |cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
-|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
 |cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccibccccccccccccccccc|
-|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccibccccccccccccccccc|
+|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccibccccccccccccccccc|
+|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccibccccccccccccccccc|
 |cccccccccccccccccbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbccccccccccccccccc|
 |aaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccnnnnnnncdddddcbccccccccccccccccc|
 |aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaa|
