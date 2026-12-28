@@ -301,11 +301,7 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 // open puts the emulator to work.
 func (p *pane) open(emu *vt.Emulator) {
 	emu.OnProgramStatus(func(r vt.ProgramStatus) { p.reports = append(p.reports, r) })
-	if p.s.terminalImages() {
-		if err := emu.EnableImages(); err != nil {
-			p.s.log.Warn("images are not available", "pane", p.id, "err", cause(err))
-		}
-	}
+	p.enableImages(emu)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.emu, p.dirty = emu, true

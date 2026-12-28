@@ -2,7 +2,7 @@
 | ❖ │ Settings saved at once                                                                         × │   |
 | ▾ │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
 | · │ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │   |
-| ▾ │ │ ⌕ Search all settings                                                                        │ │   |
+|   │ │ ⌕ Search all settings                                                                        │ │   |
 | · │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
 | ▾ │                                                                                                  │   |
 | · │  Appearance       │ Work on another computer from this window. Its spaces stand in the sidebar   │   |
@@ -14,12 +14,12 @@
 |   │  Machines         │ one                                                                          │   |
 |   │  Integrations     │ one: ssh needs you to log in                                                 │   |
 |   │  Prompt editor    │                                                                              │   |
-|   │  Snippets         │ ○ two  no connection, trying again                            ● on   ⋯ More  │   |
-|   │  Files            │ two                                                                          │   |
-|   │  Notifications    │ no route                                                          ╭─────────────╮|
-|   │  Updates          │                                                                   │ ↻ Reconnect │|
-|   │  Input methods    │ ● three  connected, 1 space                                   ● on│ ✎ Rename    │|
-|   │                   │ three                                                             ├─────────────┤|
+|   │  Keys             │ ○ two  no connection, trying again                            ● on   ⋯ More  │   |
+|   │  Snippets         │ two                                                                          │   |
+|   │  Files            │ no route                                                          ╭─────────────╮|
+|   │  Notifications    │                                                                   │ ↻ Reconnect │|
+|   │  Updates          │ ● three  connected, 1 space                                   ● on│ ✎ Rename    │|
+|   │  Input methods    │ three                                                             ├─────────────┤|
 |   │                   │                                                                   │ ⌫ Remove    │|
 |   ╰───────────────────────────────────────────────────────────────────────────────────────╰─────────────╯|
 

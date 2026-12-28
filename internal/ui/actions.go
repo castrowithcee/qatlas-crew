@@ -77,6 +77,7 @@ func makeActions() map[string]func(*Model) {
 		"goto":      (*Model).showGoTo,
 		"transfers": (*Model).showTransfers,
 		"doctor":    (*Model).showDoctor,
+		"leftovers": (*Model).showLeftovers,
 		actSession:  (*Model).showSessions,
 		"snippets":  func(m *Model) { m.showSnippets(m.terminal()) },
 

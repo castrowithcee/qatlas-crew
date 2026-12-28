@@ -110,7 +110,11 @@ var stashKeys = map[string]string{
 
 func (s *stashes) key(msg tea.KeyPressMsg) (done bool) {
 	k := msg.String()
-	if by, ok := step(k, s.list.rows, len(s.all.Stashes)); ok {
+	by, moves := step(k, s.list.rows, len(s.all.Stashes))
+	if (moves || k == "m") && s.list.bring(s.sel) {
+		return false
+	}
+	if moves {
 		s.sel = max(min(s.sel+by, len(s.all.Stashes)-1), 0)
 		s.list.reveal(s.sel)
 		return false
@@ -127,6 +131,12 @@ func (s *stashes) key(msg tea.KeyPressMsg) (done bool) {
 }
 
 func (s *stashes) do(id string) {
+	switch id {
+	case actionApply, actionPop, actionDrop, buttonActions: // they are about the selected stash
+		if s.list.bring(s.sel) {
+			return
+		}
+	}
 	switch id {
 	case actionStash, actionStashNew:
 		s.askName(id == actionStashNew)
@@ -229,7 +239,7 @@ func (s *stashes) gesture(g ui.Gesture) {
 	i, on := s.list.at(g.LY)
 	switch {
 	case g.Kind == ui.WheelStep && !g.Sideways:
-		s.list.by(g.Steps)
+		s.list.wheel(g.Steps)
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		if on {
 			s.sel = i

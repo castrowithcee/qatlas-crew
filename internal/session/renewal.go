@@ -31,6 +31,13 @@ func Renewed(peer string, failed error) Renewal {
 	return r
 }
 
+// Untold is the outcome for an older server without proto.CapHandover, which has to stay: it ignores
+// api.Handover.KeepAll. where is "there " for one on another machine.
+func (s *Session) Untold(peer, where string) Renewal {
+	return Renewed(peer, fmt.Errorf("it cannot tell whether something would end with it. "+
+		"Replace it %swith 'qcrew session restart %s'", where, s.name))
+}
+
 // Refresh is Renew for whoever opens the session from another machine. It starts no server where none runs. Whatever it
 // comes to, the session can be opened afterwards, and any other trouble shows then.
 func (s *Session) Refresh() Renewal {
@@ -43,9 +50,8 @@ func (s *Session) Refresh() Renewal {
 	if !Older(server.Peer, buildinfo.Version) {
 		return Renewal{}
 	}
-	if !server.Has(proto.CapHandover) { // such a server ignores api.Handover.KeepAll
-		return Renewed(server.Peer, fmt.Errorf("it cannot tell whether something would end with it. "+
-			"Replace it there with 'qcrew session restart %s'", s.name))
+	if !server.Has(proto.CapHandover) {
+		return s.Untold(server.Peer, "there ")
 	}
 	_, failed := s.renew(refreshTimeout, refreshTimeout)
 	if conn, err = s.Start(); err != nil {

@@ -38,6 +38,7 @@ type Server struct {
 	sent     uint64 // events up to here
 	attached bool
 	requests []Request
+	received int               // all requests so far, apart from those Requests leaves out
 	refuse   map[string]string // method to error code
 	selected string            // the answer to pane.selection
 	link     string            // the answer to pane.link_at
@@ -265,6 +266,7 @@ func (s *Server) serve() {
 		case api.MethodClientAttach, api.MethodStateGet, api.MethodCloseCheck, api.MethodConfigCheck: // not asked for by the user
 		default:
 			s.requests = append(s.requests, Request{m.Method, string(m.Params)})
+			s.received++
 		}
 		answer := &proto.Message{Kind: proto.KindResponse, ID: m.ID}
 		s.answer(m, answer)

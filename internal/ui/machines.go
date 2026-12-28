@@ -393,13 +393,14 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 		return add
 	}
 	return func(s Surface, t target) {
-		other := t.machine != m.machine.now.ID // whose rows switch to it
+		// Rows of another machine switch to it, those of one not reached yet wait for it.
+		other := t.machine != m.machine.now.ID || m.grouped() && m.machine.now.Client == nil
 		switch t.kind {
 		case onSpace, onGroups, onAgent:
 			if other {
 				add(s, t)
 			}
-		case onHost, onHostFold, onFull, onUnfull, onPrompt, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
+		case onPinned, onHost, onFull, onUnfull, onPrompt, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
 			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar:
 			add(s, t)
 		}

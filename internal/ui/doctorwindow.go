@@ -24,6 +24,7 @@ const (
 	doctorClose = "Close"
 	doctorFix   = "Fix"
 	doctorCopy  = "Copy report"
+	doctorList  = "Show processes"
 )
 
 // doctorText is a paragraph of the window: text in a style, after an icon and a word in columns of their own if it is
@@ -192,6 +193,9 @@ func (w *doctorWindow) window() popupWindow {
 	if !w.busy {
 		labels = append(labels, doctorCopy)
 	}
+	if !w.busy && w.listed {
+		labels = append(labels, doctorList)
+	}
 	if !w.busy && len(w.fixes) > 0 {
 		labels = append(labels, doctorFix)
 	}
@@ -201,7 +205,7 @@ func (w *doctorWindow) window() popupWindow {
 	for _, label := range labels {
 		b := button(label)
 		switch label {
-		case doctorCopy:
+		case doctorCopy, doctorList:
 			out.manage = append(out.manage, b)
 			continue
 		case doctorFix:
@@ -246,6 +250,9 @@ func (w *doctorWindow) press(m *Model, label string) {
 		w.close(m)
 	case doctorCopy:
 		m.clip, m.copySaid = w.plain(), "Report copied"
+	case doctorList:
+		w.close(m)
+		m.showLeftovers()
 	case doctorFix:
 		w.start(m, w.fixes)
 	}
@@ -299,7 +306,7 @@ func (w *doctorWindow) place(m *Model, add func(Surface, target)) {
 func (w *doctorWindow) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
-		w.scroll(m, g.Steps)
+		w.scroll(m, g.Steps*wheelRows)
 	case w.Gesture(w.selectable(m), g, g.X, g.Y):
 		m.dirty = true
 	case g.Kind == Click && t.kind == onOutside:

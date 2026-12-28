@@ -20,7 +20,9 @@ type held struct {
 	mu      sync.Mutex // also held while the holder starts
 	client  *holder.Client
 	adopted bool
-	over    bool // no more programs start
+	// complete means that every program that runs has a pane.
+	complete bool
+	over     bool // no more programs start
 
 	replay sync.Mutex // see pane.resume
 }
@@ -51,19 +53,19 @@ func (s *Server) holder() (*holder.Client, error) {
 	h.client = c
 	if !h.adopted {
 		h.adopted = true // later a program without a pane is one that is ending
-		s.adopt(c)
+		h.complete = s.adopt(c)
 	}
 	return c, nil
 }
 
 // adopt gives a pane to every running program that has none, because the
 // server before crashed before it could save the pane. Nothing is lost and
-// nothing runs unseen.
-func (s *Server) adopt(c *holder.Client) {
+// nothing runs unseen. It reports whether every running program has a pane.
+func (s *Server) adopt(c *holder.Client) bool {
 	programs, err := c.List()
 	if err != nil {
 		s.log.Warn("listing the programs failed", "err", cause(err))
-		return
+		return false
 	}
 	if !slices.ContainsFunc(programs, func(p holder.Program) bool { return !p.Ended }) {
 		s.dropPasted()
@@ -71,6 +73,7 @@ func (s *Server) adopt(c *holder.Client) {
 	s.mu.Lock()
 	programs = slices.DeleteFunc(programs, func(p holder.Program) bool { return s.panes[state.ID(p.Key)] != nil })
 	s.mu.Unlock()
+	complete := true
 	for _, p := range programs {
 		if p.Ended {
 			s.drop(c, p.Key)
@@ -80,8 +83,10 @@ func (s *Server) adopt(c *holder.Client) {
 		err := s.update(launch{resume: true, was: earlier{lostEnv: true}}, func() error { return s.session.AdoptPane(state.ID(p.Key), recoveredSpace) })
 		if err != nil {
 			s.log.Warn("the program gets no pane", "key", p.Key, "err", err)
+			complete = false
 		}
 	}
+	return complete
 }
 
 // drop ends a program that has no pane and removes it from the holder.

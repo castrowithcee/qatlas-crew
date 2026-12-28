@@ -325,10 +325,23 @@ keeps colors and styles.
 .TP
 .B leftover list
 List the processes that detached from their terminal and those that closed terminals left behind, with their age,
-processor time and memory. It ends nothing. Missing are processes that cleared their environment, programs that macOS
+processor time, memory and id. It ends nothing. Missing are processes that cleared their environment, programs that macOS
 protects, programs that cannot be read on Linux, such as
 .BR ssh\-agent ,
 and on Windows those started through WMI. On Windows closing a terminal ends its processes.
+.TP
+.BR "leftover end " [ ID ...]
+End processes of
+.BR "leftover list" ,
+named by their id, or with
+.B \-\-all
+every one but known services (tmux, screen, ssh\-agent, gpg\-agent and an inner qcrew), with
+.BI \-\-pane " PANE"
+only those of that pane. Each is asked to end and then killed. A process id of the system is refused. The setting
+.B close_ends_leftovers
+does the same for what a closing terminal leaves behind. The interface lists them as
+.BR "Leftover processes"
+and asks when a terminal is closed.
 .TP
 .BR "layout export " [ TAB | SPACE ]
 Print the stacks with their ratios and tabs, names, directories and start commands of a space, or one tab, as JSON.
@@ -570,3 +583,24 @@ development.
 .B QCREW_HOME
 Folder of settings and data, by default
 .IR ~/.qatlas/crew .
+.TP
+.BR TMPDIR ", " TEMP ", " TMP ", " CLAUDE_CODE_TMPDIR
+Set in every new pane to a folder of its own below
+.I tmp
+in that folder:
+.B TMPDIR
+on Linux and macOS,
+.B TEMP
+and
+.B TMP
+on Windows. A value set for the pane wins. The folder is removed when the pane is closed, once no process of it
+.RB ( "leftover list" )
+runs and, on Linux and macOS, no socket in it takes connections. A process that this list misses does not keep it
+without such a socket.
+.B session delete
+removes the folders of the session and names those still in use. Programs that write to
+.I /tmp
+directly are not reached, and a pane whose path would be longer than 70 bytes keeps the folder of the system. The
+setting
+.B terminal_temp_folder: false
+turns this off for new panes.

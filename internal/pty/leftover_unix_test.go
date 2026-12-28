@@ -3,6 +3,7 @@
 package pty
 
 import (
+	"io"
 	"os"
 	"os/exec"
 	"regexp"
@@ -90,4 +91,40 @@ func TestLeftovers(t *testing.T) {
 	if got := leftoverPIDs(t, session+"-other"); !slices.Contains(got, foreign) || slices.Contains(got, pid) {
 		t.Errorf("other session: %v", got)
 	}
+}
+
+func TestEndLeftovers(t *testing.T) {
+	// It ignores the friendly stages, so only the last one ends it.
+	cmd := exec.Command("/bin/sh", "-c", `trap '' HUP TERM; echo ready; exec sleep 300`)
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	go func() {
+		_, _ = io.Copy(io.Discard, out)
+		_ = cmd.Wait()
+		close(done)
+	}()
+	t.Cleanup(func() { _ = cmd.Process.Kill(); <-done })
+	var st procStat
+	testutil.WaitFor(t, wait, "the program", func() bool {
+		args, ok := processArgs(cmd.Process.Pid)
+		st, _ = readStat(cmd.Process.Pid)
+		return ok && args[0] == "sleep"
+	})
+
+	found := Leftover{ID: ProcessID{PID: cmd.Process.Pid, Start: st.start}}
+	reused := found
+	reused.ID.Start++ // the pid names another process than the one found
+	if left := EndLeftovers([]Leftover{reused}); len(left) != 0 || !running(found.ID) {
+		t.Fatalf("a reused pid: left %v, running %v", left, running(found.ID))
+	}
+	if left := EndLeftovers([]Leftover{found}); len(left) != 0 {
+		t.Fatalf("left %v", left)
+	}
+	testutil.WaitFor(t, wait, "the end", func() bool { return !running(found.ID) })
 }

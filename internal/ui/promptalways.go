@@ -124,7 +124,7 @@ func (m *Model) closePrompt(w *promptWindow) {
 	_ = w.editor.Load("")
 	w.edits++
 	w.as, w.state, w.note, w.took = config.PromptLine, "", "", ""
-	w.joined, w.kept, w.restored, w.unsure = false, false, false, 0
+	w.joined, w.kept, w.restored, w.doubted, w.unsure = false, false, false, false, 0
 	m.dirty = true
 }
 

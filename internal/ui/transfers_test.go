@@ -349,7 +349,7 @@ func TestSwitchingOffAMachineDuringATransfer(t *testing.T) {
 		f, release := under(t, "one")
 		defer release()
 		f.goTo("")
-		f.heading("host:")
+		f.machinesPage()
 		f.control("one", "● on")
 		f.says(`Switch off "one"?`, "Files are still being copied")
 		f.presses("Switch off")
@@ -469,7 +469,7 @@ func TestTransfersOnScreen(t *testing.T) {
 			t.Errorf("%+v\n%+v", a, b)
 		}
 		f.send(tea.WindowSizeMsg{Width: 40, Height: 9})
-		f.send(keys("up", "pgdown", "pgdown", "pgdown", "pgdown")...)
+		f.send(keys("up", "up", "pgdown", "pgdown", "pgdown", "pgdown")...)
 		f.snapshot("transfers_low")
 	})
 }

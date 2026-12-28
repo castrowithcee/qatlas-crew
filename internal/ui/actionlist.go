@@ -232,11 +232,8 @@ func (m *Model) numbered(action string) (out []string) {
 			}
 		}
 	case "switch_workspace":
-		for _, ref := range m.allSpaces() {
-			spaces := ref.view.c.Spaces()
-			if i := slices.IndexFunc(spaces, func(sp *state.Space) bool { return sp.ID == ref.id }); i >= 0 {
-				out = append(out, clean(spaces[i].Name, false))
-			}
+		for _, p := range m.listed() {
+			out = append(out, clean(p.space.Name, false))
 		}
 	case "focus_agent":
 		for _, e := range m.agentEntries() {

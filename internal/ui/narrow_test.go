@@ -284,6 +284,10 @@ var ways = map[string]way{
 		f.line("do:doctor")
 		f.finds([]string{"0 errors, 0 warnings"})
 	},
+	"leftovers": func(f *fixture, _ state.ID) {
+		f.line("do:leftovers")
+		f.asks(leftoversTitle)
+	},
 	"session": func(f *fixture, _ state.ID) {
 		withSessions(f)
 		f.line("do:session")

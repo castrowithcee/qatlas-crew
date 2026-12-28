@@ -38,7 +38,7 @@
 |            qcrew cannot search for it,▐|
 |            PATH is empty              ▐|
 |            Run 'ssh -V' in a terminal.▐|
-|            A version number means all ▐|
+|            A version number means all ▕|
 |            is well.                   ▕|
 | ? unknown  integrations               ▕|
 |            qcrew cannot tell, it does ▕|
@@ -95,7 +95,7 @@
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |acacccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|

@@ -136,3 +136,14 @@ func (s *Server) rang(pane state.ID) {
 func (s *Server) paneChanged(id state.ID) {
 	_ = s.update(launch{}, func() error { s.dropOldName(id); return s.session.NotePane(id, state.EvPaneUpdated, 0) })
 }
+
+// removePane forgets a pane that is no longer in the session and ends its
+// program. The caller holds s.mu.
+func (s *Server) removePane(p *pane) {
+	delete(s.panes, p.id)
+	for c := range s.clients {
+		delete(c.seen, p.id)
+		delete(c.insets, p.id)
+	}
+	p.close()
+}

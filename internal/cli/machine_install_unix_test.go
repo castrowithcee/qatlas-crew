@@ -73,7 +73,7 @@ func TestInstallOnAnotherMachine(t *testing.T) {
 	first := ownProgram(t, "one")
 
 	says(t, machine(t, 1, "add", target), "needs a terminal", "not saved")
-	answer(t, target, "1", "[y/N] ", "\n", "nothing was installed")
+	answer(t, target, "1", "needs its own qcrew", "\n", "nothing was installed")
 	if installed(t) != "" {
 		t.Fatal("installed without consent")
 	}
@@ -105,7 +105,7 @@ func TestInstallOnAnotherMachine(t *testing.T) {
 			t.Fatal("changed by a broken transfer to", broken)
 		}
 	}
-	answer(t, target, "0", "Update qcrew", "n\n", "stays as it is", "Saved machine")
+	answer(t, target, "0", "does not fit the one on this computer", "n\n", "stays as it is", "Saved machine")
 	if installed(t) != string(first) {
 		t.Fatal("updated without consent")
 	}

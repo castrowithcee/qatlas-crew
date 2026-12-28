@@ -112,6 +112,9 @@ func sessionsDir(l store.Layout) string { return filepath.Join(l.State(), "sessi
 // dir holds what is saved of the session. The session exists while it does.
 func (s *Session) dir() string { return filepath.Join(sessionsDir(s.layout), s.name) }
 
+// TempDir holds the temporary folders of the terminals of all sessions.
+func (s *Session) TempDir() string { return s.layout.Tmp() }
+
 // ClientFile is where clients of the session on this machine remember how they
 // show it.
 func (s *Session) ClientFile() string { return filepath.Join(s.dir(), "client.json") }
@@ -203,7 +206,8 @@ func List(l store.Layout) ([]Info, error) {
 }
 
 // Delete removes the files of a session without a server. Programs that a
-// crashed one has left are ended.
+// crashed one has left are ended. A *KeptError means that the session is
+// deleted, but not all of its temporary folders.
 func (s *Session) Delete() error {
 	if err := s.mustExist(); err != nil {
 		return err
@@ -233,6 +237,7 @@ func (s *Session) Delete() error {
 			return err
 		}
 	}
+	kept := s.removeTemp()
 	err = os.RemoveAll(s.dir())
 	// Unix removes the file while the lock is held, so that nobody else can
 	// have taken it. Windows removes no open file, but then also none that
@@ -242,5 +247,8 @@ func (s *Session) Delete() error {
 		_ = os.Remove(s.lockFile())
 	}
 	_ = lock.Close()
+	if err == nil && len(kept) > 0 {
+		return &KeptError{Folders: kept}
+	}
 	return err
 }
