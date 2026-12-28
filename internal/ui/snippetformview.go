@@ -19,22 +19,8 @@ type snippetFormLayout struct {
 	windowLayout
 	parts []formPart
 	view  Rect // where the parts show
-	notes []formNote
+	notes []messageRow
 	total int // rows of the content
-}
-
-type formNote struct {
-	text  string
-	style uv.Style
-}
-
-// warning is what the form says about a text that looks like a secret.
-func (f *snippetForm) warning() string {
-	if f.warned && secretText.MatchString(f.body()) {
-		return "This looks like a password or token. It would stay in the history of the repository. " +
-			"Better ask for it with {{token}}."
-	}
-	return ""
 }
 
 func (f *snippetForm) window(m *Model) popupWindow {
@@ -43,7 +29,7 @@ func (f *snippetForm) window(m *Model) popupWindow {
 		title = "New snippet"
 	}
 	save := "Save"
-	if f.warning() != "" {
+	if f.secretAt() != "" {
 		save = "Save anyway"
 	}
 	w := popupWindow{title: title, width: snippetFormWidth, fills: true, buttons: []windowButton{
@@ -66,27 +52,14 @@ func (f *snippetForm) ownNote() string {
 	return "your own version, it replaces the one from " + clean(f.book.label(f.replace), false)
 }
 
-func (f *snippetForm) notes(m *Model, width int) []formNote {
-	var out []formNote
-	add := func(text string, style uv.Style) {
-		if text != "" {
-			for _, line := range wrapped(m, clean(text, false), width) {
-				out = append(out, formNote{line, style})
-			}
-		}
-	}
-	add(f.note, uv.Style{})
-	add(f.warning(), changedStyle())
-	return out
-}
-
 func (f *snippetForm) layout(m *Model) snippetFormLayout {
 	w := f.window(m)
 	// The column beside the content is for the mark of its scrolling.
 	width := max(w.room(m)-1, 1)
 	var l snippetFormLayout
 	f.styles = m.iconStyles()
-	l.notes = f.notes(m, width)
+	general := f.msgs[""]
+	l.notes = m.messageRows(general.level, width, general.text)
 	// First as if the screen were all view, to know how high the window wants to be.
 	all := f.build(m, width, w.aside == "" && f.replace != "", m.height)
 	w.rows = all.y + len(l.notes)
@@ -115,7 +88,7 @@ func (f *snippetForm) draw(m *Model, c *canvas) *tea.Cursor {
 	drawScrollMark(c, l.view, f.top, l.total)
 	for i, n := range l.notes {
 		if y := l.view.Y + l.view.Height + i; y < l.content.Y+l.content.Height {
-			c.line(l.view.X, y, l.view.Width, span{n.text, n.style})
+			m.drawMessageRow(c, l.view.X, y, l.view.Width, n)
 		}
 	}
 	f.drawFoot(m, c, l)

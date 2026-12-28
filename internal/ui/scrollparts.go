@@ -20,6 +20,7 @@ type formPart struct {
 	draw  func(c *canvas, r Rect) *tea.Cursor
 	field *renaming // what is typed into, nil for a button
 	act   func()    // what a button does
+	below int       // rows under it that belong to it, such as its message
 }
 
 // partBuild lays the parts of a content out from the top.
@@ -108,7 +109,7 @@ func keepInView(parts []formPart, focus string, follow bool, top, height, total 
 	if follow && i >= 0 {
 		r := parts[i].r
 		// The label above it stays in sight.
-		top = max(min(top, r.Y-1), r.Y+r.Height-height)
+		top = max(min(top, r.Y-1), r.Y+r.Height+parts[i].below-height)
 		top = min(top, r.Y)
 	}
 	return max(min(top, total-height), 0)

@@ -125,7 +125,7 @@ func (a *base) askSudo(u *unlock, s api.SudoState) {
 		Cancel: sudoCancelMsg{u},
 	}
 	if s.Again {
-		q.Lines = append([]string{"Wrong password, try again."}, q.Lines...)
+		q.Problem = "Wrong password, try again."
 	}
 	if s.Status == api.SudoAsksConsent {
 		q.Title, q.NoInput = "Use sudo?", true

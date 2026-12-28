@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -52,7 +53,7 @@ func integrationItems(_ *Model, p *settingsPage) []settingsItem {
 func (m *Model) loadIntegrations(p *settingsPage) {
 	request(m, api.MethodIntegrationList, nil, func(res api.Integrations, err error) {
 		if err != nil {
-			p.note = clean(why(err), false)
+			p.say(look.LevelCritical, "", clean(why(err), false))
 		} else {
 			p.agents = res.FoundFirst()
 		}
@@ -71,9 +72,9 @@ func (m *Model) askIntegration(p *settingsPage, a api.Integration, verb, questio
 			case m.pop != overlay(p) || p.section != section:
 				return
 			case err != nil:
-				p.note = clean(why(err), false)
+				p.say(look.LevelCritical, "", clean(why(err), false))
 			case len(res.Files) == 0:
-				p.note = "Nothing to change."
+				p.say(look.LevelHint, "", "Nothing to change.")
 				m.loadIntegrations(p)
 			default:
 				m.show(&dialog{
@@ -111,7 +112,7 @@ func (m *Model) changeIntegration(p *settingsPage, id string, remove bool) {
 	}
 	request(m, method, api.IntegrationRef{ID: id}, func(_ api.IntegrationFiles, err error) {
 		if err != nil {
-			p.note = clean(why(err), false)
+			p.say(look.LevelCritical, "", clean(why(err), false))
 		}
 		m.loadIntegrations(p)
 		m.relayout()
