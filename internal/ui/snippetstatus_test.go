@@ -45,7 +45,7 @@ func TestStatusLineSaysHowTheSnippetsStand(t *testing.T) {
 		toast       bool
 	}{
 		"ok": {sourceAt(snippetsource.StateUpToDate, "", then), "✓", "Synced 3 min ago.", false},
-		"warning": {sourceAt("", snippetsource.ProblemUnreachable, then), "◬",
+		"warning": {sourceAt("", snippetsource.ProblemUnreachable, then), "▲",
 			"Your snippets: The server cannot be reached. Synced 3 min ago.", false},
 		"failed": {sourceAt("", snippetsource.ProblemNoAccess, then), "⊗",
 			"Your snippets: Access is missing. Synced 3 min ago.", true},

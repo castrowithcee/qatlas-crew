@@ -403,7 +403,7 @@ connected sources that are on take part, and `Sync now` does it at once. While `
 offers it, until you click `×`. In the settings, `up` or `down` move into these sources, `up` from the first button
 leaves them again.
 
-With a connected source, the status line shows how the transfer stands: `✓` all is well, `◬` a problem that passes,
+With a connected source, the status line shows how the transfer stands: `✓` all is well, `▲` a problem that passes,
 such as no network, or changes that wait, `⊗` something for you to do, which a notification tells once. Its tooltip says
 when it last synced and why not, and a click opens `Settings`, `Snippets`. `§` beside it opens the list. In little room
 both icons give way to the branch and the changes.
