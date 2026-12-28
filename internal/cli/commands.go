@@ -16,13 +16,14 @@ import (
 )
 
 var groups = map[string]string{
-	"agent":  "List, start, name, prompt, read, focus and wait for agents, show and reload their detection rules",
-	"config": "Check, reload and reset the settings file, or print the defaults",
-	"space":  "List, create, focus, rename, move and close spaces",
-	"stack":  "List, split, focus, resize and fill the stacks of tabs of a space",
-	"tab":    "List, create, open, focus, rename, move and close tabs",
-	"pane":   "List, split off, arrange, focus, close, read and drive panes, each in a tab of a stack",
-	"layout": "Save the arrangement of stacks and tabs and build it again",
+	"agent":    "List, start, name, prompt, read, focus and wait for agents, show and reload their detection rules",
+	"leftover": "List the processes that terminals left behind",
+	"config":   "Check, reload and reset the settings file, or print the defaults",
+	"space":    "List, create, focus, rename, move and close spaces",
+	"stack":    "List, split, focus, resize and fill the stacks of tabs of a space",
+	"tab":      "List, create, open, focus, rename, move and close tabs",
+	"pane":     "List, split off, arrange, focus, close, read and drive panes, each in a tab of a stack",
+	"layout":   "Save the arrangement of stacks and tabs and build it again",
 
 	"terminal":         "Attach to, watch and control the terminal of a single pane, and name the window",
 	"terminal session": "Watch or control a terminal with JSON lines",
@@ -81,6 +82,8 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodIntegrationList:    (*control).integrationList,
 	api.MethodIntegrationInstall: (*control).integrationChange,
 	api.MethodIntegrationRemove:  (*control).integrationChange,
+
+	api.MethodLeftoverList: (*control).leftoverList,
 }
 
 // addCommands builds the tree from the method table and the commands that only

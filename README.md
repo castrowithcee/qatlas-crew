@@ -204,7 +204,7 @@ keys:
 ```
 
 The actions are those of herdr where it has them: `help`, `settings`, `new_workspace`, `rename_workspace`,
-`close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
+`close_workspace`, `workspace_picker`, `goto`, `snippets`, `session`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
@@ -406,7 +406,8 @@ not go back into it.
 another one. `Connect repository` takes a private repository, empty or with snippets from another of your devices, and
 `Sync now` transfers both ways. `Disconnect` keeps the snippets. Below are further sources, each with a switch, and `Add
 repository`. `qatlas`, from `github.com/castrowithcee/qatlas-snippets`, is offered there and off until you turn it on. A
-source that is off is not listed or searched. The git login of your machine is used. Where it does not suffice, `Give
+source that is off is not listed or searched. `qcrew` never writes to `qatlas`, also not for those who may: changes made
+in its folder by other means are not sent, and until they are undone nothing new is fetched there. The git login of your machine is used. Where it does not suffice, `Give
 access` offers a token, which stays on this device and works for every repository on that host it may open, or a deploy
 key, which opens one repository and is added there by you. Errors stand in the settings with what to do, and your
 snippets stay usable without a network. Crew syncs by itself: it gets what is new when it starts, sends what you save,
@@ -468,7 +469,7 @@ you pick.
 - A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
   `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. `Edit` on a snippet
-  of a source you cannot write to saves a version of your own, which stands in for the original. `Delete` is offered
+  of `qatlas` or of another source you cannot write to saves a version of your own, which stands in for the original. `Delete` is offered
   only where you can write, and deleting your version brings the original back. A file that cannot be read is left out,
   the others stay, and the window says why. A folder of a newer format is never written.
 
@@ -960,6 +961,18 @@ qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
 ```
 
+**Session** in the menu, in the search of the actions and in the switcher of the narrow view does the same without a
+terminal: it lists the sessions of this machine with their state, marks the current one and offers `Switch`, `New`,
+`Restart`, `Stop` and `Delete`. It is missing with `--remote`.
+
+- `Switch` and `New` leave the current session, which keeps running, and open the other one. Unsaved work holds this up
+  as it does `Detach`.
+- `Restart` replaces the server, the programs go on.
+- `Stop` first names the programs of the panes that end, agents among them, and `Cancel` is chosen. If something has
+  started meanwhile it asks again, and if the programs cannot be read it says so. A popup or a command in the
+  background ends too. After stopping the current session you choose another one, start it again or leave Crew.
+- `Delete` is there for sessions that do not run, and asks first.
+
 - **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
   must answer within 15 seconds. Otherwise the error names the log file.
 - **Environment:** new panes get `DISPLAY` and `WAYLAND_DISPLAY` as the client that attached last has them. On Linux
@@ -1029,6 +1042,11 @@ pane behind another one, with `--direction` into a new group beside it, or with 
 keeps its ID and name. `qcrew stack` works on the groups themselves. `qcrew pane neighbor`, `edges` and `processes` tell
 which pane is in the group beside, on which sides the group reaches the edge of the space and which programs run in a
 pane. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
+`qcrew leftover list` shows the processes that detached from their terminal and those that closed terminals left behind,
+with their command line, age, processor time and memory; `qcrew doctor` counts them and what they use. Both only read and
+end nothing. Missing are processes that cleared their environment, programs that macOS protects, programs that cannot be
+read on Linux, such as `ssh-agent`, and on Windows those started through WMI. On Windows closing a terminal ends its
+processes, so only detached ones of open terminals show there.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
 `qcrew space get`, `tab get`, `pane get` and `pane current` show one of what the `list` commands show, and
 `qcrew space move-block w3 w4 --before w1` moves several spaces together. `qcrew pane input --right-click pane` hands the

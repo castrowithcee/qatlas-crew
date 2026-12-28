@@ -284,6 +284,9 @@ func (m *Model) globalMenu(x, y int) {
 	if !newer {
 		entries = append(entries, m.updateEntries()...)
 	}
+	if m.side.Sessions != nil {
+		entries = append(entries, entry{label: sessionTitle, run: (*Model).showSessions, key: m.boundKey(actSession, 0)})
+	}
 	m.openMenu(x, y, nil, append(entries, entry{label: "Detach", run: (*Model).detach, key: m.boundKey(actDetach, 0),
 		as: "Detach, programs go on"}))
 }

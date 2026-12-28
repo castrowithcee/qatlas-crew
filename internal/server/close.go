@@ -29,8 +29,17 @@ func (c *client) closeCheck(p api.Target) (any, error) {
 		if known && name != "" {
 			out.Programs = []string{name}
 		}
+		out.Detached = c.s.detached(pane)
 		return out, nil
 	}), nil
+}
+
+// detached are the processes that left the terminal of the pane. A failed search
+// finds none: the check must not fail because of it.
+func (s *Server) detached(p *pane) []api.Leftover {
+	found, _ := s.leftovers(map[state.ID]*pane{p.id: p})
+	// The other panes are not in that map, so theirs count as closed.
+	return slices.DeleteFunc(found, func(l api.Leftover) bool { return l.Closed || l.Pane != p.id })
 }
 
 // paneOf returns the pane that is or is in what id names, a tab or a pane. It is nil for
