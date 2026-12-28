@@ -15,7 +15,7 @@ import (
 // The buttons of the options in their order.
 var (
 	sortButtons   = []string{"Sort: name", "Ascending", "Folders first"}
-	filterButtons = []string{"Hidden", "Columns"}
+	filterButtons = []string{"Hidden", ".git", "Columns"}
 )
 
 // optionTargets are the texts under the targets of the options, as wide as these are.
@@ -23,7 +23,7 @@ func optionTargets(area *Area, width, height int) (out []string) {
 	view, _ := area.View(width, height, true)
 	lines := strings.Split(ansi.Strip(view), "\n")
 	for _, t := range area.targets {
-		if slices.Contains([]tui.ActionID{keySort, keyReverse, keyDirsFirst, keyHidden, keyColumns}, t.Action) {
+		if slices.Contains([]tui.ActionID{keySort, keyReverse, keyDirsFirst, keyHidden, keyGit, keyColumns}, t.Action) {
 			out = append(out, ansi.Cut(lines[t.Rect.Y], t.Rect.X, t.Rect.X+t.Rect.Width))
 		}
 	}
@@ -64,7 +64,7 @@ func TestOptionsShowTheirState(t *testing.T) {
 	f := opened(t, 130, 30, demo())
 	on := func(label string) bool {
 		t.Helper()
-		for _, o := range f.area.options(f.area.at.browser) {
+		for _, o := range f.area.options(f.area.at) {
 			if o.Label == label {
 				return o.Active
 			}

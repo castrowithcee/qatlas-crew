@@ -25,6 +25,7 @@ const (
 	keyDirsFirst tui.ActionID = "folders"
 	keyHidden    tui.ActionID = "hidden"
 	keyColumns   tui.ActionID = "columns"
+	keyGit       tui.ActionID = "files.git" // of the control for .git, which has no key
 	keyNewFolder tui.ActionID = "files.newfolder"
 	// Files reads the folder again on its own.
 	keyReload tui.ActionID = "reload"
