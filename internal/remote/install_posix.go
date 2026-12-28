@@ -68,10 +68,15 @@ func (i posixInstall) commit(sum string) string {
 			" && printf %s " + quote(ownLicense) + " >" + quote(license) + "; } || fail 'cannot write the license file'\n")
 	}
 	dest := quote(i.dest)
+	unchanged := ""
+	if i.replaces != "" {
+		unchanged = `[ "$(sum ` + dest + `)" = ` + quote(i.replaces) + ` ] || fail '` + changedThere + `'
+`
+	}
 	return i.store(i.dest, sum, `chmod 755 "$new" || fail 'cannot make the program executable'
 "$new" version </dev/null >/dev/null 2>&1 || fail 'the new program does not run there'
 [ ! -L `+dest+` ] && [ ! -d `+dest+` ] || fail 'the program there is no regular file'
-`+others.String()+`mv -f -- "$new" `+dest+` || fail 'cannot replace the program'
+`+unchanged+others.String()+`mv -f -- "$new" `+dest+` || fail 'cannot replace the program'
 `)
 }
 
