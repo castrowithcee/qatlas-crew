@@ -174,6 +174,14 @@ func TestStates(t *testing.T) {
 	}
 }
 
+func TestIntegrationWithoutItsAgent(t *testing.T) {
+	e := sandbox(t)
+	must(t)(Install(e, "claude"))
+	if s := Statuses(e)[0]; s.State != Installed || s.Found {
+		t.Errorf("got %v", s)
+	}
+}
+
 func executableName(name string) string {
 	if runtime.GOOS == "windows" {
 		return name + ".exe"
