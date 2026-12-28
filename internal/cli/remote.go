@@ -98,13 +98,26 @@ func RunRemote(args []string, stdout, stderr io.Writer) int {
 	if err == nil {
 		f := &far{ssh: sshTo(layout, target, sshConfig), session: name, serverKeys: keys == "server"}
 		err = refuseNested(local) // before anything is offered
+		note := ""
+		if err == nil {
+			// Before the offer, so that the other machine is compared with the new version.
+			var done bool
+			if done, note, err = updateAtStart(local, f.arguments(), stdout); done {
+				return exitCode(err, stderr)
+			}
+		}
 		if in := terminalOf(os.Stdin); err == nil && in != nil && terminalOf(stdout) != nil {
 			err = offer{ssh: f.ssh, terminal: in, out: stdout}.run(context.Background())
 		}
 		if err == nil {
-			err = attachTo(local, f, stdout)
+			err = attachTo(local, f, note, stdout)
 		}
 	}
+	return exitCode(err, stderr)
+}
+
+// exitCode is that of a session on another machine that has ended with err.
+func exitCode(err error, stderr io.Writer) int {
 	var status exitStatus
 	if errors.As(err, &status) {
 		return int(status)

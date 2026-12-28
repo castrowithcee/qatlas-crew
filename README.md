@@ -46,7 +46,7 @@ open by one of the new version, and all programs in it go on, see [Sessions](#se
 ### Updating
 
 ```sh
-qcrew update           # install the newest stable release, asks first
+qcrew update           # install the newest release of your channel, asks first
 qcrew update --check   # only show whether there is one
 ```
 
@@ -64,7 +64,18 @@ that fails, you read why and return to the session with the version you have. Wi
 `Check for updates...`, which asks the release server at once. After an update, what is new shows once on its own and
 then under `What's new` in the menu.
 
-It only updates what the installer has installed. A pre-release is not offered, install it as above.
+The setting `Versions` under `Updates`, `update_channel` in `config.yaml`, chooses the channel: `stable`, the default,
+or `preview`, which also takes release candidates, the newer of both. It holds for the look, `qcrew update` and what is
+new. Going back to `stable` never installs an older version.
+
+With `Install new versions` (`update_auto: true`, off by default) `qcrew` installs a new version when it starts, before
+it opens the session, and the programs of running sessions go on. A window that is already open only offers it. If the
+update fails or takes too long, or you press `ctrl+c`, the session opens with the version you have and says why; the same
+version is tried again after a day at the earliest. Scripts, servers and other machines never update this way, and with
+`--remote` only the program of your machine does. `update_check: false` turns this off too. Where `qcrew` cannot replace
+itself, it only tells you of the new version.
+
+It only updates what the installer has installed.
 
 ### Shell completion
 
@@ -1272,9 +1283,9 @@ replace the rules in use, also in running panes. They are kept in `cache/agent-d
 network. Your own files always win. `agent_rules_url` names another `https://` folder, `agent_rules_update: false`
 stops fetching; rules fetched before stay in use until you delete that cache folder.
 
-A client looks for a new version of qcrew when it opens and now and then while it is open, asking the release server
-at most twice a day. The answer is kept in `cache/update.json`. `update_check: false` stops these looks, the action
-`update` still looks when you use it.
+A client looks for a new version of qcrew when it opens and now and then while it is open, asking the release server at
+most twice a day, with `update_auto` also at a start once the last answer is an hour old. The answer is kept in
+`cache/update.json`. `update_check: false` stops these looks, the action `update` still looks when you use it.
 
 `save_contents: true` lets each server keep what its panes show in `state/sessions/NAME/contents/`, one file per pane,
 for the time after a [restart of the machine](#sessions). These files can hold secrets, see there. A server saves panes
@@ -1342,14 +1353,14 @@ the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the na
 `{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
 detaching, terminals that can remember a title show the earlier one again.
 
-`config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
-file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
-the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
-in the menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
-`notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
-`redraw_on_focus_gained`, `tooltips`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
-`preview_port`, `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`,
+`config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a file
+with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and the
+next step. The server reads the file when it starts, after a change on the settings page and with `Reload config` in the
+menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once,
+`mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the `notify_`,
+`tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
+`confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
+`show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`, `prompt_key`, `prompt_layout`,
 `prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
@@ -1413,6 +1424,8 @@ mouse_scroll_lines: 3     # lines per step of the wheel, 1 to 65535
 right_click_passthrough_modifier: ""   # keys that send a right click to the program: ctrl, alt, super, meta, hyper
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
+update_channel: stable    # stable, or preview with release candidates too
+update_auto: false        # install a new version when qcrew starts
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 ssh_options: true         # whether qcrew adds its own options to ssh for other machines
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
