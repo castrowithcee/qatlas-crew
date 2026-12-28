@@ -131,13 +131,7 @@ func (m *Model) showActions() {
 	scope := &commandScope{}
 	list := &searchList{title: actionsTitle, hint: "What do you want to do?", scope: scope,
 		rows: func(m *Model, words []string, _, width int) []listRow {
-			all := m.commands(*scope)
-			found, rest := snippetCommands(scope.book, words)
-			if len(words) > 0 {
-				return m.commandRows(ranked(append(all, found...), words), false, width)
-			}
-			all = slices.DeleteFunc(all, func(c command) bool { return c.find })
-			return append(m.commandRows(append(all, found...), true, width), m.moreRows(scope.book, rest, width)...)
+			return m.commandRows(m.listedCommands(*scope, words), len(words) == 0, width)
 		}}
 	list.buttons = []listButton{{key: "enter", main: true, run: func(m *Model, s *searchList, id string) {
 		if s.chosenRow(s.layout(m).rows) < 0 {
@@ -146,8 +140,7 @@ func (m *Model) showActions() {
 		words := s.words()
 		m.closePopup()
 		m.carryOut(scope, func() (command, bool) {
-			found, _ := snippetCommands(scope.book, words)
-			all := append(m.commands(*scope), found...)
+			all := m.listedCommands(*scope, words)
 			i := slices.IndexFunc(all, func(c command) bool { return c.id == id })
 			if i < 0 {
 				return command{}, false
@@ -191,26 +184,32 @@ func (m *Model) carryOut(s *commandScope, find func() (command, bool)) {
 	})
 }
 
-const snippetGroup = "Snippets"
+// listedCommands are what the list shows for the words: its two sections without any, else what matches.
+func (m *Model) listedCommands(s commandScope, words []string) []command {
+	all := m.commands(s)
+	if len(words) == 0 {
+		return m.sectioned(s, all)
+	}
+	return ranked(append(all, snippetCommands(s.book, words)...), words)
+}
 
-// snippetCommands are the snippets the kit has for the words, and how many of
-// others only a search finds.
-func snippetCommands(b snippetBook, words []string) (out []command, rest int) {
+// snippetCommands are the snippets the kit has for the words.
+func snippetCommands(b snippetBook, words []string) (out []command) {
 	v := b.view(snippetlist.Query{Search: strings.Join(words, " "), System: b.system})
-	add := func(group string, listed []snippetlist.Entry) {
+	add := func(listed []snippetlist.Entry) {
 		for _, l := range listed {
 			e := newSnippetEntry(l)
 			first, further := e.summary()
 			out = append(out, command{id: e.key(), name: clean(e.Name, false), desc: strings.TrimSpace(first + " " + further),
-				group: group, icon: e.icon(), found: len(words) > 0, others: !l.Own,
+				kind: "Snippet", icon: e.icon(), found: true, others: !l.Own,
 				run: func(m *Model) { m.useSnippet(b, e, false) }})
 		}
 	}
-	add(snippetGroup, v.Own)
+	add(v.Own)
 	for _, name := range b.others() {
-		add(snippetGroup+" from "+clean(b.label(name), false), ofSource(v.Others, name))
+		add(ofSource(v.Others, name))
 	}
-	return out, v.Rest
+	return out
 }
 
 const worstRank = 3
@@ -254,13 +253,16 @@ func ranked(all []command, words []string) []command {
 	return out
 }
 
-// commandRows lists the commands, below headings while nothing is typed.
+// commandRows lists the commands, below headings while nothing is typed, else each with its kind.
 func (m *Model) commandRows(list []command, headed bool, width int) (out []listRow) {
 	group := ""
 	for _, c := range list {
 		if headed && c.group != group {
 			group = c.group
 			out = append(out, listRow{spans: []span{{" " + group, look.Current().Head}}})
+		}
+		if kind := cmp.Or(c.kind, "Action"); !headed && !strings.HasPrefix(c.desc, kind) {
+			c.desc = kind + " · " + c.desc
 		}
 		out = append(out, m.commandRow(c, width)...)
 	}

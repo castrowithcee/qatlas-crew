@@ -4,6 +4,9 @@
 |           │ Name                                                                           ┃ │           |
 |           │                                                                                ┃ │           |
 |           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ │           |
+|           │ Source                                                                         ┃ │           |
+|           │ Mine                                                                           ┃ │           |
+|           │                                                                                ┃ │           |
 |           │ Kind                                                                           ┃ │           |
 |           │  ● Command   ○ Text   ○ Script                                                 ┃ │           |
 |           │                                                                                ┃ │           |
@@ -11,14 +14,11 @@
 |           │                                                                                ┃ │           |
 |           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ │           |
 |           │ {{name}} asks for a value when you use it                                      ┃ │           |
-|           │                                                                                ┃ │           |
-|           │ Tags                                                                           ┃ │           |
-|           │  Type a tag, enter adds it                                                     ┃ │           |
-|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ │           |
-|           │ + ops                                                                          ┃ │           |
 |           │                                                                                  │           |
-|           │ Offered on, all of them while none is chosen                                     │           |
-|           │  ○ Linux   ○ macOS   ○ Windows                                                   │           |
+|           │ Tags                                                                             │           |
+|           │  Type a tag, enter adds it                                                       │           |
+|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  │           |
+|           │ + ops                                                                            │           |
 |           │                                                                                  │           |
 |      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
 |           └──────────────────────────────────────────────────────────────────────────────────┘           |
@@ -29,6 +29,9 @@
 |dddddddddddbdffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafdbddddddddddd|
 |dddddddddddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfdbddddddddddd|
+|dddddddddddbdffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbdffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbdhhhhhhhhhhhdaaaaaaaadaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
@@ -36,14 +39,11 @@
 |dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdbddddddddddd|
 |dddddddddddbdfffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
-|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
-|dddddddddddbdffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
-|dddddddddddbdakkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafdbddddddddddd|
-|dddddddddddbdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdbddddddddddd|
-|dddddddddddbdfffffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
-|dddddddddddbdffffffffffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddddddbddddddddddd|
-|dddddddddddbdaaaaaaaaadaaaaaaaaadaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbdffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbdakkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddbddddddddddd|
+|dddddddddddbdfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffddbddddddddddd|
+|dddddddddddbdfffffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
 |dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
 |aaaaaaaaaaabdffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddaaaaaaaadccccccdbddddddddddd|
 |aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|

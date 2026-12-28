@@ -59,7 +59,6 @@ func TestPromptSendFails(t *testing.T) {
 		again      bool // the text may be sent once more
 	}{
 		"the agent asks": {api.CodePromptRefused, "Not sent: why", true},
-		"old server":     {api.CodeUnknownMethod, "too old", true},
 		"left in field":  {api.CodePromptUnsent, "Not sent: why", false},
 	} {
 		f, _ := claude(t, wide, 24)

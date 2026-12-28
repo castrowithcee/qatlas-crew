@@ -17,9 +17,9 @@
 |                         │row 20                                                                         ▐|
 |                         │end                                                                            ▐|
 |                         │────────────────────────────────────────────────────────────────────────────────|
-|                         │ word word word word word word word word word word word word word w             |
-|                         │ ord word word word word word word word word word word word word wo             |
-|                         │ rd word word word                                                    ❏   ➤   ✕ |
+|                         │ word word word word word word word word word word word word word               |
+|                         │ word word word word word word word word word word word word word               |
+|                         │ word word word word                                                  ❏   ➤   ✕ |
 |      « Hide sidebar      ────────────────────────────────────────────────────────────────────────────────|
 |                                                                                            ✎ Edit prompt |
 
@@ -44,7 +44,7 @@
 |.........................bgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
 |.........................b................................................................................|
 |.........................b................................................................................|
-|.........................b...................h.................................................aaa.aaa.aaa|
+|.........................b.....................h...............................................aaa.aaa.aaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaagggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
 |...........................................................................................iiiiiiiiiiiiiii|
 

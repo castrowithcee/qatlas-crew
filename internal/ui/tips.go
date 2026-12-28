@@ -318,9 +318,6 @@ func (w *promptWindow) buttonKey(id string) (label, key string) {
 		}
 	case promptSend:
 		label, key = "Send", "ctrl+enter"
-		if w.inLine {
-			key = "enter"
-		}
 	}
 	return label, key
 }

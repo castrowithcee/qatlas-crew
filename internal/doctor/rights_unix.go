@@ -17,6 +17,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
 )
 
+const rightsByHand = "Run 'ls -ld' on it. All is well if it is yours and only you can write to it."
+
 // chmod is one change of rights within the data folder.
 type chmod struct {
 	path string
@@ -54,7 +56,7 @@ func (d Deps) checkRights() []kit.Finding {
 		case info.Mode()&fs.ModeSymlink != 0:
 			skipped = append(skipped, clean(path)+" is a link, which is not followed")
 			if i == 0 { // everything else is behind it
-				return unchecked(subject, skipped[0])
+				return unchecked(subject, skipped[0], rightsByHand)
 			}
 		case !ownedByUs(info):
 			bad = append(bad, clean(path)+" belongs to another user")
@@ -74,7 +76,7 @@ func (d Deps) checkRights() []kit.Finding {
 		out = append(out, f)
 	}
 	if len(skipped) > 0 {
-		f := unchecked(subject, strings.Join(skipped, ", "))[0]
+		f := unchecked(subject, strings.Join(skipped, ", "), rightsByHand)[0]
 		f.ID = "rights.skipped"
 		out = append(out, f)
 	}

@@ -136,7 +136,7 @@ func TestOwnCommandsInActions(t *testing.T) {
 	f := startCommands(t)
 	f.actions("lazygit") // what the description calls Git
 	row := f.listed()[0]
-	if row != "Git lazygit ctrl+b y" {
+	if row != "Git Your command · lazygit ctrl+b y" {
 		t.Errorf("row %q", row)
 	}
 	f.press("esc")
@@ -205,7 +205,7 @@ func TestActionsOfAnArea(t *testing.T) {
 	f.took(&area.testArea, "key :")
 	area.typing = false
 	f.press(":")
-	if ids := f.commandIDs(); !slices.Equal(ids[:3], []string{"area:Turn the view", "area:Rename", "open:files"}) {
+	if ids := f.commandIDs(); !slices.Equal(ids[:3], []string{"area:Turn the view", "area:Rename", "do:split_vertical"}) {
 		t.Errorf("starts with %q", ids[:3])
 	}
 	f.press("enter")
