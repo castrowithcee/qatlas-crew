@@ -195,5 +195,9 @@ func (m *Model) tellCopyOutdated(j transfer.Job) {
 	if old.Name == j.Order.To.Name {
 		at = j.Order.To.Machine
 	}
-	m.tellOutdated(at, "Copying files")
+	lacks := "Copying files"
+	if errors.Is(j.Err, transfer.ErrPackOutdated) {
+		lacks = "Packing and unpacking files"
+	}
+	m.tellOutdated(at, lacks)
 }
