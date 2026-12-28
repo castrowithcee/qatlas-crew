@@ -12376,6 +12376,10 @@
                       "description": "name of the agent",
                       "type": "string"
                     },
+                    "note": {
+                      "description": "what to know about this agent, such as a trust step or a gap",
+                      "type": "string"
+                    },
                     "protected": {
                       "description": "Sentinel is on and checks the tool calls of this agent in Crew",
                       "type": "boolean"
@@ -12383,6 +12387,10 @@
                     "reason": {
                       "description": "why it is not protected, untrusted",
                       "type": "string"
+                    },
+                    "unknown": {
+                      "description": "Crew cannot tell whether the agent runs its hook",
+                      "type": "boolean"
                     }
                   },
                   "required": [

@@ -59,8 +59,18 @@ func sentinelAgents(s *api.Sentinel, others []api.Integration) []settingsItem {
 			continue
 		}
 		it := settingsItem{label: clean(a.Name, false), state: "protected"}
-		if !a.Protected {
+		switch {
+		case a.Unknown:
+			it.state, it.hint = "not confirmed", clean(a.Reason, false)
+		case !a.Protected:
 			it.state, it.hint = "not protected", clean(a.Reason, false)
+		}
+		switch {
+		case a.Note == "":
+		case it.hint == "":
+			it.hint = clean(a.Note, false)
+		default:
+			it.hint += ". " + clean(a.Note, false)
 		}
 		if s.Enabled && a.Found && a.Hook != string(integration.GuardPresent) {
 			it.controls = []settingsControl{{label: sentinelRenew, on: true,
@@ -143,6 +153,7 @@ func (m *Model) askSentinel(p *settingsPage, on bool) {
 				}
 				if on {
 					lines = append(lines, sentinelFailing)
+					lines = append(lines, sentinelNotes(p.sentinel)...)
 				}
 				m.show(&dialog{
 					title: question, lines: lines, buttons: []string{verb, "Cancel"}, under: p,
@@ -151,6 +162,19 @@ func (m *Model) askSentinel(p *settingsPage, on bool) {
 			}
 			m.relayout()
 		})
+}
+
+// sentinelNotes is what to know about the agents of the machine before switching on.
+func sentinelNotes(s *api.Sentinel) []string {
+	var out []string
+	if s != nil {
+		for _, a := range s.Agents {
+			if a.Found && a.Note != "" {
+				out = append(out, clean(a.Note, false))
+			}
+		}
+	}
+	return out
 }
 
 // changeSentinel reads the state again also after an error: switching off removes what it can.

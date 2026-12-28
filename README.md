@@ -720,8 +720,9 @@ program of the session, which the hook runs.
 ### Sentinel
 
 Sentinel checks what an agent is about to run in Crew and refuses what would destroy work or read secrets, with a
-reason that the agent reads. It can protect Claude Code; the other agents are not protected yet. It is off until you
-switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or newer.
+reason that the agent reads. It can protect Claude Code, Codex, Qwen Code, Droid and Kimi Code; the other agents are not
+protected yet. It is off until you switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or
+newer.
 
 ```sh
 qcrew sentinel status
@@ -738,11 +739,24 @@ registry. On Linux it needs glibc, so it does not run on Alpine, where you insta
 `qcrew` brings a newer version, the earlier agreement covers it: the server replaces the downloaded one in the
 background while Sentinel is on, and keeps the old one until the new one runs.
 
-Switching on adds one hook to `settings.json` of Claude Code, beside your own hooks and that of the integration, and
-keeps a copy of the file. Switching off removes it. The switch and the files are those of the machine of the server.
+Switching on adds one hook to each of these agents that is on the machine, beside your own hooks and that of the
+integration, and keeps a copy of each file it changes. Switching off removes it. An agent that has not made its settings
+folder yet gets no hook; start it once, then add it with `Renew hook` in `Settings`, `Sentinel` or `qcrew sentinel on`.
+The switch and the files are those of the machine of the server.
+
+| Agent | File | What to know |
+|---|---|---|
+| Claude Code | `settings.json` | |
+| Codex | `hooks.json` | Open `/hooks` in Codex and trust the hook, again after it changes. |
+| Qwen Code | `settings.json` | |
+| Droid | `settings.json`, or `hooks.json` where your `PreToolUse` hooks are | Runs no hooks in a folder until you trust it. |
+| Kimi Code | `config.toml` | Runs the call if the hook crashes or times out. It has no switch against that. |
+
+Crew never gets around the trust Codex asks for. It reads whether Codex has noted any trust for the hook, but not
+whether that still fits it, so it shows Codex as `not protected` or `not confirmed`, never as `protected`. Check `/hooks`.
 The check works only in Crew: the same agent elsewhere runs as before. Rules that a repository brings can only make it
-stricter. Once on, a call that cannot be checked is refused, for example without Node; `qcrew sentinel off` or
-`Settings`, `Sentinel` switches it off, and `qcrew doctor` names what is wrong.
+stricter. Once on, a call that cannot be checked is refused, for example without Node, except where the table says
+otherwise; `qcrew sentinel off` or `Settings`, `Sentinel` switches it off, and `qcrew doctor` names what is wrong.
 
 Sentinel is a guard rail against mistakes, not a security boundary:
 

@@ -13,11 +13,18 @@ import (
 	"github.com/pelletier/go-toml/v2"
 )
 
-// The entries of qcrew in config.toml of Kimi Code stand between these lines.
-const (
-	kimiBegin = "# >>> qcrew kimi integration"
-	kimiEnd   = "# <<< qcrew kimi integration"
-)
+// kimiMarks are the lines between which a block of qcrew stands in config.toml
+// of Kimi Code, and how its commands are recognised.
+type kimiMarks struct {
+	begin, end string
+	mine       func(command string) bool
+}
+
+var kimiIntegration = kimiMarks{
+	begin: "# >>> qcrew kimi integration",
+	end:   "# <<< qcrew kimi integration",
+	mine:  func(command string) bool { return strings.Contains(command, "qcrew-agent-state") },
+}
 
 const (
 	kimiQuestion  = "^AskUserQuestion$"
@@ -42,21 +49,26 @@ var kimiEvents = []struct{ event, matcher, action string }{
 }
 
 func kimiSettings(_ Env, dir, command string, remove bool) (settingsPlan, error) {
-	block := kimiBlock(command)
-	return one(planFile(filepath.Join(dir, "config.toml"), remove,
-		func(file []byte) ([]byte, error) { return setKimiBlock(file, block) },
-		func(file []byte) ([]byte, error) { return setKimiBlock(file, "") }))
+	return one(planKimi(dir, kimiBlock(command), kimiIntegration, remove))
 }
 
-// kimiBlock is the block of qcrew, with "\n" as line break.
+func planKimi(dir, block string, marks kimiMarks, remove bool) (*edit, error) {
+	return planFile(filepath.Join(dir, "config.toml"), remove,
+		func(file []byte) ([]byte, error) { return setKimiBlock(file, block, marks) },
+		func(file []byte) ([]byte, error) { return setKimiBlock(file, "", marks) })
+}
+
+// tomlQuote returns s as a TOML basic string, which a JSON string is.
+func tomlQuote(s string) string {
+	text, _ := json.Marshal(s)
+	return string(text)
+}
+
+// kimiBlock is the block of the integration, with "\n" as line break.
 func kimiBlock(command string) string {
-	// A JSON string is a TOML basic string.
-	quote := func(s string) string {
-		text, _ := json.Marshal(s)
-		return string(text)
-	}
+	quote := tomlQuote
 	var b strings.Builder
-	b.WriteString(kimiBegin + "\n")
+	b.WriteString(kimiIntegration.begin + "\n")
 	for _, h := range kimiEvents {
 		fmt.Fprintf(&b, "[[hooks]]\nevent = %s\n", quote(h.event))
 		if h.matcher != "" {
@@ -64,18 +76,18 @@ func kimiBlock(command string) string {
 		}
 		fmt.Fprintf(&b, "command = %s\ntimeout = 10\n\n", quote(command+" "+h.action))
 	}
-	b.WriteString(kimiEnd + "\n")
+	b.WriteString(kimiIntegration.end + "\n")
 	return b.String()
 }
 
 // setKimiBlock returns the file with block, or without one for "". All other
 // bytes stay. A nil file does not exist yet.
-func setKimiBlock(file []byte, block string) ([]byte, error) {
+func setKimiBlock(file []byte, block string, marks kimiMarks) ([]byte, error) {
 	data, marked := bytes.CutPrefix(file, byteOrderMark)
 	if err := toml.Unmarshal(data, &map[string]any{}); err != nil {
 		return nil, fmt.Errorf("not valid TOML: %w", err)
 	}
-	from, to, err := findKimiBlock(data)
+	from, to, err := findKimiBlock(data, marks)
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +99,7 @@ func setKimiBlock(file []byte, block string) ([]byte, error) {
 	rest := data
 	if from >= 0 {
 		rest = slices.Concat(data[:from], data[to:])
-		if err := checkKimi(rest, data, data[from:to]); err != nil {
+		if err := checkKimi(rest, data, data[from:to], marks); err != nil {
 			return nil, err
 		}
 	}
@@ -114,24 +126,24 @@ func setKimiBlock(file []byte, block string) ([]byte, error) {
 		}
 		out = append(out, block...)
 	}
-	if err := checkKimi(rest, out, []byte(block)); err != nil {
+	if err := checkKimi(rest, out, []byte(block), marks); err != nil {
 		return nil, err
 	}
 	return withMark(out, marked), nil
 }
 
 // findKimiBlock returns the lines of the block, -1 without one.
-func findKimiBlock(data []byte) (from, to int, err error) {
+func findKimiBlock(data []byte, marks kimiMarks) (from, to int, err error) {
 	from, to = -1, -1
 	at := 0
 	for _, line := range bytes.SplitAfter(data, []byte("\n")) {
 		switch string(bytes.TrimSpace(line)) {
-		case kimiBegin:
+		case marks.begin:
 			if from >= 0 {
 				return 0, 0, errKimiMarkers
 			}
 			from = at
-		case kimiEnd:
+		case marks.end:
 			if from < 0 || to >= 0 {
 				return 0, 0, errKimiMarkers
 			}
@@ -153,7 +165,7 @@ var (
 
 // checkKimi makes sure that with and without differ by the hooks of block only,
 // all of them of qcrew: lines alone cannot tell what belongs to a table.
-func checkKimi(without, with, block []byte) error {
+func checkKimi(without, with, block []byte, marks kimiMarks) error {
 	var a, b, own map[string]any
 	for _, v := range []struct {
 		data []byte
@@ -171,7 +183,7 @@ func checkKimi(without, with, block []byte) error {
 	delete(own, "hooks")
 	for _, h := range ours {
 		table, _ := h.(map[string]any)
-		if command, _ := table["command"].(string); !strings.Contains(command, "qcrew-agent-state") {
+		if command, _ := table["command"].(string); !marks.mine(command) {
 			return errKimiBlock
 		}
 	}

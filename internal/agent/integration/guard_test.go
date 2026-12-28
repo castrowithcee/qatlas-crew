@@ -16,11 +16,11 @@ var testGuard = Guard{Command: "sentinel-hook", Timeout: 30 * time.Second}
 
 func guardState(t *testing.T, e Env) GuardState {
 	t.Helper()
-	s := GuardStatuses(e, testGuard)
-	if len(s) != 1 || s[0].Problem != "" {
+	s := guardStatus(t, e, "claude")
+	if s.Problem != "" {
 		t.Fatalf("status %+v", s)
 	}
-	return s[0].State
+	return s.State
 }
 
 // parts are the two things that put entries into the settings of Claude Code.
@@ -77,7 +77,7 @@ func removeInTurn(t *testing.T, content string, added, removed [2]string) {
 }
 
 func TestGuardStates(t *testing.T) {
-	e := sandbox(t)
+	e := claudeOnly(t)
 	path := settingsPath(e, "claude")
 	write(t, path, foreign)
 	if guardState(t, e) != GuardMissing {
@@ -117,7 +117,7 @@ func TestGuardStates(t *testing.T) {
 }
 
 func TestGuardWithoutTheAgent(t *testing.T) {
-	e := sandbox(t)
+	e := claudeOnly(t)
 	if err := os.Remove(e.Vars["CLAUDE_CONFIG_DIR"]); err != nil {
 		t.Fatal(err)
 	}
@@ -128,14 +128,28 @@ func TestGuardWithoutTheAgent(t *testing.T) {
 	if err := os.Chmod(filepath.Join(e.Vars["PATH"], executableName("claude")), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := SetGuards(e, testGuard, false); err == nil || errors.Is(err, os.ErrNotExist) {
-		t.Errorf("found without a settings folder: %v", err)
+	// It must not keep the other agents unprotected.
+	if done := must(t)(SetGuards(e, testGuard, false)); len(done) != 0 {
+		t.Errorf("found without a settings folder: %v", done)
+	}
+	if g := GuardStatuses(e, testGuard)[0]; !g.Found || g.HasDir || g.State != GuardMissing || g.Problem != "" {
+		t.Errorf("found without a settings folder: %+v", g)
 	}
 }
 
-// The entry is run as Claude Code runs it.
+// The entry is run as an agent runs it: with sh, or as it stands on Windows.
 func TestGuardCommandRuns(t *testing.T) {
-	command := guardCommand(runtime.GOOS, "sentinel-hook", "claude")
+	e := Env{GOOS: runtime.GOOS}
+	for id, command := range map[string]string{
+		"claude": guardCommand(runtime.GOOS, "sentinel-hook", "claude"),
+		"codex":  codexSpec(e, testGuard).command,
+	} {
+		t.Run(id, func(t *testing.T) { runGuardCommand(t, id, command) })
+	}
+}
+
+func runGuardCommand(t *testing.T, id, command string) {
+	t.Helper()
 	var argv []string
 	if runtime.GOOS == "windows" {
 		argv = strings.Fields(command)
@@ -182,7 +196,7 @@ func TestGuardCommandRuns(t *testing.T) {
 		t.Errorf("in Crew without qcrew: %d %q", code, errOut)
 	}
 	out, errOut, code := run("p", fake, `{"tool_name":"Bash"}`+"\n")
-	if code != 0 || !strings.Contains(out, "sentinel-hook claude") || !strings.Contains(out, `{"tool_name":"Bash"}`) {
+	if code != 0 || !strings.Contains(out, "sentinel-hook "+id) || !strings.Contains(out, `{"tool_name":"Bash"}`) {
 		t.Errorf("in Crew: %d %q %q", code, out, errOut)
 	}
 }

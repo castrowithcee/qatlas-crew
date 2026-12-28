@@ -8,6 +8,30 @@ import (
 	"testing"
 )
 
+// makeAgentFolders puts the settings folders of the other agents into the temporary home, whichever of them this
+// machine has.
+func makeAgentFolders(t *testing.T) {
+	t.Helper()
+	for _, dir := range []string{".codex", ".qwen", ".factory", ".kimi-code"} {
+		if err := os.MkdirAll(filepath.Join(os.Getenv("HOME"), dir), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// wantClaudeProtected reads the rows of the status: Codex is never protected before it trusts the hook.
+func wantClaudeProtected(t *testing.T, out string) {
+	t.Helper()
+	for line := range strings.Lines(out) {
+		if strings.HasPrefix(line, "claude") && strings.Contains(line, "not protected") {
+			t.Errorf("status %s", out)
+		}
+	}
+	if !strings.Contains(out, "claude") || !strings.Contains(out, "does not trust the hook") {
+		t.Errorf("status %s", out)
+	}
+}
+
 func TestSentinelCommands(t *testing.T) {
 	l := newHome(t)
 	for _, v := range []string{envSession, envPane} {
@@ -15,6 +39,7 @@ func TestSentinelCommands(t *testing.T) {
 	}
 	agents := t.TempDir()
 	t.Setenv("CLAUDE_CONFIG_DIR", agents)
+	makeAgentFolders(t)
 	startSession(t, l, "default")
 	t.Cleanup(func() { qcrew(t, 0, "stop", "default") })
 
@@ -37,9 +62,7 @@ func TestSentinelCommands(t *testing.T) {
 		t.Errorf("on printed %s", out)
 	}
 	out, _ = ctl(t, "", 0, "sentinel", "status")
-	if !strings.Contains(out, "protected") || strings.Contains(out, "not protected") {
-		t.Errorf("status %s", out)
-	}
+	wantClaudeProtected(t, out)
 	ctl(t, "", 0, "sentinel", "off", "--yes")
 	if _, err := os.Stat(settings); err == nil {
 		t.Error("the settings file is still there")

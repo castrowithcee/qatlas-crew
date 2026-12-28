@@ -37,6 +37,7 @@ type hookSpec struct {
 	grouped bool // item is a group with a list of hooks of its own
 	version bool // the file needs "version": 1, as that of Cursor
 	flat    bool // the events are at the root, not under "hooks", as in MastraCode
+	loose   bool // "hooks" holds settings beside the events, as that of Droid
 }
 
 // grouped is a spec in the shape of Claude Code.
@@ -82,7 +83,7 @@ func readHooks(data []byte, spec hookSpec) (hooksDocument, error) {
 		return d, errors.New(`"hooks" is not an object`)
 	}
 	for _, event := range d.hooks.items {
-		if event.val.kind != '[' {
+		if event.val.kind != '[' && (!spec.loose || slices.Contains(spec.events, event.key)) {
 			return d, fmt.Errorf("the hooks of %q are not a list", event.key)
 		}
 	}
