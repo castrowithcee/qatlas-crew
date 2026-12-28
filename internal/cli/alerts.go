@@ -12,9 +12,9 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
-// readSettings has side follow the settings of this machine, where the user sits. The result says whether to
-// look for new versions, nil without settings.
-func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func() bool {
+// readSettings has side follow the settings of this machine, where the user sits. The result reads them, nil without
+// settings.
+func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func() config.Config {
 	// The server keeps the texts that never arrived in the same folder.
 	side.Prompts = &ui.Prompts{Dir: filepath.Join(s.StateDir(), "prompts")}
 	settings, _, err := config.Open(s.ConfigFile())
@@ -50,5 +50,5 @@ func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func()
 	side.Theme = func() string { return settings.Config().Theme }
 	side.Icons = func() string { return settings.Config().Icons }
 	side.WindowTitle = func() string { return settings.Config().WindowTitle }
-	return func() bool { return settings.Config().UpdateCheck }
+	return settings.Config
 }

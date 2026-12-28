@@ -15,7 +15,7 @@
 |           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ │           |
 |           │                                                                                  │           |
 |      « Hid│ Enter goes to the next one                                Cancel   Run   Insert  │           |
-|           └──────────────────────────────────────────────────────────────────────────────────┘           |
+|           └──────────────────────────────────────────────────────────────────────────────────┘         § |
 
 |aaaaaaaa.aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|
 |cccccccccccb.dddde............................................................................b...........|

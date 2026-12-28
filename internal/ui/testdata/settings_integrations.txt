@@ -1,22 +1,22 @@
 | ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
 | ❖ Sp│ Settings saved at once                                                                     × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  Appearance       │ With an integration an agent reports its session, so that Crew knows     │     |
-|     │  Sidebar          │ which conversation runs in which pane.                                   │     |
+|     │  Appearance       │ Connected to Crew, an agent reports which conversation runs in which     │     |
+|     │  Sidebar          │ pane. Some agents also report when they wait for you.                    │     |
 |     │  Tabs             │                                                                          │     |
-|     │  Panes            │ Claude Code  older version                          ↻ Update   ⌫ Remove  │     |
-|     │  Mouse            │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Terminal         │ Codex  not installed                                          ⇩ Install  │     |
-|     │  Machines         │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Integrations     │ OpenCode  not found                                                      │     |
-|     │  Prompt editor    │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Snippets         │ Cursor  installed                                              ⌫ Remove  │     |
+|     │  Panes            │ Claude Code                          ↻ Update connection   ✕ Disconnect  │     |
+|     │  Mouse            │ found, connection out of date                                            │     |
+|     │  Terminal         │ Connected, it continues after a                                          │     |
+|     │  Machines         │ restart.                                                                 │     |
+|     │  Integrations     │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Prompt editor    │ Codex  found, not connected                           + Connect to Crew  │     |
+|     │  Snippets         │ Connected, it continues after a restart.                                 │     |
 |     │  Files            │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Notifications    │                                                                          │     |
-|     │  Updates          │                                                                          │     |
-|     │  Input methods    │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
+|     │  Notifications    │ Cursor  found, connected                                   ✕ Disconnect  │     |
+|     │  Updates          │ Connected, it continues after a restart.                                 │     |
+|     │  Input methods    │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │                   │ OpenCode  not found                                                      │     |
+|     │                   │ ──────────────────────────────────────────────────────────────────────── │     |
 |     │                   │                                                                          │     |
 |     │                   │                                                                          │     |
 |     │                   │                                                                          │     |
@@ -27,21 +27,21 @@
 |cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...................................b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....................b.....|
 |.....b...................e..........................................................................b.....|
-|.....b...................e.dddddddddddeeeeeeeeeeeeeee.........................hhhhhhhhhh.aaaaaaaaaa.b.....|
+|.....b...................e.ddddddddddd.........................hhhhhhhhhhhhhhhhhhhhh.aaaaaaaaaaaaaa.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeee............................................b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..........................................b.....|
+|.....b...................e.eeeeeeee.................................................................b.....|
+|.....b.iiiiiiiiiiiiiiiiiie.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b...................e.dddddeeeeeeeeeeeeeeeeeeeeee..........................aaaaaaaaaaaaaaaaaaa.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.dddddeeeeeeeeeeeeeee.........................................aaaaaaaaaaa.b.....|
+|.....b...................e.ddddddeeeeeeeeeeeeeeeeee..................................aaaaaaaaaaaaaa.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b.iiiiiiiiiiiiiiiiiie.ddddddddeeeeeeeeeee......................................................b.....|
+|.....b...................e.ddddddddeeeeeeeeeee......................................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.ddddddeeeeeeeeeee.............................................aaaaaaaaaa.b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
 |.....b...................e..........................................................................b.....|
 |.....b...................e..........................................................................b.....|
 |.....b...................e..........................................................................b.....|

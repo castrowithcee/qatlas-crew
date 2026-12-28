@@ -21,6 +21,7 @@ var integrationDocs = map[string]string{
 	"api.Integration.state":         "installed, outdated, available or not found",
 	"api.Integration.dir":           "settings folder of the agent, untrusted",
 	"api.Integration.problem":       "why its files cannot be changed, untrusted",
+	"api.Integration.missing":       "the agent is not on the machine, whatever the state",
 	"api.IntegrationRef.id":         "integration, such as claude",
 	"api.IntegrationPlan.id":        "integration, such as claude",
 	"api.IntegrationPlan.remove":    "what removing changes, else installing or updating",
