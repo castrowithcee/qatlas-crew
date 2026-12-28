@@ -2,7 +2,6 @@ package ui
 
 import (
 	"strconv"
-	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -17,12 +16,13 @@ import (
 
 const sectionSnippets = "Snippets"
 
-func (p *settingsPage) snippets() bool { return settingsSections[p.section].name == sectionSnippets }
+func (p *settingsPage) snippets() bool {
+	return !p.searching() && settingsSections[p.section].name == sectionSnippets
+}
 
 // splitSources leaves the lower lines of the body to the rows and the rest to the panel.
 func (p *settingsPage) splitSources(l *settingsLayout) {
-	rule := settingsLine{spans: []span{{strings.Repeat("─", max(l.body.Width-1, 1)), look.Current().Frame}}}
-	l.lines = append([]settingsLine{rule}, l.lines...)
+	l.lines = append([]settingsLine{{}}, l.lines...) // apart from the panel
 	rows := min(len(l.lines), (l.body.Height+1)/2)
 	l.panel = Rect{l.body.X, l.body.Y, max(l.body.Width-1, 0), l.body.Height - rows}
 	l.body.Y, l.body.Height = l.body.Y+l.panel.Height, rows

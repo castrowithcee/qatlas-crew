@@ -1,62 +1,61 @@
-| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| ❖ Sp│ Settings saved at once                                                                     × │     |
-| ▾ th│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-| · ho│  Appearance       │ Work on another computer from this window. Its spaces stand in the      ▐│     |
-| ▾ on│  Sidebar          │ sidebar next to yours.                                                  ▐│     |
-| · on│  Tabs             │ Programs you start there run there and go on when you close qcrew or    ▐│     |
-| ▾ tw│  Panes            │ lose the connection.                                                    ▐│     |
-| · on│  Mouse            │                                                                         ▐│     |
-| ▾ th│  Terminal         │ ! one  needs you to sign in                   ⚷ Sign in   ● on   ⋯ More ▐│     |
-| · on│  Machines         │ one                                                                     ▐│     |
-|     │  Integrations     │ one: ssh needs you to log in                                            ▐│     |
-|     │  Prompt editor    │ ────────────────────────────────────────────────────────────────────────▐│     |
-|     │  Snippets         │ ○ two  no connection, trying again                        ● on   ⋯ More ▐│     |
-|     │  Files            │ two                                                                     ▐│     |
-|     │  Notifications    │ no route                                                                ▐│     |
-|     │  Updates          │ ────────────────────────────────────────────────────────────────────────▐│     |
-|     │  Input methods    │ ● three  connected, 1 space                               ● on   ⋯ More ▐│     |
-|     │                   │ three                                                                   ▐│     |
-|     │                   │ ────────────────────────────────────────────────────────────────────────▐│     |
-|     │                   │ Pick one from your ssh config or enter it once. qcrew asks before it    ▐│     |
-|     │                   │ installs itself there.                                                  ▐│     |
-|     │                   │  + Add machine                                                          ▕│     |
-|     │                                                                                              │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+| ≡ ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐ns |
+| ❖ │ Settings saved at once                                                                         × │   |
+| ▾ │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
+| · │ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │   |
+| ▾ │ │ ⌕ Search all settings                                                                        │ │   |
+| · │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
+| ▾ │                                                                                                  │   |
+| · │  Appearance       │ Work on another computer from this window. Its spaces stand in the sidebar  ▐│   |
+| ▾ │  Sidebar          │ next to yours.                                                              ▐│   |
+| · │  Tabs             │ Programs you start there run there and go on when you close qcrew or lose   ▐│   |
+|   │  Panes            │ the connection.                                                             ▐│   |
+|   │  Mouse            │                                                                             ▐│   |
+|   │  Terminal         │ ! one  needs you to sign in                       ⚷ Sign in   ● on   ⋯ More ▐│   |
+|   │  Machines         │ one                                                                         ▐│   |
+|   │  Integrations     │ one: ssh needs you to log in                                                ▐│   |
+|   │  Prompt editor    │                                                                             ▐│   |
+|   │  Snippets         │ ○ two  no connection, trying again                            ● on   ⋯ More ▐│   |
+|   │  Files            │ two                                                                         ▐│   |
+|   │  Notifications    │ no route                                                                    ▕│   |
+|   │  Updates          │                                                                             ▕│   |
+|   │  Input methods    │ ● three  connected, 1 space                                   ● on   ⋯ More ▕│   |
+|   │                   │ three                                                                       ▕│   |
+|   │                   │                                                                              │   |
+|   └──────────────────────────────────────────────────────────────────────────────────────────────────┘   |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
-|cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
-|.bbffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|ggghhb...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......b.....|
-|.bbffb...................e.eeeeeeeeeeeeeeeeeeeeee...................................................b.....|
-|.e...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b.....|
-|.bbffb...................e.eeeeeeeeeeeeeeeeeeee.....................................................b.....|
-|.e...b...................e..........................................................................b.....|
-|.bbffb...................e.iidddeeeeeeeeeeeeeeeeeeeeee..................jjjjjjjjjjj.kkkkkk.aaaaaaaa.b.....|
-|.e...b.gggggggggggggggggge.eee......................................................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeee.............................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.eedddeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................kkkkkk.aaaaaaaa.b.....|
-|.....b...................e.eee......................................................................b.....|
-|.....b...................e.eeeeeeee.................................................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.kkdddddeeeeeeeeeeeeeeeeeeee..............................kkkkkk.aaaaaaaa.b.....|
-|.....b...................e.eeeee....................................................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeee...................................................b.....|
-|.....b...................e.aaaaaaaaaaaaaaa.........................................................eb.....|
-|aaaaab..............................................................................................b.....|
-|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
+|cccb.ddddddddeeeeeeeeeeeeee...........................................................................b...|
+|.bbb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|fffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|.bbb.e.ggeeeeeeeeeeeeeeeeeee........................................................................e.b...|
+|.e.b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|.bbb..................................................................................................b...|
+|.e.b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...b...|
+|.bbb...................e.eeeeeeeeeeeeee...............................................................b...|
+|.e.b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....b...|
+|...b...................e.eeeeeeeeeeeeeee..............................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.hhdddeeeeeeeeeeeeeeeeeeeeee......................iiiiiiiiiii.jjjjjj.aaaaaaaa.b...|
+|...b.ffffffffffffffffffe.eee..........................................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeee.................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.eedddeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........................jjjjjj.aaaaaaaa.b...|
+|...b...................e.eee..........................................................................b...|
+|...b...................e.eeeeeeee....................................................................eb...|
+|...b...................e.............................................................................eb...|
+|...b...................e.jjdddddeeeeeeeeeeeeeeeeeeee..................................jjjjjj.aaaaaaaaeb...|
+|...b...................e.eeeee.......................................................................eb...|
+|aaab...................e..............................................................................b...|
+|...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
 
 a "\x1b[2;7m"
 b "\x1b[34m"
 c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
-f "\x1b[1;90m"
-g "\x1b[7m"
-h "\x1b[1;7m"
-i "\x1b[1;33m"
-j "\x1b[1;7;4;34m"
-k "\x1b[32m"
+f "\x1b[7m"
+g "\x1b[1;34m"
+h "\x1b[1;33m"
+i "\x1b[1;7;4;34m"
+j "\x1b[32m"
 cursor none

@@ -1,44 +1,48 @@
 | Settings saved at once               × |
 | ────────────────────────────────────── |
+| ╭────────────────────────────────────╮ |
+| │ ⌕ Search all settings              │ |
+| ╰────────────────────────────────────╯ |
+|                                        |
 |  Snippets ▾                            |
 | ────────────────────────────────────── |
-| Your snippets                          |
-| 0 snippets in ~/.qatlas/snippets/mine  |
-| Only on this device. Connect a         |
-| private repository to have them on     |
-| all of yours.                          |
-|   \U0010e01d Connect repository        |
+| Your snippets                        ▐ |
+| 0 snippets in ~/.qatlas/snippets/mine▐ |
+| Only on this device. Connect a       ▐ |
+| private repository to have them on   ▐ |
+| all of yours.                        ▐ |
+|   \U0010e01d Connect repository      ▐ |
+|                                      ▐ |
+| More snippets                        ▐ |
+| From other repositories. What changes▐ |
+| there arrives by itself.             ▐ |
+|                                      ▐ |
+| qatlas                               ▐ |
+| https://github.com/castrowithcee/qatl▐ |
+| as-snippets                          ▕ |
+| Off.                                 ▕ |
 |                                        |
-| More snippets                          |
-| From other repositories. What changes  |
-| there arrives by itself.               |
-|                                        |
-| qatlas                                 |
-| https://github.com/castrowithcee/qatl  |
-| as-snippets                            |
-| Off.                                   |
-|   ○ off                                |
-|                                        |
-|   \U0010e01d Add repository            |
-|                                        |
-| ────────────────────────────────────── |
 | Run button                             |
 | Off: a snippet is only put in, you     |
 | send it yourself                       |
 |  ● on                                  |
-| ────────────────────────────────────── |
+|                                        |
 |                                        |
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.cccccccccccccccccccccccccccccccccccccc.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.b.ccbbbbbbbbbbbbbbbbbbb..............b.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|........................................|
+|.dddddddddddddddddddddddddddddddddddddd.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaaaaaaaaa..........................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.........|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 |.bbbbbbbbbbbbb..........................|
-|.ccccccccccccccccccccccccccccccccc......|
+|.ddddddddddddddddddddddddddddddddd......|
 |........................................|
 |.aaaaaaaaaaaaa..........................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
@@ -46,22 +50,19 @@
 |........................................|
 |.aaaaaa.................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
-|.bbbbbbbbbbb............................|
+|.bbbbbbbbbbb..........................b.|
+|......................................b.|
 |........................................|
-|.ccccccccc..............................|
-|........................................|
-|.ccccccccccccccccccccccccccccc..........|
-|........................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaaaaaa.............................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 |.bbbbbbbbbbbbbbbb.......................|
-|.dddddd.................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.eeeeee.................................|
+|........................................|
 |........................................|
 
 a "\x1b[1m"
 b "\x1b[90m"
-c "\x1b[2;7m"
-d "\x1b[4;32m"
+c "\x1b[1;34m"
+d "\x1b[2;7m"
+e "\x1b[4;32m"
 cursor none

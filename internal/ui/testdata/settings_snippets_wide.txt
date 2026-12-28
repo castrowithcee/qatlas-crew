@@ -1,64 +1,64 @@
-| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| ❖ Sp│ Settings saved at once                                                                     × │     |
-| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  Appearance       │ Your snippets                                                            │     |
-|     │  Sidebar          │ 0 snippets in ~/.qatlas/snippets/mine                                    │     |
-|     │  Tabs             │ Only on this device. Connect a private repository to have them on all    │     |
-|     │  Panes            │ of yours.                                                                │     |
-|     │  Mouse            │   \U0010e01d Connect repository                                          │     |
-|     │  Terminal         │                                                                          │     |
-|     │  Machines         │ More snippets                                                            │     |
-|     │  Integrations     │ From other repositories. What changes there arrives by itself.           │     |
-|     │  Prompt editor    │                                                                          │     |
-|     │  Snippets         │ qatlas                                                                   │     |
-|     │  Files            │ https://github.com/castrowithcee/qatlas-snippets                         │     |
-|     │  Notifications    │ Off.                                                                     │     |
-|     │  Updates          │   ○ off                                                                  │     |
-|     │  Input methods    │                                                                          │     |
-|     │                   │   \U0010e01d Add repository                                              │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │                   │ Run button                                                         ● on  │     |
-|     │                   │ Off: a snippet is only put in, you send it yourself                      │     |
-|     │                   │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │                                                                                              │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+| ≡ ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐ns |
+| ❖ │ Settings saved at once                                                                         × │   |
+| · │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
+|   │ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │   |
+|   │ │ ⌕ Search all settings                                                                        │ │   |
+|   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
+|   │                                                                                                  │   |
+|   │  Appearance       │ Your snippets                                                                │   |
+|   │  Sidebar          │ 0 snippets in ~/.qatlas/snippets/mine                                        │   |
+|   │  Tabs             │ Only on this device. Connect a private repository to have them on all of     │   |
+|   │  Panes            │ yours.                                                                       │   |
+|   │  Mouse            │   \U0010e01d Connect repository                                              │   |
+|   │  Terminal         │                                                                              │   |
+|   │  Machines         │ More snippets                                                                │   |
+|   │  Integrations     │ From other repositories. What changes there arrives by itself.               │   |
+|   │  Prompt editor    │                                                                              │   |
+|   │  Snippets         │ qatlas                                                                       │   |
+|   │  Files            │ https://github.com/castrowithcee/qatlas-snippets                             │   |
+|   │  Notifications    │ Off.                                                                         │   |
+|   │  Updates          │   ○ off                                                                      │   |
+|   │  Input methods    │                                                                              │   |
+|   │                   │   \U0010e01d Add repository                                                  │   |
+|   │                   │                                                                              │   |
+|   │                   │                                                                              │   |
+|   │                   │                                                                              │   |
+|   │                   │ Run button                                                             ● on  │   |
+|   │                   │ Off: a snippet is only put in, you send it yourself                          │   |
+|   │                   │                                                                              │   |
+|   │                   │                                                                              │   |
+|   └──────────────────────────────────────────────────────────────────────────────────────────────────┘   |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
-|cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
-|fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.ddddddddddddd............................................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....b.....|
-|.....b...................e.eeeeeeeee................................................................b.....|
-|.....b...................e.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa........................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e.ddddddddddddd............................................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........b.....|
-|.....b...................e..........................................................................b.....|
-|.....b.ffffffffffffffffffe.dddddd...................................................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.........................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e.aaaaaaaaa................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e.aaaaaaaaaaaaaaaaaaaaaaaaaaaaa............................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.dddddddddd........................................................hhhhhh.b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee......................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|aaaaab..............................................................................................b.....|
-|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
+|cccb.ddddddddeeeeeeeeeeeeee...........................................................................b...|
+|fffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b.e.ggeeeeeeeeeeeeeeeeeee........................................................................e.b...|
+|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b..................................................................................................b...|
+|...b...................e.ddddddddddddd................................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee........................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b...|
+|...b...................e.eeeeee.......................................................................b...|
+|...b...................e.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa............................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.ddddddddddddd................................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...............b...|
+|...b...................e..............................................................................b...|
+|...b.ffffffffffffffffffe.dddddd.......................................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.............................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.aaaaaaaaa....................................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.aaaaaaaaaaaaaaaaaaaaaaaaaaaaa................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.dddddddddd............................................................hhhhhh.b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..........................b...|
+|...b...................e..............................................................................b...|
+|aaab...................e..............................................................................b...|
+|...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
 
 a "\x1b[2;7m"
 b "\x1b[34m"
@@ -66,6 +66,6 @@ c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"
-g "\x1b[1;7m"
+g "\x1b[1;34m"
 h "\x1b[4;32m"
 cursor none

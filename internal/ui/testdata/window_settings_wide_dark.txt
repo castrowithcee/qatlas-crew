@@ -1,52 +1,52 @@
-| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| ❖ Sp│ Settings saved at once                                                                     × │     |
-| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  Appearance       │ Theme                                                      auto       ▾ ▐│     |
-|     │  Sidebar          │ auto follows light and dark of the terminal                             ▐│     |
-|     │  Tabs             │ ────────────────────────────────────────────────────────────────────────▐│     |
-|     │  Panes            │ Status line                                                        ● on ▐│     |
-|     │  Mouse            │ Branch, changes and push state of the folder you work in                ▐│     |
-|     │  Terminal         │ ────────────────────────────────────────────────────────────────────────▐│     |
-|     │  Machines         │ Widest narrow view                                         50           ▐│     |
-|     │  Integrations     │ Columns. This terminal is 106 columns wide                              ▐│     |
-|     │  Prompt editor    │ ────────────────────────────────────────────────────────────────────────▐│     |
-|     │  Snippets         │ Tooltips                                                           ● on ▐│     |
-|     │  Files            │ What a button does, when the pointer rests on it                        ▐│     |
-|     │  Notifications    │ ────────────────────────────────────────────────────────────────────────▐│     |
-|     │  Updates          │ Redraw on focus                                                    ● on ▐│     |
-|     │  Input methods    │ When the terminal gets the focus back                                   ▐│     |
-|     │                   │ ────────────────────────────────────────────────────────────────────────▐│     |
-|     │                   │ Window title                                    {hostname}: {workspace} ▐│     |
-|     │                   │ Empty leaves the title of the terminal alone                            ▕│     |
-|     │                   │ ────────────────────────────────────────────────────────────────────────▕│     |
-|     │                   │ Icons                                                      auto       ▾ ▕│     |
-|     │                                                                                              │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+| ≡ ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐ns |
+| ❖ │ Settings saved at once                                                                         × │   |
+| · │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
+|   │ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │   |
+|   │ │ ⌕ Search all settings                                                                        │ │   |
+|   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
+|   │                                                                                                  │   |
+|   │  Appearance       │ Theme                                                          auto       ▾ ▐│   |
+|   │  Sidebar          │ auto follows light and dark of the terminal                                 ▐│   |
+|   │  Tabs             │                                                                             ▐│   |
+|   │  Panes            │ Status line                                                            ● on ▐│   |
+|   │  Mouse            │ Branch, changes and push state of the folder you work in                    ▐│   |
+|   │  Terminal         │                                                                             ▐│   |
+|   │  Machines         │ Widest narrow view                                             50           ▐│   |
+|   │  Integrations     │ Columns. This terminal is 106 columns wide                                  ▐│   |
+|   │  Prompt editor    │                                                                             ▐│   |
+|   │  Snippets         │ Tooltips                                                               ● on ▐│   |
+|   │  Files            │ What a button does, when the pointer rests on it                            ▕│   |
+|   │  Notifications    │                                                                             ▕│   |
+|   │  Updates          │ Redraw on focus                                                        ● on ▕│   |
+|   │  Input methods    │ When the terminal gets the focus back                                       ▕│   |
+|   │                   │                                                                             ▕│   |
+|   │                   │                                                                              │   |
+|   └──────────────────────────────────────────────────────────────────────────────────────────────────┘   |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
-|cccccbdeeeeeeeeffffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
-|ggghhbdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiidbddddd|
-|dddddbdggggggggggggggggggfdeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddjjjjjjjjjjjjjjfbddddd|
-|dddddbdddddddddddddddddddfdfffffffffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddfbddddd|
-|dddddbdddddddddddddddddddfdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifbddddd|
-|dddddbdddddddddddddddddddfdeeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddkkkkkkfbddddd|
-|dddddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffffffffffffffffddddddddddddddddfbddddd|
-|dddddbdddddddddddddddddddfdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifbddddd|
-|dddddbdddddddddddddddddddfdeeeeeeeeeeeeeeeeeeddddddddddddddddddddddddddddddddddddddddaaaaaaaaaaaaaafbddddd|
-|dddddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddfbddddd|
-|dddddbdddddddddddddddddddfdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifbddddd|
-|dddddbdddddddddddddddddddfdeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddkkkkkkfbddddd|
-|dddddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddfbddddd|
-|dddddbdddddddddddddddddddfdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifbddddd|
-|dddddbdddddddddddddddddddfdeeeeeeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddkkkkkkfbddddd|
-|dddddbdddddddddddddddddddfdfffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddddfbddddd|
-|dddddbdddddddddddddddddddfdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifbddddd|
-|dddddbdddddddddddddddddddfdeeeeeeeeeeeedddddddddddddddddddddddddddddddddddaaaaaaaaaaaaaaaaaaaaaaaaafbddddd|
-|dddddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddibddddd|
-|dddddbdddddddddddddddddddfdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiibddddd|
-|dddddbdddddddddddddddddddfdeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddaaaaaaaaaaaaaaibddddd|
-|aaaaabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
+|aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
+|cccbdeeeeeeeeffffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|gggbdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdbddd|
+|dddbdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdbddd|
+|dddbdhdiifffffffffffffffffffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhdbddd|
+|dddbdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdbddd|
+|dddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdggggggggggggggggggfdeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddjjjjjjjjjjjjjjfbddd|
+|dddbdddddddddddddddddddfdfffffffffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddfbddd|
+|dddbdddddddddddddddddddfdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfbddd|
+|dddbdddddddddddddddddddfdeeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddkkkkkkfbddd|
+|dddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddfbddd|
+|dddbdddddddddddddddddddfdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfbddd|
+|dddbdddddddddddddddddddfdeeeeeeeeeeeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddaaaaaaaaaaaaaafbddd|
+|dddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddfbddd|
+|dddbdddddddddddddddddddfdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfbddd|
+|dddbdddddddddddddddddddfdeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddkkkkkkfbddd|
+|dddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddhbddd|
+|dddbdddddddddddddddddddfdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhbddd|
+|dddbdddddddddddddddddddfdeeeeeeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddkkkkkkhbddd|
+|dddbdddddddddddddddddddfdfffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddddddddhbddd|
+|dddbdddddddddddddddddddfdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhbddd|
+|aaabdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
 
 a "\x1b[38;2;205;214;244;48;2;51;52;70m"
 b "\x1b[38;2;137;180;250;48;2;30;30;46m"
@@ -55,8 +55,8 @@ d "\x1b[38;2;205;214;244;48;2;30;30;46m"
 e "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
 f "\x1b[38;2;135;140;165;48;2;30;30;46m"
 g "\x1b[38;2;205;214;244;48;2;65;67;86m"
-h "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
-i "\x1b[38;2;79;82;101;48;2;30;30;46m"
+h "\x1b[38;2;79;82;101;48;2;30;30;46m"
+i "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
 j "\x1b[4;38;2;205;214;244;48;2;51;52;70m"
 k "\x1b[38;2;166;227;161;48;2;30;30;46m"
 cursor none
