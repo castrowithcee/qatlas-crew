@@ -601,3 +601,24 @@ development.
 .B QCREW_HOME
 Folder of settings and data, by default
 .IR ~/.qatlas/crew .
+.TP
+.BR TMPDIR ", " TEMP ", " TMP ", " CLAUDE_CODE_TMPDIR
+Set in every new pane to a folder of its own below
+.I tmp
+in that folder:
+.B TMPDIR
+on Linux and macOS,
+.B TEMP
+and
+.B TMP
+on Windows. A value set for the pane wins. The folder is removed when the pane is closed, once no process of it
+.RB ( "leftover list" )
+runs and, on Linux and macOS, no socket in it takes connections. A process that this list misses does not keep it
+without such a socket.
+.B session delete
+removes the folders of the session and names those still in use. Programs that write to
+.I /tmp
+directly are not reached, and a pane whose path would be longer than 70 bytes keeps the folder of the system. The
+setting
+.B terminal_temp_folder: false
+turns this off for new panes.

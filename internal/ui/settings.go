@@ -130,6 +130,7 @@ var settingsSections = []settingsSection{
 		settingRow{"shell_mode", "Login shell", "auto: on macOS only", []settingChoice{{"auto", config.ShellAuto},
 			{"login", config.ShellLogin}, {"non-login", config.ShellNonLogin}}},
 		settingRow{"new_cwd", "New panes start in", "follow, home, current or a folder", nil},
+		settingRow{"terminal_temp_folder", "Own temp folder", "For new panes. Removed when the pane is closed", onOff},
 		settingRow{"host_cursor", "Cursor", "auto draws it on Windows and WSL, else the terminal's cursor shows",
 			[]settingChoice{{"auto", config.CursorAuto}, {"native", config.CursorNative}, {"drawn", config.CursorDrawn}}},
 		settingRow{"image_paste_key", "Key that pastes an image", "To other machines. Empty for none", nil},
