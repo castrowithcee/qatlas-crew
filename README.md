@@ -755,7 +755,9 @@ edge of a group or pick `Move right` in its menu.
   press `Enter` on it. The folder you come from stays open. `Parent folder` (`u`) does the same, and `Back to space`
   (`b`) returns. The path at the top left leads back up too.
 - The actions stand at the top right. Click a row to mark it, double-click a file or press `Enter` to open it in a tab
-  of its own. Below the list you switch hidden entries, sorting and columns. The letters before a name are those of git:
+  of its own. Below the list you switch hidden entries, `.git`, sorting and columns. `.git`, the folder of a repository
+  or the file of a worktree, is off at first and shows only while hidden entries do. Both switches are also on the
+  settings page under `Files`, hold in every space and stay after a restart. The letters before a name are those of git:
   `M` changed, `N` new, `S` staged, `!` conflict, `·` ignored. A folder with changes in it has a dot, `•`.
 - `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A
   match opens the file at its line, also where it is open already. `Filter` (`/`) looks only through the folders you
@@ -1254,6 +1256,8 @@ build has none of. It has to be built for the system of the target.
 Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
+
+`files_show_hidden` and `files_show_git` say whether `Files` shows hidden entries and `.git`, both `false` at first.
 
 `icons` chooses how the icons of the buttons, of the list of actions and of the entries in `Files` show, also on the
 settings page under Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows

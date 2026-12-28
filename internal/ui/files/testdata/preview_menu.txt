@@ -20,5 +20,5 @@
                          │ ├──────────────────────────────────┤
                          │ │ ⌫ Delete                  delete │
                          │ └──────────────────────────────────┘ers first
-      « Hide sidebar        [ ] hidden entries · columns
+      « Hide sidebar        [ ] hidden entries · [ ] .git · columns
 

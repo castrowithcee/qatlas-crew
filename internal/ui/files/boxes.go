@@ -28,13 +28,16 @@ func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
 	// The controls of the selection take lines, which the list is given back.
 	view, targets := p.browser.View(a.host.WithIcons(a.styles), drawn, height+a.controlLines(p, drawn))
 	lines := strings.Split(view, "\n")
-	first, targets := a.controls(lines, targets, width, height)
+	first, targets := a.controls(lines, targets, width, height, p == a.at)
 	if len(lines) > height {
 		lines = lines[:height]
 		targets = slices.DeleteFunc(targets, func(t tui.Target) bool { return t.Rect.Y >= height })
 	}
 	if !boxes {
 		targets = unboxed(lines, targets, width, first)
+	}
+	if p == a.at {
+		a.sayOnlyGit(p, lines, targets, width)
 	}
 	return strings.Join(lines, "\n"), targets
 }
@@ -82,9 +85,9 @@ func controlsFrom(targets []tui.Target) int {
 	return first
 }
 
-// controls writes the status line anew, without the controls of the selection, at the bottom of height lines. It
-// returns its first line, len(lines) if there is none.
-func (a *Area) controls(lines []string, targets []tui.Target, width, height int) (int, []tui.Target) {
+// controls writes the status line anew, without the controls of the selection and with git with that for .git, at
+// the bottom of height lines. It returns its first line, len(lines) if there is none.
+func (a *Area) controls(lines []string, targets []tui.Target, width, height int, git bool) (int, []tui.Target) {
 	first := controlsFrom(targets)
 	if first < 0 {
 		return len(lines), targets
@@ -98,7 +101,11 @@ func (a *Area) controls(lines []string, targets []tui.Target, width, height int)
 			chips = append(chips, t)
 		}
 	}
-	text, chips := a.wrapped(lines, chips, width, len(lines)-first)
+	drawn := lines
+	if git {
+		drawn, chips = a.withGit(lines, chips)
+	}
+	text, chips := a.wrapped(drawn, chips, width, len(lines)-first)
 	// The status line stays at the bottom.
 	gap := max(min(len(lines), height)-first-len(text), 0)
 	clear(lines[first:])

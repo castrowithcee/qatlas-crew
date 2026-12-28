@@ -80,6 +80,8 @@ type Sidebar struct {
 	SudoKeep func() string `json:"-"`
 	// PreviewPort is the preview_port setting, nil for its default.
 	PreviewPort func() int `json:"-"`
+	// FileSwitches say which entries Files shows, nil if each list keeps its own choice.
+	FileSwitches func() config.FileSwitches `json:"-"`
 	// Host names the machine of the server if it is not this one.
 	Host string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.

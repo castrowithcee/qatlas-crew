@@ -26,5 +26,5 @@
                          │
                          │
                          │  sort: name · ▲ ascending · [x] folders first · [ ] hidden entries
-      « Hide sidebar        columns
+      « Hide sidebar        [ ] .git · columns
 

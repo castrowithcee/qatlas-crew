@@ -170,6 +170,7 @@ func surface(c *client.Client, f *far, side *ui.Sidebar, o manager.Options) (m *
 		case state.KindFiles:
 			list := files.New(c)
 			list.SudoKeep = side.SudoKeep
+			list.Switches = side.FileSwitches
 			return list
 		case state.KindFile:
 			file := files.NewFile(c, t.Dir, t.Path)
