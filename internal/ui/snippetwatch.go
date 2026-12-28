@@ -47,7 +47,7 @@ func (m *Model) followSnippetList() {
 // since the last look, or anyway with force.
 func (m *Model) lookAtSnippets(w *snippetWindow, force bool) tea.Cmd {
 	dir, seen := m.side.SnippetsDir, w.seen
-	next := snippetBook{pane: w.book.pane, shell: w.book.shell, system: w.book.system}
+	next := snippetBook{pane: w.book.pane, program: w.book.program, system: w.book.system}
 	return func() tea.Msg {
 		out := lookedMsg{window: w, stamp: folderStamp(dir)}
 		if dir == "" || !force && (seen == "" || seen == out.stamp) {

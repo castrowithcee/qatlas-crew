@@ -51,14 +51,9 @@ func (f *snippetForm) applyKind(s *snippets.Snippet, fresh bool) {
 			s.Kind = f.kind
 		}
 	}
-	switch {
-	case f.kind == snippets.KindText:
+	// A stored shell stays, the form never writes one.
+	if f.kind == snippets.KindText {
 		s.Shell = ""
-	case changed || f.shell != f.start.shell:
-		s.Shell = ""
-		if f.shell == snippets.ShellPowerShell {
-			s.Shell = f.shell
-		}
 	}
 }
 
@@ -102,7 +97,7 @@ func (f *snippetForm) save(m *Model) {
 	}
 	f.require(partText, strings.TrimSpace(s.Command), missing)
 	if len(f.msgs) == 0 {
-		switch _, err := s.Needs(); {
+		switch _, err := fitted(s, f.book.program).Needs(); {
 		case errors.Is(err, snippets.ErrQuoted):
 			f.sayAt(partText, look.LevelWarning,
 				"A {{name}} must not stand in quotes, its value is quoted by itself. Remove the quotes around it.")

@@ -48,7 +48,6 @@ type snippetForm struct {
 	text       *tui.Editor
 	styles     tui.Styles // with the icons, as of the last layout
 	kind       string
-	shell      string
 	os         []string
 	tags       []string
 	vars       map[string]*snippetVar
@@ -66,9 +65,9 @@ type snippetForm struct {
 
 // snippetValues are what the form showed when it opened.
 type snippetValues struct {
-	name, text, kind, shell, in string
-	file, args                  string
-	tags, os                    []string
+	name, text, kind, in string
+	file, args           string
+	tags, os             []string
 }
 
 func newSnippetEditor(text string) (*tui.Editor, error) {
@@ -93,12 +92,12 @@ func newSnippetEditor(text string) (*tui.Editor, error) {
 // editSnippet opens the form with old, nil for a new snippet. Editing one of a
 // source that is not written to makes a version of one's own.
 func (m *Model) editSnippet(b snippetBook, old *snippetEntry) {
-	f := &snippetForm{book: b, old: old, focus: partName, in: ownSource, kind: snippets.KindCommand, shell: b.shell}
+	f := &snippetForm{book: b, old: old, focus: partName, in: ownSource, kind: snippets.KindCommand}
 	if old != nil {
 		f.base, f.in = old.Snippet, old.source
-		f.kind, f.shell = old.KindOf(), old.ShellOf()
+		f.kind = old.KindOf()
 		if old.script() {
-			f.kind, f.shell = kindScript, b.shell
+			f.kind = kindScript
 			if err := f.loadScript(*old); err != nil {
 				m.inform("Not possible", "The script cannot be edited: "+clean(err.Error(), false))
 				return
@@ -137,14 +136,14 @@ func (f *snippetForm) body() string {
 }
 
 func (f *snippetForm) values() snippetValues {
-	return snippetValues{f.name.String(), f.body(), f.kind, f.shell, f.in, f.file.String(), f.args.String(),
+	return snippetValues{f.name.String(), f.body(), f.kind, f.in, f.file.String(), f.args.String(),
 		slices.Clone(f.tags), slices.Clone(f.os)}
 }
 
 // modified reports that closing would lose something.
 func (f *snippetForm) modified() bool {
 	now := f.values()
-	return now.name != f.start.name || now.text != f.start.text || now.kind != f.start.kind || now.shell != f.start.shell ||
+	return now.name != f.start.name || now.text != f.start.text || now.kind != f.start.kind ||
 		now.in != f.start.in || now.file != f.start.file || now.args != f.start.args || !slices.Equal(now.tags, f.start.tags) || !slices.Equal(now.os, f.start.os) ||
 		strings.TrimSpace(f.tag.String()) != "" || f.varsModified()
 }

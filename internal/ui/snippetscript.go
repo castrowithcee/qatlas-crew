@@ -76,7 +76,7 @@ func (b snippetBook) problem(e snippetEntry) string {
 	}
 	sc := e.listed.Script
 	if sc == nil {
-		return snippetProblem(e.Snippet)
+		return snippetProblem(fitted(e.Snippet, b.program))
 	}
 	need, err := sc.Needs()
 	if err == nil {
