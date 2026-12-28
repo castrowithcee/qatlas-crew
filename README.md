@@ -945,11 +945,13 @@ qcrew session delete work   # remove the files of a stopped session
   `attach` brings it back.
 - **Split tabs:** a session saved with several panes in one tab gets a tab for each of them in the same group, and
   their programs go on.
-- **Older server:** opening a session on this machine replaces its server if that is of an older release than `qcrew`,
-  without a question, and says so for a moment. Every program in a pane goes on. A newer server always stays, and so does
-  one whose version cannot be compared, such as a development build. The switch waits up to ten seconds for a git action
-  like a push or commit. If that still runs, or a popup or a command in the background would end, the session opens with the
-  server it has and tells why. Commands and scripts never replace a server, nor does opening a session on another machine.
+- **Older server:** opening a session replaces its server if that is of an older release than `qcrew`, without a
+  question, and says so for a moment. For a session on [another machine](#other-machines) the `qcrew` installed there
+  counts. Every program in a pane goes on. A newer server always stays, and so does one whose version cannot be compared,
+  such as a development build. The switch waits up to ten seconds for a git action like a push or commit. If that still
+  runs, or a popup or a command in the background would end, the session opens with the server it has and tells why. On
+  another machine, a server older than v0.3 stays too, as it cannot tell whether something would end. Commands that
+  control a session and scripts never replace a server.
 - **Open windows:** when the server is replaced, by whatever way, the other windows of the session open it again by
   themselves, with the `qcrew` that is installed then. Unsaved text in Files is kept as a draft before. A window with text
   that is nowhere else, such as a commit message or a prompt you are writing, stays as it is and only connects again.
@@ -1113,8 +1115,13 @@ without a terminal nothing on the target changes. Your machine downloads the rel
 and transfers it, so the target needs no internet. It goes to `~/.local`, on Windows to `%LOCALAPPDATA%\Programs\qcrew`,
 without `sudo` or administrator rights, is checked there and replaces the old program in one step. Windows does not let
 a running program be replaced, so there it is moved aside first. The `PATH` of the target is not changed. A `qcrew` that
-was installed some other way is left alone. Servers that already run there are restarted only if you agree, and their
-programs go on.
+was installed some other way is left alone. After an installation `qcrew` offers to restart the servers that already run
+there, and their programs go on. If you decline, each keeps the version before until its session is opened, see below.
+
+**After an update there:** connecting is enough. `--remote`, `add` and the user interface replace the server of the
+session if the `qcrew` installed on the target is newer, as described for an older server under [Sessions](#sessions).
+Windows that others have open there come back by themselves. If the server has to stay, you are connected to it all the
+same, and a notice says why. The `qcrew` on the target does this, so it has to be of a version that can.
 
 ### In the user interface
 
