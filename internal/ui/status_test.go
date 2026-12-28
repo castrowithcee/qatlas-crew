@@ -8,6 +8,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // reposArea and summaryArea stand for the areas the status line opens.
@@ -142,19 +143,56 @@ func TestStatusLineGivesItsRowBack(t *testing.T) {
 	}
 
 	f.send(keys("ctrl+b", "f")...)
-	f.want(resize(wide, 24))
+	f.want(resize(wide, 23))
 }
 
-func TestFullScreenAndNarrowViewHaveNoStatusLine(t *testing.T) {
-	f, _, _ := startStatus(t, 100)
-	for _, want := range []int{0, 1} { // in full screen and back
-		f.send(keys("ctrl+b", "f")...)
-		if got := f.model.layout().status.Height; got != want {
-			t.Errorf("the status line has %d rows, want %d", got, want)
-		}
-	}
+func TestNarrowViewHasNoStatusLine(t *testing.T) {
 	if size := PaneRoom(50, 20, &Sidebar{}); size != PaneRoom(50, 20, &Sidebar{StatusLine: func() bool { return false }}) {
 		t.Errorf("the narrow view has %+v", size)
+	}
+}
+
+// Full screen keeps the line, with the setting off too, and one click on its way out leads back.
+func TestFullScreenStatusLine(t *testing.T) {
+	for _, c := range []struct {
+		name          string
+		width, height int
+		off           bool
+	}{
+		{"wide", 100, 8, false}, {"off", 100, 8, true}, {"little room", 70, 8, false},
+		{"narrow", 40, 8, false}, {"two rows", 100, 2, false}, {"one row", 40, 1, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			side := &Sidebar{StatusLine: func() bool { return !c.off }, Updates: &Updates{Running: "1.0.0"}}
+			f := startSide(t, c.width, c.height, side, onePane)
+			f.stand(statusStands["dirty"])
+			f.agent(f.client.Spaces()[0].Tabs[0], "claude", api.AgentIdle)
+			before := f.model.room
+			f.model.do("fullscreen")
+			f.settle()
+			if got := f.model.room; got.Cols != c.width || got.Rows != max(c.height-1, 1) {
+				t.Errorf("the panes have %+v", got)
+			}
+			way := " " + look.Labeled(f.model.iconStyles(), "Exit full screen") + " "
+			if row := f.statusRow(); !strings.HasPrefix(row, way) {
+				t.Errorf("got %q", row)
+			}
+			if strings.Contains(f.screen(), "1.0.0") && c.width < 100 {
+				t.Errorf("the version stays: %q", f.statusRow())
+			}
+			if c.width == 100 && c.height == 8 {
+				f.snapshot("full_status_" + strconv.Itoa(c.width) + map[bool]string{true: "_off"}[c.off])
+			}
+			x := 1
+			if f.model.narrow() {
+				x = c.width - 1 // anywhere on the line
+			}
+			f.tap(x, c.height-1)
+			f.settle()
+			if f.model.full || f.model.room != before {
+				t.Errorf("not back: %+v, want %+v", f.model.room, before)
+			}
+		})
 	}
 }
 

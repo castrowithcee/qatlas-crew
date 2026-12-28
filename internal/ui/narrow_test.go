@@ -247,7 +247,6 @@ var ways = map[string]way{
 			f.t.Fatal("not full")
 		}
 		f.on("unfull")
-		f.on("unfull")
 		if f.model.full {
 			f.t.Error("no way back")
 		}

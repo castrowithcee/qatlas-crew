@@ -15,7 +15,7 @@ import (
 var actionIcons = map[string]tui.IconName{
 	// the tab row
 	"Overview": IconOverview, "Files": IconFiles, "Git": IconGit, "Edit prompt": IconPrompt, "Split": IconSplit,
-	"Terminal": IconTerminal, "Full screen": IconZoom, "Actions": IconActions,
+	"Terminal": IconTerminal, "Full screen": IconZoom, "Exit full screen": IconZoom, "Actions": IconActions,
 	"Split right": IconSplit, "Split left": IconSplit, "Split up": IconStack, "Split down": IconStack,
 	// the sidebar
 	"Menu": IconMenu, "New space": icons.Plus, "Spaces": icons.Stack, "Agents": IconAgent,

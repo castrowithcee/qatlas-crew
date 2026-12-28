@@ -444,7 +444,7 @@ func TestHideSidebar(t *testing.T) {
 	f.send(keys("ctrl+b", "b")...)
 	f.want(resize(100-sideStrip, 19))
 	f.send(keys("ctrl+b", "f")...)
-	f.want(resize(100, 21))
+	f.want(resize(100, 20))
 	f.mustHave(false, "sidetoggle")
 	f.send(keys("ctrl+b", "b")...) // nothing to hide
 	f.want()
