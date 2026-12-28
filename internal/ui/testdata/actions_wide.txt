@@ -1,8 +1,9 @@
-| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ≡ Me╭──────────────────────────────────────────────────────────────────────────────────────────────╮ions |
 | ❖ Sp│ Actions                                                                                    × │     |
 | · 1 │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  What do you want to do?                                                                     │     |
-|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
+|     │ │ ⌕ What do you want to do?                                                                │ │     |
+|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
 |     │  This pane                                                                                  ▐│     |
 |     │  ✎ Edit prompt                     In the editor of Crew                              ctrl+g▐│     |
 |     │  ◫ Split right                     A new terminal in a group to the right                   ▐│     |
@@ -10,7 +11,7 @@
 |     │  ⊟ Split up                        A new terminal in a group above                          ▐│     |
 |     │  ⊟ Split down                      A new terminal in a group below                          ▐│     |
 |     │  ⌖ Focus the group on the left     Move the keyboard left                                   ▐│     |
-|     │  ⌖ Focus the group below           Move the keyboard down                                   ▐│     |
+|     │  ⌖ Focus the group below           Move the keyboard down                                   ▕│     |
 |     │  ⌖ Focus the group above           Move the keyboard up                                     ▕│     |
 |     │  ⌖ Focus the group on the right    Move the keyboard right                                  ▕│     |
 |     │  ⌖ Focus the next group            Go round the groups                                      ▕│     |
@@ -26,38 +27,37 @@
 |     │  ↔ Resize the group downwards      Move the border                                          ▕│     |
 |     │  ↔ Resize the group upwards        Move the border                                          ▕│     |
 |     │  ↔ Resize the group to the right   Move the border                                          ▕│     |
-|     │  ↔ Even out the row                Same size for the groups in this row                     ▕│     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘ompt |
+|     ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ompt |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddddde.....................................................................................b.....|
 |fffgfb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b..eeeeeeeeeeeeeeeeeeeeeee.....................................................................b.....|
-|.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b.hhhhhhhhhh...................................................................................b.....|
+|.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
+|.....b.h.hheeeeeeeeeeeeeeeeeeeeeee................................................................h.b.....|
+|.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
+|.....b.iiiiiiiiii...................................................................................b.....|
 |.....b.cccggggggggggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffcccccccc.b.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|aaaaab.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehh.b.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehh.b.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehh.b.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehh.b.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehh.b.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|.....b.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
+|aaaaab.hhhddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehheb.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[2;7m"
@@ -67,6 +67,6 @@ d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
-h "\x1b[1;90m"
-i "\x1b[1;34m"
-cursor 8,3 shape 0 blink true
+h "\x1b[1;34m"
+i "\x1b[1;90m"
+cursor 11,4 shape 0 blink true

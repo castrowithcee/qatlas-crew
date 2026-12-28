@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫   ▱ Files   ⤢   ↯ Actions |
-| ❖ Spaces 2  ⚇ Ag┌──────────────────────────────────────────────────────────────────────┐                 |
+| ❖ Spaces 2  ⚇ Ag╭──────────────────────────────────────────────────────────────────────╮                 |
 | ▾ this machine  │ Add machine                                                        × │                 |
 | · home          │ ──────────────────────────────────────────────────────────────────── │                 |
 | ▾ one           │  From your ssh config    Enter by hand                               │                 |
@@ -20,7 +20,7 @@
 |                 │ key.                                                                 │                 |
 |                 │                                                                      │                 |
 |                 │                                                    Cancel   Connect  │                 |
-|      « Hide side└──────────────────────────────────────────────────────────────────────┘                 |
+|      « Hide side╰──────────────────────────────────────────────────────────────────────╯                 |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|

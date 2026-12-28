@@ -80,7 +80,7 @@ func searching(e *tui.Editor) bool {
 // An open search has its own in that row, which therefore shows while it is open.
 func editorView(e *tui.Editor, styles tui.Styles, width, rows int) (string, []tui.Target) {
 	if searching(e) {
-		return e.View(styles, width, rows)
+		return look.FrameEditor(styles, e, width, rows)
 	}
 	view, targets := e.View(styles, width, rows+1)
 	lines := strings.Split(view, "\n")

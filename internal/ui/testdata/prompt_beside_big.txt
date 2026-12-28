@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                                                                         ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 1  │row 0                                                         ┌ Edit prompt claude ───────────────────────────────────── × ┐|
+| ❖ Spaces 1  ⚇ Agents 1  │row 0                                                         ╭ Edit prompt claude ───────────────────────────────────── × ╮|
 | · one                   │row 1                                                         │ ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □                 │|
 |                         │row 2                                                         │one                                                         │|
 |                         │row 3                                                         │two                                                         │|
@@ -36,7 +36,7 @@
 |                         │row 34                                                        │                                                            │|
 |                         │row 35                                                        │                                                            │|
 |                         │row 36                                                        │                                      Cancel   Apply   Send │|
-|      « Hide sidebar      end                                                           └────────────────────────────────────────────────────────────┘|
+|      « Hide sidebar      end                                                           ╰────────────────────────────────────────────────────────────╯|
 |                                                                                                                                        ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.......................................................................................aaa.aaaaaaaaaaa|

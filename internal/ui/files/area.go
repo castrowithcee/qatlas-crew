@@ -22,7 +22,7 @@ type Area struct {
 	base
 	at        *place
 	git       api.Git
-	searchRow int // of the field of the text search
+	searchBox tui.Rect // of the field of the text search
 }
 
 // place is what the area shows.

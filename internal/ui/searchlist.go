@@ -155,7 +155,7 @@ func (s *searchList) frame(m *Model) searchListLayout {
 		in.Height = max(in.Height-n-1, 0)
 		l.belowAt = in.Y + in.Height + 1
 	}
-	l.input = Rect{in.X, in.Y, in.Width, min(fieldRows, in.Height)}
+	l.input = Rect{in.X, in.Y, in.Width, min(look.SearchRows(in.Height), in.Height)}
 	used := min(l.input.Height+s.placeChips(m, &l), in.Height)
 	// The scrollbar is beside the content.
 	l.body = Rect{in.X, in.Y + used, in.Width + 1, in.Height - used}
@@ -387,7 +387,7 @@ func (s *searchList) gesture(m *Model, t target, g Gesture) {
 		} else {
 			s.scroll(m, g.Steps)
 		}
-	case t.action == actField && m.fieldGesture(&s.input, g):
+	case t.action == actField && m.searchBoxGesture(&s.input.Line, s.frame(m).input, g):
 		m.relayout()
 	case s.selects(m, g):
 		m.dirty = true
@@ -448,7 +448,7 @@ func (s *searchList) draw(m *Model, c *canvas) *tea.Cursor {
 	}
 	l.drawChips(c)
 	markText(c, s.Marked())
-	return m.drawField(c, l.input, &s.input, s.hint, true)
+	return m.drawSearchBox(c, l.input, &s.input.Line, s.hint, true)
 }
 
 func (s *searchList) drawRows(m *Model, c *canvas, l searchListLayout) {

@@ -104,15 +104,19 @@ func (a *Area) viewGrep(g *page, s *grep, focused bool) (cursor *tea.Cursor) {
 		back, targets := a.back("Files", room)
 		return back + a.styles.Render(tui.StyleTitle, a.styles.Truncate("Find text", max(room-lipgloss.Width(back), 0))), targets
 	})
-	a.searchRow = len(g.lines)
-	text, column := look.Field(&s.input, max(g.width-len(textLabel), 0), focused && s.typing, a.styles, tui.StyleText)
-	if s.typing {
-		cursor = tea.NewCursor(len(textLabel)+column, len(g.lines))
+	focused = focused && s.typing
+	height := look.SearchRows(g.height)
+	rows, x, y := look.SearchBox(a.iconStyles(), &s.input, textHint, g.width, height, focused)
+	if focused {
+		cursor = tea.NewCursor(x, len(g.lines)+y)
 	}
-	g.lines = append(g.lines, ansi.Truncate(a.styles.Render(tui.StyleHint, textLabel)+text, g.width, ""))
+	a.searchBox = tui.Rect{Y: len(g.lines), Width: g.width, Height: height}
+	g.lines = append(g.lines, rows...)
 	g.lines = append(g.lines, look.Divider(g.width)...)
 	if s.query != "" {
-		view, targets := s.list.View(a.styles, g.width, g.room())
+		view, targets := look.FrameSearch(a.iconStyles(), g.width, g.room(), look.ListSearch, func(w, h int) (string, []tui.Target) {
+			return s.list.View(a.iconStyles(), w, h)
+		})
 		g.body(look.Unbarred(a.styles, view), targets)
 	}
 	return cursor

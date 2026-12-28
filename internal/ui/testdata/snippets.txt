@@ -1,8 +1,9 @@
-| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ≡ Me╭──────────────────────────────────────────────────────────────────────────────────────────────╮ions |
 | ❖ Sp│ Snippets also in Qatlas Files                                  + New   ✎ Edit   ⌫ Delete   × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  Search name, text or tag                                                                    │     |
-|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
+|     │ │ ⌕ Search name, text or tag                                                               │ │     |
+|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
 |     │  ❯ copy files              ⚠ no run  cp {} {{target}}                                        │     |
 |     │  ❯ disk                    df -h                                          ops                │     |
 |     │  ❯ follow log              journalctl -fu {{service}}                                        │     |
@@ -19,22 +20,21 @@
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
-|     │                                                                                              │     |
 |     │                                                                                Run   Insert  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+|     ╰──────────────────────────────────────────────────────────────────────────────────────────────╯     |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddddddeeeeeeeeeeeeeeeeeeeee.................................aaaaaaa.aaaaaaaa.aaaaaaaaaa....b.....|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b..eeeeeeeeeeeeeeeeeeeeeeee....................................................................b.....|
-|.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b.fffggggggggggggggggggggggffhhhhhhhhhhfffffffffffffffffffffffffffffffffffffffffffffffffffffff.b.....|
-|.....b.eeedddddddddddddddddddddd..eeeee..........................................iii................b.....|
+|.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
+|.....b.h.hheeeeeeeeeeeeeeeeeeeeeeee...............................................................h.b.....|
+|.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
+|.....b.fffggggggggggggggggggggggffiiiiiiiiiifffffffffffffffffffffffffffffffffffffffffffffffffffffff.b.....|
+|.....b.eeedddddddddddddddddddddd..eeeee..........................................hhh................b.....|
 |.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeeeeee........................................b.....|
 |.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeeeeeeeee.....................................b.....|
 |.....b..............................................................................................b.....|
-|.....b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiiieee............................................b.....|
-|.....b..............................................................................................b.....|
+|.....b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehhhhhhhhhhhheee............................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
@@ -55,6 +55,6 @@ d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
-h "\x1b[7;33m"
-i "\x1b[1;34m"
-cursor 8,3 shape 0 blink true
+h "\x1b[1;34m"
+i "\x1b[7;33m"
+cursor 11,4 shape 0 blink true
