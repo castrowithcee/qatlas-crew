@@ -1,5 +1,6 @@
 # Final check of main, started on demand at the end of a round of work and before every release: full tests on all
-# systems, the build of all targets and the scenarios. The check "final-check" is the evidence a release needs.
+# systems, the build of all targets, the scenarios and the comparison of third_party with its originals. The check
+# "final-check" is the evidence a release needs.
 name: Final check
 
 on:
@@ -61,6 +62,23 @@ jobs:
       - name: Tests
         run: just test
 
+  third-party:
+    needs: needed
+    if: needs.needed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Compare third_party with the originals
+        run: go run ./tools/checkthirdparty
+
   build:
     needs: needed
     if: needs.needed.outputs.run == 'true'
@@ -68,7 +86,7 @@ jobs:
 
   final-check:
     name: final-check
-    needs: [needed, test, build]
+    needs: [needed, test, build, third-party]
     # Always ends green or red: a skipped check would hide an earlier green one.
     if: always()
     runs-on: ubuntu-latest
@@ -80,13 +98,14 @@ jobs:
           RUN: ${{ needs.needed.outputs.run }}
           TEST: ${{ needs.test.result }}
           BUILD: ${{ needs.build.result }}
+          THIRD_PARTY: ${{ needs.third-party.result }}
         run: |
           if [ "$NEEDED" = success ] && [ "$RUN" = false ]; then
             echo "this commit already has a green final check"
             exit 0
           fi
-          if [ "$TEST" != success ] || [ "$BUILD" != success ]; then
-            echo "::error::tests: $TEST, build and scenarios: $BUILD"
+          if [ "$TEST" != success ] || [ "$BUILD" != success ] || [ "$THIRD_PARTY" != success ]; then
+            echo "::error::tests: $TEST, build and scenarios: $BUILD, third_party: $THIRD_PARTY"
             exit 1
           fi
 

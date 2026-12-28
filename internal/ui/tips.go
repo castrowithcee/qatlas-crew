@@ -20,7 +20,7 @@ var buttonTips = map[string]string{
 	"Copy all": "Copy the whole text", "Copy line": "Copy the line that leads to the preview",
 	"Undo": "Take back the last change", "Redo": "Do the change again", "Search": "Find in the text",
 	"Copy text":   "Copy the texts of the prompts",
-	"Copy report": "Copy what the checks found", "Create": "Create it", "Delete": "Delete it for good",
+	"Copy report": "Copy what the checks found", "Create": "Create it", newAgentTitle: "Choose an agent and start it instead", "Delete": "Delete it for good",
 	"Discard": "Throw your changes away", "Edit": "Change the marked snippet", "Fix": "Repair what the checks found",
 	"Go on": "Continue", "Insert": "Put it into the focused pane", "Keep both": "Copy under another name",
 	"Keep editing": "Go back to your text", "Keep it": "Join the server that is there",
@@ -152,7 +152,7 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 // frameTips are the sentences of the buttons of the frame and the actions whose keys do the same.
 var frameTips = map[targetKind]struct{ sentence, action string }{
 	onRetry: {"Start the program again", ""}, onClose: {"Close this tab", "close_tab"},
-	onNewTab: {"New tab, a terminal", actNewTab}, onPrev: {"Show the tabs before", ""},
+	onNewTab: {"New tab, a terminal. A right-click has agents too", actNewTab}, onPrev: {"Show the tabs before", ""},
 	onNext:        {"Show the tabs after", ""},
 	onSplitButton: {"A new terminal left, right, above or below", ""},
 	onEditPrompt:  {"Write the input of this agent in an editor of its own", ""},

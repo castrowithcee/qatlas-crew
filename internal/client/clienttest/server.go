@@ -312,7 +312,12 @@ func (s *Server) result(method string) any {
 	case api.MethodStackList:
 		return s.stacks()
 	case api.MethodTabCreate:
-		return api.Created{Pane: s.session.LastPane(me, s.session.LastSpace(me))}
+		pane := s.session.LastPane(me, s.session.LastSpace(me))
+		_, t, err := s.session.FindPane(pane)
+		if err != nil {
+			return api.Created{}
+		}
+		return api.Created{Pane: pane, Tab: t.ID}
 	case api.MethodTabOpen:
 		v, _ := s.session.View(me)
 		return api.TabOpened{Space: v.Space, Stack: v.Stack, Tab: v.Tab}
