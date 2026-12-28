@@ -152,6 +152,15 @@ func (m *Model) tryAgain(id string) {
 	m.await(id)
 }
 
+// renewMachine connects a machine anew, also one that is connected, and tells how that went.
+func (m *Model) renewMachine(id string) {
+	if m.machine.all != nil && m.machine.all.Renew(id) == nil {
+		_ = m.followMachine()
+		m.relayout()
+		m.await(id)
+	}
+}
+
 // followSetup goes on where something about the saved machines has happened
 // beside the user interface.
 func (m *Model) followSetup() {

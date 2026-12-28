@@ -26,6 +26,8 @@ type Host interface {
 	Ask(q Question)
 	// AskSecret opens a question whose answer is never shown, see SecretQuestion.
 	AskSecret(q SecretQuestion)
+	// Outdated says that the server of the machine is too old for lacks and offers the update.
+	Outdated(lacks string)
 	// Copy puts text on the clipboard.
 	Copy(text string)
 	// Paste reads the clipboard, whose text comes as a tea.PasteMsg if the area still has the keyboard then.
@@ -234,6 +236,12 @@ func (h areaHost) Ask(q Question) {
 		d.picks[0] = func(m *Model) { h.sending(q.Named(strings.TrimSpace(input.String())))(m) }
 	}
 	h.m.show(d)
+}
+
+func (h areaHost) Outdated(lacks string) {
+	if !h.gone() {
+		h.m.tellOutdated(h.m.machine.now.ID, lacks)
+	}
 }
 
 func (h areaHost) Copy(text string) {

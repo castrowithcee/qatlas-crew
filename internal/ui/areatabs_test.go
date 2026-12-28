@@ -335,8 +335,8 @@ func TestOlderSessionHasNoSuchTabs(t *testing.T) {
 	f.each()
 	f.on("area:files")
 	f.settle()
-	f.asks("Files")
-	f.shows(true, "runs an older")
+	f.asks(outdatedTitle)
+	f.shows(true, "A Files tab needs")
 	f.want()
 }
 

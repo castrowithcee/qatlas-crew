@@ -219,6 +219,19 @@ func (m *Manager) Reconnect(id string) error {
 	return nil
 }
 
+// Renew connects a machine anew, which replaces a server there that is older than the program installed.
+func (m *Manager) Renew(id string) error {
+	l := m.find(id)
+	if l == nil {
+		return remote.ErrUnknownMachine
+	}
+	if l.state == Connected {
+		m.leave(l)
+		l.state = Unreachable
+	}
+	return m.Reconnect(id)
+}
+
 // Work runs fn beside the goroutine of the Manager. What fn tells runs with the
 // next Sync, but not after stop. Both stop and Close end ctx, and Close waits for
 // fn. Call stop only from the goroutine of the Manager.
