@@ -568,7 +568,8 @@ is off at first.
   your text. Closing or sending there leads back to the line as well.
 - The line reads the input of the agent only when you send or apply. If it holds a text you have not seen, that comes
   in front of yours and nothing is written yet: check it and send again. If it cannot be read, `qcrew` asks before it
-  pastes your text behind it. Other agents than Claude Code and Codex get your text at their cursor.
+  pastes your text behind it. Other agents than Claude Code and Codex get your text at their cursor. If the connection
+  ended while it was sent, they may have it already, so `qcrew` asks before it pastes it again.
 - The program has three rows less, also for other clients of the session, and keeps that size while the line grows. A
   terminal with less than eight rows gets no line.
 
