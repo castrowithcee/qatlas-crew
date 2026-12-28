@@ -29,6 +29,13 @@ their licenses. The copy of Unicode-3.0 is in the folder of aro. All but aro are
 - <https://github.com/Vexu/arocc> 0.0.0: MIT, Copyright (c) 2021 Veikka Tuominen, with data under Unicode-3.0, Copyright
   Unicode, Inc.
 
+## cc-safety-net
+
+Detection of dangerous commands of coding agents, the unchanged 2.12.5 release in `third_party/cc-safety-net/`.
+
+- Source: <https://github.com/kenryu42/cc-safety-net>
+- License: MIT, Copyright (c) 2026 J Liew, copy in `third_party/cc-safety-net/LICENSE`
+
 ## go.mitchellh.com/libghostty
 
 Go bindings for libghostty-vt, pinned to commit `cb560b30038f`.

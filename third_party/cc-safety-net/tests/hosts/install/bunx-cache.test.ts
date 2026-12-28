@@ -1,0 +1,51 @@
+import { afterEach, describe, expect, test } from 'bun:test';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { clearBunxSafetyNetCache } from '@/hosts/install/bunx-cache';
+import { writeTree } from '../../helpers/fixture-tree';
+import { createTempRoot, removeTempRoots } from '../../helpers/temp-home';
+
+const uid = process.getuid?.() ?? 0;
+const OURS_LATEST = `bunx-${uid}-cc-safety-net@latest`;
+const OURS_PINNED = `bunx-${uid}-cc-safety-net@1.0.0`;
+const LOOKALIKE = `bunx-${uid}-cc-safety-net-extra@1`;
+const OTHER_USER = `bunx-${uid + 1}-cc-safety-net@1`;
+
+const FIXTURE = {
+  [`${OURS_LATEST}/package.json`]: '{}',
+  [`${OURS_PINNED}/package.json`]: '{}',
+  [`${LOOKALIKE}/package.json`]: '{}',
+  [`${OTHER_USER}/package.json`]: '{}',
+  other: null,
+};
+
+afterEach(removeTempRoots);
+
+function sweep(platform: NodeJS.Platform, runningEntry?: string) {
+  const tempDir = join(createTempRoot('next-bunx-cache-'), 'temp-0');
+  writeTree(tempDir, FIXTURE);
+  clearBunxSafetyNetCache(tempDir, platform, runningEntry);
+  return readdirSync(tempDir).sort();
+}
+
+describe('clearing the bunx cache', () => {
+  test('removes only the entries this uid installed for this package', () => {
+    expect(sweep('linux')).toEqual([LOOKALIKE, OTHER_USER, 'other']);
+  });
+
+  test('keeps the entry the running process was launched from', () => {
+    expect(sweep('linux', OURS_LATEST)).toEqual(
+      [OURS_LATEST, LOOKALIKE, OTHER_USER, 'other'].sort(),
+    );
+  });
+
+  test('takes every numeric id on Windows, where the temp dir is per user', () => {
+    expect(sweep('win32')).toEqual([LOOKALIKE, 'other']);
+  });
+
+  test('does nothing when the temp dir does not exist', () => {
+    expect(() =>
+      clearBunxSafetyNetCache(join(createTempRoot('bunx-absent-'), 'missing')),
+    ).not.toThrow();
+  });
+});
