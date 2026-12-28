@@ -41,6 +41,8 @@ type Sidebar struct {
 	// Renewed says that opening the session has replaced an older server, and shows for a moment. NotRenewed says why
 	// it has not, and shows until the user closes it.
 	Renewed, NotRenewed string `json:"-"`
+	// Renewals are the same about other machines, nil if there are none.
+	Renewals *Renewals `json:"-"`
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`

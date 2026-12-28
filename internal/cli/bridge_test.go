@@ -23,8 +23,9 @@ func init() {
 	if os.Getenv(envBridge) == "" || len(os.Args) < 2 || os.Args[1] != "-o" {
 		return
 	}
-	words := strings.Fields(strings.TrimRight(os.Args[len(os.Args)-1], "'"))
-	os.Exit(RunBridge(words[len(words)-1:], os.Stdin, os.Stdout, os.Stderr))
+	takeVersion()
+	_, args, _ := strings.Cut(strings.TrimRight(os.Args[len(os.Args)-1], "'"), remote.BridgeCommand)
+	os.Exit(RunBridge(strings.Fields(args), os.Stdin, os.Stdout, os.Stderr))
 }
 
 func TestBridgeKeepsTheSessionRunning(t *testing.T) {

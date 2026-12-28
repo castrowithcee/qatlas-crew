@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
@@ -40,6 +41,25 @@ func TestConnect(t *testing.T) {
 	// Close has waited for ssh, which saw the end of its input.
 	if _, err := os.Stat(ended); err != nil {
 		t.Error("ssh did not end by itself:", err)
+	}
+}
+
+// What the bridge says about an older server is no part of the protocol and may be missing.
+func TestConnectHearsOfAnOlderServer(t *testing.T) {
+	for mode, want := range map[string][]session.Renewal{
+		"server": nil, "renewed-otherwise": nil, "renewed": {{Version: "v1.0.0", Kept: "a command\n[2Jruns"}},
+	} {
+		s := fake(t, mode)
+		var got []session.Renewal
+		s.Renewed = func(r session.Renewal) { got = append(got, r) }
+		conn, err := s.Connect(context.Background(), "default")
+		if err != nil {
+			t.Fatalf("%s: %v", mode, err)
+		}
+		_ = conn.Close()
+		if !slices.Equal(got, want) {
+			t.Errorf("%s: %+v", mode, got)
+		}
 	}
 }
 

@@ -105,14 +105,15 @@ Add-Content $PROFILE 'qcrew completion powershell | Out-String | Invoke-Expressi
 qcrew                 # open the session "default" and start it if it does not run
 ```
 
-Press `ctrl+space` for the list of everything you can do, and type what you want: `split` finds `Split right`, and so do
+Press `ctrl+space` to search for everything in Crew, and type what you want: `split` finds `Split right`, and so do
 its first letters `sr`. `enter` or a click does it, `esc` closes the list. A split opens a new terminal in a group of
 its own, with its own row of tabs. `Files`, `Git` and `Overview` open as tabs too. Then pick `Detach`: the
 programs keep running, and `qcrew` shows them and your tabs again as you left them.
 
-- The list starts with what is about the active tab, `Edit prompt` in a pane with an agent, then comes the
-  rest, each with its description and the key you gave it. Once you type, it also finds spaces, tabs, agents and
-  [snippets](#snippets).
+- Before you type, the list is short. `Here` holds what can be done with the active pane or tab, `Edit prompt` first
+  in a pane with an agent, and `Always` holds `Go to`, `Snippets`, `Settings`, `Keys` and `Detach`.
+- Once you type, it finds every action, single settings, spaces, tabs, agents, [snippets](#snippets) and your own
+  commands, each with its kind and the key you gave it. A setting opens at its place in `Settings`.
 - `ctrl+b` opens the same list, as does `Actions` in the top row, in the `Menu` and in the switcher of the
   [narrow view](#narrow-view), and in Files, Git and Overview also `:`. Some systems keep `ctrl+space` for themselves:
   macOS can switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
@@ -423,8 +424,8 @@ Open it with `Snippets` in the list of actions, in the menu, the menu of a pane 
 own snippets come first, the last used on top and then by name, followed by those of each other source in the same way.
 With several sources, each snippet names its own. Without a search a source that is not yours shows only the snippets
 you have used, and a line says how many more a search finds. A search finds what you type as one piece of text in the
-name, the text or a tag, whatever the capitals. The list of actions also shows each snippet by these rules and inserts
-it.
+name, the text or a tag, whatever the capitals. Once you type, the list of actions finds them too, and inserts the one
+you pick.
 
 - With several sources, `Source` above the list offers `All`, `Mine` and each other one, and `qcrew` remembers your
   choice. A click on a tag shows the snippets with that tag, until you click its `×`. `backspace` in an empty search
@@ -977,11 +978,13 @@ qcrew session delete work   # remove the files of a stopped session
   `attach` brings it back.
 - **Split tabs:** a session saved with several panes in one tab gets a tab for each of them in the same group, and
   their programs go on.
-- **Older server:** opening a session on this machine replaces its server if that is of an older release than `qcrew`,
-  without a question, and says so for a moment. Every program in a pane goes on. A newer server always stays, and so does
-  one whose version cannot be compared, such as a development build. The switch waits up to ten seconds for a git action
-  like a push or commit. If that still runs, or a popup or a command in the background would end, the session opens with the
-  server it has and tells why. Commands and scripts never replace a server, nor does opening a session on another machine.
+- **Older server:** opening a session replaces its server if that is of an older release than `qcrew`, without a
+  question, and says so for a moment. For a session on [another machine](#other-machines) the `qcrew` installed there
+  counts. Every program in a pane goes on. A newer server always stays, and so does one whose version cannot be compared,
+  such as a development build. The switch waits up to ten seconds for a git action like a push or commit. If that still
+  runs, or a popup or a command in the background would end, the session opens with the server it has and tells why. On
+  another machine, a server older than v0.3 stays too, as it cannot tell whether something would end. Commands that
+  control a session and scripts never replace a server.
 - **Open windows:** when the server is replaced, by whatever way, the other windows of the session open it again by
   themselves, with the `qcrew` that is installed then. Unsaved text in Files is kept as a draft before. A window with text
   that is nowhere else, such as a commit message or a prompt you are writing, stays as it is and only connects again.
@@ -1145,8 +1148,13 @@ without a terminal nothing on the target changes. Your machine downloads the rel
 and transfers it, so the target needs no internet. It goes to `~/.local`, on Windows to `%LOCALAPPDATA%\Programs\qcrew`,
 without `sudo` or administrator rights, is checked there and replaces the old program in one step. Windows does not let
 a running program be replaced, so there it is moved aside first. The `PATH` of the target is not changed. A `qcrew` that
-was installed some other way is left alone. Servers that already run there are restarted only if you agree, and their
-programs go on.
+was installed some other way is left alone. After an installation `qcrew` offers to restart the servers that already run
+there, and their programs go on. If you decline, each keeps the version before until its session is opened, see below.
+
+**After an update there:** connecting is enough. `--remote`, `add` and the user interface replace the server of the
+session if the `qcrew` installed on the target is newer, as described for an older server under [Sessions](#sessions).
+Windows that others have open there come back by themselves. If the server has to stay, you are connected to it all the
+same, and a notice says why. The `qcrew` on the target does this, so it has to be of a version that can.
 
 ### In the user interface
 
