@@ -121,10 +121,9 @@ func TestSnippetsOfOthersShowOnceUsedOrSearched(t *testing.T) {
 	f.press("enter")
 	f.wantSent(pasted(t, id, "Look at the disk of staging."))
 
-	// Now it is used, below the heading of its source.
+	// Now it is used, after the own ones.
 	f.openSnippets()
 	f.wantNames("disk", "restart", "n:team/disk")
-	f.says(" Team ")
 	f.says("Search finds 5 more from Qatlas and Team")
 
 	f.on("row:n:mine/restart")
@@ -142,7 +141,8 @@ func TestSnippetsOfOthersShowOnceUsedOrSearched(t *testing.T) {
 func TestSnippetSourceFilterIsRemembered(t *testing.T) {
 	f, path, _ := snipping(t, wide, 30, ownSnippets)
 	f.openSnippets()
-	f.lacks("○ Mine") // there is nothing to choose
+	f.lacks("Source") // there is nothing to choose
+	f.lacks("Mine")
 	f.press("esc")
 	file := filepath.Join(t.TempDir(), "sidebar.json")
 	f.model.side.file = file
@@ -150,7 +150,7 @@ func TestSnippetSourceFilterIsRemembered(t *testing.T) {
 	addSource(t, path, "team", teamFiles)
 
 	f.openSnippets()
-	f.says("● All  ○ Mine  ○ Qatlas  ○ Team")
+	f.says("Source  ● All  ○ Mine  ○ Qatlas  ○ Team")
 	f.clickText("○ Team")
 	f.wantNames("n:team/disk", "n:team/release")
 	f.press("esc")

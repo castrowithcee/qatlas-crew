@@ -298,6 +298,14 @@ func (t *promptPane) send(b []byte) error {
 	if err := t.inFront(); err != nil {
 		return err
 	}
+	if err := t.write(b); err != nil {
+		return err
+	}
+	t.p.notePasted(b)
+	return nil
+}
+
+func (t *promptPane) write(b []byte) error {
 	t.p.inMu.Lock()
 	defer t.p.inMu.Unlock()
 	if !t.claim.valid() {

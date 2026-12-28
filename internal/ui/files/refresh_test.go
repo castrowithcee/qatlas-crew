@@ -173,7 +173,7 @@ func TestWhatIsGoneHasAMessageAndAWayBack(t *testing.T) {
 func TestEveryPlaceKeepsItsFolder(t *testing.T) {
 	d := demo()
 	f := opened(t, 90, 20, d)
-	f.click("hidden entries")
+	f.click("Hidden")
 	f.open("docs/")
 	first, _ := f.client.Tab()
 	f.client.Send(api.MethodSpaceCreate, api.SpaceCreate{Name: "second"})

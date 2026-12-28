@@ -188,7 +188,7 @@ func sendsPrompt(k tea.Key) bool {
 
 func (m *Model) promptKeyPress(w *promptWindow, k tea.Key) {
 	m.dirty = true
-	if w.waits(typedBehind{key: k}) || m.lineKey(w, &k) {
+	if w.waits(typedBehind{key: k}) {
 		return
 	}
 	if applies := m.appliesPrompt(w, k); applies || sendsPrompt(k) {
@@ -255,6 +255,10 @@ func (m *Model) recolorPrompts() (cmds []tea.Cmd) {
 
 // promptMessage takes the results of that work.
 func (m *Model) promptMessage(msg tea.Msg) bool {
+	if paused, ok := msg.(promptPaused); ok {
+		m.promptPausedMessage(paused)
+		return true
+	}
 	for _, w := range m.prompts {
 		if w.editor != nil && w.editor.Handle(msg) {
 			m.dirty = true
