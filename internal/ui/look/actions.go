@@ -19,7 +19,7 @@ var actionIcons = map[string]tui.IconName{
 	"Split right": IconSplit, "Split left": IconSplit, "Split up": IconStack, "Split down": IconStack,
 	// the sidebar
 	"Menu": IconMenu, "New space": icons.Plus, "Spaces": icons.Stack, "Agents": IconAgent,
-	"Sort": icons.SortDescending, "Settings": icons.Settings, "New tab": icons.Plus, "New worktree": IconGit,
+	"Sort": icons.SortDescending, "Settings": icons.Settings, "New tab": icons.Plus, "New agent": icons.Plus, "New worktree": IconGit,
 	// files
 	"New": icons.Plus, "New file": icons.Plus, "New folder": icons.Plus, "Edit": icons.Edit, "Rename": icons.Edit,
 	"Find": icons.Search, "Find name": icons.Search, "Find text": icons.Search, "New search": icons.Search,

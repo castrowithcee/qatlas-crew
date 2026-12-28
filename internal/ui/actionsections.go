@@ -28,6 +28,7 @@ var hereActions = []sectionEntry{
 	{id: "do:clear_pane", can: onPane},
 	{id: "do:" + actSaveSnippet, can: savesSnippet},
 	{id: "do:" + actNewTab},
+	{id: "do:" + actNewAgent},
 	{id: "do:rename_pane", can: onPane},
 	{id: "do:rename_tab", can: namesTab},
 	{id: "do:" + actClosePane, can: onPane},

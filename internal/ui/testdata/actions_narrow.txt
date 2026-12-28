@@ -14,14 +14,14 @@
 |  ⌦ Clear the screen                   ▐|
 |      Removes what the pane shows      ▐|
 |  + New tab                            ▐|
-|      In this space                    ▐|
+|      In this space                    ▕|
+|  + New agent                          ▕|
+|      One of those on this machine, in…▕|
 |  ✎ Rename the pane                    ▕|
 |      Give the pane a name             ▕|
 |  ✎ Rename the tab                     ▕|
 |      Give the tab a name              ▕|
 |  ✕ Close the pane                     ▕|
-|      Ends the program in it           ▕|
-|  Always                               ▕|
 
 |.aaaaaaab...............................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
@@ -39,14 +39,14 @@
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah..|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah..|
-|.bbbbbbbbbbbbbbbbbb.....................|
+|.bbbbbbbbbbbbbbbbbb....................b|
+|.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbb.............b|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbb..............b|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbb...........b|
-|.ddddddd...............................b|
 
 a "\x1b[1m"
 b "\x1b[90m"

@@ -100,6 +100,8 @@ type Sidebar struct {
 	Cards bool `json:"cards,omitempty"`
 	// SnippetSource is the source the list of snippets shows alone, "" for all.
 	SnippetSource string `json:"snippet_source,omitempty"`
+	// LastAgent is the id of the agent that "New agent" started last.
+	LastAgent string `json:"last_agent,omitempty"`
 	// SnippetOfferClosed says that the list no longer offers the snippets of Qatlas.
 	SnippetOfferClosed bool `json:"snippet_offer_closed,omitempty"`
 }
