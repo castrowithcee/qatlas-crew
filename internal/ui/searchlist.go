@@ -63,6 +63,7 @@ type searchList struct {
 	// and the number of the filter.
 	rows    func(m *Model, words []string, only, width int) []listRow
 	filters []string // the first one shows everything
+	caption string   // what the filters choose, before them
 	// filtered hears of the filter that the user chose.
 	filtered func(m *Model, only int)
 	// more are chips after the filters.
@@ -101,6 +102,8 @@ type searchListLayout struct {
 	input, body Rect
 	chips       []listChip
 	chipsAt     []Rect
+	caption     string
+	captionAt   Rect
 	tabs        []Rect
 	below       []string
 	belowSeps   []string

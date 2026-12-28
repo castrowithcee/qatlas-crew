@@ -13,8 +13,8 @@
 |   │  Terminal         │ or the whole screen                                                          │   |
 |   │  Machines         │                                                                              │   |
 |   │  Integrations     │ Always open                                                           ○ off  │   |
-|   │  Prompt editor    │ A line under every agent. It does not show the agent's / and @               │   |
-|   │  Snippets         │ lists                                                                        │   |
+|   │  Prompt editor    │ A line under every agent, without the agent's / and @ lists. enter           │   |
+|   │  Snippets         │ starts a new line, ctrl+enter sends                                          │   |
 |   │  Files            │                                                                              │   |
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
@@ -38,8 +38,8 @@
 |...b...................e.eeeeeeeeeeeeeeeeeee..........................................................b...|
 |...b...................e..............................................................................b...|
 |...b...................e.ddddddddddd..........................................................eeeeeee.b...|
-|...b.iiiiiiiiiiiiiiiiiie.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...............b...|
-|...b...................e.eeeee........................................................................b...|
+|...b.iiiiiiiiiiiiiiiiiie.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..........................................b...|
 |...b...................e..............................................................................b...|
 |...b...................e..............................................................................b...|
 |...b...................e..............................................................................b...|

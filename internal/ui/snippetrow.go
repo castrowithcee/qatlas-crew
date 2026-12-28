@@ -14,6 +14,8 @@ import (
 const (
 	snippetNameWidth = 22
 	snippetTagWidth  = 18
+	sourceMost       = 14 // of the name of a source
+	sourceMostNarrow = 10
 	noRun            = "⚠ no run  "
 	noScript         = "⚠ script not found  "
 )
@@ -45,8 +47,21 @@ func (e snippetEntry) summary() (first, further string) {
 	return clean(lines[0], false), further
 }
 
-// snippetRow is one line of icon, name, text and tags, in the narrow view a line
-// of icon, name and tags and one of the text.
+// sourceSpans name the source of a snippet in a column of its own, nil if there
+// is only one source.
+func (m *Model) sourceSpans(b snippetBook, source string, most int) (spans []span, width int) {
+	if b.held == nil || len(b.held.Sources) < 2 {
+		return nil, 0
+	}
+	for _, s := range b.held.Sources {
+		width = max(width, min(m.method.StringWidth(clean(b.label(s.Name), false)), most))
+	}
+	name := m.method.Truncate(clean(b.label(source), false), width, "…")
+	return []span{{text: "  "}, {m.pad(name, width), look.Current().Quiet}}, width + 2
+}
+
+// snippetRow is one line of icon, name, text, source and tags, in the narrow
+// view a line of icon, name and tags and one of the text and the source.
 func (m *Model) snippetRow(b snippetBook, e snippetEntry, width int) []listRow {
 	id, bold := e.key(), uv.Style{Attrs: uv.AttrBold}
 	icons := m.iconWidth()
@@ -57,15 +72,18 @@ func (m *Model) snippetRow(b snippetBook, e snippetEntry, width int) []listRow {
 		head := name(width - at - 1)
 		used := at + m.method.StringWidth(head) + 2
 		tags, links := m.tagSpans(e.Tags, used, width-used)
+		source, taken := m.sourceSpans(b, e.source, sourceMostNarrow)
+		text := append([]span{{text: strings.Repeat(" ", at+2)}}, m.summarySpans(b, e, width-at-2-taken)...)
 		return []listRow{
 			{id: id, spans: append([]span{icon, {head, bold}, {text: "  "}}, tags...), links: links},
-			{id: id, tail: true, spans: append([]span{{text: strings.Repeat(" ", at+2)}}, m.summarySpans(b, e, width-at-2)...)},
+			{id: id, tail: true, spans: append(text, source...)},
 		}
 	}
-	text := width - at - snippetNameWidth - snippetTagWidth - 4
+	source, taken := m.sourceSpans(b, e.source, sourceMost)
+	text := width - at - snippetNameWidth - snippetTagWidth - 4 - taken
 	tags, links := m.tagSpans(e.Tags, width-snippetTagWidth, snippetTagWidth)
 	spans := []span{icon, {m.pad(name(snippetNameWidth), snippetNameWidth), bold}, {text: "  "}}
-	spans = append(append(spans, m.summarySpans(b, e, text)...), span{text: "  "})
+	spans = append(append(append(spans, m.summarySpans(b, e, text)...), source...), span{text: "  "})
 	return []listRow{{id: id, spans: append(spans, tags...), links: links}}
 }
 

@@ -141,8 +141,10 @@ func TestAlwaysOpenSendsAgainAndAgain(t *testing.T) {
 	}
 	for _, text := range []string{"one", "two"} {
 		f.typeText(text)
-		f.want() // nothing is read before
 		f.press("enter")
+		f.press("backspace")
+		f.want() // enter sends nothing, and nothing is read before
+		f.press("ctrl+enter")
 		f.want(opened(id), sent(id, "s", text))
 		f.wantLine("after "+text, "")
 	}
@@ -160,18 +162,18 @@ func TestAlwaysOpenKeepsWhatIsTypedMeanwhile(t *testing.T) {
 	f := alwaysOpen(t, wide, 24, onePane)
 	id := f.paneIDs()[0]
 	f.typeText("one")
-	f.send(keys("enter")...)
+	f.send(keys("ctrl+enter")...)
 	f.typeText("tw")
 	f.send(tea.PasteMsg{Content: "o"})
-	f.send(keys("enter")...)
+	f.send(keys("ctrl+enter")...)
 	f.typeText("x")
 	f.want(opened(id), sent(id, "s", "one"), opened(id), sent(id, "s", "two"))
 	f.wantLine("the rest", "x")
 
 	f.server.Answer(api.MethodPromptSend, func(json.RawMessage) (any, string) { return "why", api.CodePromptRefused })
-	f.send(keys("enter", "y", "enter")...)
+	f.send(keys("ctrl+enter", "y", "enter", "ctrl+enter")...)
 	f.want(opened(id), sent(id, "s", "x"))
-	if w := f.wantLine("after a failure", "xy"); w.note != "Not sent: why" {
+	if w := f.wantLine("after a failure", "xy\n"); w.note != "Not sent: why" {
 		t.Errorf("the note is %q", w.note)
 	}
 }
@@ -181,16 +183,16 @@ func TestAlwaysOpenNeverOverwritesTheField(t *testing.T) {
 	id := f.paneIDs()[0]
 	f.field = "old"
 	f.typeText("new")
-	f.press("enter")
+	f.press("ctrl+enter")
 	f.want(opened(id))
 	if w := f.wantLine("the field is taken", "old\nnew"); !strings.Contains(w.note, "in front of yours") || !w.modified() {
 		t.Errorf("the note is %q", w.note)
 	}
 	f.field = "older" // typed there meanwhile
-	f.press("enter")
+	f.press("ctrl+enter")
 	f.want(opened(id))
 	f.wantLine("once more", "older\nnew")
-	f.press("enter")
+	f.press("ctrl+enter")
 	f.want(opened(id), sent(id, "s", "older\nnew"))
 	f.wantLine("sent", "")
 
@@ -213,7 +215,7 @@ func TestAlwaysOpenWithAFieldThatCannotBeRead(t *testing.T) {
 		return "the prompt holds a folded text", api.CodePromptRefused
 	})
 	f.typeText("new")
-	f.press("enter")
+	f.press("ctrl+enter")
 	f.want(opened(id))
 	if !strings.Contains(f.lines(), "Not sent: the prompt holds a folded text") {
 		t.Fatalf("it is not said\n%s", f.screen())
@@ -221,14 +223,14 @@ func TestAlwaysOpenWithAFieldThatCannotBeRead(t *testing.T) {
 	f.press("enter") // keeps the text
 	f.want()
 	f.wantLine("kept", "new")
-	f.press("enter")
+	f.press("ctrl+enter")
 	f.on("choice:0")
 	f.want(opened(id), sent(id, "", "new"))
 	f.wantLine("pasted", "")
 
 	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) { return api.PromptOpened{Insert: true}, "" })
 	f.typeText("more")
-	f.press("enter")
+	f.press("ctrl+enter")
 	f.want(opened(id), sent(id, "", "more"))
 	if w := f.wantLine("pasted at once", ""); !strings.Contains(f.screen(), "Send also sends what its own field holds") ||
 		f.placed().box.Height != promptLineLeast || w.modified() {
@@ -252,7 +254,7 @@ func TestAlwaysOpenLeavesKeysToTheAgent(t *testing.T) {
 		t.Errorf("shift+tab: %q", got)
 	}
 	f.local, f.model.texts.read = nil, func() string { return "" }
-	for _, key := range []string{"backspace", "delete", "ctrl+v", "ctrl+j"} { // the line's, also where they do nothing
+	for _, key := range []string{"backspace", "delete", "ctrl+v"} { // the line's, also where they do nothing
 		f.press(key)
 	}
 	f.press("backspace")
@@ -295,11 +297,16 @@ func TestAlwaysOpenHeldKeys(t *testing.T) {
 	press(tea.KeyBackspace, 5)
 	f.wantAgents("deleting the text")
 	f.typeText("x")
-	f.send(keys("enter")...)
+	f.send(keys("ctrl+enter")...)
 	f.settle()
 	f.server.Requests()
 	f.send(tea.KeyPressMsg{Code: tea.KeyEnter, IsRepeat: true}, tea.KeyReleaseMsg{Code: tea.KeyEnter})
 	f.wantAgents("sending")
+	f.wantLine("sending", "")
+	f.typeText("x")
+	press(tea.KeyEnter, 2)
+	f.wantAgents("new lines")
+	f.wantLine("new lines", "x\n\n\n")
 }
 
 func TestAlwaysOpenAndAQuestion(t *testing.T) {
@@ -388,7 +395,7 @@ func TestAlwaysOpenMeetsAQuestion(t *testing.T) {
 	f := alwaysOpen(t, wide, 24, onePane)
 	f.server.Answer(api.MethodPromptSend, func(json.RawMessage) (any, string) { return "it asks", api.CodePromptUnsent })
 	f.typeText("text")
-	f.press("enter")
+	f.press("ctrl+enter")
 	if w := f.wantLine("unsent", ""); w.note != "Not sent: it asks" || w.modified() || w.placed {
 		t.Errorf("the note is %q", w.note)
 	}
@@ -399,7 +406,7 @@ func TestAlwaysOpenMeetsAQuestion(t *testing.T) {
 	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) { return "it waits", api.CodePromptRefused })
 	f.server.Describe(api.Pane{ID: f.paneIDs()[0], Status: api.StatusRunning, Agent: promptAgent, AgentStatus: api.AgentBlocked})
 	f.settle()
-	f.press("enter")
+	f.press("ctrl+enter")
 	if w := f.wantLine("a question", "x"); w.note != "Not sent: it waits" || f.model.pop != nil {
 		t.Errorf("the note is %q", w.note)
 	}
@@ -452,7 +459,7 @@ func TestAlwaysOpenBetweenTwoAgents(t *testing.T) {
 	f.settle()
 	f.wantLine("coming back", "second")
 	f.server.Requests()
-	f.press("enter")
+	f.press("ctrl+enter")
 	f.want(opened(f.client.Focused()), sent(f.client.Focused(), "s", "second"))
 }
 
@@ -471,12 +478,12 @@ func TestAlwaysOpenIsSwitched(t *testing.T) {
 	f.want(insets(f.paneIDs()[0], 0, 0), insets(f.paneIDs()[1], 0, 0))
 	promptTarget(f.fixture, promptCancel) // it is a usual line again
 	f.field = "old"
-	f.press("enter")
+	f.press("ctrl+enter")
 	f.want(opened(id)) // it still has to look
 	if f.promptText() != "old\nbegun" {
 		t.Errorf("the text is %q", f.promptText())
 	}
-	f.press("enter")
+	f.press("ctrl+enter")
 	f.want(opened(id), sent(id, "s", "old\nbegun"))
 	if len(f.model.prompts) != 0 {
 		t.Error("it stays after sending")
@@ -490,7 +497,7 @@ func TestAlwaysOpenIsSwitched(t *testing.T) {
 	f.wantLine("switched on", "held")
 	f.typeText("!")
 	f.server.Requests()
-	f.press("enter")
+	f.press("ctrl+enter")
 	f.want(opened(id), sent(id, "s", "held!"))
 	f.wantLine("sent", "")
 	if len(f.model.prompts) != 2 {
@@ -670,7 +677,7 @@ func TestAlwaysOpenOnTwoMachines(t *testing.T) {
 		}
 		f.settle()
 		f.quiet()
-		f.send(keys("t", "enter")...)
+		f.send(keys("t", "ctrl+enter")...)
 		f.wants("one", opened(id), sent(id, "s", "t"))
 		f.goTo("")
 		if text, _ := f.model.prompt().editor.Snapshot(); text != "h" {

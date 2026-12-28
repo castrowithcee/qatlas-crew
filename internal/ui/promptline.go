@@ -4,7 +4,6 @@ import (
 	"slices"
 	"strings"
 
-	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -178,24 +177,6 @@ func (m *Model) askedNote(width int) string {
 		return long
 	}
 	return how
-}
-
-// lineKey takes the keys that differ in the line: enter sends and ctrl+j starts a new line, which it turns into the
-// enter of the editor. An open search keeps both.
-func (m *Model) lineKey(w *promptWindow, k *tea.Key) bool {
-	if p, ok := m.placeOf(w); !ok || p.as != config.PromptLine || w.editor == nil || searching(w.editor) {
-		return false
-	}
-	switch {
-	case k.Mod == 0 && (k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter):
-		if !k.IsRepeat {
-			m.writePrompt(w, true)
-		}
-		return true
-	case k.Mod == tea.ModCtrl && k.Code == 'j':
-		*k = tea.Key{Code: tea.KeyEnter}
-	}
-	return false
 }
 
 // layoutMenu offers the layouts there is room for.

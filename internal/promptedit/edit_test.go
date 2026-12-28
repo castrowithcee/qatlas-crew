@@ -23,6 +23,7 @@ type testPane struct {
 	onWait func()
 	fail   func(sent int) error // called before input is sent
 	sent   int
+	pasted []string
 }
 
 func newTestPane(t *testing.T, a *fakeagent.Agent) *testPane {
@@ -42,6 +43,8 @@ func newTestPane(t *testing.T, a *fakeagent.Agent) *testPane {
 }
 
 func (p *testPane) draw() { p.emu.Write([]byte(p.agent.Draw())) }
+
+func (p *testPane) Pasted() []string { return p.pasted }
 
 func (p *testPane) Idle() bool { return !p.agent.Working }
 

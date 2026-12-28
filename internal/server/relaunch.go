@@ -59,7 +59,9 @@ type front struct {
 	program []string
 	id      pty.ProcessID // zero if an earlier server has found it
 	end     time.Time
-	typed   bool // program only stands in the input, and nobody has touched that yet
+	// typed means that the server has typed program, no look has found it yet and
+	// nobody has touched the input: the shell may still be starting.
+	typed bool
 }
 
 func newFront(l launch) front {
@@ -149,11 +151,10 @@ func (p *pane) typeAhead(term pty.Terminal, started []string) {
 	}
 	if t.enter && exact {
 		line += "\r"
-	} else {
-		p.infoMu.Lock()
-		p.front.typed = true
-		p.infoMu.Unlock()
 	}
+	p.infoMu.Lock()
+	p.front.typed = true
+	p.infoMu.Unlock()
 	p.inMu.Lock()
 	defer p.inMu.Unlock()
 	p.early = slices.Insert(p.early, 0, []byte(line))
