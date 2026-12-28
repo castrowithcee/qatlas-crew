@@ -153,10 +153,10 @@ func TestStateAgentsRefuse(t *testing.T) {
 		{"kimi", ".kimi-code", "config.toml", "[broken"},
 		{"kimi", ".kimi-code", "config.toml", "hooks = []\n"},
 		{"kimi", ".kimi-code", "config.toml", "[hooks]\na = 1\n"},
-		{"kimi", ".kimi-code", "config.toml", kimiBegin + "\nmodel = \"x\"\n"},
-		{"kimi", ".kimi-code", "config.toml", "a = 1\n" + kimiEnd + "\n"},
-		{"kimi", ".kimi-code", "config.toml", kimiBegin + "\n[[hooks]]\nevent = \"Stop\"\ncommand = \"mine\"\n" + kimiEnd + "\n"},
-		{"kimi", ".kimi-code", "config.toml", kimiBegin + "\n[mine]\na = 1\n" + kimiEnd + "\n"},
+		{"kimi", ".kimi-code", "config.toml", kimiIntegration.begin + "\nmodel = \"x\"\n"},
+		{"kimi", ".kimi-code", "config.toml", "a = 1\n" + kimiIntegration.end + "\n"},
+		{"kimi", ".kimi-code", "config.toml", kimiIntegration.begin + "\n[[hooks]]\nevent = \"Stop\"\ncommand = \"mine\"\n" + kimiIntegration.end + "\n"},
+		{"kimi", ".kimi-code", "config.toml", kimiIntegration.begin + "\n[mine]\na = 1\n" + kimiIntegration.end + "\n"},
 		{"mastracode", ".mastracode", "hooks.json", "{"},
 		{"mastracode", ".mastracode", "hooks.json", "[]"},
 		{"mastracode", ".mastracode", "hooks.json", `{"SessionStart":{}}`},
@@ -168,7 +168,7 @@ func TestStateAgentsRefuse(t *testing.T) {
 			t.Errorf("%s %q: %v", tt.id, tt.content, err)
 		}
 		// Without a block of qcrew there is nothing to take out of a readable file.
-		noBlock := strings.Contains(tt.content, "hooks") && tt.id == "kimi" && !strings.Contains(tt.content, kimiBegin)
+		noBlock := strings.Contains(tt.content, "hooks") && tt.id == "kimi" && !strings.Contains(tt.content, kimiIntegration.begin)
 		if _, err := Remove(e, tt.id); (err == nil) != noBlock || read(t, path) != tt.content {
 			t.Errorf("%s %q: removal: %v", tt.id, tt.content, err)
 		}

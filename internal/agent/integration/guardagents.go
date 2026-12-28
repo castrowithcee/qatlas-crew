@@ -1,0 +1,256 @@
+package integration
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/pelletier/go-toml/v2"
+)
+
+const toolEvent = "PreToolUse"
+
+// guardTarget is how one agent gets the entry of a Guard.
+type guardTarget struct {
+	id string
+	// note is what the user has to know about the agent.
+	note string
+	// plan plans the entry in the settings folder dir, or its removal.
+	plan func(e Env, g Guard, dir string, remove bool) ([]*edit, error)
+	// doubt says why the agent may not run an installed entry.
+	doubt func(e Env, g Guard, dir string) (reason string, unsure bool, err error)
+}
+
+// guarded are the agents that can have the entry.
+var guarded = []guardTarget{
+	{id: "claude", plan: claudeGuard},
+	{
+		id: "codex", plan: codexGuard, doubt: codexDoubt,
+		note: "Codex runs a new or changed hook only after you trust it: open /hooks in Codex.",
+	},
+	{id: "qwen", plan: qwenGuard, doubt: qwenDoubt},
+	{
+		id: "droid", plan: droidGuard, doubt: droidDoubt,
+		note: "Droid runs no hooks in a folder until you trust that folder.",
+	},
+	{
+		id: "kimi", plan: kimiGuard,
+		note: "Kimi Code runs the call anyway if the hook crashes or times out, and has no switch against that.",
+	},
+}
+
+// guardSpec is the entry in the shape of Claude Code. It has no matcher: the
+// check looks at paths of file tools too, not only at commands.
+func guardSpec(command string, timeout int) hookSpec {
+	group := hookGroup{Hooks: []hookEntry{{
+		Type: "command", Command: command, Timeout: timeout, OnFailure: "block",
+	}}}
+	return hookSpec{events: []string{toolEvent}, command: command, mine: ownGuard, item: group, grouped: true}
+}
+
+func (g Guard) seconds() int { return int(g.Timeout / time.Second) }
+
+func claudeGuard(e Env, g Guard, dir string, remove bool) ([]*edit, error) {
+	spec := guardSpec(guardCommand(e.GOOS, g.Command, "claude"), g.seconds())
+	return one(planHooks(filepath.Join(dir, "settings.json"), spec, remove))
+}
+
+// codexSpec runs the script with sh: Codex hands it to the shell of the user,
+// which may not read it.
+func codexSpec(e Env, g Guard) hookSpec {
+	command := guardCommand(e.GOOS, g.Command, "codex")
+	if e.GOOS != "windows" {
+		command = "/bin/sh -c '" + command + "'"
+	}
+	return guardSpec(command, g.seconds())
+}
+
+func codexGuard(e Env, g Guard, dir string, remove bool) ([]*edit, error) {
+	return one(planHooks(filepath.Join(dir, "hooks.json"), codexSpec(e, g), remove))
+}
+
+// codexDoubt reads what Codex notes in config.toml about hooks. That it trusts
+// an entry is noted as a hash of its own making, so only the lack of one says
+// something for certain.
+func codexDoubt(e Env, g Guard, dir string) (string, bool, error) {
+	var config struct {
+		Features struct {
+			Hooks *bool `toml:"hooks"`
+		} `toml:"features"`
+		Hooks struct {
+			State map[string]struct {
+				Enabled *bool  `toml:"enabled"`
+				Hash    string `toml:"trusted_hash"`
+			} `toml:"state"`
+		} `toml:"hooks"`
+	}
+	path := filepath.Join(dir, "config.toml")
+	data, err := os.ReadFile(path)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+	case err != nil:
+		return "", false, err
+	default:
+		if err := toml.Unmarshal([]byte(strings.TrimPrefix(string(data), string(byteOrderMark))), &config); err != nil {
+			return "", false, fmt.Errorf("%s: not valid TOML", path)
+		}
+	}
+	if on := config.Features.Hooks; on != nil && !*on {
+		return "hooks are switched off in config.toml of Codex", false, nil
+	}
+	keys, err := codexKeys(e, g, dir)
+	if err != nil {
+		return "", false, err
+	}
+	for _, key := range keys {
+		state, ok := config.Hooks.State[key]
+		switch {
+		case !ok:
+		case state.Enabled != nil && !*state.Enabled:
+			return "the hook is switched off in /hooks of Codex", false, nil
+		case state.Hash != "":
+			return "Crew cannot tell whether Codex trusts the current hook, check /hooks in Codex", true, nil
+		}
+	}
+	return "Codex does not trust the hook yet, open /hooks in Codex", false, nil
+}
+
+// codexKeys are the names under which Codex notes the state of the entry: the
+// file, which it may know by its resolved path, the event and the position.
+func codexKeys(e Env, g Guard, dir string) ([]string, error) {
+	path := filepath.Join(dir, "hooks.json")
+	f, err := readScript(path)
+	if err != nil {
+		return nil, err
+	}
+	spec := codexSpec(e, g)
+	d, err := readHooks([]byte(strings.TrimPrefix(string(f.old), string(byteOrderMark))), spec)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	paths := []string{path}
+	if resolved, err := filepath.EvalSymlinks(dir); err == nil && resolved != dir {
+		paths = append(paths, filepath.Join(resolved, "hooks.json"))
+	}
+	var keys []string
+	for _, at := range d.own(spec) {
+		for _, p := range paths {
+			keys = append(keys, fmt.Sprintf("%s:pre_tool_use:%d:%d", p, at.item, at.entry))
+		}
+	}
+	return keys, nil
+}
+
+// qwenGuard writes the timeout in milliseconds: newer versions read a value of
+// this size as such, older ones know nothing else.
+func qwenGuard(e Env, g Guard, dir string, remove bool) ([]*edit, error) {
+	spec := guardSpec(guardCommand(e.GOOS, g.Command, "qwen"), int(g.Timeout/time.Millisecond))
+	return one(planHooks(filepath.Join(dir, "settings.json"), spec, remove))
+}
+
+func qwenDoubt(_ Env, _ Guard, dir string) (string, bool, error) {
+	return switchedOff(filepath.Join(dir, "settings.json"), "Qwen Code", "disableAllHooks")
+}
+
+// droidFiles are the files Droid takes hooks from. hooks.json, or the former
+// hooks/hooks.json without it, holds the events at its root.
+func droidFiles(dir string) (own, former, settings string) {
+	return filepath.Join(dir, "hooks.json"), filepath.Join(dir, "hooks", "hooks.json"),
+		filepath.Join(dir, "settings.json")
+}
+
+// droidTarget is the file the entry has to go into. An event in hooks.json
+// replaces the same one of settings.json, so the entry goes where the event of
+// the user is, and else into settings.json.
+func droidTarget(dir string) (string, error) {
+	own, former, settings := droidFiles(dir)
+	for _, path := range []string{own, former} {
+		f, err := readScript(path)
+		if err != nil {
+			return "", err
+		}
+		if !f.exists {
+			continue
+		}
+		root, err := parseJSON([]byte(strings.TrimPrefix(string(f.old), string(byteOrderMark))))
+		if err != nil {
+			return "", fmt.Errorf("%s: %w", path, err)
+		}
+		if root.kind == '{' && root.get(toolEvent) != nil {
+			return path, nil
+		}
+		break
+	}
+	return settings, nil
+}
+
+// droidGuard also takes the entry out of the files it does not belong in.
+func droidGuard(e Env, g Guard, dir string, remove bool) ([]*edit, error) {
+	target, err := droidTarget(dir)
+	if err != nil {
+		return nil, err
+	}
+	own, former, settings := droidFiles(dir)
+	var out []*edit
+	for _, path := range []string{own, former, settings} {
+		spec := guardSpec(guardCommand(e.GOOS, g.Command, "droid"), g.seconds())
+		spec.flat, spec.loose = path != settings, true
+		f, err := planHooks(path, spec, remove || path != target)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, f)
+	}
+	return out, nil
+}
+
+func droidDoubt(_ Env, _ Guard, dir string) (string, bool, error) {
+	own, _, settings := droidFiles(dir)
+	for _, at := range [][]string{{own, "hooksDisabled"}, {settings, "hooks", "hooksDisabled"}} {
+		if reason, _, err := switchedOff(at[0], "Droid", at[1:]...); reason != "" || err != nil {
+			return reason, false, err
+		}
+	}
+	return "", false, nil
+}
+
+// switchedOff reports whether the settings file says true under keys.
+func switchedOff(path, name string, keys ...string) (string, bool, error) {
+	f, err := readScript(path)
+	if err != nil || !f.exists {
+		return "", false, err
+	}
+	data := []byte(strings.TrimPrefix(string(f.old), string(byteOrderMark)))
+	n, err := parseJSON(data)
+	if err != nil {
+		return "", false, fmt.Errorf("%s: %w", path, err)
+	}
+	for _, key := range keys {
+		if n == nil || n.kind != '{' {
+			return "", false, nil
+		}
+		n = n.get(key)
+	}
+	if n == nil || string(data[n.start:n.end]) != "true" {
+		return "", false, nil
+	}
+	return "hooks are switched off in " + filepath.Base(path) + " of " + name, false, nil
+}
+
+var kimiSentinel = kimiMarks{
+	begin: "# >>> qcrew kimi sentinel",
+	end:   "# <<< qcrew kimi sentinel",
+	mine:  ownGuard,
+}
+
+// kimiGuard has no switch that blocks on failure: Kimi Code has none, and it
+// refuses a hook with a field it does not know.
+func kimiGuard(e Env, g Guard, dir string, remove bool) ([]*edit, error) {
+	block := fmt.Sprintf("%s\n[[hooks]]\nevent = %s\ncommand = %s\ntimeout = %d\n\n%s\n", kimiSentinel.begin,
+		tomlQuote(toolEvent), tomlQuote(guardCommand(e.GOOS, g.Command, "kimi")), g.seconds(), kimiSentinel.end)
+	return one(planKimi(dir, block, kimiSentinel, remove))
+}

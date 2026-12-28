@@ -58,10 +58,17 @@ func sentinelRows(s api.Sentinel) output.Collection {
 	}
 	for _, a := range s.Agents {
 		state := "not protected"
-		if a.Protected {
+		switch {
+		case a.Protected:
 			state = "protected"
+		case a.Unknown:
+			state = "not confirmed"
 		}
-		row(a.ID, a.Name, state, a.Reason)
+		detail := a.Reason
+		if detail != "" && a.Note != "" {
+			detail += ". "
+		}
+		row(a.ID, a.Name, state, detail+a.Note)
 	}
 	return out
 }
@@ -87,6 +94,9 @@ func (c *control) sentinelSwitch(m api.Method, cmd *cobra.Command) {
 			}
 			return err
 		}
+		if !off {
+			c.showNotes(l)
+		}
 		change := func() error {
 			var done api.IntegrationFiles
 			if err := l.call(m.Name, nil, &done); err != nil {
@@ -101,6 +111,19 @@ func (c *control) sentinelSwitch(m api.Method, cmd *cobra.Command) {
 		c.showPlan(plan)
 		question := "Change these files? A settings file is copied before it is changed."
 		return gate.Run(cobracli.Request{Question: question}, change)
+	}
+}
+
+// showNotes says what to know about the agents of the machine before they are protected.
+func (c *control) showNotes(l *link) {
+	var s api.Sentinel
+	if l.call(api.MethodSentinelStatus, nil, &s) != nil {
+		return
+	}
+	for _, a := range s.Agents {
+		if a.Found && a.Note != "" {
+			fmt.Fprintln(c.stderr, a.Note)
+		}
 	}
 }
 
