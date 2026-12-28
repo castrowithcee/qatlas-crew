@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"path/filepath"
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent/integration"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -18,7 +19,7 @@ func init() {
 
 func (c *client) sentinelStatus(none) (any, error) {
 	return c.onAgentFiles(func(e integration.Env) (any, error) {
-		l, err := store.Home()
+		l, err := c.sentinelLayout(e)
 		if err != nil {
 			return nil, refusal{err}
 		}
@@ -58,10 +59,21 @@ func (c *client) sentinelSet(on bool) (any, error) {
 
 func (c *client) sentinelFiles(fn func(store.Layout, integration.Env) ([]integration.Change, error)) (any, error) {
 	return c.changeFiles(func(e integration.Env) ([]integration.Change, error) {
-		l, err := store.Home()
+		l, err := c.sentinelLayout(e)
 		if err != nil {
 			return nil, err
 		}
 		return fn(l, e)
 	})
+}
+
+// sentinelLayout follows Options.Environ as the hooks of the agents do, so that both belong to one home.
+func (c *client) sentinelLayout(e integration.Env) (store.Layout, error) {
+	if c.s.opts.Environ == nil {
+		return store.Home()
+	}
+	if dir := e.Vars[store.EnvHome]; dir != "" {
+		return store.Layout{Root: dir}, nil
+	}
+	return store.Layout{Root: filepath.Join(e.Home, ".qatlas", "crew")}, nil
 }
