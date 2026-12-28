@@ -132,10 +132,14 @@ func TestAgentInstallCommandRunsOnce(t *testing.T) {
 	if err := os.WriteFile(token, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
+	shell, err := exec.LookPath("true")
+	if err != nil {
+		t.Fatal(err)
+	}
 	args := installCommand("sh", "echo ran; exit 3", token)
 	for _, ran := range []bool{true, false} {
 		cmd := exec.Command(args[0], args[1:]...)
-		cmd.Env = []string{"SHELL=/bin/true", "PATH=/bin:/usr/bin"}
+		cmd.Env = []string{"SHELL=" + shell, "PATH=/bin:/usr/bin"}
 		out, err := cmd.Output()
 		if err != nil || strings.Contains(string(out), "\nran\n") != ran {
 			t.Errorf("ran %v: %v %q", ran, err, out)
