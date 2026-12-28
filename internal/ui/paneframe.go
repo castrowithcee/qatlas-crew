@@ -47,19 +47,20 @@ func (t tile) buttons() []Surface {
 
 func drawBox(c *canvas, r Rect, style uv.Style) {
 	set := func(x, y int, s string) { c.SetCell(x, y, &uv.Cell{Content: s, Width: 1, Style: style}) }
+	chars := look.FrameChars(look.Styles())
 	right, bottom := r.X+r.Width-1, r.Y+r.Height-1
 	for x := r.X + 1; x < right; x++ {
-		set(x, r.Y, "─")
-		set(x, bottom, "─")
+		set(x, r.Y, chars[4])
+		set(x, bottom, chars[4])
 	}
 	for y := r.Y + 1; y < bottom; y++ {
-		set(r.X, y, "│")
-		set(right, y, "│")
+		set(r.X, y, chars[5])
+		set(right, y, chars[5])
 	}
-	set(r.X, r.Y, "┌")
-	set(right, r.Y, "┐")
-	set(r.X, bottom, "└")
-	set(right, bottom, "┘")
+	set(r.X, r.Y, chars[0])
+	set(right, r.Y, chars[1])
+	set(r.X, bottom, chars[2])
+	set(right, bottom, chars[3])
 }
 
 // drawFrame draws the border of a pane with its title and buttons in the upper line.

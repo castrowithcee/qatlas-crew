@@ -260,9 +260,11 @@ func (f *File) viewText(g *page, d *document) {
 	case d.view == nil:
 		g.text(f.styles, tui.StyleHint, "Loading…")
 	default:
-		out, targets := d.view.View(f.styles, g.width, g.room())
+		styles := f.iconStyles()
+		draw := func(w, h int) (string, []tui.Target) { return d.view.View(styles, w, h) }
+		out, targets := look.FrameSearch(styles, g.width, g.room(), look.ViewSearch(d.view), draw)
 		if d.jump() {
-			out, targets = d.view.View(f.styles, g.width, g.room())
+			out, targets = look.FrameSearch(styles, g.width, g.room(), look.ViewSearch(d.view), draw)
 		}
 		g.body(look.Restyle(out, targets), targets)
 	}

@@ -644,6 +644,32 @@ func TestMachinesInTheSettings(t *testing.T) {
 	})
 }
 
+func TestLeaveAMachineOutOfAutomaticUpdates(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f, _ := among(t, "one")
+		auto := true
+		f.model.side.Setup.AutoUpdates = func() bool { return auto }
+		f.machinesPage()
+		toggle := func(label string, left bool) {
+			t.Helper()
+			f.more("one")
+			f.choose(label)
+			f.pass(2 * time.Second)
+			if f.saved()[0].NoAutoUpdate != left {
+				t.Errorf("left out: %t", !left)
+			}
+			f.sees("connected, 1 space, not updated automatically", left)
+		}
+		toggle("Do not update automatically", true)
+		toggle("Update automatically", false)
+		auto = false
+		f.more("one")
+		if got := f.labels(); !slices.Equal(got, []string{"Reconnect", "Rename", "Remove"}) {
+			t.Errorf("the menu has %q", got)
+		}
+	})
+}
+
 // more opens the menu of a machine on the page.
 func (f *fleet) more(name string) { f.control(name, "More") }
 

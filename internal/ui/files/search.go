@@ -17,7 +17,7 @@ import (
 const maxQuery = 200
 
 // textLabel is before the text to search for, in the first row.
-const textLabel = "Text: "
+const textHint = "text in the files below this folder"
 
 // grep is a search of the contents of the files below a folder.
 type grep struct {
@@ -72,7 +72,8 @@ func (a *Area) newGrep(dir []string) *grep {
 			Up: keyUp, Down: keyDown, PageUp: keyPageUp, PageDown: keyPageDown, First: keyFirst, Last: keyLast,
 			Left: keyLeft, Right: keyRight, Enter: keyEnter, Search: tui.ActionSearch, Back: tui.ActionBack,
 		},
-		Empty: textNoMatch,
+		Empty:     textNoMatch,
+		FieldLook: tui.FieldsFlat,
 	}, a.keys, a.text)
 	if err != nil {
 		panic("the list of matches: " + err.Error())
@@ -84,10 +85,12 @@ func (a *Area) newGrep(dir []string) *grep {
 
 // inSearch lets the left button put the cursor into the text to search for and select there, and reports whether it did.
 func (a *Area) inSearch(p *place, g ui.Gesture) bool {
-	if _, y := g.Origin(); p.grep == nil || y != a.searchRow {
+	_, y := g.Origin()
+	if p.grep == nil || y < a.searchBox.Y || y >= a.searchBox.Y+a.searchBox.Height {
 		return false
 	}
-	if !ui.LineGesture(&p.grep.input, g, len(textLabel), look.FieldWidth) {
+	x, _, _ := look.SearchText(a.iconStyles(), a.searchBox.Width, a.searchBox.Height)
+	if !ui.LineGesture(&p.grep.input, g, x, look.FieldWidth) {
 		return false
 	}
 	p.grep.typing = true

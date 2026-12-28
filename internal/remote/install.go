@@ -157,7 +157,12 @@ type installation struct {
 	dest  string   // of the program
 	files []string // next to it, by their path below the prefix
 	token string   // in the names of all files until they are in place
+	// replaces is the checksum the program there must still have when it is replaced, "" for any.
+	replaces string
 }
+
+// changedThere is what the scripts say instead of replacing a program that is not the expected one.
+const changedThere = "qcrew there has changed meanwhile, it is left as it is"
 
 // installScripts are the steps of an installation as command lines for the target.
 type installScripts interface {
@@ -170,13 +175,17 @@ type installScripts interface {
 }
 
 // Install transfers program and the files next to it, by their path below the prefix, and replaces
-// qcrew at in.Path. It leaves the previous version unchanged if anything fails.
+// qcrew at in.Path. It leaves the previous version unchanged if anything fails, also if the program there
+// is no longer the one in has, which another client may have replaced meanwhile.
 func (s SSH) Install(ctx context.Context, in Install, program []byte, companions map[string][]byte) (err error) {
 	token, err := newID()
 	if err != nil {
 		return err
 	}
-	i := installation{in.Path, slices.Sorted(maps.Keys(companions)), token}
+	i := installation{dest: in.Path, files: slices.Sorted(maps.Keys(companions)), token: token}
+	if in.State == Managed {
+		i.replaces = in.SHA256
+	}
 	var scripts installScripts = posixInstall(i)
 	if in.OS == "windows" {
 		scripts = windowsInstall(i)

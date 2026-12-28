@@ -125,8 +125,8 @@ func showSession(s *session.Session, f *far, note string, stdout io.Writer) (ver
 	if err != nil {
 		return "", "", err
 	}
-	model, leave := surface(c, f, side, manager.Options{Layout: layout, Dial: dialer(s, layout, side.Renewals), DialExtra: extraDialer(s, layout),
-		Own: c, Size: room, Dir: dir, Env: env})
+	model, leave := surface(c, f, side, manager.Options{Layout: layout, Dial: dialer(s, layout, side),
+		DialExtra: extraDialer(s, layout), Own: c, Size: room, Dir: dir, Env: env})
 	w := startWatchdog()
 	err = ui.Run(model)
 	w.stop()
@@ -152,7 +152,7 @@ func sidebarFor(s *session.Session, f *far, stdout io.Writer) (*ui.Sidebar, stor
 	}
 	side.Updates = updates(layout, settings)
 	side.Doctor, side.Renewals = doctorDeps, &ui.Renewals{}
-	side.Setup = &ui.Setup{Layout: layout, Wanted: setup.Wanted, SSHConfig: remote.DefaultSSHConfig(),
+	side.Setup = &ui.Setup{Layout: layout, Wanted: setup.Wanted, SSHConfig: remote.DefaultSSHConfig(), AutoUpdates: autoUpdates(settings),
 		Host: func(to, file string) ui.SetupHost { return telling(sshTo(layout, to, file), side.Renewals) }}
 	side.Here = here()
 	if layout.Unused() { // before the server saves its session there

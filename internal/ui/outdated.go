@@ -23,6 +23,17 @@ const (
 	openDoctor    = "Open Doctor"
 )
 
+// NotUpdated says why qcrew on machine was not updated by itself.
+func NotUpdated(machine string, why error) string {
+	return "qcrew on " + machine + " was not updated, the connection uses what is there: " + why.Error()
+}
+
+// ForeignInstall says that qcrew at path on machine is not updated by itself.
+func ForeignInstall(machine, path string) string {
+	return "qcrew at " + path + " on " + machine + " was not installed by qcrew or its installer. It is left as it " +
+		"is, update it the way you installed it."
+}
+
 // gap is what a difference of versions blocks, and the one action that closes it.
 type gap struct {
 	lines  []string // the first one is the warning

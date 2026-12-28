@@ -38,7 +38,7 @@
 |                         │                                                                                      │row 20                                                                                ▐|
 |                         │                                                                                      │row 21                                                                                ▐|
 |                         │                                                                                      │end                                                                                   ▐|
-|                         │                                                                                      │┌ Edit prompt claude ────────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ┐|
+|                         │                                                                                      │╭ Edit prompt claude ────────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ╮|
 |                         │                                                                                      ││one                                                                                  │|
 |                         │                                                                                      ││two                                                                                  │|
 |                         │                                                                                      ││                                                                                     │|
@@ -46,7 +46,7 @@
 |                         │                                                                                      ││                                                                                     │|
 |                         │                                                                                      ││                                                                                     │|
 |                         │                                                                                      ││                                                               Cancel   Apply   Send │|
-|      « Hide sidebar                                                                                            │└─────────────────────────────────────────────────────────────────────────────────────┘|
+|      « Hide sidebar                                                                                            │╰─────────────────────────────────────────────────────────────────────────────────────╯|
 |                                                                                                                                                                                          ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaaa.aaa.aaaaaaaaa......................................................bcccccccc.aaa.aaaaaaaaa...................aaaaaaaaaaaa.aaaaaaaaa.aaaaaaa.aaa.aaaaaaaaaaa|

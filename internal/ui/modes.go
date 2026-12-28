@@ -143,6 +143,10 @@ func (m *Model) modeBox(area Rect) (Rect, string) {
 	if text == "" || m.narrow() || area.Width < 1 || area.Height < 1 {
 		return Rect{}, ""
 	}
+	if m.mode.search != nil && area.Height >= look.SearchRoom && area.Width >= searchBadge {
+		width := min(area.Width, searchBadge)
+		return Rect{area.X, area.Y + area.Height - look.SearchHeight, width, look.SearchHeight}, " × "
+	}
 	switch over := m.method.StringWidth(text) - area.Width; {
 	case over <= 0:
 	case m.mode.search != nil: // the field gets shorter
@@ -156,7 +160,9 @@ func (m *Model) modeBox(area Rect) (Rect, string) {
 
 func (m *Model) drawMode(c *canvas, area Rect) Rect {
 	r, text := m.modeBox(area)
-	if r.Height > 0 {
+	if r.Height > 1 { // the search box is drawSearch's
+		c.text(r.X+r.Width-closeCells, r.Y+1, closeCells, text, look.Current().Mode)
+	} else if r.Height > 0 {
 		c.text(r.X, r.Y, r.Width, clean(text, false), look.Current().Mode)
 	}
 	return r

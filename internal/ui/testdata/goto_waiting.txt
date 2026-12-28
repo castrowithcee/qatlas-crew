@@ -1,12 +1,12 @@
-| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ≡ Me╭──────────────────────────────────────────────────────────────────────────────────────────────╮ions |
 | ❖ Sp│ Go to                                                                                      × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-| · tw│  Search space, branch, folder or agent                                                       │     |
-|   └─│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+| · tw│ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
+|   └─│ │ ⌕ Search space, branch, folder or agent                                                  │ │     |
+|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
 |     │ ○ all  ● waiting  ○ done  ○ working  ○ idle                                                  │     |
 |     │  one                                                                                         │     |
 |     │     ● ❯ 2  claude  blocked · /work/api/server                                                │     |
-|     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -21,17 +21,17 @@
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+|     ╰──────────────────────────────────────────────────────────────────────────────────────────────╯     |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddde.......................................................................................b.....|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.e...b..eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................................................b.....|
-|.eeeeb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.e...b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
+|.eeeeb.h.hheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..................................................h.b.....|
+|.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
 |.....b.eeeee..hhhhhhhhh..eeeeee..eeeeeeeee..eeeeee..................................................b.....|
 |.....b.ddddee.......................................................................................b.....|
 |.....b.ffffiffffffggggggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.b.....|
-|.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
@@ -57,4 +57,4 @@ f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[1;34m"
 i "\x1b[7;31m"
-cursor 8,3 shape 0 blink true
+cursor 11,4 shape 0 blink true
