@@ -27,6 +27,7 @@ type treeList struct {
 	first   int
 	busy    bool
 	note    []string
+	level   look.Level
 }
 
 func (m *Model) listWorktrees(at api.GitAt) {
@@ -38,7 +39,7 @@ func (m *Model) listWorktrees(at api.GitAt) {
 		}
 		l.loading = false
 		if err != nil {
-			l.note = []string{why(err)}
+			l.level, l.note = look.LevelCritical, []string{"Could not read the worktrees: " + why(err)}
 		}
 		l.trees = slices.DeleteFunc(res.Worktrees, func(w api.GitWorktree) bool { return w.Main })
 		m.relayout()
@@ -58,11 +59,11 @@ func (l *treeList) open(m *Model, i int) {
 	}
 	w := l.trees[i]
 	if w.Prunable {
-		l.note = []string{"The folder of this worktree is gone."}
+		l.level, l.note = look.LevelWarning, []string{"The folder of this worktree is gone."}
 		m.relayout()
 		return
 	}
-	l.busy, l.note = true, []string{"Opening..."}
+	l.busy, l.level, l.note = true, look.LevelHint, []string{"Opening..."}
 	m.relayout()
 	req := api.WorktreeOpen{GitAt: l.at, Path: w.Path, Focus: true}
 	request(m, api.MethodGitWorktreeOpen, req, func(res api.WorktreeOpened, err error) {
@@ -70,7 +71,7 @@ func (l *treeList) open(m *Model, i int) {
 		var note []string
 		switch {
 		case err != nil:
-			note = []string{why(err)}
+			note = []string{"Could not open the worktree: " + why(err)}
 		case res.Status != api.ActionDone:
 			note = append(res.Output, res.Hint)
 		}
@@ -80,7 +81,7 @@ func (l *treeList) open(m *Model, i int) {
 				m.inform("Worktree not opened", note...)
 			}
 		case note != nil:
-			l.note = note
+			l.level, l.note = look.LevelCritical, note
 			m.relayout()
 		default:
 			m.closePopup()
@@ -125,18 +126,16 @@ func (l *treeList) gesture(m *Model, t target, g Gesture) {
 
 // layout also scrolls, because the size of the screen and the notes decide how
 // many rows show: the selected one is always among them.
-func (l *treeList) layout(m *Model) (win windowLayout, rows Rect, notes []string) {
+func (l *treeList) layout(m *Model) (win windowLayout, rows Rect, notes []messageRow) {
 	w := popupWindow{title: "Open worktree", width: listWidth}
-	note := l.note
+	note, level := l.note, l.level
 	switch {
 	case l.loading:
-		note = []string{"Reading the worktrees..."}
+		note, level = []string{"Reading the worktrees..."}, look.LevelHint
 	case len(l.trees) == 0 && note == nil:
-		note = []string{"There is no worktree to open. Create one with New worktree."}
+		note, level = []string{"There is no worktree to open. Create one with New worktree."}, look.LevelHint
 	}
-	for _, line := range note {
-		notes = append(notes, wrapped(m, clean(line, false), w.room(m))...)
-	}
+	notes = m.messageRows(level, w.room(m), note...)
 	n := min(len(l.trees), listRows)
 	w.rows = n + len(notes)
 	win = w.layout(m)
@@ -169,7 +168,7 @@ func (l *treeList) draw(m *Model, c *canvas) *tea.Cursor {
 	}
 	for i, line := range notes {
 		if y := rows.Y + rows.Height + i; y < win.content.Y+win.content.Height {
-			c.line(rows.X, y, rows.Width, span{line, look.Current().Quiet})
+			m.drawMessageRow(c, rows.X, y, rows.Width, line)
 		}
 	}
 	return nil

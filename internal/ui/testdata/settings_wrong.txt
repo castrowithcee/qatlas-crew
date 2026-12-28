@@ -11,16 +11,16 @@
 |     │  Integrations     │ Columns. This terminal is 106 columns wide                              ▐│     |
 |     │  Prompt editor    │  9                                                                      ▐│     |
 |     │  Snippets         │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▐│     |
-|     │  Files            │ ────────────────────────────────────────────────────────────────────────▐│     |
-|     │  Notifications    │ Tooltips                                                           ● on ▐│     |
-|     │  Updates          │ What a button does, when the pointer rests on it                        ▐│     |
-|     │  Input methods    │ ────────────────────────────────────────────────────────────────────────▐│     |
-|     │                   │ Redraw on focus                                                    ● on ▐│     |
+|     │  Files            │ │ ▲ narrow_width must be a whole number from 20 to 200                  ▐│     |
+|     │  Notifications    │ ────────────────────────────────────────────────────────────────────────▐│     |
+|     │  Updates          │ Tooltips                                                           ● on ▐│     |
+|     │  Input methods    │ What a button does, when the pointer rests on it                        ▐│     |
+|     │                   │ ────────────────────────────────────────────────────────────────────────▕│     |
+|     │                   │ Redraw on focus                                                    ● on ▕│     |
 |     │                   │ When the terminal gets the focus back                                   ▕│     |
 |     │                   │ ────────────────────────────────────────────────────────────────────────▕│     |
 |     │                   │ Window title                                    {hostname}: {workspace} ▕│     |
-|     │                   │ Empty leaves the title of the terminal alone                            ▕│     |
-|     │ narrow_width must be a whole number from 20 to 200                                           │     |
+|     │                                                                                              │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
@@ -36,16 +36,16 @@
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...............................b.....|
 |.....b...................e..........................................................................b.....|
 |.....b...................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.....b...................e.iiii.....................................................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b...................e.dddddddd..........................................................hhhhhh.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.........................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.ddddddddddddddd...................................................hhhhhh.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb.....|
+|.....b...................e.ddddddddddddddd...................................................hhhhhheb.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...................................eb.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb.....|
 |.....b...................e.dddddddddddd............................................................eb.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee............................eb.....|
-|aaaaab.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii...........................................b.....|
+|aaaaab..............................................................................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[2;7m"
@@ -56,5 +56,5 @@ e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[32m"
-i "\x1b[30;43m"
+i "\x1b[33m"
 cursor 29,11 shape 0 blink true

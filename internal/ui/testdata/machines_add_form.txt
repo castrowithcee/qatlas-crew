@@ -4,20 +4,20 @@
 | · home          │ ──────────────────────────────────────────────────────────────────── │                 |
 | ▾ one           │  From your ssh config    Enter by hand                               │                 |
 | · on one        │                                                                      │                 |
-|                 │ Address or IP  is not a host name or IP                              │                 |
+|                 │ Address or IP                                                        │                 |
 |                 │  -oProxyCommand=x                                                    │                 |
 |                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
+|                 │ │ ▲ This is not a host name or IP.                                   │                 |
 |                 │ User, empty for the one ssh takes                                    │                 |
 |                 │                                                                      │                 |
 |                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
-|                 │ Port, empty for the one ssh takes  must be a number from 1 to 65535  │                 |
+|                 │ Port, empty for the one ssh takes                                    │                 |
 |                 │  70000                                                               │                 |
 |                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
+|                 │ │ ▲ The port must be a number from 1 to 65535.                       │                 |
 |                 │ Name in the sidebar, empty for the address                           │                 |
 |                 │                                                                      │                 |
 |                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
-|                 │ Kept by qcrew, your ssh config stays as it is. ssh still picks the   │                 |
-|                 │ key.                                                                 │                 |
 |                 │                                                                      │                 |
 |                 │                                                    Cancel   Connect  │                 |
 |      « Hide side└──────────────────────────────────────────────────────────────────────┘                 |
@@ -29,20 +29,20 @@
 |dddhhhhdddddddddde.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
 |.eefff...........e.aaaaaaaaaaaaaaaaaaaaaa..ccccccccccccccc..............................e.................|
 |.b...............e......................................................................e.................|
-|.................e.bbbbbbbbbbbbbiiiiiiiiiiiiiiiiiiiiiiiiii..............................e.................|
+|.................e.bbbbbbbbbbbbb........................................................e.................|
 |.................e......................................................................e.................|
 |.................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.e.................|
+|.................e.iiii.................................................................e.................|
 |.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................e.................|
 |.................e......................................................................e.................|
 |.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
-|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii..e.................|
+|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................e.................|
 |.................e......................................................................e.................|
 |.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
+|.................e.iiii.................................................................e.................|
 |.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...........................e.................|
 |.................e......................................................................e.................|
 |.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
-|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...e.................|
-|.................e.bbbb.................................................................e.................|
 |.................e......................................................................e.................|
 |.................e...................................................aaaaaaaa.jjjjjjjjj.e.................|
 |aaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.................|
@@ -56,6 +56,6 @@ e "\x1b[34m"
 f "\x1b[1;90m"
 g "\x1b[1m"
 h "\x1b[1;7m"
-i "\x1b[31m"
+i "\x1b[33m"
 j "\x1b[1;7;4;34m"
 cursor 36,7 shape 0 blink true

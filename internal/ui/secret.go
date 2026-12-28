@@ -18,6 +18,7 @@ const maxSecret = 1023
 type SecretQuestion struct {
 	Title   string
 	Lines   []string // may hold untrusted names
+	Problem string   // why it is asked again, "" at first
 	Accept  string   // the label of the button that answers
 	NoInput bool
 	// Answer makes the message with what was typed, nil with NoInput. The bytes are overwritten once Update returns.
@@ -46,7 +47,7 @@ func (h areaHost) AskSecret(q SecretQuestion) {
 		}
 		m.dirty = true
 	}
-	d := &dialog{title: q.Title, buttons: []string{q.Accept, "Cancel"}}
+	d := &dialog{title: q.Title, problem: q.Problem, buttons: []string{q.Accept, "Cancel"}}
 	for _, l := range append(q.Lines, "Machine: "+machineName(h.m.machine.now)) {
 		d.lines = append(d.lines, clean(l, false))
 	}
@@ -115,6 +116,7 @@ func (s *secretAsk) add(m *Model, text string) {
 		copy(s.value[at+size:], s.value[at:])
 		at, n = at+utf8.EncodeRune(s.value[at:], r), n+1
 	}
+	s.problem = ""
 	if n == 0 && from != to {
 		s.input.Key(tea.Key{Code: tea.KeyDelete}, ownClipboard{m})
 	}
@@ -146,6 +148,7 @@ func (s *secretAsk) edit(m *Model, k tea.Key) {
 	if gone := before - len(s.input.String()); gone > 0 {
 		at, _ := s.input.Selection()
 		s.cut(at, at+gone)
+		s.problem = ""
 	}
 	m.relayout()
 }

@@ -10,6 +10,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // What the form says about a text that was not selected here.
@@ -103,7 +104,8 @@ func (c snippetClip) fire(m *Model) {
 		}
 	case !c.mouse:
 	case text == "":
-		c.form.say(m, noClipboard)
+		c.form.sayAt(partText, look.LevelWarning, noClipboard)
+		m.relayout()
 	case c.form.fill(m, text):
 		c.form.tookOver(m, fromClipboard)
 	}
@@ -113,7 +115,8 @@ func (c snippetClip) fire(m *Model) {
 // so it is checked now and not only on saving.
 func (f *snippetForm) tookOver(m *Model, from string) {
 	f.warned = secretText.MatchString(f.body())
-	f.say(m, from)
+	f.sayAt(partText, look.LevelHint, from)
+	m.relayout()
 }
 
 // fill puts in the text that was not known when the form opened, and reports
@@ -123,7 +126,8 @@ func (f *snippetForm) fill(m *Model, text string) bool {
 		return false
 	}
 	if err := f.text.Load(strings.TrimRight(text, "\n")); err != nil {
-		f.say(m, "The text cannot be used: "+err.Error())
+		f.sayAt(partText, look.LevelWarning, "The text cannot be used: "+err.Error())
+		m.relayout()
 		return false
 	}
 	f.syncVars()

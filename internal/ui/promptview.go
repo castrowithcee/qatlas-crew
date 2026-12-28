@@ -83,7 +83,7 @@ func (m *Model) promptNotes(w *promptWindow, width int) []string {
 			"and Send also sends what its field already holds.")
 	}
 	if w.note != "" {
-		say(tui.StyleWarn, w.note)
+		out = append(out, look.LevelWarning.Lines(m.iconStyles(), clean(w.note, false), width)...)
 	}
 	if w.unsure > 0 {
 		say(tui.StyleHint, "A line break may have been read as a space in "+strconv.Itoa(w.unsure)+" place(s).")
@@ -149,7 +149,7 @@ func (m *Model) drawPrompt(c *canvas, place promptPlace) {
 	}
 	lines := p.lines[:min(len(p.lines), p.inner.Height)]
 	drawStyled(c, p.inner, strings.Join(lines, "\n"))
-	m.markIcons(c, p.box, look.IconNames()...)
+	m.markIcons(c, p.box, append(look.MessageIcons(), look.IconNames()...)...)
 }
 
 // drawPromptFrame fills the frame: the title, the buttons, the close sign and the corner of a free window.
