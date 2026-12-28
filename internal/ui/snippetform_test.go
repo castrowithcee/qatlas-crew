@@ -96,13 +96,12 @@ func TestSnippetFormByKeyboard(t *testing.T) {
 	f.pressPart("add:ops")
 	f.pressPart("os:linux")
 	f.pressPart("os:macos")
-	f.pressPart("sh:powershell")
 	f.formTo(partSave)
 	f.press("enter")
 
 	got := saved(t, path, "deploy")
 	wantSnippet(t, got, snippets.Snippet{Name: "deploy", Command: "ship {{app}}\necho done",
-		Tags: []string{"x", "y", "ops"}, OS: []string{"linux", "macos"}, Shell: "powershell"})
+		Tags: []string{"x", "y", "ops"}, OS: []string{"linux", "macos"}})
 	wantVar(t, got.Variables["app"], "which one", "web", "web", "api")
 
 	// Edit shows all of it again.
@@ -132,7 +131,7 @@ func wantVar(t *testing.T, got snippets.Variable, comment, preset string, choice
 func (f *fixture) wantShown(want snippets.Snippet) {
 	f.t.Helper()
 	form := f.form()
-	shown := snippets.Snippet{Name: form.name.String(), Command: form.body(), Tags: form.tags, OS: form.os, Shell: form.shell}
+	shown := snippets.Snippet{Name: form.name.String(), Command: form.body(), Tags: form.tags, OS: form.os}
 	wantSnippet(f.t, shown, want)
 	if got := form.vars["app"].values(); got != [3]string{"which one", "web", "web, api"} {
 		f.t.Errorf("variable shows %q", got)
@@ -161,9 +160,6 @@ func TestSnippetFormByMouse(t *testing.T) {
 	f.clickPart("os:windows")
 	f.clickPart("os:linux")
 	f.clickPart("os:windows")
-	if strings.Contains(f.screen(), "Written for") {
-		t.Error("a text has no shell")
-	}
 	f.clickText("Save")
 
 	got := saved(t, path, "note")
@@ -294,31 +290,33 @@ func TestSnippetTagChips(t *testing.T) {
 	}
 }
 
-func TestSnippetForPowerShellIsOfferedThere(t *testing.T) {
+// A new snippet stores no shell and is offered in every one, a stored shell
+// stays as it was.
+func TestSnippetFormWritesNoShell(t *testing.T) {
 	f, path, id := snipping(t, wide, 40, "")
 	f.program(id, "pwsh")
 	f.press("ctrl+b", "&")
 	f.clickText("New")
+	if !strings.Contains(f.screen(), "● All") || strings.Contains(f.screen(), "Written for") {
+		t.Errorf("form:\n%s", f.screen())
+	}
+	f.clickPart("os:linux")
+	f.clickPart("os:all")
 	f.put("procs")
 	f.formTo(partText)
-	f.put("Get-Process")
+	f.put("docker ps")
 	f.press("ctrl+s")
-	if got := saved(t, path, "procs").Shell; got != "powershell" {
-		t.Errorf("shell %q", got)
+	if got := saved(t, path, "procs"); got.Shell != "" || got.OS != nil {
+		t.Errorf("saved %+v", got)
 	}
-	f.press("esc", "ctrl+b", "&")
-	if got := f.snippetNames(); !slices.Contains(got, "procs") {
-		t.Errorf("listed %q", got)
-	}
-	// Changing keeps the stored shell, also in a terminal of another one.
-	f.press("esc")
-	f.program(id, "bash")
+
+	writeSnippets(t, snippetFile(path, "old"), "name: old\nshell: powershell\ntext: Get-Process\n")
 	b := f.model.readSnippets(id)
-	e, _ := b.find(snippetID + ownSource + "/procs")
+	e, _ := b.find(snippetID + ownSource + "/old")
 	f.model.editSnippet(b, &e)
 	f.put(" x")
 	f.press("ctrl+s")
-	if got := saved(t, path, "procs").Shell; got != "powershell" {
+	if got := saved(t, path, "old").Shell; got != "powershell" {
 		t.Errorf("shell after edit %q", got)
 	}
 }
@@ -497,9 +495,9 @@ func TestSnippetFormNarrow(t *testing.T) {
 	f.formTo("var:dir:2")
 	f.says("Choices (a, b)")
 	f.put("a,b")
-	f.formTo("sh:powershell")
-	f.says("PowerShell")
-	f.formTo("sh:sh")
+	f.formTo("os:windows")
+	f.says("Offered on")
+	f.formTo("os:all")
 	f.formTo(partName)
 	f.says("Name")
 	b, e := otherSource(t, f, path, true)

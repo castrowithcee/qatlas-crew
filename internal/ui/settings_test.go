@@ -201,7 +201,7 @@ func TestSettingsScroll(t *testing.T) {
 	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Notifications
 	x, y := f.find("scroll:0")
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x, Y: y})
-	if f.page().first != 1 {
+	if f.page().first != wheelRows {
 		t.Errorf("first line %d", f.page().first)
 	}
 }

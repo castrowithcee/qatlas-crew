@@ -218,7 +218,10 @@ func (p *settingsPage) edit(m *Model, key, text string) {
 }
 
 // typedKey takes a key while a value is typed.
-func (p *settingsPage) typedKey(m *Model, k tea.Key) {
+func (p *settingsPage) typedKey(m *Model, k tea.Key, l settingsLayout) {
+	if p.revealTyped(m, l) && (k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter) {
+		return
+	}
 	before := p.input.String()
 	done, commit := p.input.edit(m, k)
 	if p.input.String() != before {
@@ -276,11 +279,11 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 	if p.searchTakes(m, k) {
 		return
 	}
+	l := p.layout(m)
 	if p.editing != "" {
-		p.typedKey(m, k)
+		p.typedKey(m, k, l)
 		return
 	}
-	l := p.layout(m)
 	if p.partKey(m, k, l) {
 		return
 	}
@@ -314,13 +317,14 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 	}
 }
 
-// partKey gives the key to the open list or the panel of the snippet sources, if one takes it.
+// partKey gives the key to the open list or the panel of the snippet sources, if one takes it, else it may only bring
+// the control with the keyboard back into view.
 func (p *settingsPage) partKey(m *Model, k tea.Key, l settingsLayout) bool {
 	if l.list.open() {
 		p.listKey(m, k, l.list)
 		return true
 	}
-	return p.snippets() && p.sourcesKey(m, k)
+	return p.snippets() && p.sourcesKey(m, k) || p.revealControl(m, l, k)
 }
 
 func (p *settingsPage) paste(m *Model, text string) {
@@ -393,7 +397,7 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 	case t.action == "sources":
 		p.sourcesGesture(m, g)
 	case g.Kind == WheelStep && !g.Sideways:
-		p.scroll(m, g.Steps)
+		p.scroll(m, g.Steps*wheelRows)
 	case t.action == actField && m.fieldGesture(&p.input, g):
 		m.relayout()
 	case t.action == "search":

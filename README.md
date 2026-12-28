@@ -135,8 +135,9 @@ move a border, and `esc` or `×` leaves.
 
 `Go to a space or pane` lists every space with its panes. Type to search by space, branch, folder, tab or
 agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
-narrow the list to one agent status. `up`, `down` or the wheel choose a line, `enter` or a click goes there, `esc`
-closes. A pane that ends while it is chosen leaves nothing chosen.
+narrow the list to one agent status. `up` and `down` choose a line, `enter` or a click goes there, `esc` closes. A
+pane that ends while it is chosen leaves nothing chosen. Here as in every list and window the wheel scrolls and leaves
+the chosen line; a key or button that would act on it out of view only brings it back.
 
 `Clear the screen` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
 The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in
@@ -450,8 +451,8 @@ you pick.
   drops a filter too.
 - Snippets for another system than that of the terminal, which is that of the server, are left out. A button such as
   `Linux ×` says so: click it to show all, and `○ Linux only` to filter again. Nothing is left out while `ssh` runs in
-  the terminal or if the server does not name its system. `powershell` snippets are listed in PowerShell, other commands
-  elsewhere.
+  the terminal or if the server does not name its system. The shell does not matter here, except for a file that names
+  one with `shell:`: with `powershell` it is listed in PowerShell only, with `sh` everywhere else.
 - `Insert` or `enter` puts the snippet into the pane that was focused when the window opened, and sends nothing.
   `Run` or `ctrl+enter` also presses enter there. While you [edit a prompt](#editing-the-prompt-of-an-agent), the list of
   actions puts it into that text at the cursor. A terminal that cannot tell `ctrl+enter` from `enter` inserts, so click
@@ -464,9 +465,10 @@ you pick.
   `pagedown`. Each name has its comment, a field that starts with its default, and its choices to click, and any other
   value can be typed. `enter` goes to the next field and from the last one does what you opened the page with, `Insert` or
   `Run`. `ctrl+enter` runs. An empty value goes in as it is, in a command as an empty argument. What you type is not saved.
-- In a command the values are quoted for the shell in front. `cmd.exe` cannot take a value apart from the command, so
-  such snippets are refused there, and `fish` refuses a value with a backslash. Snippets with `{}`, which stands for
-  chosen files, cannot be used here.
+- In a command the values are quoted for the shell in front. Where `qcrew` cannot tell it, such as with `ssh` or an
+  agent in front, a snippet offered on Windows alone is quoted for PowerShell and every other for `sh`. `cmd.exe` cannot
+  take a value apart from the command, so such snippets are refused there, and `fish` refuses a value with a backslash.
+  Snippets with `{}`, which stands for chosen files, cannot be used here.
 - Every file in `scripts/` of a source, such as `mine/scripts/backup/db.sh`, is listed as a script, also without
   metadata. `Insert` and `Run` put in its call with the path of the file and its quoted arguments. The first line with
   `#!`, or else the ending, names the program that runs it.
@@ -503,6 +505,7 @@ The window of `New` and `Edit` has these fields, each for the mouse and for `tab
 - `Name`, then `Source`, which is where the snippet is saved. Where you can write to several, choose one.
 - `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a command or
   text later, nor the other way round.
+- `Offered on`: `All`, or one or more of Linux, macOS and Windows. A new snippet starts with `All`.
 - For a script, `File in your scripts folder`, such as `backup/db.sh`, its text, and `Arguments`, such as
   `{{database}} {{days}}`, whose names get rows like those of a command. A new file name in `qcrew` also changes the
   references to the script in the snippets of its source. A file renamed outside of it has to be chosen again. An
@@ -514,9 +517,6 @@ The window of `New` and `Edit` has these fields, each for the mouse and for `tab
   What you wrote there stays until you save, even while the name is missing from the text.
 - `Tags`: `enter` or a comma makes a chip, `×` or `backspace` in the empty field removes it, and the tags you already
   use are offered below. What is still typed counts when you save.
-- `Offered on`: Linux, macOS and Windows. With none chosen it is offered on all of them.
-- `Written for`, for commands: `sh, bash, zsh` or PowerShell. A new snippet starts with the shell of the terminal in
-  front.
 
 `ctrl+s` or `Save` saves, `esc` or `Cancel` closes and asks first if you have changed something. If the text looks like
 it holds a password or token, `Save` warns once and then offers `Save anyway`.
@@ -1017,9 +1017,9 @@ terminal: it lists the sessions of this machine with their state, marks the curr
   question, and says so for a moment. For a session on [another machine](#other-machines) the `qcrew` installed there
   counts. Every program in a pane goes on. A newer server always stays, and so does one whose version cannot be compared,
   such as a development build. The switch waits up to ten seconds for a git action like a push or commit. If that still
-  runs, or a popup or a command in the background would end, the session opens with the server it has and tells why. On
-  another machine, a server older than v0.3 stays too, as it cannot tell whether something would end. Commands that
-  control a session and scripts never replace a server.
+  runs, or a popup or a command in the background would end, the session opens with the server it has and tells why. A
+  server older than v0.3 stays too, as it cannot tell whether something would end, and `qcrew` names the command that
+  replaces it. Commands that control a session and scripts never replace a server.
 - **Open windows:** when the server is replaced, by whatever way, the other windows of the session open it again by
   themselves, with the `qcrew` that is installed then. Unsaved text in Files is kept as a draft before. A window with text
   that is nowhere else, such as a commit message or a prompt you are writing, stays as it is and only connects again.
@@ -1184,12 +1184,14 @@ the reason shown, and no other file takes its place. Once such a machine is save
 
 **Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
 missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
-without a terminal nothing on the target changes. Your machine downloads the release, checks its signature and checksums
-and transfers it, so the target needs no internet. It goes to `~/.local`, on Windows to `%LOCALAPPDATA%\Programs\qcrew`,
-without `sudo` or administrator rights, is checked there and replaces the old program in one step. Windows does not let
-a running program be replaced, so there it is moved aside first. The `PATH` of the target is not changed. A `qcrew` that
-was installed some other way is left alone. After an installation `qcrew` offers to restart the servers that already run
-there, and their programs go on. If you decline, each keeps the version before until its session is opened, see below.
+without a terminal nothing on the target changes. The target needs its own `qcrew`, so that spaces and agents go on
+there without your machine. Your machine downloads the release for the system of the target, which the question names,
+checks its signature and checksums and transfers it, so the target needs no internet. It goes to `~/.local`, on Windows
+to `%LOCALAPPDATA%\Programs\qcrew`, without `sudo` or administrator rights, is checked there and replaces the old
+program in one step. Windows does not let a running program be replaced, so there it is moved aside first. The `PATH` of
+the target is not changed. A `qcrew` that was installed some other way is left alone. After an installation `qcrew`
+offers to restart the servers that already run there, and their programs go on. If you decline, each keeps the version
+before until its session is opened, see below.
 
 **After an update there:** connecting is enough. `--remote`, `add` and the user interface replace the server of the
 session if the `qcrew` installed on the target is newer, as described for an older server under [Sessions](#sessions).
@@ -1209,18 +1211,18 @@ last picture stays and takes no input.
   switch turns it off and on: one that is off stays here and leaves the sidebar. `More` reconnects, renames and removes
   it, and sets whether it is updated automatically. Neither switching off nor removing ends anything over there.
 - **Adding:** pick a name from your ssh config or enter the address once. The list follows `Include`, shows the file of
-  each name, leaves out patterns, and runs and changes nothing. A picked name is saved as it is, so `ssh` reads the
-  rest on every connection. `Other file` picks another config file: type its path, `tab` completes it, `enter` or a
-  click opens a folder or takes a file. The form uses no such file. It saves `ssh://user@host:port` without the empty
-  fields, an IPv6 address as `user@address` without a port. If `qcrew` is missing or older there, a dialog names the
-  version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved
-  machine whose `qcrew` does not fit.
+  each name, leaves out patterns, and runs and changes nothing. A picked name is saved as it is, so `ssh` reads the rest
+  on every connection. `Other file` picks another config file: type its path, `tab` completes it, `enter` or a click
+  opens a folder or takes a file. The form uses no such file. It saves `ssh://user@host:port` without the empty fields,
+  an IPv6 address as `user@address` without a port. If `qcrew` is missing or older there, a dialog names the system
+  there, the version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same
+  for a saved machine whose `qcrew` does not fit.
 - **Automatic updates:** with `Install new versions` on, connecting to a saved machine first brings an older `qcrew`
-  there up to your version, without asking: it is copied and checked as above, the server is replaced, all programs
-  go on, and a hint names the machine and the version. It never replaces a newer version, one that cannot be compared,
-  such as a development build, or a `qcrew` installed some other way, which is only reported. If it fails, you are
-  connected to the version there and told once. `More` under Settings, Machines leaves one machine out,
-  `Do not update automatically`. Commands, file transfers, previews and `--remote` never update a machine.
+  there up to your version, without asking: it is downloaded, put there and checked as above, the server is replaced,
+  all programs go on, and a hint names the machine and the version. It never replaces a newer version, one that cannot
+  be compared, such as a development build, or a `qcrew` installed some other way, which is only reported. If it fails,
+  you are connected to the version there and told once. `More` under Settings, Machines leaves one machine out, `Do not
+  update automatically`. Commands, file transfers, previews and `--remote` never update a machine.
 - **Different versions:** they only block what the older side lacks, and the message names both versions and the older
   side. Where `qcrew` can help, it has a button: `Update qcrew there` asks before it installs, or only connects anew if
   a newer program is installed there already. `Update qcrew here` asks before it updates this one, and the text and

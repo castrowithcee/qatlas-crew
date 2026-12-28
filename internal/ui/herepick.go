@@ -45,8 +45,8 @@ func (m *Model) ownPicker(title, what string, folder bool, take func(*Model, []s
 	}
 	p.list.buttons = []listButton{
 		{key: "enter", main: true, run: func(m *Model, _ *searchList, id string) { p.choose(m, id) }},
-		{key: "ctrl+enter", label: label, main: true, run: func(m *Model, _ *searchList, _ string) { p.finish(m) }},
-		{label: "Cancel", run: func(m *Model, s *searchList, _ string) { s.close(m) }},
+		{key: "ctrl+enter", label: label, main: true, free: true, run: func(m *Model, _ *searchList, _ string) { p.finish(m) }},
+		{label: "Cancel", free: true, run: func(m *Model, s *searchList, _ string) { s.close(m) }},
 	}
 	return p.list
 }

@@ -180,7 +180,8 @@ func TestSnippetsSearchAndShell(t *testing.T) {
 	f.press("esc")
 	f.program(id, "pwsh.exe")
 	f.press("ctrl+b", "&")
-	if got := f.snippetNames(); !slices.Equal(got, []string{"list"}) {
+	want := []string{"copy-files", "disk", "follow-log", "list", "restart"}
+	if got := f.snippetNames(); !slices.Equal(got, want) {
 		t.Errorf("in PowerShell: %q", got)
 	}
 }

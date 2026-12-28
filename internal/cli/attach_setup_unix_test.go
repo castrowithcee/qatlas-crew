@@ -59,7 +59,7 @@ func TestAddMachineInTheUserInterface(t *testing.T) {
 		t.Error("installed before a login")
 	}
 	send(t, term, "secret\r")
-	expect(t, term, "qcrew is missing there")
+	expect(t, term, "needs its own qcrew")
 	if installed(t) != "" {
 		t.Error("installed without consent")
 	}
