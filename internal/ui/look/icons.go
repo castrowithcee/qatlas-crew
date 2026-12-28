@@ -22,6 +22,7 @@ const (
 	IconRefresh  = tui.IconName("refresh")
 	IconUp       = tui.IconName("arrow-up")
 	IconDown     = tui.IconName("arrow-down")
+	IconLeft     = tui.IconName("arrow-left")
 	IconMove     = tui.IconName("move")
 	IconInsert   = tui.IconName("insert")
 	IconSelect   = tui.IconName("select")
@@ -116,5 +117,6 @@ func ownIcons() []tui.Icon {
 		own(IconCollapse, "⌃", "\U000f0143", strokes("4,10 8,6 12,10")),
 		own(IconExpand, "⌄", "\U000f0140", strokes("4,6 8,10 12,6")),
 		own(IconMouse, "◖", "\U000f037d", strokes("4,5 6,2.5 10,2.5 12,5 12,11 10,13.5 6,13.5 4,11 4,5", "8,2.5 8,7")),
+		own(IconLeft, "⇠", "\U000f004d", strokes("14,8 3,8", "6.5,4.5 3,8 6.5,11.5")),
 	}
 }

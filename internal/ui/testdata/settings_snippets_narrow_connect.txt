@@ -1,5 +1,9 @@
 | Settings saved at once               × |
 | ────────────────────────────────────── |
+| ╭────────────────────────────────────╮ |
+| │ ⌕ Search all settings              │ |
+| ╰────────────────────────────────────╯ |
+|                                        |
 |  Snippets ▾                            |
 | ────────────────────────────────────── |
 | Use a private one, empty or with       |
@@ -16,30 +20,30 @@
 |                                        |
 |                                        |
 |                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
 |                 Cancel      Connect    |
-| ────────────────────────────────────── |
+|                                        |
 | Run button                             |
 | Off: a snippet is only put in, you     |
 | send it yourself                       |
 |  ● on                                  |
-| ────────────────────────────────────── |
+|                                        |
 |                                        |
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.cccccccccccccccccccccccccccccccccccccc.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.b.ccbbbbbbbbbbbbbbbbbbb..............b.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|........................................|
+|.dddddddddddddddddddddddddddddddddddddd.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.........|
 |........................................|
-|...........ddddddddddddddddddddddddddd..|
-|.eeeeeeeeeed.f.......................d..|
-|...........ddddddddddddddddddddddddddd..|
+|...........eeeeeeeeeeeeeeeeeeeeeeeeeee..|
+|.cccccccccce.f.......................e..|
+|...........eeeeeeeeeeeeeeeeeeeeeeeeeee..|
 |...........bbbbbbb......................|
 |...........bbbbbbbbbbbbbbbbbbbbbbbbbbb..|
 |...........bbbbb........................|
@@ -47,24 +51,20 @@
 |........................................|
 |........................................|
 |........................................|
+|...............dddddddddd..ddddddddddd..|
 |........................................|
-|........................................|
-|........................................|
-|........................................|
-|...............cccccccccc..ccccccccccc..|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaaaaaa.............................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 |.bbbbbbbbbbbbbbbb.......................|
 |.gggggg.................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|........................................|
 |........................................|
 
 a "\x1b[1m"
 b "\x1b[90m"
-c "\x1b[2;7m"
-d "\x1b[34m"
-e "\x1b[1;34m"
+c "\x1b[1;34m"
+d "\x1b[2;7m"
+e "\x1b[34m"
 f "\x1b[1;2;7m"
 g "\x1b[32m"
 cursor none

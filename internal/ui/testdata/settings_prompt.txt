@@ -1,52 +1,52 @@
-| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| ❖ Sp│ Settings saved at once                                                                     × │     |
-| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  Appearance       │ Key                                                        ctrl+g        │     |
-|     │  Sidebar          │ With ctrl or alt, or f1 to f12. Empty for none                           │     |
-|     │  Tabs             │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Panes            │ Opens                                                      line       ▾  │     |
-|     │  Mouse            │ Where you last put the editor. The narrow view has the                   │     |
-|     │  Terminal         │ line or the whole screen                                                 │     |
-|     │  Machines         │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Integrations     │ Always open                                                       ○ off  │     |
-|     │  Prompt editor    │ A line under every agent, without the agent's / and @ lists.             │     |
-|     │  Snippets         │ enter starts a new line, ctrl+enter sends                                │     |
-|     │  Files            │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Notifications    │                                                                          │     |
-|     │  Updates          │                                                                          │     |
-|     │  Input methods    │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                                                                                              │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘ompt |
+| ≡ ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐ns |
+| ❖ │ Settings saved at once                                                                         × │   |
+| · │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
+|   │ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │   |
+|   │ │ ⌕ Search all settings                                                                        │ │   |
+|   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
+|   │                                                                                                  │   |
+|   │  Appearance       │ Key                                                            ctrl+g        │   |
+|   │  Sidebar          │ With ctrl or alt, or f1 to f12. Empty for none                               │   |
+|   │  Tabs             │                                                                              │   |
+|   │  Panes            │ Opens                                                          line       ▾  │   |
+|   │  Mouse            │ Where you last put the editor. The narrow view has the line                  │   |
+|   │  Terminal         │ or the whole screen                                                          │   |
+|   │  Machines         │                                                                              │   |
+|   │  Integrations     │ Always open                                                           ○ off  │   |
+|   │  Prompt editor    │ A line under every agent, without the agent's / and @ lists. enter           │   |
+|   │  Snippets         │ starts a new line, ctrl+enter sends                                          │   |
+|   │  Files            │                                                                              │   |
+|   │  Notifications    │                                                                              │   |
+|   │  Updates          │                                                                              │   |
+|   │  Input methods    │                                                                              │   |
+|   │                   │                                                                              │   |
+|   │                   │                                                                              │   |
+|   └──────────────────────────────────────────────────────────────────────────────────────────────────┘pt |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
-|cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
-|fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.ddd.......................................................hhhhhhhhhhhhhh.b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.ddddd....................................................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeee.................................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.ddddddddddd......................................................eeeeeee.b.....|
-|.....b.iiiiiiiiiiiiiiiiiie.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.............b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee................................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|aaaaab..............................................................................................b.....|
-|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
+|cccb.ddddddddeeeeeeeeeeeeee...........................................................................b...|
+|fffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b.e.ggeeeeeeeeeeeeeeeeeee........................................................................e.b...|
+|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b..................................................................................................b...|
+|...b...................e.ddd...........................................................hhhhhhhhhhhhhh.b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...............................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.ddddd........................................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeee..........................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.ddddddddddd..........................................................eeeeeee.b...|
+|...b.iiiiiiiiiiiiiiiiiie.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..........................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e..............................................................................b...|
+|aaab...................e..............................................................................b...|
+|...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
 
 a "\x1b[2;7m"
 b "\x1b[34m"
@@ -54,7 +54,7 @@ c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"
-g "\x1b[1;7m"
+g "\x1b[1;34m"
 h "\x1b[4m"
 i "\x1b[1;7;4m"
 cursor none
