@@ -95,6 +95,9 @@ func (m *Model) commands(s commandScope) []command {
 	}
 	var pane, crew []command
 	for _, a := range config.Actions {
+		if a.Name == actSession && m.side.Sessions == nil {
+			continue
+		}
 		list := m.actionCommands(s, a)
 		if a.Group == config.Panes && s.area == nil {
 			for i := range list {

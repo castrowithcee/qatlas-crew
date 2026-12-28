@@ -27,6 +27,8 @@ type Sidebar struct {
 	Alerts  *Alerts  `json:"-"`
 	Prompts *Prompts `json:"-"`
 	Updates *Updates `json:"-"`
+	// Sessions are those of this machine, nil if they cannot be handled here.
+	Sessions *Sessions `json:"-"`
 	// Setup changes the saved machines, nil if they cannot be changed here.
 	Setup *Setup `json:"-"`
 	// Doctor is what the checks of the setup look at, without the terminal, nil if they cannot run here.

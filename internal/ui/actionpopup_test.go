@@ -56,6 +56,7 @@ func TestEveryActionIsFound(t *testing.T) {
 	f, id := claude(t, wide, 40)
 	f.server.SetAgents(id, api.AgentIdle)
 	f.settle()
+	withSessions(f)
 	for _, a := range config.Actions {
 		ids := f.actions(a.Help)
 		want := "do:" + a.Name
