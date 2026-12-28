@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"path"
+	"path/filepath"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -88,29 +89,23 @@ func (f *snippetForm) scriptInfo(at string) snippets.ScriptInfo {
 func (f *snippetForm) saveScript(m *Model) {
 	at := strings.TrimSpace(f.file.String())
 	info := f.scriptInfo(at)
-	if info.Name == "" || at == "" || strings.TrimSpace(f.body()) == "" {
-		f.say(m, "A script needs a name, a file and a text.")
-		return
+	f.require(partName, info.Name, "Give the script a name.")
+	f.require(partFile, at, "Name the file in your scripts folder, such as backup/db.sh.")
+	if at != "" && !filepath.IsLocal(at) {
+		f.sayAt(partFile, look.LevelWarning, "Use a path inside your scripts folder, such as backup/db.sh.")
 	}
-	if _, err := info.Needs(); err != nil {
-		f.say(m, "Not saved: "+err.Error())
-		return
+	f.require(partText, strings.TrimSpace(f.body()), "Write the script.")
+	if len(f.msgs) == 0 {
+		if _, err := info.Needs(); err != nil {
+			f.sayAt(partArgs, look.LevelWarning, "Change the arguments: "+err.Error())
+		}
 	}
-	if !f.warned && secretText.MatchString(f.body()+"\n"+info.Args) {
-		f.warned = true
-		f.say(m, "")
+	if len(f.msgs) > 0 || f.warnOnce(f.body()+"\n"+info.Args) {
+		f.jump(m)
 		return
 	}
 	saved, err := f.writeScript(at, info)
-	switch {
-	case errors.Is(err, snippets.ErrChanged):
-		f.reread(m)
-	case err != nil:
-		f.say(m, "Not saved: "+err.Error())
-	default:
-		m.syncSnippetsSoon()
-		m.listSnippets(m.readSnippets(f.book.pane), saved.key())
-	}
+	f.wrote(m, saved, err)
 }
 
 // writeScript adds the script, or renames the one that is edited and writes what
@@ -181,7 +176,7 @@ func (f *snippetForm) relink(from, to string) {
 		err = f.text.Load(next.Command)
 	}
 	if err != nil {
-		f.note = "Not changed: " + err.Error()
+		f.sayAt(partText, look.LevelCritical, "The script could not be chosen: "+err.Error())
 		return
 	}
 	f.base.Translations = next.Translations
@@ -193,9 +188,7 @@ func (b *formBuild) lost() {
 	lost, there := f.missing()
 	for i, from := range lost {
 		ask := "There is no scripts/" + clean(from, false) + " any more. Which one is it now?"
-		for _, line := range wrapped(b.m, ask, b.width) {
-			b.line(span{line, changedStyle()})
-		}
+		b.message(partText, formMessage{look.LevelWarning, ask})
 		var chips []formChip
 		for j, to := range there {
 			label := b.m.method.Truncate(clean(to, false), max(b.width-4, 1), "…")
@@ -232,6 +225,7 @@ func (b *formBuild) argsField() {
 	b.label("Arguments")
 	b.input(partArgs, &f.args, 0, b.width, fieldRows, "{{name}} {{days}}")
 	b.y += fieldRows
+	b.messages(partArgs)
 }
 
 func (b *formBuild) fileField() {
@@ -242,4 +236,5 @@ func (b *formBuild) fileField() {
 	b.label("File in your scripts folder")
 	b.input(partFile, &f.file, 0, b.width, fieldRows, "backup/db.sh")
 	b.y += fieldRows
+	b.messages(partFile)
 }

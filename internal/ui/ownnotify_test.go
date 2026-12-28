@@ -40,7 +40,7 @@ func TestOwnNotificationInQcrew(t *testing.T) {
 	}
 	panes := f.model.layout().panes
 	r, lines := f.model.toastBox(panes)
-	if len(lines) != 2 || strings.ContainsRune(lines[0], '\x1b') || lines[1] != "api: here" ||
+	if len(lines) != 2 || strings.ContainsRune(lines[0], '\x1b') || f.bare(lines)[1] != "api: here" ||
 		r.X+r.Width != panes.X+panes.Width || r.Y+r.Height != panes.Y+panes.Height {
 		t.Errorf("shows %q at %+v", lines, r)
 	}
