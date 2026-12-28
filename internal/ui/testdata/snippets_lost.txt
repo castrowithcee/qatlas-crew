@@ -27,7 +27,7 @@
 |           │  ● sh, bash, zsh   ○ PowerShell                                                  │           |
 |           │                                                                                  │           |
 |      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
-|           └──────────────────────────────────────────────────────────────────────────────────┘           |
+|           └──────────────────────────────────────────────────────────────────────────────────┘         § |
 
 |aaaaaaaa.aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|
 |cccccccccccb.dddddddddddde....................................................................b...........|

@@ -31,11 +31,16 @@ type snippetTransfer struct {
 	cancel         context.CancelFunc
 	done           chan struct{} // closed when the running round has ended
 	now            func() time.Time
+	stands         []syncStand     // the connected sources after the last round
+	told           map[string]bool // the causes a toast told of
 }
 
 type (
 	// syncedMsg is the end of a round.
-	syncedMsg struct{ tried, failed, held bool }
+	syncedMsg struct {
+		tried, failed, held bool
+		stands              []syncStand
+	}
 	// syncDueMsg ends the wait for the next round.
 	syncDueMsg struct{ timer int }
 )
@@ -76,7 +81,9 @@ func (m *Model) syncSnippets(fresh time.Duration) tea.Cmd {
 	return func() tea.Msg {
 		defer close(done)
 		defer cancel()
-		return syncRound(ctx, manager, dir, func(at time.Time) bool { return now().Sub(at) >= fresh })
+		out := syncRound(ctx, manager, dir, func(at time.Time) bool { return now().Sub(at) >= fresh })
+		out.stands = overviewStands(ctx, manager)
+		return out
 	}
 }
 
@@ -164,6 +171,8 @@ func lockSync(dir string) (release func(), ok bool) {
 func (r syncedMsg) fire(m *Model) {
 	s := &m.sources.sync
 	s.running = false
+	m.takeStands(r.stands)
+	m.relayout()
 	if r.tried {
 		m.sources.stale = true
 	}

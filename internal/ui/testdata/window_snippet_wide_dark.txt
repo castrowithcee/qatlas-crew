@@ -21,7 +21,7 @@
 |           │  ○ Linux   ○ macOS   ○ Windows                                                   │           |
 |           │                                                                                  │           |
 |      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
-|           └──────────────────────────────────────────────────────────────────────────────────┘           |
+|           └──────────────────────────────────────────────────────────────────────────────────┘         § |
 
 |aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|
 |cccccccccccbdeeeeeeeeeeefdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
