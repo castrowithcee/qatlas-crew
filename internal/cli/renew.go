@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -29,14 +30,8 @@ func openHere(s *session.Session, side *ui.Sidebar, stdout io.Writer) (*proto.Co
 	if err != nil {
 		return nil, errors.Join(failed, err)
 	}
-	switch peer := conn.Agreed().Peer; {
-	case failed != nil:
-		side.NotRenewed = fmt.Sprintf("The server is still of version %s: %v", peer, failed)
-	case session.Older(peer, buildinfo.Version):
-		side.NotRenewed = fmt.Sprintf("The server is still of version %s, although it was replaced.", peer)
-	default:
-		side.Renewed = fmt.Sprintf("Updated to %s. All programs keep running.", peer)
-	}
+	renewed, kept := ui.RenewalText("", session.Renewed(conn.Agreed().Peer, failed))
+	side.Renewed, side.NotRenewed = renewed, cmp.Or(kept, side.NotRenewed)
 	return conn, nil
 }
 

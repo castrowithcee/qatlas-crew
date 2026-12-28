@@ -200,6 +200,12 @@ func (f *far) connect(stdout io.Writer) (*proto.Conn, error) {
 	return conn, err
 }
 
+// telling is ssh for a machine without a saved name that tells the user interface about older servers there.
+func telling(ssh remote.SSH, renewals *ui.Renewals) remote.SSH {
+	ssh.Renewed = func(r session.Renewal) { renewals.Add(remote.Host(ssh.Target), r) }
+	return ssh
+}
+
 // farewell says why the session is no longer on the screen.
 func (f *far) farewell(err error, stdout io.Writer) error {
 	at := fmt.Sprintf("session %q on %s", f.session, f.ssh.Target)
