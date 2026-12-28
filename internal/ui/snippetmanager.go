@@ -4,8 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	"github.com/castrowithcee/qatlas-kit/snippets/snippetmanage"
@@ -26,9 +28,10 @@ type snippetSources struct {
 	// wrap stands in for the ways to a remote in tests.
 	wrap  func(snippetsource.Folder) snippetsource.Folder
 	panel *snippetmanage.Panel
-	err   error // why there is no panel
-	open  bool  // the panel shows in the settings
-	stale bool  // a transfer changed what the panel shows
+	texts sourceTexts // of the panel
+	err   error       // why there is no panel
+	open  bool        // the panel shows in the settings
+	stale bool        // a transfer changed what the panel shows
 	sync  snippetTransfer
 }
 
@@ -63,7 +66,8 @@ func (m *Model) newSourcePanel() (*snippetmanage.Panel, error) {
 	if err != nil {
 		return nil, err
 	}
-	return snippetmanage.New(snippetmanage.Spec{Keys: ids, Manager: manager, Changed: m.syncSnippetsSoon}, keys, sourceTexts{text, m})
+	m.sources.texts = sourceTexts{text, m}
+	return snippetmanage.New(snippetmanage.Spec{Keys: ids, Manager: manager, Changed: m.syncSnippetsSoon}, keys, m.sources.texts)
 }
 
 // followSources starts the panel when the settings show it and closes it when
@@ -130,10 +134,44 @@ func (t sourceTexts) Lookup(id tui.TextID, args ...any) string {
 		}
 	}
 	text := t.Translator.Lookup(id, args...)
-	if slices.Contains(iconedSourceTexts, id) {
-		return look.Labeled(t.m.iconStyles(), text)
+	if i := slices.Index(iconedSourceTexts, id); i >= 0 {
+		if icon := t.icon(id); icon != "" {
+			return standIn(i, ansi.StringWidth(icon)) + " " + text
+		}
 	}
 	return text
+}
+
+func (t sourceTexts) icon(id tui.TextID) string {
+	return t.m.iconStyles().Icon(look.ActionIcon(t.Translator.Lookup(id)))
+}
+
+// standIn is a printable character as wide as the icon of the text i, which hardly anybody writes: a sign of the
+// Phaistos disc or a compatibility ideograph. The buttons of the kit mask an icon itself.
+func standIn(i, width int) string {
+	if width == 1 {
+		return string(rune(0x101D0 + i))
+	}
+	return string(rune(0x2F800 + i))
+}
+
+// iconed puts the icons into view in place of what stands in for them.
+func (t sourceTexts) iconed(view string) string {
+	var pairs []string
+	for i, id := range iconedSourceTexts {
+		if icon := t.icon(id); icon != "" {
+			// With the start of the name, so that the same character in an address stays.
+			name := " " + t.Translator.Lookup(id)[:1]
+			pairs = append(pairs, standIn(i, ansi.StringWidth(icon))+name, icon+name)
+		}
+	}
+	return strings.NewReplacer(pairs...).Replace(view)
+}
+
+// sourcesView draws the panel of the sources.
+func (m *Model) sourcesView(width, height int) (string, []tui.Target) {
+	view, targets := m.sources.panel.View(m.iconStyles(), width, height)
+	return m.sources.texts.iconed(view), targets
 }
 
 // sourceKeys are the keys of the panel.
