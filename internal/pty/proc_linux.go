@@ -50,7 +50,14 @@ func readStat(pid int) (procStat, bool) {
 	pgrp, _ := strconv.Atoi(f[2])
 	sess, _ := strconv.Atoi(f[3])
 	start, _ := strconv.ParseUint(f[19], 10, 64) // in clock ticks since the start of the system
-	return procStat{state: f[0][0], parent: parent, pgrp: pgrp, session: sess, start: start}, true
+	st := procStat{state: f[0][0], parent: parent, pgrp: pgrp, session: sess, start: start}
+	if len(f) > 21 {
+		user, _ := strconv.ParseUint(f[11], 10, 64)
+		system, _ := strconv.ParseUint(f[12], 10, 64)
+		st.cpu = user + system
+		st.rss, _ = strconv.ParseUint(f[21], 10, 64)
+	}
+	return st, true
 }
 
 // groupMembers returns the pids of a process group: its leader, what descends
