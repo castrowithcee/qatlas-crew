@@ -2,18 +2,18 @@
 | ────────────────────────────────────── |
 |  Search name, text or tag              |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
-| ● All  ○ Mine  ○ Qatlas  ○ Team        |
-|                              Windows × |
+| Source  ● All  ○ Mine  ○ Qatlas        |
+|         ○ Team               Windows × |
 |  ❯ disk  ops                           |
-|      df -h                             |
+|      df -h                      Mine   |
 |  ❯ restart  ops  web                   |
-|      systemctl restart {{service}}     |
-|  Qatlas                                |
+|      systemctl restart {{serv…  Mine   |
 |  ❯ tidy  git                           |
-|      git fetch --prune +2              |
+|      git fetch --prune +2       Qatlas |
 |                                        |
 |  Search finds 4 more from Qatlas and   |
 |  Team                                  |
+|                                        |
 |                                        |
 |                                        |
 |                                        |
@@ -27,18 +27,18 @@
 |.cccccccccccccccccccccccccccccccccccccc.|
 |..cccccccccccccccccccccccc..............|
 |.dddddddddddddddddddddddddddddddddddddd.|
-|.eeeee..cccccc..cccccccc..cccccc........|
-|..............................eeeeeeeee.|
+|.cccccc..eeeee..cccccc..cccccccc........|
+|.........cccccc...............eeeeeeeee.|
 |.fffggggffhhhffffffffffffffffffffffffff.|
 |.ffffffffffffffffffffffffffffffffffffff.|
 |.cccaaaaaaa..eee..eee...................|
-|......ccccccccccccccccccccccccccccc.....|
-|.iiiiiii................................|
+|......ccccccccccccccccccccccccc..cccccc.|
 |.cccaaaa..eee...........................|
-|......ccccccccccccccccceee..............|
+|......ccccccccccccccccceee.......cccccc.|
 |........................................|
 |.cccccccccccccccccccccccccccccccccccc...|
 |.ccccc..................................|
+|........................................|
 |........................................|
 |........................................|
 |........................................|
@@ -56,5 +56,4 @@ e "\x1b[1;34m"
 f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[1;7;34m"
-i "\x1b[1;90m"
 cursor 2,2 shape 0 blink true

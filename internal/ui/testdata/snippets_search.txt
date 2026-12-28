@@ -3,15 +3,15 @@
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  t                                                                                           │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
-|     │ ● All  ○ Mine  ○ Qatlas  ○ Team                                                    Windows × │     |
-|     │  ❯ restart                 systemctl restart {{service}}                  ops  web           │     |
-|     │  Qatlas                                                                                      │     |
-|     │  ❯ tidy                    git fetch --prune +2                           git                │     |
-|     │  ▯ largest.sh              largest.sh                                                        │     |
-|     │  ❯ undo last commit        git reset --soft HEAD~1                        git                │     |
-|     │  Team                                                                                        │     |
-|     │  ▯ disk of staging         Look at the disk of staging.                                      │     |
-|     │  ▯ release checklist       Go through the list.                           release            │     |
+|     │ Source  ● All  ○ Mine  ○ Qatlas  ○ Team                                            Windows × │     |
+|     │  ❯ restart                 systemctl restart {{service}}          Mine    ops  web           │     |
+|     │  ❯ tidy                    git fetch --prune +2                   Qatlas  git                │     |
+|     │  ▯ largest.sh              largest.sh                             Qatlas                     │     |
+|     │  ❯ undo last commit        git reset --soft HEAD~1                Qatlas  git                │     |
+|     │  ▯ disk of staging         Look at the disk of staging.           Team                       │     |
+|     │  ▯ release checklist       Go through the list.                   Team    release            │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -28,15 +28,15 @@
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b..............................................................................................b.....|
 |.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b.hhhhh..eeeeee..eeeeeeee..eeeeee....................................................hhhhhhhhh.b.....|
+|.....b.eeeeee..hhhhh..eeeeee..eeeeeeee..eeeeee............................................hhhhhhhhh.b.....|
 |.....b.fffggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffcccffcccffffffffff.b.....|
-|.....b.iiiiiii......................................................................................b.....|
-|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeehhh...........................hhh................b.....|
-|.....b.jjjkkkkkkkkkkkkkkkkkkkkkkkkjjjjjjjjjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.b.....|
-|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeee........................hhh................b.....|
-|.....b.iiiii........................................................................................b.....|
-|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeeeeeeee......................................b.....|
-|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeee...........................hhhhhhh............b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeehhh...................eeeeee..hhh................b.....|
+|.....b.iiijjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiijjjjjjjjjjjjjjjjjjjj.b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeee................eeeeee..hhh................b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeeeeeeee...........eeeeee.....................b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeee...................eeeeee..hhhhhhh............b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
@@ -56,7 +56,6 @@ e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[1;34m"
-i "\x1b[1;90m"
-j "\x1b[1;4;90m"
-k "\x1b[1;4m"
+i "\x1b[1;4;90m"
+j "\x1b[1;4m"
 cursor 9,3 shape 0 blink true
