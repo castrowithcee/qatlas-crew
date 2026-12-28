@@ -1,0 +1,11 @@
+{
+  "name": "cc-safety-net",
+  "version": "2.12.5",
+  "description": "Block destructive commands and secret-file access before OpenClaw runs a tool.",
+  "type": "module",
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ]
+  }
+}
