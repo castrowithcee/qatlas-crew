@@ -29,6 +29,7 @@ type group struct {
 	tabs, tools int
 	border      *state.Border // that its row is, nil at the top
 	room        Rect          // what the split of border divides
+	corner      *group        // set for the row with the tabs of all groups: the one whose toolbar it has
 }
 
 // groupLine is the line between groups side by side.

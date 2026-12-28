@@ -314,6 +314,7 @@ const oneGroup = "one group shows alone, so there is no border to move"
 var senseless = map[string]string{
 	"toggle_sidebar": "there is no sidebar",
 	"cycle_area":     "the switcher lists the areas by name",
+	"full_width":     "a view fills the screen",
 	"resize_mode":    oneGroup, "resize_pane_left": oneGroup, "resize_pane_down": oneGroup,
 	"resize_pane_up": oneGroup, "resize_pane_right": oneGroup,
 }

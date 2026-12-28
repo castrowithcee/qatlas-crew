@@ -44,6 +44,7 @@ const (
 	onAreaBody // of a tab, or with action of a view
 	onView     // a tab of the second sidebar
 	onViewClose
+	onViewSize
 	onDockEdge
 	onUnfull // the way out of full screen
 	onNotice
@@ -323,7 +324,7 @@ func (m *Model) gesture(g Gesture) {
 		m.barGesture(t, g)
 	case onAreaBody:
 		m.areaGesture(t, g)
-	case onView, onViewClose, onDockEdge:
+	case onView, onViewClose, onViewSize, onDockEdge:
 		m.dockGesture(t, g)
 	case onUnfull, onNotice, onToast, onButton, onRetry, onMode, onStatus:
 		if clicked(g) {

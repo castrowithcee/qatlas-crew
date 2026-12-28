@@ -107,6 +107,12 @@ func TestToolbarStaysWithTheSecondSidebar(t *testing.T) {
 				if now := at(); !slices.Equal(now, before) {
 					t.Errorf("%s in %d: %+v, before %+v", name, width, now, before)
 				}
+				if f.model.do(actFullWidth); f.model.fitsBoth() {
+					f.isLarge(true)
+				}
+				if now := at(); !slices.Equal(now, before) {
+					t.Errorf("%s in %d in full width: %+v, before %+v", name, width, now, before)
+				}
 			}
 		}
 	}

@@ -89,6 +89,7 @@ var Actions = []Action{
 	{Name: "transfers", Group: Everywhere, Help: "Transfers", Desc: "Files being copied between folders and machines"},
 	{Name: "toggle_sidebar", Group: Everywhere, Help: "Show or hide the sidebar", Desc: "The list of spaces and agents"},
 	{Name: "fullscreen", Group: Everywhere, Help: "Full screen", Desc: "Only the terminals, and back"},
+	{Name: "full_width", Group: Everywhere, Help: "Full width", Desc: "Overview, Files or Git over the whole space, and back"},
 	{Name: "cycle_area", Group: Everywhere, Help: "Next area", Desc: "Overview, Files or Git"},
 	{Name: "open_notification_target", Group: Everywhere, Help: "Go to the pane of the notification", Desc: "Where the last notice came from"},
 	{Name: "reload_config", Group: Everywhere, Help: "Read the settings file again", Desc: "After you have changed it"},

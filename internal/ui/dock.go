@@ -21,6 +21,8 @@ type Dock struct {
 	// Columns are the groups of views, those of a column one above the other.
 	Columns [][]DockGroup `json:"columns,omitempty"`
 	Width   int           `json:"width,omitempty"` // as dragged, 0 for the default
+	// Large are the views that were closed in full width, by the key of the space. They open so again there.
+	Large map[state.ID][]state.Kind `json:"large,omitempty"`
 }
 
 // DockGroup is views at the same place, of which Front shows.
@@ -120,4 +122,20 @@ func (d *Dock) width(room int) int {
 		w = room * dockShare / 100
 	}
 	return min(max(w, dockLeast), room-dockBeside)
+}
+
+// setLarge remembers in which size a view was closed in a space.
+func (d *Dock) setLarge(space state.ID, kind state.Kind, large bool) {
+	kinds := slices.DeleteFunc(slices.Clone(d.Large[space]), func(k state.Kind) bool { return k == kind })
+	if large {
+		kinds = append(kinds, kind)
+	}
+	switch {
+	case len(kinds) == 0:
+		delete(d.Large, space)
+	case d.Large == nil:
+		d.Large = map[state.ID][]state.Kind{space: kinds}
+	default:
+		d.Large[space] = kinds
+	}
 }

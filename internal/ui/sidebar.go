@@ -387,6 +387,7 @@ func hasGit(c *client.Client, space state.ID) bool {
 // tell, so it starts with this client. It takes in the pinned spaces as well.
 func (m *Model) noteAgents() {
 	m.notePinned()
+	m.dropSizes()
 	before := m.side.status
 	m.side.status = map[state.ID]string{}
 	for _, v := range m.views() {
