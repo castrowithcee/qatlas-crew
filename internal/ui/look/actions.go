@@ -45,7 +45,8 @@ var actionIcons = map[string]tui.IconName{
 	"Open as space": icons.Stack,
 	// settings
 	"Add machine": icons.Plus, "Sign in": icons.Key, "Install": icons.Download, "Update": IconRefresh,
-	"Remove":             icons.Trash,
+	"Remove":          icons.Trash,
+	"Connect to Crew": icons.Plus, "Update connection": IconRefresh, "Disconnect": icons.Cross,
 	"Connect repository": icons.Plus, "Add repository": icons.Plus, "Sync now": IconRefresh,
 	"Give access": icons.Key, "Show deploy key": icons.Key, "Check server key": icons.Shield,
 	// the prompt editor

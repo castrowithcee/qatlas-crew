@@ -577,8 +577,10 @@ page sets another key, `""` none. `prompt_layout` says how the editor opens; wit
 
 An integration makes an agent report its session through a hook or a plugin, so that `qcrew` knows which conversation
 runs in which pane. Those of Kimi Code, MastraCode, Pi, OMP, OpenCode and Kilo Code also report whether the agent
-works, is blocked or is idle. `Settings`, `Integrations` installs, updates and removes them and shows how each stands:
-installed, older version, not installed or not found. The command does the same:
+works, is blocked or is idle. `Settings`, `Integrations` connects agents to Crew this way, updates the connection and
+disconnects them. It shows for each agent whether it was found on the machine and whether it is connected: connected,
+connection out of date or not connected. Agents that were found come first. The command does the same with the same
+words; to connect is `install` there, to disconnect `remove`:
 
 ```sh
 qcrew integration list
