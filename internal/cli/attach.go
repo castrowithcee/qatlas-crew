@@ -101,9 +101,9 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 		return "", err
 	}
 	side.Updates = updates(layout, check)
-	side.Doctor = doctorDeps
-	side.Setup = &ui.Setup{Layout: layout, Host: func(to, file string) ui.SetupHost { return sshTo(layout, to, file) }, Wanted: setup.Wanted,
-		SSHConfig: remote.DefaultSSHConfig()}
+	side.Doctor, side.Renewals = doctorDeps, &ui.Renewals{}
+	side.Setup = &ui.Setup{Layout: layout, Wanted: setup.Wanted, SSHConfig: remote.DefaultSSHConfig(),
+		Host: func(to, file string) ui.SetupHost { return telling(sshTo(layout, to, file), side.Renewals) }}
 	side.Here = here()
 	if layout.Unused() { // before the server saves its session there
 		side.Welcome = layout.Greet
@@ -117,7 +117,7 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	model, leave := surface(c, f, side, manager.Options{Layout: layout, Dial: dialer(s, layout), DialExtra: extraDialer(s, layout),
+	model, leave := surface(c, f, side, manager.Options{Layout: layout, Dial: dialer(s, layout, side.Renewals), DialExtra: extraDialer(s, layout),
 		Own: c, Size: room, Dir: dir, Env: env})
 	w := startWatchdog()
 	err = ui.Run(model)
@@ -227,6 +227,7 @@ func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*prot
 	if err := f.adjust(side, stdout); err != nil {
 		return nil, err
 	}
+	f.ssh = telling(f.ssh, side.Renewals)
 	return f.connect(stdout)
 }
 

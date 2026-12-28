@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
 )
 
 // The machine shown last shows again, and stays usable when the session here
@@ -41,4 +42,31 @@ func TestAttachShowsASavedMachine(t *testing.T) {
 	}
 	expect("has ended before")
 	expect("code 0")
+}
+
+// The machine that shows is connected again by itself with a newer server, and the user hears of it.
+func TestAttachReplacesAnOlderServerElsewhere(t *testing.T) {
+	here, there := otherMachine(t)
+	install(t, oldVersion)
+	k := startTicker(t, there)
+	if _, err := remote.Add(here, "build", "dev@example.com", session.Default); err != nil {
+		t.Fatal(err)
+	}
+	install(t, newVersion)
+	term, _ := atTerminal(t, "FAR="+os.Getenv("FAR"), "FAKE_BIN="+os.Getenv("FAKE_BIN"),
+		envInstalled+"="+os.Getenv(envInstalled))
+	if err := term.WaitForText(deadline, "Updated"); err != nil {
+		t.Fatalf("%v\n%q", err, term.Output())
+	}
+	if got := connect(t, there, session.Default).Agreed().Peer; got != newVersion {
+		t.Errorf("the server there is %s", got)
+	}
+	k.checkContinued(k.count())
+	if _, err := term.Write([]byte(detachKeys)); err != nil {
+		t.Fatal(err)
+	}
+	if err := term.WaitForText(deadline, "code 0"); err != nil {
+		t.Fatalf("%v\n%q", err, term.Output())
+	}
+	qcrew(t, 0, "stop")
 }

@@ -2,9 +2,13 @@ package ui
 
 import (
 	"errors"
+	"slices"
+	"strings"
+	"sync"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
 )
 
 // renewedShown is longer than for other hints, as it shows while the session opens.
@@ -37,8 +41,73 @@ func (m *Model) noteHandover(c *client.Client) {
 	}})
 }
 
-// sayRenewed shows once that opening the session has replaced its server.
+// RenewalText is what to say about an older server on machine, "" for this one: that it was replaced, or why not.
+func RenewalText(machine string, r session.Renewal) (renewed, notRenewed string) {
+	what, server := "", "The server"
+	if machine != "" {
+		what, server = " the server on "+machine, "The server on "+machine
+	}
+	if r.Kept == "" {
+		return "Updated" + what + " to " + r.Version + ". All programs keep running.", ""
+	}
+	return "", server + " is still of version " + r.Version + ": " + r.Kept
+}
+
+// Renewals takes what became of older servers on other machines from the goroutines that connect to them. The user
+// interface looks at it after every connection.
+type Renewals struct {
+	mu   sync.Mutex
+	news []machineRenewal
+}
+
+type machineRenewal struct {
+	machine string
+	session.Renewal
+}
+
+// Add may be called from any goroutine.
+func (r *Renewals) Add(machine string, what session.Renewal) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.news = append(r.news, machineRenewal{machine, what})
+}
+
+func (r *Renewals) take() []machineRenewal {
+	if r == nil {
+		return nil
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	news := r.news
+	r.news = nil
+	return news
+}
+
+// takeRenewals puts the news from other machines with what opening the session here has to say. A connection that comes
+// again and again with the same reason does not repeat it.
+func (m *Model) takeRenewals() {
+	for _, one := range m.side.Renewals.take() {
+		before := m.machine.kept[one.machine]
+		renewed, kept := RenewalText(one.machine, one.Renewal)
+		if kept = clean(kept, false); kept != "" && kept == before {
+			continue
+		}
+		lines := slices.DeleteFunc(strings.Split(m.side.NotRenewed, "\n"), func(line string) bool { return line == "" || line == before })
+		if kept != "" {
+			lines = append(lines, kept)
+		} else {
+			m.side.Renewed = renewed
+		}
+		if m.side.NotRenewed = strings.Join(lines, "\n"); m.machine.kept == nil {
+			m.machine.kept = map[string]string{}
+		}
+		m.machine.kept[one.machine] = kept
+	}
+}
+
+// sayRenewed shows once that a server was replaced to open its session.
 func (m *Model) sayRenewed() {
+	m.takeRenewals()
 	if text := m.side.Renewed; text != "" {
 		m.side.Renewed = ""
 		m.later = append(m.later, m.showHint(copyHint{text: clean(text, false)}, renewedShown))
