@@ -44,6 +44,7 @@ type listButton struct {
 	tip    string // "" for the usual one of the label
 	main   bool   // the one a click on a row does
 	manage bool   // it changes the list, so it stands in the head
+	free   bool   // it does nothing with the chosen row
 	// with says whether it is there for the chosen row, nil for always.
 	with func(id string) bool
 	run  func(m *Model, s *searchList, id string)
@@ -216,6 +217,18 @@ func (s *searchList) chosenRow(rows []listRow) int {
 	return slices.IndexFunc(rows, func(r listRow) bool { return r.id == s.chosen })
 }
 
+// reveal brings the chosen row back into view and reports whether the wheel or the bar had taken it out.
+func (s *searchList) reveal(m *Model) bool {
+	l := s.layout(m)
+	at := s.chosenRow(l.rows)
+	if at < 0 || l.body.Height <= 0 || !outOfView(at, s.first, l.body.Height) {
+		return false
+	}
+	s.shown = listPlace{}
+	m.relayout()
+	return true
+}
+
 func pickable(rows []listRow) (out []int) {
 	for i, r := range rows {
 		if r.id != "" && !r.tail {
@@ -239,6 +252,9 @@ func (s *searchList) scroll(m *Model, by int) {
 
 // move chooses another row, or scrolls a list that has none to choose.
 func (s *searchList) move(m *Model, by int) {
+	if s.reveal(m) {
+		return
+	}
 	l := s.layout(m)
 	picks := pickable(l.rows)
 	if len(picks) == 0 {
@@ -277,7 +293,11 @@ func (s *searchList) restart() {
 	s.first, s.chosen, s.shown = 0, "", listPlace{}
 }
 
-func (s *searchList) press(m *Model, b listButton) { b.run(m, s, s.chosen) }
+func (s *searchList) press(m *Model, b listButton) {
+	if b.free || !s.reveal(m) {
+		b.run(m, s, s.chosen)
+	}
+}
 
 // pressKey presses the button of a key and reports whether there is one.
 func (s *searchList) pressKey(m *Model, k tea.Key) bool {
@@ -310,7 +330,7 @@ func (s *searchList) switchTab(m *Model, k tea.Key) bool {
 }
 
 func (s *searchList) marks(m *Model, k tea.Key) bool {
-	return s.mark != nil && k.Code == tea.KeySpace && k.Mod == 0 && s.mark(m, s.chosen, true)
+	return s.mark != nil && k.Code == tea.KeySpace && k.Mod == 0 && (s.reveal(m) || s.mark(m, s.chosen, true))
 }
 
 func (s *searchList) key(m *Model, k tea.Key) {
@@ -386,11 +406,7 @@ func (s *searchList) place(m *Model, add func(Surface, target)) {
 func (s *searchList) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
-		if len(pickable(s.layout(m).rows)) > 0 {
-			s.move(m, g.Steps)
-		} else {
-			s.scroll(m, g.Steps)
-		}
+		s.scroll(m, g.Steps*wheelRows)
 	case t.action == actField && m.fieldGesture(&s.input, g):
 		m.relayout()
 	case s.selects(m, g):

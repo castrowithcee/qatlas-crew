@@ -72,6 +72,9 @@ func (f *snippetForm) partKey(m *Model, k tea.Key) {
 		return
 	}
 	enter, before := k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter, f.values()
+	if f.revealPart(m, part, k) {
+		return
+	}
 	switch {
 	case part.field == nil:
 		if enter || k.Code == tea.KeySpace {
@@ -94,6 +97,19 @@ func (f *snippetForm) partKey(m *Model, k tea.Key) {
 	}
 	f.follow = true
 	f.settle(m, before)
+}
+
+// revealPart scrolls the part with the keyboard back into view for a key that would act on it, and reports whether it
+// was out of it.
+func (f *snippetForm) revealPart(m *Model, part formPart, k tea.Key) bool {
+	acts := k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter || part.field == nil && k.Code == tea.KeySpace ||
+		f.focus == partTag && k.Code == tea.KeyBackspace
+	if !acts || f.shown(f.layout(m), part.r).Height > 0 {
+		return false
+	}
+	f.follow = true
+	m.relayout()
+	return true
 }
 
 // order are the parts that can have the keyboard, as tab goes through them.
@@ -199,13 +215,29 @@ func (f *snippetForm) itemGesture(m *Model, t target, g Gesture) {
 func (f *snippetForm) wheel(m *Model, t target, g Gesture) {
 	switch {
 	case g.Sideways:
-	case t.action == partText && f.textRows(m, f.layout(m).view.Width) > f.shownRows(m):
-		f.text.Wheel(g.Steps)
+	case t.action == partText && f.wheelText(m, g.Steps):
 		m.dirty = true
 	default:
 		f.top, f.follow = f.top+g.Steps*wheelRows, false
 		m.relayout()
 	}
+}
+
+// wheelText scrolls the text and reports whether it moved. At its end the form around it goes on.
+func (f *snippetForm) wheelText(m *Model, steps int) bool {
+	l := f.layout(m)
+	i := slices.IndexFunc(l.parts, func(p formPart) bool { return p.key == partText })
+	if i < 0 {
+		return false
+	}
+	r := f.shown(l, l.parts[i].r)
+	if r.Height == 0 || r.Width == 0 {
+		return false
+	}
+	before, _ := f.textView(r)
+	f.text.Wheel(steps)
+	after, _ := f.textView(r)
+	return !slices.Equal(before, after)
 }
 
 // textGesture places the cursor and selects in the text, and moves its bar.

@@ -25,6 +25,7 @@ type treeList struct {
 	loading bool
 	pick    int
 	first   int
+	seen    follower
 	busy    bool
 	note    []string
 	level   look.Level
@@ -93,7 +94,21 @@ func (l *treeList) gone(m *Model) bool { return m.spaceByID(l.at.Space) == nil }
 
 func (l *treeList) paste(*Model, string) {}
 
+// reveal brings the selected worktree back into view and reports whether it was out of it.
+func (l *treeList) reveal(m *Model) bool {
+	_, rows, _ := l.layout(m)
+	if len(l.trees) == 0 || rows.Height == 0 || !outOfView(l.pick, l.first, rows.Height) {
+		return false
+	}
+	l.seen = follower{}
+	m.relayout()
+	return true
+}
+
 func (l *treeList) key(m *Model, k tea.Key) {
+	if k.Code != tea.KeyEscape && l.reveal(m) {
+		return
+	}
 	switch k.Code {
 	case tea.KeyEscape:
 		m.closePopup()
@@ -115,7 +130,8 @@ func (l *treeList) key(m *Model, k tea.Key) {
 func (l *treeList) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
-		l.choose(m, l.pick+g.Steps)
+		l.first = max(l.first+g.Steps*wheelRows, 0) // layout holds it back at the end
+		m.relayout()
 	case g.Kind == Click && t.kind == onOutside:
 		m.closePopup()
 	case g.Kind == Click && g.Button == Left && t.kind == onItem:
@@ -142,7 +158,7 @@ func (l *treeList) layout(m *Model) (win windowLayout, rows Rect, notes []messag
 	in := win.content
 	rows = Rect{in.X, in.Y, in.Width, max(min(n, in.Height-len(notes)), 0)}
 	shown := max(rows.Height, 1)
-	l.first = max(min(l.first, l.pick, len(l.trees)-shown), l.pick-shown+1, 0)
+	l.first = l.seen.view(l.first, l.pick, shown, len(l.trees))
 	return win, rows, notes
 }
 

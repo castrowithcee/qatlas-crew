@@ -70,7 +70,9 @@ func (c *changes) key(msg tea.KeyPressMsg) (done bool) {
 		c.startFind()
 	case c.hunkKey(s):
 	case s == "m":
-		c.a.menu(c, 1, c.layout.top+1)
+		if !c.bring() {
+			c.a.menu(c, 1, c.layout.top+1)
+		}
 	case c.inDiff && c.layout.wide || !c.layout.wide && c.opened:
 		c.openKey(s)
 	default:
@@ -112,7 +114,11 @@ var listKeys = map[string]string{
 }
 
 func (c *changes) listKey(s string) (done bool) {
-	if by, ok := step(s, c.layout.listRows, len(c.entries)); ok {
+	by, moves := step(s, c.layout.listRows, len(c.entries))
+	if (moves || s == "enter") && c.bring() {
+		return false
+	}
+	if moves {
 		c.move(by)
 		return false
 	}

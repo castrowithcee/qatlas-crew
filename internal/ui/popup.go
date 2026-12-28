@@ -138,6 +138,10 @@ func (c *contextMenu) choose(m *Model, i int) {
 }
 
 func (c *contextMenu) key(m *Model, k tea.Key) {
+	if k.Code != tea.KeyEscape && c.menu.Reveal(m.width, m.height) {
+		m.relayout()
+		return
+	}
 	switch k.Code {
 	case tea.KeyEscape:
 		c.close(m)
@@ -164,7 +168,7 @@ func (c *contextMenu) place(m *Model, add func(Surface, target)) {
 func (c *contextMenu) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
-		c.menu.Move(g.Steps)
+		c.menu.Wheel(g.Steps * wheelRows)
 		m.relayout()
 	case g.Kind == Hover && t.kind == onItem:
 		c.menu.At, m.dirty = t.row, true

@@ -217,7 +217,10 @@ func (p *settingsPage) edit(m *Model, key, text string) {
 }
 
 // typedKey takes a key while a value is typed.
-func (p *settingsPage) typedKey(m *Model, k tea.Key) {
+func (p *settingsPage) typedKey(m *Model, k tea.Key, l settingsLayout) {
+	if p.revealTyped(m, l) && (k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter) {
+		return
+	}
 	before := p.input.String()
 	done, commit := p.input.edit(m, k)
 	if p.input.String() != before {
@@ -267,11 +270,11 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 	if p.searchTakes(m, k) {
 		return
 	}
+	l := p.layout(m)
 	if p.editing != "" {
-		p.typedKey(m, k)
+		p.typedKey(m, k, l)
 		return
 	}
-	l := p.layout(m)
 	if p.partKey(m, k, l) {
 		return
 	}
@@ -305,13 +308,41 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 	}
 }
 
-// partKey gives the key to the open list or the panel of the snippet sources, if one takes it.
+// revealControl brings the control with the keyboard back into view for a key that would act on it, and reports whether it was
+// out of it.
+func (p *settingsPage) revealControl(m *Model, l settingsLayout, k tea.Key) bool {
+	switch k.Code {
+	case tea.KeyEnter, tea.KeyKpEnter, tea.KeySpace, tea.KeyLeft, tea.KeyKpLeft, tea.KeyRight, tea.KeyKpRight,
+		tea.KeyUp, tea.KeyKpUp, tea.KeyDown, tea.KeyKpDown:
+	default:
+		return false
+	}
+	if p.at >= len(l.controls) || l.body.Height == 0 || p.controlRect(l, p.at).Width > 0 {
+		return false
+	}
+	p.focus(m, p.at)
+	return true
+}
+
+// revealTyped scrolls the typed value back into view and reports whether it was out of it.
+func (p *settingsPage) revealTyped(m *Model, l settingsLayout) bool {
+	y := slices.IndexFunc(l.lines, func(line settingsLine) bool { return line.input })
+	if y < 0 || l.body.Height == 0 || !outOfView(y, p.first, l.body.Height) {
+		return false
+	}
+	p.first = max(min(p.first, y-1), y-l.body.Height+1, 0)
+	m.relayout()
+	return true
+}
+
+// partKey gives the key to the open list or the panel of the snippet sources, if one takes it, else it may only bring
+// the control with the keyboard back into view.
 func (p *settingsPage) partKey(m *Model, k tea.Key, l settingsLayout) bool {
 	if l.list.open() {
 		p.listKey(m, k, l.list)
 		return true
 	}
-	return p.snippets() && p.sourcesKey(m, k)
+	return p.snippets() && p.sourcesKey(m, k) || p.revealControl(m, l, k)
 }
 
 func (p *settingsPage) paste(m *Model, text string) {
@@ -383,7 +414,7 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 	case t.action == "sources":
 		p.sourcesGesture(m, g)
 	case g.Kind == WheelStep && !g.Sideways:
-		p.scroll(m, g.Steps)
+		p.scroll(m, g.Steps*wheelRows)
 	case t.action == actField && m.fieldGesture(&p.input, g):
 		m.relayout()
 	case t.action == "search":

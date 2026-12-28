@@ -216,6 +216,16 @@ func (m *Model) selectRow(i int) {
 	m.relayout()
 }
 
+// revealRow brings the selected folder back into view and reports whether it was out of it.
+func (m *Model) revealRow() bool {
+	p := m.picker
+	if len(p.rows()) == 0 || !outOfView(p.at, p.first, m.pickerRows().Height) {
+		return false
+	}
+	m.selectRow(p.at)
+	return true
+}
+
 func (m *Model) pick(i int) {
 	rows := m.picker.rows()
 	if i >= len(rows) {
@@ -263,6 +273,13 @@ func (m *Model) newSpaceIn(dir string) {
 func (m *Model) pickerKey(k tea.Key) {
 	p := m.picker
 	page := max(m.pickerRows().Height-1, 1)
+	switch k.Code {
+	case tea.KeyEnter, tea.KeyKpEnter, tea.KeyUp, tea.KeyKpUp, tea.KeyDown, tea.KeyKpDown,
+		tea.KeyPgUp, tea.KeyKpPgUp, tea.KeyPgDown, tea.KeyKpPgDown:
+		if m.revealRow() {
+			return
+		}
+	}
 	switch k.Code {
 	case tea.KeyEscape:
 		m.closePicker()
@@ -327,7 +344,9 @@ func (m *Model) placePicker(add func(Surface, target)) {
 func (m *Model) pickerGesture(t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways && t.kind != onAway:
-		m.selectRow(m.picker.at + g.Steps)
+		p := m.picker
+		p.first = max(min(p.first+g.Steps*wheelRows, len(p.rows())-m.pickerRows().Height), 0)
+		m.relayout()
 	case t.action == actField && m.fieldGesture(&m.picker.filter, g):
 		m.relayout()
 	case t.action != "":

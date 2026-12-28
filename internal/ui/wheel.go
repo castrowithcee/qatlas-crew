@@ -1,0 +1,40 @@
+package ui
+
+import "github.com/castrowithcee/qatlas-kit/tui"
+
+// wheelRows are the lines one step of the wheel moves the content of a window.
+const wheelRows = tui.WheelTextLines
+
+// The wheel moves only the view, so a marked entry may be out of sight. A key or button that acts on it then brings it
+// back first and does nothing else.
+
+// outOfView reports that entry at is none of the rows entries shown from first on.
+func outOfView(at, first, rows int) bool { return at < first || at >= first+rows }
+
+// follower scrolls a list to its marked entry when that or the room for it has changed.
+type follower struct{ at, rows int }
+
+func (f *follower) view(first, at, rows, total int) int {
+	if now := (follower{at + 1, rows}); now != *f {
+		*f = now
+		first = max(min(first, at), at-max(rows, 1)+1)
+	}
+	return max(min(first, total-rows), 0)
+}
+
+// wheeled is the first entry after steps of the wheel, each past at least wheelRows lines.
+func (l sideList) wheeled(steps int) int {
+	at := l.first
+	for n := 0; n < max(steps, -steps)*wheelRows; {
+		next := at + 1
+		if steps < 0 {
+			next = at - 1
+		}
+		if next < 0 || next >= len(l.heights) {
+			break
+		}
+		n += l.height(min(at, next))
+		at = next
+	}
+	return at
+}
