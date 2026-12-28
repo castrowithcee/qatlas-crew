@@ -13,7 +13,7 @@ import (
 )
 
 // snippetWindow is the list of the snippets: what the kit has for the search and
-// the filters, in sections for the sources.
+// the filters, source by source.
 type snippetWindow struct {
 	*searchList
 	book    snippetBook
@@ -31,7 +31,7 @@ func (m *Model) showSnippets(pane state.ID) { m.listSnippets(m.readSnippets(pane
 // first.
 func (m *Model) listSnippets(book snippetBook, key string) {
 	w := &snippetWindow{book: book, sources: []string{""}, away: book.away() > 0, searchList: &searchList{title: "Snippets",
-		note: "also in Qatlas Files", hint: "Search name, text or tag", pickOnly: true}}
+		note: "also in Qatlas Files", hint: "Search name, text or tag", caption: "Source", pickOnly: true}}
 	w.rows, w.more = w.list, w.narrowing
 	w.link = func(m *Model, tag string) { w.narrow(m, func() { w.tag = tag }) }
 	w.offer = func(m *Model, link string) { m.takeOffer(w, link) }
@@ -181,8 +181,8 @@ func (w *snippetWindow) narrowing() (out []listChip) {
 	return out
 }
 
-// list are the rows: what could not be read, the own snippets, a section for
-// each other source, and what only a search finds.
+// list are the rows: what could not be read, the own snippets, those of each
+// other source, and what only a search finds.
 func (w *snippetWindow) list(m *Model, words []string, only, width int) []listRow {
 	b, v := w.book, w.book.view(w.query(only, strings.Join(words, " ")))
 	var out []listRow
@@ -198,10 +198,7 @@ func (w *snippetWindow) list(m *Model, words []string, only, width int) []listRo
 		out = append(out, m.snippetRow(b, newSnippetEntry(e), width)...)
 	}
 	for _, name := range b.others() {
-		for i, e := range ofSource(v.Others, name) {
-			if i == 0 {
-				out = append(out, listRow{spans: []span{{" " + clean(b.label(name), false), look.Current().Head}}})
-			}
+		for _, e := range ofSource(v.Others, name) {
 			out = append(out, m.snippetRow(b, newSnippetEntry(e), width)...)
 		}
 	}

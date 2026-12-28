@@ -38,7 +38,7 @@ func (f *snippetForm) build(m *Model, width int, own bool, view int) formBuild {
 	b.label("Name")
 	b.input(partName, &f.name, 0, width, fieldRows, "")
 	b.y += fieldRows
-	b.saveIn()
+	b.source()
 	b.kind()
 	b.fileField()
 	b.text()
@@ -51,18 +51,24 @@ func (f *snippetForm) build(m *Model, width int, own bool, view int) formBuild {
 	return b
 }
 
-func (b *formBuild) saveIn() {
+// source is where the snippet is saved, to be chosen if there are several.
+func (b *formBuild) source() {
 	f := b.f
 	into := f.book.targets()
 	// A script cannot be moved, as the references to it would stay behind.
-	if f.replace != "" || len(into) < 2 || f.old != nil && f.old.script() {
-		return
+	if f.replace != "" || f.old != nil && f.old.script() || !slices.Contains(into, f.in) {
+		into = []string{f.in}
 	}
-	label := "Save in"
+	label := "Source"
 	if f.in != ownSource {
 		label += ", everyone who uses " + clean(f.book.label(f.in), false) + " gets it"
 	}
 	b.label(label)
+	if len(into) < 2 {
+		b.line(span{text: clean(f.book.label(f.in), false)})
+		b.y++
+		return
+	}
 	var chips []formChip
 	for _, name := range into {
 		chips = append(chips, pick("in:"+name, clean(f.book.label(name), false), f.in == name, func() { f.in = name }))
