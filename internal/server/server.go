@@ -87,6 +87,10 @@ type Options struct {
 	SessionsDir string
 	// CacheDir holds what can be rebuilt, empty to keep nothing.
 	CacheDir string
+	// TempDir holds the temporary folders of terminals, empty for none.
+	// TempPathMax replaces store.TempPathMax, for tests.
+	TempDir     string
+	TempPathMax int
 	// Now and SaveEvery replace the clock of older states and the pause
 	// between saves, for tests.
 	Now       func() time.Time
@@ -135,6 +139,7 @@ type Server struct {
 	contents  contents
 	pasted    pastedImages
 	ssh       sshAgent
+	temps     temps
 	signalled atomic.Bool // the stop was asked for by the system
 	held      held
 
@@ -186,6 +191,7 @@ func New(o Options) *Server {
 		resumeGate: make(chan struct{}, 1),
 		contents:   contents{wake: make(chan struct{}, 1)},
 		counting:   make(chan struct{}, 1),
+		temps:      temps{orphans: map[state.ID]bool{}, dying: map[state.ID]bool{}},
 	}
 	if o.StateDir != "" {
 		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Older: []int{1}, Now: o.Now}
@@ -217,6 +223,7 @@ func (s *Server) Serve(l proto.Listener) error {
 	s.restore()
 	s.dropScrollbacks()
 	s.adoptEarlier()
+	s.sweepEarlierTemps()
 	saving, keeping := s.startSaving(), s.startContents()
 	// Before any client, so that the log names the server a client has spoken to.
 	s.log.Info("serving", "version", s.opts.Version)

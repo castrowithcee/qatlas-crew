@@ -227,3 +227,21 @@ func TestLocalWindowsPath(t *testing.T) {
 		}
 	}
 }
+
+func TestSourcesTemporaryOfOneTerminal(t *testing.T) {
+	temporary(t, t.TempDir())
+	dir, other := t.TempDir(), t.TempDir()
+	e := imageEmulator(t)
+	file := putFile(t, filepath.Join(dir, "a-"+tempMarker), six)
+	refused(t, e, rgb+",t=t", file)
+	allowed := ""
+	e.AllowTemporary(func() string { return allowed })
+	refused(t, e, rgb+",t=t", file)
+	allowed = dir
+	shown(t, e, rgb+",t=t", file, six)
+	beside := putFile(t, filepath.Join(other, "b-"+tempMarker), six)
+	refused(t, e, rgb+",t=t", beside)
+	if there(file) || !there(beside) {
+		t.Errorf("left: %v, beside: %v", there(file), there(beside))
+	}
+}

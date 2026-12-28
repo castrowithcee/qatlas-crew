@@ -115,6 +115,7 @@ func (p *pane) spawn(starter pty.Starter, size pty.Size) (pty.Terminal, error) {
 		}
 	}
 	command, env := p.program()
+	env = append(p.tempEnv(), env...) // first, so that values of the user win
 	term, err := starter.Start(pty.Options{
 		Command: command, Dir: dir, Env: env, Size: size, Version: p.s.opts.Version,
 	})

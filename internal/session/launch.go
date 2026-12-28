@@ -53,7 +53,7 @@ func (s *Session) command(role string) (launchCommand, error) {
 		return launchCommand{}, err
 	}
 	dir := s.workDir()
-	env := os.Environ()
+	env := withoutPaneTemp(os.Environ(), s.layout.Tmp())
 	if os.Getenv(store.EnvHome) != "" {
 		env = setEnv(env, store.EnvHome, s.layout.Root) // may be relative to another directory
 	}

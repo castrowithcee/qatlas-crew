@@ -151,8 +151,15 @@ func act(cmd string, s *session.Session, stdout io.Writer) error {
 		done = "deleted"
 		err = s.Delete()
 	}
-	if err == nil {
+	var kept *session.KeptError
+	if err == nil || errors.As(err, &kept) {
 		fmt.Fprintf(stdout, "Session %q %s.\n", s.Name(), done)
+		if kept != nil {
+			for _, folder := range kept.Folders {
+				fmt.Fprintf(stdout, "Still in use and kept: %s\n", folder)
+			}
+		}
+		return nil
 	}
 	return err
 }

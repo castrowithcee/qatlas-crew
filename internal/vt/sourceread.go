@@ -29,7 +29,7 @@ var temporaryDirs = func() []string {
 
 // readSource returns the data a command names. Names and paths come from any
 // program and are not trusted.
-func readSource(k map[string]string, payload []byte) ([]byte, error) {
+func readSource(k map[string]string, payload []byte, extra ...string) ([]byte, error) {
 	name, err := base64.RawStdEncoding.DecodeString(strings.TrimRight(string(payload), "="))
 	if err != nil || len(name) == 0 || slices.Contains(name, 0) {
 		return nil, errSource
@@ -39,7 +39,7 @@ func readSource(k map[string]string, payload []byte) ([]byte, error) {
 	case "f":
 		return readFile(string(name), false, off, size)
 	case "t":
-		return readFile(string(name), true, off, size)
+		return readFile(string(name), true, off, size, extra...)
 	}
 	if size == 0 {
 		size = rawSize(k)
@@ -88,8 +88,8 @@ func readLength(total, off, size int64) (int64, error) {
 }
 
 // readFile reads a regular file. A temporary one is removed afterwards.
-func readFile(path string, temporary bool, off, size int64) ([]byte, error) {
-	data, info, resolved, err := readRegular(path, temporary, off, size)
+func readFile(path string, temporary bool, off, size int64, extra ...string) ([]byte, error) {
+	data, info, resolved, err := readRegular(path, temporary, off, size, extra...)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +101,7 @@ func readFile(path string, temporary bool, off, size int64) ([]byte, error) {
 }
 
 // readRegular also returns what was read and where it is, without links.
-func readRegular(path string, temporary bool, off, size int64) ([]byte, os.FileInfo, string, error) {
+func readRegular(path string, temporary bool, off, size int64, extra ...string) ([]byte, os.FileInfo, string, error) {
 	// Looked at before it is opened: to open a device can have effects.
 	if !allowedPath(path) {
 		return nil, nil, "", errSource
@@ -120,7 +120,7 @@ func readRegular(path string, temporary bool, off, size int64) ([]byte, os.FileI
 		return nil, nil, "", errSource
 	}
 	resolved, err := resolve(path, info)
-	if err != nil || temporary && !isTemporary(resolved) {
+	if err != nil || temporary && !isTemporary(resolved, extra...) {
 		return nil, nil, "", errSource
 	}
 	n, err := readLength(info.Size(), off, size)
@@ -191,11 +191,14 @@ func isDeviceName(part string) bool {
 }
 
 // isTemporary reports whether the file at the resolved path may be removed.
-func isTemporary(path string) bool {
+func isTemporary(path string, extra ...string) bool {
 	if !strings.Contains(path, tempMarker) {
 		return false
 	}
-	for _, dir := range temporaryDirs() {
+	for _, dir := range append(temporaryDirs(), extra...) {
+		if dir == "" {
+			continue
+		}
 		// The temporary folder of macOS is behind a link.
 		real, err := filepath.EvalSymlinks(dir)
 		if err != nil {

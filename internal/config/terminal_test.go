@@ -7,20 +7,20 @@ package config
 import "testing"
 
 func TestTerminalSettings(t *testing.T) {
-	if got := Default().Terminal; got != (Terminal{ShellMode: ShellAuto, NewCwd: CwdFollow}) {
+	if got := Default().Terminal; got != (Terminal{ShellMode: ShellAuto, NewCwd: CwdFollow, TempFolder: true}) {
 		t.Fatalf("defaults %+v", got)
 	}
 	for _, c := range []struct {
 		text string
 		want Terminal
 	}{
-		{"default_shell: nu\nshell_mode: non_login\n", Terminal{"nu", ShellNonLogin, CwdFollow}},
-		{"shell_mode: login\nnew_cwd: home\n", Terminal{"", ShellLogin, CwdHome}},
-		{"new_cwd: current\n", Terminal{"", ShellAuto, CwdCurrent}},
-		{"new_cwd: \"\"\n", Terminal{"", ShellAuto, CwdFollow}},
-		{"new_cwd: ~\n", Terminal{"", ShellAuto, "~"}},
-		{"new_cwd: ~/Projects\n", Terminal{"", ShellAuto, "~/Projects"}},
-		{"new_cwd: some/folder\n", Terminal{"", ShellAuto, "some/folder"}},
+		{"default_shell: nu\nshell_mode: non_login\n", Terminal{"nu", ShellNonLogin, CwdFollow, true}},
+		{"shell_mode: login\nnew_cwd: home\n", Terminal{"", ShellLogin, CwdHome, true}},
+		{"new_cwd: current\n", Terminal{"", ShellAuto, CwdCurrent, true}},
+		{"new_cwd: \"\"\n", Terminal{"", ShellAuto, CwdFollow, true}},
+		{"new_cwd: ~\n", Terminal{"", ShellAuto, "~", true}},
+		{"new_cwd: ~/Projects\n", Terminal{"", ShellAuto, "~/Projects", true}},
+		{"new_cwd: some/folder\n", Terminal{"", ShellAuto, "some/folder", true}},
 	} {
 		cfg, probs := Parse("config.yaml", []byte("format: 1\n"+c.text))
 		if len(probs) != 0 || cfg.Terminal != c.want {

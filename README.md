@@ -1344,8 +1344,20 @@ build has none of. It has to be built for the system of the target.
 ## Settings and data
 
 Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
-`state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
-files `0600`) on Linux and macOS.
+`state/`, `cache/`, `run/`, `logs/`, `plugins/` and `tmp/`. `qcrew` creates the folders itself, readable only by you
+(`0700`, files `0600`) on Linux and macOS.
+
+Every new pane gets a folder of its own for temporary files in `tmp/`, named to its programs with `TMPDIR` on Linux and
+macOS, `TEMP` and `TMP` on Windows, and `CLAUDE_CODE_TMPDIR`. A value you set for a pane yourself wins. The folder goes
+when the pane is closed, read-only files and folders in it included. It stays while processes of the pane still run,
+known services such as tmux included, and on Linux and macOS while a socket in it takes connections, such as that of an
+`ssh-agent`, or this cannot be told. It goes once `qcrew` has ended the processes, else at a later close of a pane or at
+the next start of the server. `qcrew` cannot see every process, see `qcrew leftover list` under [Sessions](#sessions):
+such a process does not keep the folder unless it serves a socket there. Programs that write to `/tmp` whatever the
+variables say are not reached. A pane keeps the temporary folder of the system if the path of its own would be longer
+than 70 bytes, which Unix sockets could not bear. `terminal_temp_folder: false`, or `Own temp folder` on the settings
+page under `Terminal`, turns the folders off for new panes. `qcrew doctor` warns if `tmp/` has grown large.
+`qcrew session delete` removes the folders of the session too and names those still in use, which stay.
 
 The field on top of the settings page searches all sections by name, explanation and value. A match is changed right
 there; a section with its own content, such as `Machines`, has a button that opens it. `ctrl+f` jumps into the field,

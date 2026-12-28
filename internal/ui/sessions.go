@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"errors"
 	"slices"
 	"sync"
 
@@ -102,7 +103,12 @@ func (m *Model) sessionByName(name string) (SessionInfo, bool) {
 }
 
 func (m *Model) sayNotDone(err error) {
-	m.show(&dialog{title: "Not done", lines: []string{clean(err.Error(), false)}, buttons: []string{"OK"}, under: m.pop})
+	title := "Not done"
+	var done interface{ DoneTitle() string } // it is done, the error says what is left
+	if errors.As(err, &done) {
+		title = done.DoneTitle()
+	}
+	m.show(&dialog{title: title, lines: []string{clean(err.Error(), false)}, buttons: []string{"OK"}, under: m.pop})
 }
 
 // leaveFor ends the client so that the session next opens. Unsaved work is treated as when detaching.
