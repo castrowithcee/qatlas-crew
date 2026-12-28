@@ -1,58 +1,59 @@
 | Settings saved at once               × |
 | ────────────────────────────────────── |
+| ╭────────────────────────────────────╮ |
+| │ ⌕ Search all settings              │ |
+| ╰────────────────────────────────────╯ |
+|                                        |
 |  Appearance ▾                          |
 | ────────────────────────────────────── |
 | Theme                                 ▐|
 | auto follows light and dark of the    ▐|
 | terminal                              ▐|
 |  auto       ▾                         ▐|
-| ──────────────────────────────────────▐|
+|                                       ▐|
 | Status line                           ▐|
-| Branch, changes and push state of the ▐|
-| folder you work in                    ▐|
-|  ● on                                 ▐|
-| ──────────────────────────────────────▐|
+| Branch, changes and push state of the ▕|
+| folder you work in                    ▕|
+|  ● on                                 ▕|
+|                                       ▕|
 | Widest narrow view                    ▕|
 | Columns. This terminal is 40 columns  ▕|
 | wide                                  ▕|
 |  50                                   ▕|
-| ──────────────────────────────────────▕|
-| Tooltips                              ▕|
-| What a button does, when the pointer  ▕|
-| rests on it                           ▕|
-|  ● on                                 ▕|
+|                                       ▕|
 |                                        |
 
 |abbbbbbbbccccccccccccccaaaaaaaaaaaaaaaaa|
 |adddddddddddddddddddddddddddddddddddddda|
-|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|adddddddddddddddddddddddddddddddddddddda|
+|adaeecccccccccccccccccccaaaaaaaaaaaaaada|
+|adddddddddddddddddddddddddddddddddddddda|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|affffffffffffffffffffffffffffffffffffffa|
 |acccccccccccccccccccccccccccccccccccccca|
 |abbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
 |accccccccccccccccccccccccccccccccccaaaac|
 |accccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
-|affffffffffffffaaaaaaaaaaaaaaaaaaaaaaaac|
-|addddddddddddddddddddddddddddddddddddddc|
+|aggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
 |abbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaac|
-|acccccccccccccccccccccccccccccccccccccac|
-|accccccccccccccccccaaaaaaaaaaaaaaaaaaaac|
-|aggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
-|addddddddddddddddddddddddddddddddddddddc|
+|acccccccccccccccccccccccccccccccccccccad|
+|accccccccccccccccccaaaaaaaaaaaaaaaaaaaad|
+|ahhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |abbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaad|
 |accccccccccccccccccccccccccccccccccccaad|
 |accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
-|aeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaad|
-|addddddddddddddddddddddddddddddddddddddd|
-|abbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
-|accccccccccccccccccccccccccccccccccccaad|
-|acccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaad|
-|aggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|affffffffffffffaaaaaaaaaaaaaaaaaaaaaaaad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[38;2;76;79;105;48;2;239;241;245m"
 b "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
 c "\x1b[38;2;128;131;150;48;2;239;241;245m"
 d "\x1b[38;2;193;196;206;48;2;239;241;245m"
-e "\x1b[38;2;76;79;105;48;2;219;222;228m"
-f "\x1b[4;38;2;76;79;105;48;2;219;222;228m"
-g "\x1b[38;2;64;160;43;48;2;239;241;245m"
+e "\x1b[1;38;2;30;102;245;48;2;239;241;245m"
+f "\x1b[38;2;76;79;105;48;2;219;222;228m"
+g "\x1b[4;38;2;76;79;105;48;2;219;222;228m"
+h "\x1b[38;2;64;160;43;48;2;239;241;245m"
 cursor none

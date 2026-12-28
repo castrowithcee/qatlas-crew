@@ -4,48 +4,45 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/tui"
-	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
-	// leastCard is the least width of a card, with its mark and the gap after it.
+	// leastCard is the least width of a card, with its frame and the gap after it.
 	leastCard = 36
 	cardGap   = 2
+	cardInset = 2 // before the first card, where the titles of the groups start
 	mostBar   = 30
 )
 
 // cards adds the entries side by side, as many as width holds.
 func (a *Area) cards(out []listLine, p *place, entries []entry, width int, focused bool) []listLine {
-	across := max(width/leastCard, 1)
+	across := max((width-cardInset)/leastCard, 1)
 	for len(entries) > 0 {
 		row := entries[:min(across, len(entries))]
 		entries = entries[len(row):]
-		out = a.cardRow(out, p, row, width/across, focused)
-		if len(entries) > 0 {
-			out = append(out, plain(""))
-		}
+		out = a.cardRow(out, p, row, (width-cardInset)/across, focused)
 	}
 	return out
 }
 
-// cardRow adds the lines of the cards of row, each wide cells.
+// cardRow adds the lines of the cards of row, each wide cells and as high as the highest one.
 func (a *Area) cardRow(out []listLine, p *place, row []entry, wide int, focused bool) []listLine {
 	var hits []hit
 	first, height := len(a.items), 0
 	for i, e := range row {
-		hits = append(hits, hit{i * wide, i*wide + wide - cardGap, len(a.items)})
+		hits = append(hits, hit{cardInset + i*wide, cardInset + i*wide + wide - cardGap, len(a.items)})
 		a.items = append(a.items, target{repo: e.repo})
 		height = max(height, cardHeight(e))
 	}
-	var drawn [][]string // once one of the lines shows
-	for y := range height {
+	var drawn [][]string        // once one of the lines shows
+	for y := range height + 2 { // the frame
 		out = append(out, listLine{hits: hits, draw: func() string {
 			if drawn == nil {
 				for i, e := range row {
-					drawn = append(drawn, a.card(p, e, wide-cardGap, first+i == p.sel, focused))
+					drawn = append(drawn, a.card(p, e, wide-cardGap, height, first+i == p.sel, focused))
 				}
 			}
 			var b strings.Builder
@@ -56,7 +53,7 @@ func (a *Area) cardRow(out []listLine, p *place, row []entry, wide int, focused 
 				}
 				b.WriteString(fit(text, wide, false))
 			}
-			return strings.TrimRight(b.String(), " ")
+			return strings.Repeat(" ", cardInset) + strings.TrimRight(b.String(), " ")
 		}})
 	}
 	return out
@@ -69,8 +66,9 @@ func cardHeight(e entry) int {
 	return 2
 }
 
-// card is what one repository says in width cells.
-func (a *Area) card(p *place, e entry, width int, selected, focused bool) []string {
+// card is what one repository says in height rows within a frame of width cells. The frame of the selected one is in
+// the accent while the list has the keyboard.
+func (a *Area) card(p *place, e entry, width, height int, selected, focused bool) []string {
 	hint := func(s string) string { return a.styles.Render(tui.StyleHint, s) }
 	name := a.styles.Render(tui.StyleTitle, tui.Escape(p.displayName(e)))
 	d := e.data()
@@ -84,7 +82,7 @@ func (a *Area) card(p *place, e entry, width int, selected, focused bool) []stri
 	case d == nil:
 		lines = append(lines, hint("Loading…"))
 	default:
-		bar, legend := a.cardCode(e.r, width-2)
+		bar, legend := a.cardCode(e.r, width-4)
 		lines = append(lines, a.cardState(d), bar, legend)
 		for _, w := range d.Worktrees {
 			text := "└ " + look.BaseName(w.Path) + " · " + standing(w.Tree)
@@ -94,13 +92,17 @@ func (a *Area) card(p *place, e entry, width int, selected, focused bool) []stri
 			lines = append(lines, hint(tui.Escape(text)))
 		}
 	}
-	for i := range lines {
-		lines[i] = ansi.Truncate("  "+lines[i], width, "…")
-		if selected {
-			lines[i] = look.Fill(lines[i], width, focused)
-		}
+	for len(lines) < height {
+		lines = append(lines, "")
 	}
-	return lines
+	frame := tui.StyleBorder
+	switch {
+	case selected && focused:
+		frame = tui.StyleActive
+	case selected:
+		frame = tui.StyleTitle
+	}
+	return look.Framed(a.styles, frame, width, lines)
 }
 
 // cardState is how the repository stands, on one line.

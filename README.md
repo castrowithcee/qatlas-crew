@@ -1306,6 +1306,10 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
 
+The field on top of the settings page searches all sections by name, explanation and value. A match is changed right
+there; a section with its own content, such as `Machines`, has a button that opens it. `ctrl+f` jumps into the field,
+and `esc` clears it before it closes the page.
+
 `files_show_hidden` and `files_show_git` say whether `Files` shows hidden entries and `.git`, both `false` at first.
 
 `icons` chooses how the icons of the buttons, of the list of actions and of the entries in `Files` show, also on the
