@@ -80,6 +80,9 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodGitWorktreeOpen:   (*control).worktreeOpen,
 	api.MethodGitWorktreeRemove: (*control).worktreeRemove,
 
+	api.MethodAgentInstallList: (*control).agentInstallable,
+	api.MethodAgentInstallRun:  (*control).agentInstall,
+
 	api.MethodIntegrationList:    (*control).integrationList,
 	api.MethodIntegrationInstall: (*control).integrationChange,
 	api.MethodIntegrationRemove:  (*control).integrationChange,
