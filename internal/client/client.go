@@ -81,6 +81,7 @@ type Client struct {
 	settling uint64 // the state request that shows the effect of the last Act
 	paused   bool   // see Pause
 	handover bool   // see Handover
+	behind   bool   // see LeftBehind
 	held     []func()
 
 	uploads []*upload // the first one is under way

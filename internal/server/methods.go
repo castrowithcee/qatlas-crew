@@ -86,10 +86,10 @@ var methods = map[string]handler{
 	api.MethodSpaceUnpin:      onSession(func(s *state.Session, id state.ID) error { return s.PinSpace(id, false) }),
 	api.MethodSpaceSelect:     onView(func(s *state.Session, v state.ClientID, id state.ID) error { return s.SelectSpace(v, id) }),
 	api.MethodTabCreate:       handle((*client).tabCreate),
-	api.MethodTabClose:        onSession(func(s *state.Session, id state.ID) error { return s.CloseTab(id) }),
+	api.MethodTabClose:        onClose(func(s *state.Session, id state.ID) error { return s.CloseTab(id) }),
 	api.MethodTabSelect:       onView(func(s *state.Session, v state.ClientID, id state.ID) error { return s.SelectTab(v, id) }),
 	api.MethodPaneSplit:       handle((*client).paneSplit),
-	api.MethodPaneClose:       onSession(func(s *state.Session, id state.ID) error { return s.ClosePane(id) }),
+	api.MethodPaneClose:       onClose(func(s *state.Session, id state.ID) error { return s.ClosePane(id) }),
 	api.MethodPaneFocus:       onView(func(s *state.Session, v state.ClientID, id state.ID) error { return s.FocusPane(v, id) }),
 	api.MethodPaneInput:       handle((*client).paneInput),
 	proto.MethodScreenResync:  handle((*client).screenResync),
@@ -100,6 +100,13 @@ var methods = map[string]handler{
 func onSession(fn func(*state.Session, state.ID) error) handler {
 	return handle(func(c *client, p api.Target) (any, error) {
 		return nil, c.s.update(launch{}, func() error { return fn(c.s.session, p.ID) })
+	})
+}
+
+// onClose is like onSession for an operation that closes panes.
+func onClose(fn func(*state.Session, state.ID) error) handler {
+	return handle(func(c *client, p api.Target) (any, error) {
+		return nil, c.s.update(launch{by: c}, func() error { return fn(c.s.session, p.ID) })
 	})
 }
 

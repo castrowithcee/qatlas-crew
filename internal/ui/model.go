@@ -288,6 +288,7 @@ func (m *Model) sync() {
 	m.stopLost()
 	m.takeNotifications()
 	m.takeBehind()
+	m.takeLeftBehind()
 	m.noteAgents()
 	m.watchAlerts()
 	m.sayRenewed()

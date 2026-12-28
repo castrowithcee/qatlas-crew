@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"os"
 	"os/exec"
 	"runtime"
@@ -13,10 +14,14 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
-const envLeftover = "QCREW_TEST_LEFTOVER"
+const (
+	envLeftover     = "QCREW_TEST_LEFTOVER"
+	envLeftoverName = "QCREW_TEST_LEFTOVER_NAME"
+)
 
 // TestLeftoverProgram is not a test but the program that detaches in a terminal.
 func TestLeftoverProgram(t *testing.T) {
@@ -26,7 +31,7 @@ func TestLeftoverProgram(t *testing.T) {
 		os.Exit(0)
 	case "launch":
 		cmd := exec.Command(os.Args[0], "-test.run=^TestLeftoverProgram$")
-		cmd.Args[0] = "detached-helper" // the test program itself counts as Crew
+		cmd.Args[0] = cmp.Or(os.Getenv(envLeftoverName), "detached-helper") // the test program itself counts as Crew
 		cmd.Env = append(os.Environ(), envLeftover+"=stay")
 		detach(cmd)
 		if cmd.Start() != nil {
@@ -58,11 +63,19 @@ func startNamed(t *testing.T, session string) *testServer {
 // at the end of the test.
 func detachIn(t *testing.T, c *testClient) (api.Created, api.Leftover) {
 	t.Helper()
-	made := c.space(leftoverLaunch())
+	return detachAs(t, c, "detached-helper")
+}
+
+// detachAs is detachIn with a name for the detached process.
+func detachAs(t *testing.T, c *testClient, name string) (api.Created, api.Leftover) {
+	t.Helper()
+	l := leftoverLaunch()
+	l.Env = append(l.Env, envLeftoverName+"="+name)
+	made := c.space(l)
 	var found []api.Leftover
 	testutil.WaitFor(t, deadline, "the detached process", func() bool {
 		found = slices.DeleteFunc(c.leftovers(), func(l api.Leftover) bool { return l.Pane != made.Pane })
-		return len(found) == 1 && found[0].Name == "detached-helper"
+		return len(found) == 1 && found[0].Name == name
 	})
 	pid := found[0].PID
 	t.Cleanup(func() {
@@ -121,5 +134,52 @@ func TestLeftovers(t *testing.T) {
 	testutil.WaitFor(t, deadline, "it after another restart", func() bool { return found(c, true) })
 	for _, server := range []*testServer{first, last} {
 		server.log.lacks(t, strings.Join(p.Args, " "), "detached-helper")
+	}
+}
+
+func TestLeftoverEnd(t *testing.T) {
+	s := startNamed(t, "leftover-end-"+strconv.Itoa(os.Getpid()))
+	c, _ := s.attach(120, 24)
+	_, one := detachIn(t, c)
+	two, other := detachIn(t, c)
+	_, service := detachAs(t, c, "ssh-agent")
+
+	var res api.LeftoverEnded
+	for _, bad := range []api.LeftoverEnd{
+		{}, {All: true, IDs: []string{one.ID}}, {IDs: []string{one.ID}, Panes: []state.ID{two.Pane}},
+		{IDs: []string{one.ID, strconv.Itoa(one.PID)}}, {IDs: []string{one.ID + "0"}},
+		{IDs: []string{strconv.Itoa(os.Getpid()) + "-1"}},
+	} {
+		if err := c.call(api.MethodLeftoverEnd, bad, &res); err == nil {
+			t.Errorf("accepted %+v", bad)
+		}
+	}
+	if !testutil.Alive(one.PID) {
+		t.Fatal("a refused request ended a process")
+	}
+	end := func(p api.LeftoverEnd, want api.Leftover) {
+		t.Helper()
+		var res api.LeftoverEnded
+		c.must(api.MethodLeftoverEnd, p, &res)
+		if len(res.Ended) != 1 || res.Ended[0].ID != want.ID || len(res.Left) != 0 {
+			t.Errorf("%+v: %+v, want %d", p, res, want.PID)
+		}
+		testutil.WaitFor(t, deadline, "the process gone", func() bool { return !testutil.Alive(want.PID) })
+	}
+	end(api.LeftoverEnd{All: true, Panes: []state.ID{two.Pane}}, other)
+	end(api.LeftoverEnd{All: true}, one)
+	if !testutil.Alive(service.PID) {
+		t.Fatal("all ended a known service")
+	}
+	end(api.LeftoverEnd{IDs: []string{service.ID}}, service)
+}
+
+func TestWhatClosingEndsByItself(t *testing.T) {
+	s := &Server{}
+	if got, want := s.endsDetached("windows"), api.EndsAll; got != want {
+		t.Errorf("on windows %q, want %q", got, want)
+	}
+	if got := s.endsDetached("linux"); got != "" {
+		t.Errorf("without settings %q", got)
 	}
 }

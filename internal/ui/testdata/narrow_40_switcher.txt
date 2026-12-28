@@ -4,7 +4,7 @@
 | tabs in one ──────────────────────────▐|
 |  · ❯ 1                                ▐|
 |  · ❯ 2                                ▐|
-|  · ❯ 3                                ▐|
+|  · ❯ 3                                ▕|
 |  + new tab                            ▕|
 |  + new agent                          ▕|
 | menu ─────────────────────────────────▕|
@@ -21,7 +21,7 @@
 |ffffffffffffccccccccccccccccccccccccccc.|
 |ddddddddddddddddddddddddddddddddddddddd.|
 |..c.....................................|
-|..c.....................................|
+|..c....................................c|
 |.......................................c|
 |.......................................c|
 |fffffccccccccccccccccccccccccccccccccccc|

@@ -282,6 +282,7 @@ func (m *Model) globalMenu(x, y int) {
 			as: "Read the settings file again"},
 		sep,
 		entry{label: doctorTitle, run: (*Model).showDoctor, key: m.boundKey("doctor", 0)},
+		entry{label: leftoversTitle, run: (*Model).showLeftovers, key: m.boundKey("leftovers", 0)},
 	)
 	if !newer {
 		entries = append(entries, m.updateEntries()...)

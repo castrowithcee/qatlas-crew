@@ -18,6 +18,7 @@ type closing struct {
 	last   string   // says so
 	area   bool     // the tab has no program, and only unsaved work is asked about
 	lost   func(*Model) bool
+	found  api.CloseCheck // what the server has said, empty without asking
 }
 
 // closeTabID closes a tab, asking first as the settings say.
@@ -69,10 +70,12 @@ func (m *Model) closeAsking(c closing) {
 		if err == nil {
 			err = json.Unmarshal(res, &found)
 		}
+		c.found = found
 		lines := runningLines(found, err)
 		switch {
 		case c.lost(m):
-		case c.space == "" && when == config.ConfirmRunning && len(lines) == 0 && m.promptNote(c.id) == nil:
+		case c.space == "" && when == config.ConfirmRunning && len(lines) == 0 && !asksDetached(found) &&
+			m.promptNote(c.id) == nil:
 			m.client.Act(method, target)
 		case m.free(): // a late answer never takes the place of what was opened since
 			m.askClosing(c, lines)
@@ -107,6 +110,7 @@ func runningLines(found api.CloseCheck, err error) []string {
 }
 
 func (m *Model) askClosing(c closing, running []string) {
+	running = append(running, detachedLines(c.found, m.now())...)
 	lines := running
 	if c.last != "" {
 		lines = append([]string{c.last}, running...)
@@ -122,11 +126,13 @@ func (m *Model) askClosing(c closing, running []string) {
 	}
 	lines = append(lines, m.promptNote(c.id)...)
 	method, target := c.method, api.Target{ID: c.id}
-	m.show(&dialog{
+	d := &dialog{
 		title: "Close " + c.what + "?", lines: lines, buttons: []string{"Close", "Cancel"}, lost: c.lost,
 		accept: func(m *Model) {
 			forgo()
 			m.client.Act(method, target)
 		},
-	})
+	}
+	offerEnding(d, c.found)
+	m.show(d)
 }
