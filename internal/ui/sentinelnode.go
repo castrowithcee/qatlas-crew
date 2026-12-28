@@ -7,6 +7,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const sentinelDownload = "Download Node"
@@ -113,7 +114,8 @@ func (m *Model) followDownload(p *settingsPage) {
 func (m *Model) downloaded(p *settingsPage, d api.SentinelDownload, err error) {
 	switch {
 	case err != nil:
-		p.note, p.thenProtect = clean(why(err), false), false
+		p.thenProtect = false
+		p.say(look.LevelCritical, "", clean(why(err), false))
 	case d.Running:
 		if p.sentinel != nil {
 			p.sentinel.Node.Download = &d

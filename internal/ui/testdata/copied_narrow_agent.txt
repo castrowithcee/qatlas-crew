@@ -8,7 +8,7 @@
 |        ╭─────────────────────╮         |
 |        │● Copied to clipboard│         |
 |        ╰─────────────────────╯         |
-|                 claude needs attention |
+|               ▲ claude needs attention |
 |                 work · 2               |
 | ≡ Switch   work · ❯ 1                  |
 | 1 waiting · 0 working                  |
@@ -23,13 +23,13 @@
 |........aaaaaaaaaaaaaaaaaaaaaaa.........|
 |........aaabbbbbbbbbbbbbbbbbbba.........|
 |........aaaaaaaaaaaaaaaaaaaaaaa.........|
-|................cccccccccccccccccccccccc|
-|................cccccccccccccccccccccccc|
+|..............cccccccccccccccccccccccccc|
+|..............cccccccccccccccccccccccccc|
 |dddddddddddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddddddddddddddddd|
 
 a "\x1b[32m"
 b "\x1b[1m"
-c "\x1b[30;46m"
+c "\x1b[30;43m"
 d "\x1b[1;7;34m"
 cursor none

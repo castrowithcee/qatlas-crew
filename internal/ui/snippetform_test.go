@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"math/rand/v2"
 	"path/filepath"
 	"slices"
@@ -362,7 +363,7 @@ func TestSnippetWarnsOfASecret(t *testing.T) {
 		f.press("ctrl+s")
 		f.says("looks like a password or token")
 		f.says("Save anyway")
-		if form := f.form(); strings.Contains(form.warning()+form.note, text[len(text)-36:]) {
+		if form := f.form(); strings.Contains(fmt.Sprint(form.msgs, form.messagesAt(partText)), text[len(text)-36:]) {
 			t.Error("the warning repeats the secret")
 		}
 		if len(loaded(t, path)) != 5 {

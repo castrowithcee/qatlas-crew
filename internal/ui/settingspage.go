@@ -1,8 +1,8 @@
 package ui
 
 import (
+	"slices"
 	"strconv"
-	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -37,6 +37,8 @@ type settingsPage struct {
 	editing  string // the key whose value is typed
 	input    renaming
 	note     string // why the last change was not made
+	level    look.Level
+	noteKey  string // the setting the note is about, "" for none
 
 	list      string // the key whose list is open
 	listFirst int    // the first choice that shows
@@ -56,6 +58,7 @@ type settingsLine struct {
 	spans []span
 	hits  []settingsHit
 	input bool // the typed value, which also takes the next line
+	said  messageRow
 }
 
 type settingsHit struct{ x, width, control int }
@@ -70,7 +73,7 @@ type settingsLayout struct {
 	items                []settingsItem
 	controls             []settingsControl // of all items, in order
 	lines                []settingsLine
-	notes                []string
+	notes                []messageRow // below the content, about no setting
 	list                 settingsList
 }
 
@@ -86,17 +89,17 @@ func (p *settingsPage) layout(m *Model) settingsLayout {
 	} else {
 		p.layoutWide(in, &l)
 	}
-	if p.note != "" { // it grows upwards over the content
-		l.notes = strings.Split(m.method.Wrap(p.note, max(l.note.Width, 1), ""), "\n")
-		grow := min(len(l.notes)-1, l.body.Height)
-		l.note.Y -= grow
-		l.note.Height += grow
-		l.body.Height -= grow
-	}
 	if p.searching() {
 		l.items = p.found(m)
 	} else {
 		l.items = settingsSections[p.section].items(m, p)
+	}
+	if p.note != "" && !p.noteAtItem(l.items) { // it grows upwards over the content
+		l.notes = m.messageRows(p.level, l.note.Width, p.note)
+		grow := min(len(l.notes)-1, l.body.Height)
+		l.note.Y -= grow
+		l.note.Height += grow
+		l.body.Height -= grow
 	}
 	p.content(m, &l)
 	if p.snippets() {
@@ -220,7 +223,11 @@ func (p *settingsPage) edit(m *Model, key, text string) {
 
 // typedKey takes a key while a value is typed.
 func (p *settingsPage) typedKey(m *Model, k tea.Key) {
+	before := p.input.String()
 	done, commit := p.input.edit(m, k)
+	if p.input.String() != before {
+		p.note = "" // what is typed now was not refused
+	}
 	switch {
 	case commit:
 		p.commit(m)
@@ -235,7 +242,30 @@ func (p *settingsPage) commit(m *Model) {
 	value := settingValue(now, p.input.String())
 	if value == now || m.saveSetting(p, p.editing, value) {
 		p.editing = ""
+		return
 	}
+	p.showNote(m)
+}
+
+// say notes why something did not happen, at the setting key or, with "", at none.
+func (p *settingsPage) say(level look.Level, key, note string) {
+	p.level, p.noteKey, p.note = level, key, note
+}
+
+// noteAtItem reports that the note has a setting among items to stand at.
+func (p *settingsPage) noteAtItem(items []settingsItem) bool {
+	return p.noteKey != "" && slices.ContainsFunc(items, func(it settingsItem) bool { return it.key == p.noteKey })
+}
+
+// showNote scrolls the message at a setting into view.
+func (p *settingsPage) showNote(m *Model) {
+	l := p.layout(m)
+	for y, line := range l.lines {
+		if line.said.text != "" && p.noteAtItem(l.items) {
+			p.first = max(p.first, y-l.body.Height+1)
+		}
+	}
+	m.relayout()
 }
 
 func (p *settingsPage) key(m *Model, k tea.Key) {
@@ -295,6 +325,7 @@ func (p *settingsPage) paste(m *Model, text string) {
 		p.search(m)
 	} else if p.editing != "" {
 		p.input.Insert(text)
+		p.note = ""
 		m.relayout()
 	} else if p.inSources && m.sources.open {
 		m.sources.panel.Paste(text)
@@ -398,7 +429,7 @@ func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 		c.line(r.X, r.Y, r.Width, span{m.pad(" "+settingsSections[i].name, r.Width), style})
 	}
 	for i := range min(len(l.notes), l.note.Height) {
-		c.line(l.note.X, l.note.Y+i, l.note.Width, span{l.notes[i], look.Current().Mode})
+		m.drawMessageRow(c, l.note.X, l.note.Y+i, l.note.Width, l.notes[i])
 	}
 	p.drawSources(m, c, l.panel)
 	if typed := p.drawBody(m, c, l); typed != nil {
@@ -429,6 +460,8 @@ func (p *settingsPage) drawBody(m *Model, c *canvas, l settingsLayout) *tea.Curs
 		line := l.lines[p.first+y]
 		if line.input {
 			cursor = m.drawField(c, p.field(l, y), &p.input, "", true)
+		} else if line.said.text != "" {
+			m.drawMessageRow(c, l.body.X, l.body.Y+y, width, line.said)
 		} else if len(line.spans) > 0 {
 			c.line(l.body.X, l.body.Y+y, width, line.spans...)
 		}

@@ -30,9 +30,7 @@ func (c *changes) draw(g *page, focused bool) {
 		c.drawMessage(g, c.writing, focused)
 		return
 	}
-	if c.note != "" {
-		g.text(c.a.styles, tui.StyleWarn, c.note)
-	}
+	c.drawNote(g)
 	c.drawFind(g, focused)
 	c.layout.top = len(g.lines)
 	switch {

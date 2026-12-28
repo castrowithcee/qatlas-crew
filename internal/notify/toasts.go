@@ -17,7 +17,19 @@ type Toast struct {
 	Title, Body string
 	// Position is a corner such as "top-left", empty for the usual one.
 	Position string
+	// Level says how the toast is meant where Kind does not.
+	Level Level
 }
+
+// Level is how a toast without a Kind is meant.
+type Level int
+
+// The levels: a note, a warning or something that failed.
+const (
+	Note Level = iota
+	Warning
+	Failure
+)
 
 func (t Toast) shown() time.Duration {
 	switch t.Kind {

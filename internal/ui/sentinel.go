@@ -5,6 +5,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent/integration"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -95,7 +96,7 @@ func (m *Model) readSentinel(p *settingsPage, then func()) {
 				m.tellOutdated(m.machine.now.ID, sectionSentinel)
 			}
 		case err != nil:
-			p.note = clean(why(err), false)
+			p.say(look.LevelCritical, "", clean(why(err), false))
 		default:
 			p.sentinel = &res
 			if d := res.Node.Download; d != nil && d.Running {
@@ -132,7 +133,7 @@ func (m *Model) askSentinel(p *settingsPage, on bool) {
 			case m.pop != overlay(p) || p.section != section:
 				return
 			case err != nil:
-				p.note = clean(why(err), false)
+				p.say(look.LevelCritical, "", clean(why(err), false))
 			case !on && len(res.Files) == 0:
 				m.changeSentinel(p, method)
 			default:
@@ -156,7 +157,7 @@ func (m *Model) askSentinel(p *settingsPage, on bool) {
 func (m *Model) changeSentinel(p *settingsPage, method string) {
 	request(m, method, nil, func(_ api.IntegrationFiles, err error) {
 		if err != nil {
-			p.note = clean(why(err), false)
+			p.say(look.LevelCritical, "", clean(why(err), false))
 		}
 		m.readSentinel(p, nil)
 		m.relayout()

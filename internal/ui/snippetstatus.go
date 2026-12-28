@@ -145,7 +145,7 @@ func (m *Model) takeStands(stands []syncStand) {
 		switch s.level {
 		case syncFail:
 			if !t.told[key] {
-				m.alerts.toasts.Add(m.now(), notify.Toast{Title: "Snippet sync: " + m.standName(s),
+				m.alerts.toasts.Add(m.now(), notify.Toast{Level: notify.Failure, Title: "Snippet sync: " + m.standName(s),
 					Body: s.cause() + " See Settings, Snippets."})
 				m.tellDue()
 			}
