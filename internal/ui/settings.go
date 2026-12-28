@@ -140,6 +140,8 @@ var settingsSections = []settingsSection{
 		find: "ssh remote computer host server"}, // nothing of it is in the settings file
 	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrations,
 		find: "agents hook claude codex"},
+	{name: sectionSentinel, items: sentinelItems, load: (*Model).loadSentinel,
+		find: "protect dangerous commands secrets node hook agents"},
 	{name: "Prompt editor", items: settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
 		settingRow{"prompt_layout", "Opens", "Where you last put the editor. The narrow view has the line or the whole screen", promptLayouts()},

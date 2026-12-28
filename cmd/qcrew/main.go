@@ -12,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/cli"
 	"github.com/castrowithcee/qatlas-crew/internal/release"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
+	"github.com/castrowithcee/qatlas-crew/internal/sentinel"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
@@ -40,6 +41,7 @@ Usage:
   qcrew worktree COMMAND     list, create, open or remove the worktrees of a repository
   qcrew notification show    show a notification to the person at the session
   qcrew integration COMMAND  list, install or remove the integrations of Claude Code and Codex
+  qcrew sentinel COMMAND     show and switch the guard rail against dangerous commands of agents
   qcrew completion SHELL     print the completion script for bash, zsh, fish, powershell or elvish
   qcrew events               print the events of a session as JSON lines
   qcrew api                  print the methods of the server with their JSON Schemas
@@ -69,6 +71,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunHolder(args[1:], stderr)
 	case "--default-config":
 		return cli.RunControl([]string{"config", "defaults"}, os.Stdin, stdout, stderr)
+	case sentinel.HookCommand:
+		return sentinel.RunHook(args[1:], os.Stdin, stdout, stderr)
 	case cli.WatchdogCommand:
 		return cli.RunWatchdog()
 	case "update":

@@ -13,6 +13,7 @@
 |  Terminal                              |
 |  Machines                              |
 |  Integrations                          |
+|  Sentinel                              |
 |  Prompt editor                         |
 |  Keys                                  |
 |  Snippets                              |
@@ -20,7 +21,6 @@
 |  Notifications                         |
 |  Updates                               |
 |  Input methods                         |
-| ────────────────────────────────────── |
 |                                        |
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
@@ -45,7 +45,7 @@
 |........................................|
 |........................................|
 |........................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|........................................|
 |........................................|
 
 a "\x1b[1m"

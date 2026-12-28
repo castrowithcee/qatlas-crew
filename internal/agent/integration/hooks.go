@@ -22,12 +22,17 @@ type hookEntry struct {
 	Command string `json:"command"`
 	Timeout int    `json:"timeout"`
 	Quiet   bool   `json:"quiet,omitempty"`
+	// OnFailure "block" has Claude Code refuse the call if the hook fails.
+	OnFailure string `json:"onFailure,omitempty"`
 }
 
 // hookSpec is what an integration adds to a file with hooks.
 type hookSpec struct {
 	events  []string
 	command string
+	// mine recognises own entries, also those of other versions; nil for the
+	// ones that run command.
+	mine    func(command string) bool
 	item    any  // what the list of each event gets
 	grouped bool // item is a group with a list of hooks of its own
 	version bool // the file needs "version": 1, as that of Cursor
@@ -90,14 +95,20 @@ type ownHook struct {
 	entry       int // in the group, -1 if the item is the hook itself
 }
 
-// runs reports whether the hook at n runs command.
-func (d hooksDocument) runs(n *jsonNode, command string) bool {
+// runs reports whether the hook at n is one of spec.
+func (d hooksDocument) runs(n *jsonNode, spec hookSpec) bool {
 	var h struct{ Type, Command, Bash, Powershell any }
-	return json.Unmarshal(d.data[n.start:n.end], &h) == nil && (h.Type == nil || h.Type == "command") &&
-		(h.Command == command || h.Bash == command || h.Powershell == command)
+	if json.Unmarshal(d.data[n.start:n.end], &h) != nil || h.Type != nil && h.Type != "command" {
+		return false
+	}
+	if spec.mine != nil {
+		command, ok := h.Command.(string)
+		return ok && spec.mine(command)
+	}
+	return h.Command == spec.command || h.Bash == spec.command || h.Powershell == spec.command
 }
 
-func (d hooksDocument) own(command string) []ownHook {
+func (d hooksDocument) own(spec hookSpec) []ownHook {
 	var out []ownHook
 	if d.hooks == nil {
 		return nil
@@ -107,7 +118,7 @@ func (d hooksDocument) own(command string) []ownHook {
 			continue
 		}
 		for i, item := range event.val.items {
-			if d.runs(item.val, command) {
+			if d.runs(item.val, spec) {
 				out = append(out, ownHook{e, i, -1})
 				continue
 			}
@@ -116,7 +127,7 @@ func (d hooksDocument) own(command string) []ownHook {
 				continue
 			}
 			for j, hook := range list.items {
-				if d.runs(hook.val, command) {
+				if d.runs(hook.val, spec) {
 					out = append(out, ownHook{e, i, j})
 				}
 			}
@@ -133,7 +144,7 @@ func strip(data []byte, spec hookSpec, keep bool) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		found := d.own(spec.command)
+		found := d.own(spec)
 		if len(found) == 0 {
 			return data, nil
 		}
@@ -156,7 +167,7 @@ func strip(data []byte, spec hookSpec, keep bool) ([]byte, error) {
 
 // installed reports whether exactly the entries of spec are there, each once.
 func (d hooksDocument) installed(spec hookSpec) bool {
-	found := d.own(spec.command)
+	found := d.own(spec)
 	if len(found) != len(spec.events) || spec.version && d.root.get("version") == nil {
 		return false
 	}

@@ -13,13 +13,13 @@
 |   │  Terminal         │ ○ one  switched off, not in the sidebar                      ○ off   ⋯ More  │   |
 |   │  Machines         │ one                                                                          │   |
 |   │  Integrations     │                                                                              │   |
-|   │  Prompt editor    │ ● two  connected, 1 space                                     ● on   ⋯ More  │   |
-|   │  Keys             │ two                                                                          │   |
-|   │  Snippets         │                                                                              │   |
-|   │  Files            │ Pick one from your ssh config or enter it once. qcrew asks before it         │   |
-|   │  Notifications    │ installs itself there.                                                       │   |
-|   │  Updates          │  + Add machine                                                               │   |
-|   │  Input methods    │                                                                              │   |
+|   │  Sentinel         │ ● two  connected, 1 space                                     ● on   ⋯ More  │   |
+|   │  Prompt editor    │ two                                                                          │   |
+|   │  Keys             │                                                                              │   |
+|   │  Snippets         │ Pick one from your ssh config or enter it once. qcrew asks before it         │   |
+|   │  Files            │ installs itself there.                                                       │   |
+|   │  Notifications    │  + Add machine                                                               │   |
+|   │  Updates          │                                                                              │   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 

@@ -13,6 +13,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
+	"github.com/castrowithcee/qatlas-crew/internal/sentinel"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 )
 
@@ -83,7 +84,7 @@ func TestEveryCommandIsCompleted(t *testing.T) {
 		wantValues(t, append(words[:len(words)-1:len(words)-1], ""), words[len(words)-1])
 	}
 	top, _ := complete(t, "")
-	for _, internal := range []string{session.ServerCommand, session.HolderCommand, WatchdogCommand, "transition"} {
+	for _, internal := range []string{session.ServerCommand, session.HolderCommand, WatchdogCommand, sentinel.HookCommand, "transition"} {
 		if slices.Contains(top, internal) {
 			t.Errorf("%q is offered", internal)
 		}

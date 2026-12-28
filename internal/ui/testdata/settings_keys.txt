@@ -13,14 +13,14 @@
 |   │  Terminal         │ Everywhere                                                                  ▕│   |
 |   │  Machines         │                                                                             ▕│   |
 |   │  Integrations     │ Prefix                                                   ctrl+b ×   Add key ▕│   |
-|   │  Prompt editor    │ Opens the list of actions                                                   ▕│   |
-|   │  Keys             │                                                                             ▕│   |
-|   │  Snippets         │ Prompt editor                                             ctrl+g ×   Change ▕│   |
-|   │  Files            │ In a pane with an agent                                                     ▕│   |
-|   │  Notifications    │                                                                             ▕│   |
-|   │  Updates          │ All keys  no key                                                    Add key ▕│   |
-|   │  Input methods    │ And how to work with the mouse                                              ▕│   |
-|   │                   │                                                                             ▕│   |
+|   │  Sentinel         │ Opens the list of actions                                                   ▕│   |
+|   │  Prompt editor    │                                                                             ▕│   |
+|   │  Keys             │ Prompt editor                                             ctrl+g ×   Change ▕│   |
+|   │  Snippets         │ In a pane with an agent                                                     ▕│   |
+|   │  Files            │                                                                             ▕│   |
+|   │  Notifications    │ All keys  no key                                                    Add key ▕│   |
+|   │  Updates          │ And how to work with the mouse                                              ▕│   |
+|   │  Input methods    │                                                                             ▕│   |
 |   │                   │ Settings  no key                                                    Add key ▕│   |
 |   │                   │ Looks, keys and behavior                                                    ▕│   |
 |   │                   │                                                                             ▕│   |
@@ -45,8 +45,8 @@
 |...b...................e.............................................................................eb...|
 |...b...................e.dddddd..................................................aaaaaaaaaa.aaaaaaaaaeb...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeeeee...................................................eb...|
-|...b.ffffffffffffffffffe.............................................................................eb...|
-|...b...................e.ddddddddddddd............................................aaaaaaaaaa.aaaaaaaaeb...|
+|...b...................e.............................................................................eb...|
+|...b.ffffffffffffffffffe.ddddddddddddd............................................aaaaaaaaaa.aaaaaaaaeb...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeee.....................................................eb...|
 |...b...................e.............................................................................eb...|
 |...b...................e.ddddddddeeeeeeee...................................................aaaaaaaaaeb...|
