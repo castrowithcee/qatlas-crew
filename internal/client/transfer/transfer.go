@@ -26,6 +26,8 @@ const (
 	// Asking waits for Answer.
 	Asking
 	Copying
+	// Packing is when the machine packs or unpacks.
+	Packing
 	// Done is also a job of which some entries failed, see Job.Problems.
 	Done
 	Stopped
@@ -65,6 +67,9 @@ type Order struct {
 	// Move removes the originals once their copies are complete. Both places have the same machine and root, on file
 	// systems of its own, and the machine copies by itself.
 	Move bool
+	Work Work
+	// Name and Format are those of the archive of WorkPack and WorkZip.
+	Name, Format string
 }
 
 // Taken is an entry whose name is taken at the target.
@@ -98,6 +103,12 @@ type Job struct {
 	Err      error // why it Failed
 	// Moved are the paths of an Order that Move has brought to the target completely.
 	Moved []Moved
+	// MadeRoot and Made name the archive or folder of a WorkPack or WorkUnpack that is Done.
+	MadeRoot, Made string
+	// Unread is how many entries could not be read, so that no archive was made. Leftover says that a temporary
+	// folder could not be removed there.
+	Unread   int
+	Leftover bool
 }
 
 // Error is why a machine ended a job.
@@ -180,7 +191,7 @@ func (m *Manager) Start(o Order) (id int) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.last++
-	j := &job{Job: Job{ID: m.last, Order: o}, m: m, below: below, done: map[key]bool{}, moves: map[key]api.TransferMoved{}, former: map[key]string{}, answer: make(chan Choice, 1)}
+	j := &job{Job: Job{ID: m.last, Order: o}, asked: o, m: m, below: below, done: map[key]bool{}, moves: map[key]api.TransferMoved{}, former: map[key]string{}, answer: make(chan Choice, 1)}
 	m.jobs = append(m.jobs, j)
 	m.begin(j)
 	return j.ID
@@ -191,6 +202,12 @@ func (m *Manager) begin(j *job) {
 	j.State, j.Err, j.Taken = Preparing, nil, nil
 	j.Entries, j.EntriesDone, j.Bytes, j.BytesDone, j.Problems, j.Trouble = 0, 0, 0, 0, nil, 0
 	j.Moved = nil
+	j.MadeRoot, j.Made, j.Unread, j.Leftover, j.dropped = "", "", 0, false, false
+	if j.Order.Work != WorkCopy { // the archive of an earlier try is gone, so everything is done anew
+		j.Order, j.items, j.tried, j.source, j.target = j.asked, nil, false, api.FilesAt{}, api.FilesAt{}
+		j.Order.Paths = slices.Clone(j.asked.Paths)
+		j.done, j.moves, j.former = map[key]bool{}, map[key]api.TransferMoved{}, map[key]string{}
+	}
 	select { // an answer to a try that was stopped
 	case <-j.answer:
 	default:

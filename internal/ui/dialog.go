@@ -36,6 +36,7 @@ type dialog struct {
 	lines   []string // wrapped to the width, they scroll
 	note    string   // quiet words below them that stay, "" for none
 	input   *renaming
+	options *dialogOptions // a choice below the input, nil for none
 	buttons []string
 	tips    []string // of the buttons that buttonTips does not know
 	accept  func(*Model)
@@ -60,6 +61,7 @@ type dialog struct {
 type dialogLayout struct {
 	windowLayout
 	text, input    Rect
+	options        Rect
 	lines, note    []string
 	seps, noteSeps []string // what stands before each of them in the text
 	noteAt         int      // the row of the first line of note
@@ -106,6 +108,7 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	if d.input != nil {
 		extra += fieldRows
 	}
+	extra += d.options.rows()
 	w.rows = len(out.lines) + extra
 	out.windowLayout = w.layout(m)
 	in := out.content
@@ -114,6 +117,10 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	if d.input != nil {
 		out.input = Rect{in.X, in.Y + out.text.Height, in.Width, min(fieldRows, in.Height-out.text.Height)}
 		out.noteAt += fieldRows
+	}
+	if d.options != nil {
+		out.options = Rect{in.X, out.input.Y + out.input.Height + 1, in.Width, 1}
+		out.noteAt += d.options.rows()
 	}
 	d.first = max(min(d.first, len(out.lines)-out.text.Height), 0)
 	return out
@@ -268,6 +275,8 @@ func (d *dialog) key(m *Model, k tea.Key) {
 		d.press(m, d.at)
 	case d.moveChoice(k):
 		m.relayout()
+	case d.options.key(k):
+		m.relayout()
 	case k.Code == tea.KeyUp || k.Code == tea.KeyKpUp:
 		d.scroll(m, -1)
 	case k.Code == tea.KeyDown || k.Code == tea.KeyKpDown:
@@ -314,6 +323,7 @@ func (d *dialog) place(m *Model, add func(Surface, target)) {
 	if d.input != nil {
 		placeField(add, l.input)
 	}
+	d.options.place(m, l.options, add)
 }
 
 func (d *dialog) gesture(m *Model, t target, g Gesture) {
@@ -324,6 +334,8 @@ func (d *dialog) gesture(m *Model, t target, g Gesture) {
 		m.relayout()
 	case d.selects(m, g):
 		m.dirty = true
+	case t.action == actOption:
+		d.options.click(m, t.row, g)
 	case t.action == actLink:
 		if g.Kind == Click && g.Button == Left {
 			m.follow(d.link)
@@ -348,6 +360,7 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 			c.line(l.text.X, y, l.text.Width, span{line, look.Current().Quiet})
 		}
 	}
+	d.options.draw(m, c, l.options)
 	markText(c, d.Marked())
 	if d.input == nil {
 		return nil
