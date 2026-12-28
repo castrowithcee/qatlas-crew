@@ -48,14 +48,14 @@ func (d Deps) terminalChecks() []kit.Check {
 	ask := func(ctx context.Context) {
 		once.Do(func() {
 			if d.Terminal == nil {
-				failed = "there is no terminal"
+				failed = "qcrew cannot tell without a terminal"
 				return
 			}
 			ctx, cancel := context.WithTimeout(ctx, terminalTimeout)
 			defer cancel()
 			var err error
 			if facts, err = d.Terminal(ctx); err != nil {
-				failed = "the terminal cannot be asked"
+				failed = "qcrew cannot ask the terminal"
 			}
 		})
 	}
@@ -63,7 +63,8 @@ func (d Deps) terminalChecks() []kit.Check {
 		return kit.Check{ID: id, Title: title, Area: AreaTerminal, Timeout: terminalTimeout + grace,
 			Run: func(ctx context.Context) ([]kit.Finding, error) {
 				if ask(ctx); failed != "" {
-					return unchecked(title, failed), nil
+					return unchecked(title, failed,
+						"Open Doctor in qcrew, or run 'qcrew doctor' in a terminal. It then shows ok or what to do."), nil
 				}
 				return run(ctx, facts, inTmux), nil
 			}}
@@ -98,6 +99,11 @@ func (d Deps) tmuxOption(ctx context.Context, flags, name string) string {
 	return value
 }
 
+func tmuxSilent(subject, option, fine string) []kit.Finding {
+	return unchecked(subject, "qcrew cannot tell, tmux does not answer",
+		"Run 'tmux show-options -sv "+option+"'. "+fine+" means all is well.")
+}
+
 // takesClipboard knows the terminals that take copied text with OSC 52, which none can be asked about.
 func (d Deps) takesClipboard() bool {
 	env := func(name string) string { return envValue(d.GOOS, d.Environ, name) }
@@ -112,13 +118,15 @@ func (d Deps) checkClipboard(ctx context.Context, _ TerminalFacts, inTmux bool) 
 		if d.takesClipboard() {
 			return ok(subject)
 		}
-		return unchecked(subject, "the terminal does not tell whether it takes copied text, copy something to try it")
+		return unchecked(subject, "qcrew cannot tell whether this terminal takes copied text",
+			"Copy some text in qcrew and paste it into an app on your computer. If the same text appears, all is well. "+
+				"If not, allow clipboard access (OSC 52) in the terminal.")
 	}
 	switch d.tmuxOption(ctx, "-sv", "set-clipboard") {
 	case "on":
 		return ok(subject)
 	case "":
-		return unchecked(subject, "tmux does not answer")
+		return tmuxSilent(subject, "set-clipboard", "\"on\"")
 	}
 	return problem(kit.SeverityWarning, subject, "tmux drops the text that programs copy",
 		"Add 'set -s set-clipboard on' to tmux.conf and restart tmux.")
@@ -128,7 +136,8 @@ func (d Deps) checkImages(ctx context.Context, facts TerminalFacts, inTmux bool)
 	const subject = "images"
 	switch {
 	case facts.Images == nil:
-		return unchecked(subject, "the terminal did not answer")
+		return unchecked(subject, "the terminal did not say whether it draws images",
+			"Let a program in a pane show a picture. If you see the picture, all is well.")
 	case *facts.Images == tea.ImageProtocolKitty || *facts.Images == tea.ImageProtocolSixel ||
 		*facts.Images == tea.ImageProtocolITerm2:
 		return ok(subject)
@@ -139,29 +148,30 @@ func (d Deps) checkImages(ctx context.Context, facts TerminalFacts, inTmux bool)
 				"Add 'set -g allow-passthrough on' to tmux.conf and restart tmux.")
 		}
 	}
-	return problem(kit.SeverityInfo, subject, "the terminal draws no images, they show as blocks",
-		"Use a terminal with Kitty, iTerm2 or Sixel images if you want to see them.")
+	return problem(kit.SeverityInfo, subject, "the terminal draws no images, so pictures from programs do not show",
+		"Nothing to do unless you want them. Then use a terminal with Kitty, iTerm2 or Sixel images.")
 }
 
 func (d Deps) checkKeys(ctx context.Context, facts TerminalFacts, inTmux bool) []kit.Finding {
 	const subject = "extended keys"
-	cause := "keys such as shift+enter arrive like plain ones"
+	cause := "shift+enter and similar keys arrive without shift or ctrl"
 	if inTmux {
 		switch d.tmuxOption(ctx, "-sv", "extended-keys") {
 		case "on", "always":
 			return ok(subject)
 		case "":
-			return unchecked(subject, "tmux does not answer")
+			return tmuxSilent(subject, "extended-keys", "\"on\" or \"always\"")
 		}
 		return problem(kit.SeverityWarning, subject, "tmux has extended keys off, "+cause,
 			"Add 'set -s extended-keys on' to tmux.conf and restart tmux.")
 	}
 	switch {
 	case facts.ExtendedKeys == nil:
-		return unchecked(subject, "the terminal did not answer")
+		return unchecked(subject, "the terminal did not say whether it reports keys such as shift+enter",
+			"In an agent that starts a new line with shift+enter, press it. A new line instead of sending means all is well.")
 	case *facts.ExtendedKeys:
 		return ok(subject)
 	}
-	return problem(kit.SeverityWarning, subject, "the terminal does not report them, "+cause,
+	return problem(kit.SeverityWarning, subject, "the terminal does not report extended keys, "+cause,
 		"Use a terminal with the Kitty keyboard protocol.")
 }

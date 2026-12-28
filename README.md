@@ -1049,7 +1049,7 @@ qcrew doctor --output json   # the findings for scripts
 `qcrew doctor` checks the versions of `qcrew` and of the servers of your sessions, `config.yaml`, the rights and free
 space of the [data folder](#settings-and-data), what your terminal can do, `git`, `ssh`, the installed
 [integrations](#integrations) and the saved [machines](#other-machines). Each finding says what is wrong and what to do
-next, and what cannot be determined is shown as `not checked`, in the other formats as `unchecked`. The report names
+next, and what cannot be determined is shown as `unknown`, in the other formats as `unchecked`. The report names
 the ID of everything there is to mend, and `qcrew doctor ID` limits the run to it.
 
 At a terminal it can then replace older servers, whose programs go on, update outdated integrations and set the rights

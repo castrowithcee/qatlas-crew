@@ -54,6 +54,7 @@ var symbols = map[tui.IconName]string{
 	IconOverview: "⊞", IconFiles: "▱", IconTerminal: "❯", IconPrompt: "✎", IconMenu: "≡", IconActions: "↯",
 	IconFile: "▯", IconCode: "▯", IconText: "▯", IconSettings: "▯",
 	icons.Plus: "+", icons.Search: "⌕", icons.Copy: "❐", icons.Trash: "⌫", icons.Cross: "✕", icons.Check: "✓",
+	icons.Warning: "▲", icons.Help: "?", icons.Info: "i",
 	icons.Key: "⚷", icons.Clock: "◷", icons.Archive: "▤", icons.Package: "▣", icons.Table: "▦",
 	icons.SortDescending: "⇅", icons.Stack: "❖", icons.Exchange: "⇄", icons.Download: "⇩",
 	icons.FileUpload: "⇧", icons.Files: "⧉", icons.Stop: "■", icons.SkipForward: "⇥", icons.CirclePlus: "⊕",

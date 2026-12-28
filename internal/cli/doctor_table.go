@@ -31,8 +31,8 @@ type doctorTable struct {
 	paths []string // never broken across lines, also with spaces
 }
 
-// stateWidth is the column of the state words, the longest is "not checked".
-const stateWidth = 13
+// stateWidth is the column of the state words, the longest is "warning" or "unknown".
+const stateWidth = 9
 
 func (t *doctorTable) run(cmd *cobra.Command, args []string) error {
 	ctx := cmd.Context()
@@ -185,7 +185,7 @@ func (t *doctorTable) finding(w io.Writer, f kit.Finding, width int) {
 	if next, commands := doctor.NextStep(f); next != "" {
 		t.lines(w, indent, indent, printable(next), width)
 		for _, command := range commands {
-			fmt.Fprintln(w, indent+"  "+printable(command))
+			fmt.Fprintln(w, indent+printable(command))
 		}
 	}
 }

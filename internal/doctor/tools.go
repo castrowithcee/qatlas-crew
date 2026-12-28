@@ -11,12 +11,13 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/agent/integration"
 )
 
-func (d Deps) checkTool(name, next string) func() []kit.Finding {
+func (d Deps) checkTool(name, version, next string) func() []kit.Finding {
 	return func() []kit.Finding {
 		found, searched := inPath(d.GOOS, d.Environ, name)
 		switch {
 		case !searched:
-			return unchecked(name, "PATH is empty")
+			return unchecked(name, "qcrew cannot search for it, PATH is empty",
+				"Run '"+version+"' in a terminal. A version number means all is well.")
 		case len(found) == 0:
 			return problem(kit.SeverityError, name, name+" is not in PATH", next)
 		}
@@ -34,7 +35,8 @@ func exists(folder string) bool {
 func (d Deps) checkIntegrations() []kit.Finding {
 	env := integration.FromEnviron(d.GOOS, d.Environ)
 	if env.Home == "" {
-		return unchecked("integrations", "the home folder is unknown")
+		return unchecked("integrations", "qcrew cannot tell, it does not know your home folder",
+			"Run 'qcrew integration list' where HOME is set. \"installed\" means all is well.")
 	}
 	var out []kit.Finding
 	for _, s := range integration.Statuses(env) {
@@ -44,7 +46,8 @@ func (d Deps) checkIntegrations() []kit.Finding {
 			continue // not in use
 		case s.Problem != "":
 			// The problem can quote the settings file of the agent, so it stays out.
-			f.Severity, f.Reason = kit.SeverityUnchecked, "its files cannot be read, see 'qcrew integration list'"
+			f.Severity, f.Reason = kit.SeverityUnchecked, "qcrew cannot read its files"
+			f.NextStep = "Run 'qcrew integration list' to see why. \"installed\" means all is well."
 		case s.State == integration.Outdated:
 			install := "qcrew integration install " + s.ID
 			f.Severity, f.Cause = kit.SeverityWarning, "the installed integration is out of date"
