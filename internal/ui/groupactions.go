@@ -18,6 +18,7 @@ var directions = map[string]state.Direction{
 }
 
 func (m *Model) focusStack(id state.ID) {
+	m.leaveView()
 	if id != m.client.Stack() {
 		m.client.Act(api.MethodStackFocus, api.Target{ID: id})
 	}
@@ -26,8 +27,16 @@ func (m *Model) focusStack(id state.ID) {
 func focusTowards(direction string) func(*Model) {
 	return func(m *Model) {
 		sp, _ := m.client.Tab()
-		if id, ok := sp.Neighbor(m.client.Stack(), directions[direction]); ok {
+		id, ok := sp.Neighbor(m.client.Stack(), directions[direction])
+		switch {
+		case m.viewWithKeys() != "":
+			if direction == api.Left {
+				m.leaveView()
+			}
+		case ok:
 			m.focusStack(id)
+		case direction == api.Right:
+			m.enterDock()
 		}
 	}
 }
@@ -52,7 +61,14 @@ func stepGroup(by int) func(*Model) {
 	}
 }
 
-func (m *Model) lastPane() { m.client.Act(api.MethodStackFocusLast, nil) }
+// lastPane goes back to the group before, which from the second sidebar is the active one.
+func (m *Model) lastPane() {
+	if m.viewWithKeys() != "" {
+		m.leaveView()
+		return
+	}
+	m.client.Act(api.MethodStackFocusLast, nil)
+}
 
 // splitStack puts a new terminal in a group of its own beside stack.
 func (m *Model) splitStack(stack state.ID, direction string) {

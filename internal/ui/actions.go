@@ -151,6 +151,10 @@ func (m *Model) clearPane(id state.ID) {
 }
 
 func (m *Model) closePane() {
+	if m.viewWithKeys() != "" {
+		m.closeTab()
+		return
+	}
 	if _, tab := m.client.Tab(); tab.Kind != state.KindTerminal { // the pane of a mirror is not of this tab
 		m.closeTab()
 		return
@@ -158,7 +162,12 @@ func (m *Model) closePane() {
 	m.closePaneID(m.client.Focused())
 }
 
+// closeTab closes the active tab, or the view that has the keyboard in its place.
 func (m *Model) closeTab() {
+	if k := m.viewWithKeys(); k != "" {
+		m.closeView(k)
+		return
+	}
 	_, tab := m.client.Tab()
 	m.closeTabID(tab.ID)
 }
@@ -172,6 +181,7 @@ func stepTab(by int) func(*Model) {
 }
 
 func (m *Model) selectTab(id state.ID) {
+	m.leaveView()
 	if _, tab := m.client.Tab(); tab == nil || tab.ID != id {
 		m.client.Act(api.MethodTabSelect, api.Target{ID: id})
 	}

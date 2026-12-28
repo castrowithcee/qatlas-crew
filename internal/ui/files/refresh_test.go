@@ -78,10 +78,10 @@ func TestNoRequestsWhileHidden(t *testing.T) {
 	if got := f.requests(); slices.ContainsFunc(got, func(m string) bool { return strings.HasPrefix(m, "files.") }) {
 		t.Errorf("a hidden area asked %v", got)
 	}
-	f.click("Files")
+	f.listed()
 	f.see("main.go")
 	// What was missed is asked for once it shows again.
-	if got := f.requests(); !slices.Equal(got, []string{api.MethodTabSelect, api.MethodFilesList, api.MethodFilesMarks}) {
+	if got := f.requests(); !slices.Equal(got, []string{api.MethodTabOpen, api.MethodFilesList, api.MethodFilesMarks}) {
 		t.Errorf("on the screen again: %v", got)
 	}
 }
@@ -163,7 +163,7 @@ func TestWhatIsGoneHasAMessageAndAWayBack(t *testing.T) {
 
 	f.press(esc)
 	f.area.ShowDir([]string{"docs"})
-	f.click("Files")
+	f.listed()
 	f.see("Could not read this folder")
 	f.gone("main.go")
 	f.more("Top folder")
@@ -178,7 +178,7 @@ func TestEveryPlaceKeepsItsFolder(t *testing.T) {
 	first, _ := f.client.Tab()
 	f.client.Send(api.MethodSpaceCreate, api.SpaceCreate{Name: "second"})
 	f.settle()
-	f.click("Files")
+	f.listed()
 	f.see("main.go")
 	f.gone("guide.md")
 	f.client.Send(api.MethodSpaceSelect, api.Target{ID: first.ID})

@@ -11,7 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// tool is an action of the toolbar of the tab row. Its ID is that of its surface.
+// tool is an action of the toolbar at the upper right. Its ID is that of its surface.
 type tool struct {
 	look.Action
 	target target
@@ -115,12 +115,11 @@ func (m *Model) tools() []tool {
 }
 
 func (m *Model) areaTools() (out []tool) {
-	_, tab := m.client.Tab()
 	styles := m.iconStyles()
 	for i, kind := range m.offered() {
 		title := kindTitle(kind)
 		t := tool{Action: look.Action{ID: "area:" + string(kind), Label: title, Icon: styles.Icon(look.ActionIcon(title)),
-			Active: tab.Kind == kind}, target: target{kind: onArea, action: string(kind)}, drop: 101 + i}
+			Active: m.viewShows(kind)}, target: target{kind: onArea, action: string(kind)}, drop: 101 + i}
 		if kind == state.KindGit {
 			if n := m.openChanges(); n > 0 {
 				t.count = strconv.Itoa(n)

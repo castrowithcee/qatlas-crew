@@ -90,7 +90,7 @@ func (m *Model) addLine(id state.ID) *promptWindow {
 
 // followPromptFocus has the line of an agent the user left take the keyboard again when he comes back.
 func (m *Model) followPromptFocus() {
-	at, id := homeOf(m.machine.now), m.client.Focused()
+	at, id := homeOf(m.machine.now), m.keyPane()
 	was := m.standing
 	if was.home == at && was.pane == id {
 		return

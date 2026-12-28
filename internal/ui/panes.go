@@ -49,7 +49,7 @@ func (m *Model) tileOf(g group) tile {
 	return tile{
 		id: id, tab: g.tab, outer: within(g.at, full), inner: within(g.at, m.client.Framing().Inner(full)),
 		framed: m.client.Framing().Framed(), zooms: sp != nil && len(sp.Stacks()) > 1 && !m.narrow(),
-		focused: id == m.client.Focused(), screen: m.client.Screen(id),
+		focused: id == m.keyPane(), screen: m.client.Screen(id),
 	}
 }
 

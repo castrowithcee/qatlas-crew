@@ -23,7 +23,7 @@ func switched(t *testing.T, path string, d *disk) *fixture {
 	f.side.ConfigFile = path
 	f.side.Alerts.Reload = func() { settings.Reload() }
 	f.area.Switches = func() config.FileSwitches { return settings.Config().Files }
-	f.click("Files")
+	f.listed()
 	return f
 }
 

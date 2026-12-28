@@ -37,7 +37,7 @@ func demo() *disk {
 func opened(t *testing.T, width, height int, d *disk) *fixture {
 	t.Helper()
 	f := start(t, width, height, d)
-	f.click("Files")
+	f.listed()
 	return f
 }
 
@@ -178,7 +178,7 @@ func TestLargeFolderStaysUsable(t *testing.T) {
 	d.folders[key(d.root, "")] = entries
 	d.part = 4000
 	f := start(t, 90, 20, d)
-	f.click("Files")
+	f.listed()
 	if got := len(f.area.at.list.entries); got != len(entries) {
 		t.Fatalf("%d entries", got)
 	}
@@ -206,7 +206,7 @@ func TestPartsStartOverWhenTheFolderChanges(t *testing.T) {
 		}
 		return d.list(raw)
 	})
-	f.click("Files")
+	f.listed()
 	f.see("new")
 	f.gone(" c ", " d ")
 	if calls != 3 {
@@ -280,6 +280,6 @@ func TestShowDirStartsInTheFolder(t *testing.T) {
 	f := opened(t, 90, 20, demo())
 	f.press(esc)
 	f.area.ShowDir([]string{"docs"})
-	f.click("Files")
+	f.listed()
 	f.see("guide.md", "demo / docs")
 }

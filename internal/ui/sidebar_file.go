@@ -93,6 +93,9 @@ type Sidebar struct {
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 
+	// Dock is the second sidebar, at the right.
+	Dock Dock `json:"-"`
+
 	Width  int     `json:"width,omitempty"` // as dragged, 0 for that of the settings
 	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default
 	Hidden bool    `json:"-"`

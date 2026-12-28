@@ -74,7 +74,7 @@ var prefixCases = map[string]keyCase{
 	"g":       dialogTitled("Go to"),
 	"&":       dialogTitled("Snippets"),
 	"shift+t": shows(func(f *fixture) bool { return f.model.rename != nil }),
-	"a": {want: `tab.open {"kind":"files","space":"$space","stack":"$stack","focus":true}`, before: func(f *fixture) {
+	"a": {want: resize(50, 23), show: func(f *fixture) bool { return f.shownKind() == state.KindFiles }, before: func(f *fixture) {
 		f.model.areas.make = func(*client.Client, *state.Tab) Area { return &testArea{title: "Files"} }
 	}},
 	// Tab 1 is open.

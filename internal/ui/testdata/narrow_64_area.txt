@@ -1,4 +1,4 @@
-|                                                                |
+|Files loaded                                                    |
 |64x13 focused true                                              |
 |bold evil                                                       |
 |                                                                |

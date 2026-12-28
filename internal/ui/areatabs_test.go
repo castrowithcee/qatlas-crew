@@ -12,7 +12,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
-	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -61,37 +60,29 @@ func (f *fixture) opens(kind state.Kind) {
 	f.settle()
 }
 
-func TestEveryKindOpensOneTab(t *testing.T) {
-	f := start(t, 160, 12, onePane)
-	made := f.each()
-	stack := f.client.Stack()
-	for i, kind := range []state.Kind{state.KindOverview, state.KindFiles, state.KindGit} {
-		for range 2 {
-			f.on("area:" + string(kind))
-			f.settle()
-			sp, tab := f.client.Tab()
-			if tab.Kind != kind || tab.Stack != stack || len(sp.Tabs) != i+2 || len(*made) != i+1 {
-				t.Fatalf("%s: tab %+v of %d, %d areas", kind, tab, len(sp.Tabs), len(*made))
-			}
+// opensTab has a tab for the folder of the active one, as a command and earlier versions make it.
+func (f *fixture) opensTab(kind state.Kind) {
+	f.t.Helper()
+	f.model.client.Ordered(func() {
+		sp, tab := f.client.Tab()
+		p := api.TabOpen{Kind: kind, Space: sp.ID, Group: tab.Group}
+		if o := f.model.otherTab(sp, tab); o != nil {
+			p.Of, p.Group = o.ID, ""
 		}
-	}
-	// The list of actions opens the same ones.
-	f.actions("files")
-	f.press("enter")
-	if sp, tab := f.client.Tab(); tab.Kind != state.KindFiles || len(sp.Tabs) != 4 {
-		t.Errorf("tab %+v of %d", tab, len(sp.Tabs))
-	}
+		f.model.openTab(p, nil)
+	})
+	f.settle()
 }
 
 func TestFilesOfTwoFoldersSideBySide(t *testing.T) {
 	f := start(t, 160, 16, grouped)
 	made := f.each()
 	first, login := f.model.space().Tabs[0], f.model.space().Tabs[1]
-	f.opens(state.KindFiles)
+	f.opensTab(state.KindFiles)
 	sp, own := f.client.Tab()
 	f.model.selectTab(login.ID)
 	f.settle()
-	f.opens(state.KindFiles)
+	f.opensTab(state.KindFiles)
 	_, tree := f.client.Tab()
 	if own.ID == tree.ID || tree.Group != login.Group || TabName(f.client, sp, own) != "Files" || TabName(f.client, f.model.space(), tree) != "Files · login" {
 		t.Fatalf("tabs %q and %q", TabName(f.client, sp, own), TabName(f.client, f.model.space(), tree))
@@ -133,7 +124,7 @@ func TestFilesBesideATerminal(t *testing.T) {
 	f := start(t, 120, 16, onePane)
 	f.each()
 	f.show(f.client.Focused(), cursorAt(2, 1), "a terminal", "$")
-	f.opens(state.KindFiles)
+	f.opensTab(state.KindFiles)
 	_, tab := f.client.Tab()
 	f.model.moveBeside(tab.ID, tab.Stack, api.Right)
 	f.settle()
@@ -152,7 +143,7 @@ type closingTabs struct {
 }
 
 func (f closingTabs) open(work Work) (*workArea, state.ID) {
-	f.opens(state.KindFiles)
+	f.opensTab(state.KindFiles)
 	a := (*f.made)[len(*f.made)-1]
 	a.work = work
 	_, tab := f.client.Tab()
@@ -235,7 +226,7 @@ func closedElsewhere(t *testing.T, group bool, work Work, close func(*state.Sess
 		f.model.selectTab(f.model.space().Tabs[1].ID)
 		f.settle()
 	}
-	f.opens(state.KindGit)
+	f.opensTab(state.KindGit)
 	_, tab := f.client.Tab()
 	(*made)[0].work = work
 	f.server.Change(func(s *state.Session) { close(s, tab.ID) })
@@ -251,12 +242,14 @@ func TestTabClosedElsewhereOpensAgain(t *testing.T) {
 			f, made, tab := closedElsewhere(t, group, WorkAtRisk, closeTab)
 			f.asks("Git was closed")
 			f.press("enter")
+			f.settle()
 			_, now := f.client.Tab()
-			if len(*made) != 1 || now.Kind != state.KindGit || now.Group != tab.Group || (*made)[0].place.Tab != now.ID {
-				t.Errorf("%d areas, now %+v", len(*made), now)
+			a := f.model.activeArea()
+			if now.Kind != state.KindTerminal || a == nil || a.Area != Area((*made)[0]) || a.group != tab.Group {
+				t.Errorf("now %+v with %+v", now, a)
 			}
-			if f.model.unsaved(now.ID) != WorkAtRisk || len(f.model.areas.left) != 0 {
-				t.Error("the work is not in the new tab")
+			if f.model.unsaved(f.model.space().ID) != WorkAtRisk || len(f.model.areas.left) != 0 {
+				t.Error("the work is not in the view")
 			}
 		})
 	}
@@ -270,7 +263,7 @@ func TestSpaceClosedElsewhereOpensAgain(t *testing.T) {
 	f.asks("Git was closed")
 	f.press("enter")
 	sp, now := f.client.Tab()
-	if now.Kind != state.KindGit || now.ID == tab.ID || sp.Name != "work" || (*made)[0].place != (AreaShown{sp.ID, now.ID}) {
+	if now.Kind != state.KindTerminal || now.ID == tab.ID || sp.Name != "work" || (*made)[0].place != (AreaShown{sp.ID, sp.ID}) {
 		t.Errorf("now %+v in %q, the area is of %+v", now, sp.Name, (*made)[0].place)
 	}
 }
@@ -286,7 +279,7 @@ func TestTabClosedElsewhereIsAskedAboutOnce(t *testing.T) {
 	f.press("esc")
 	f.model.selectTab(f.model.space().Tabs[0].ID)
 	f.settle()
-	f.opens(state.KindGit) // the tab for the same folder goes on with it
+	f.opensTab(state.KindGit) // the tab for the same folder goes on with it
 	if len(f.model.areas.left) != 0 || f.model.unsaved("") != WorkAtRisk {
 		t.Error("the work is not back")
 	}
@@ -309,7 +302,7 @@ func TestTabClosedElsewhereWithADraft(t *testing.T) {
 func TestClosingASpaceKeepsTheWorkOfItsTabs(t *testing.T) {
 	f := start(t, wide, 20, grouped)
 	made := f.each()
-	f.opens(state.KindFiles)
+	f.opensTab(state.KindFiles)
 	id := f.model.space().ID
 	(*made)[0].work = WorkAtRisk
 	if f.model.unsaved(f.space("docs").ID) != WorkNone {
@@ -330,14 +323,14 @@ func TestClosingASpaceKeepsTheWorkOfItsTabs(t *testing.T) {
 	f.asks("Files was closed")
 }
 
-func TestOlderSessionHasNoSuchTabs(t *testing.T) {
+func TestOlderSessionHasNoFileTabs(t *testing.T) {
 	f := startSide(t, wide, 20, &Sidebar{Narrow: func() int { return 0 }}, onePane, proto.CapTabKinds)
 	f.each()
 	f.on("area:files")
-	f.settle()
+	areaHost{f.model, f.model.activeArea()}.OpenFile(api.FilesAt{Root: "/work", Path: "main.go"}, FileSpot{})
 	f.asks(outdatedTitle)
-	f.shows(true, "A Files tab needs")
-	f.want()
+	f.shows(true, "A File tab needs")
+	f.want(resize(50, 18)) // but no tab
 }
 
 // Tabs that are there when the interface starts show their content where they are.
@@ -364,7 +357,7 @@ func TestAreasOfASavedSession(t *testing.T) {
 	f.mustHave(true, "areabody:"+string(ids[0]), "areabody:"+string(ids[1]))
 }
 
-// A tab goes on with the next connection, with what is not saved.
+// A view goes on with the next connection, with what is not saved.
 func TestAreaOutlivesTheConnection(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f := fleetWith(t, true, "one")
@@ -384,11 +377,8 @@ func TestAreaOutlivesTheConnection(t *testing.T) {
 			t.Fatalf("%d areas", len(f.areas))
 		}
 		if a := f.model.activeArea(); a == nil || a.Area != Area(area) || !slices.Contains(area.take(), "shown") {
-			t.Error("the tab does not show again")
+			t.Error("the view does not show again")
 		}
-		f.send(does(func(m *Model) { m.showMachine(machines.Own, destination{}) }))
-		f.settle()
-		f.asks("Switch?")
 	})
 }
 
@@ -397,13 +387,13 @@ func TestTerminalActionsFromAnArea(t *testing.T) {
 	f := start(t, wide, 20, onePane)
 	made := f.each()
 	pane := f.client.Focused()
-	f.opens(state.KindFiles)
+	f.opensTab(state.KindFiles)
 	f.requests()
 	f.model.do("copy_mode")
 	f.want(target2(api.MethodPaneFocus, pane), fmt.Sprintf(`pane.copy_mode {"pane":%q,"do":"start"}`, pane))
 	f.press("esc")
 
-	f.opens(state.KindFiles)
+	f.opensTab(state.KindFiles)
 	f.requests()
 	a := f.model.activeArea()
 	choices := areaHost{f.model, a}.PathChoices(api.FilesAt{Space: a.tab, Path: "x"})
@@ -416,7 +406,7 @@ func TestTerminalActionsFromAnArea(t *testing.T) {
 		t.Error("the terminal does not show")
 	}
 
-	f.opens(state.KindFiles)
+	f.opensTab(state.KindFiles)
 	(*made)[0].take()
 	f.server.Change(func(s *state.Session) { _ = s.ClosePane(pane) })
 	f.settle()
@@ -431,7 +421,7 @@ func TestStatusLineIsAboutTheTab(t *testing.T) {
 	f := start(t, 120, 12, onePane)
 	f.each()
 	f.model.home = "/home/ann"
-	f.opens(state.KindFiles)
+	f.opensTab(state.KindFiles)
 	f.stand(statusStands["dirty"])
 	if row := f.statusRow(); !strings.Contains(row, "⎇ main") || !strings.Contains(row, "~/repos/shop-api") {
 		t.Errorf("got %q", row)
@@ -441,7 +431,7 @@ func TestStatusLineIsAboutTheTab(t *testing.T) {
 func TestGoToATabWithoutATerminal(t *testing.T) {
 	f := start(t, wide, 20, grouped)
 	f.each()
-	f.opens(state.KindFiles)
+	f.opensTab(state.KindFiles)
 	_, tab := f.client.Tab()
 	f.model.selectTab(f.model.space().Tabs[0].ID)
 	f.settle()

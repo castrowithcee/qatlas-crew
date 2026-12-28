@@ -581,7 +581,11 @@ func TestAHangingMachineDoesNotHoldUpTheScreen(t *testing.T) {
 func TestUnsavedWorkBeforeASwitch(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f := newFleet(t, "one")
-		area := f.opened()
+		f.send(does(func(m *Model) {
+			m.openTab(api.TabOpen{Kind: state.KindFiles, Space: spaceID}, nil)
+		}))
+		f.settle()
+		area := f.areas[0]
 		switches := does(func(m *Model) { m.showMachine(f.id("one"), destination{}) })
 		here := func(want bool) {
 			t.Helper()
@@ -794,6 +798,48 @@ func TestAreaMessagesStayWithTheirMachine(t *testing.T) {
 		host.Copy("late")
 		if f.areas[1].text != "" || f.model.pop != nil || f.model.clip != "" {
 			t.Error("the area of another machine reached this one")
+		}
+	})
+}
+
+// The views of a machine wait with what is in them while another one shows, also for a new connection.
+func TestViewsStayWithTheirMachine(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f := newFleet(t, "one", "two")
+		own := f.opened()
+		own.work = WorkAtRisk
+		f.goTo("one") // without a question, for nothing is lost
+		there := f.model.activeArea()
+		if there != nil {
+			t.Error("the view has the keyboard on the other machine")
+		}
+		if len(f.areas) != 2 || f.areas[1].client != f.model.client.Client || f.model.unsaved("") != WorkNone {
+			t.Fatalf("%d areas", len(f.areas))
+		}
+		f.areas[1].work = WorkAtRisk
+		f.goTo("")
+		if len(f.areas) != 2 || f.model.areaView(state.KindFiles).Area != Area(own) || f.model.unsaved("") != WorkAtRisk {
+			t.Error("the view is not back")
+		}
+		own.work = WorkNone
+		f.send(does((*Model).detach))
+		f.sees("Unsaved changes cannot be kept", true) // those on the other machine
+		f.send(keys("esc")...)
+
+		f.servers["one"].Close()
+		f.pass(3 * time.Second)
+		f.goTo("one")
+		if len(f.areas) != 2 || f.areas[1].client != f.model.client.Client {
+			t.Error("the view has not come to the new connection")
+		}
+		f.goTo("two")
+		if _, err := remote.SetEnabled(f.layout, "one", false); err != nil {
+			t.Fatal(err)
+		}
+		f.pass(2 * time.Second)
+		f.sees("Unsaved changes there are lost.", true)
+		if f.model.parkedWork("") != WorkNone {
+			t.Error("work of a machine that is gone is left")
 		}
 	})
 }

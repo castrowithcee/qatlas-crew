@@ -44,15 +44,6 @@ func (m *Model) dirOfOther(t *state.Tab) string {
 	return t.Dir
 }
 
-// areaFrom has p open what it names for the folder of the tab t.
-func (m *Model) areaFrom(p api.TabOpen, sp *state.Space, t *state.Tab) api.TabOpen {
-	p.Space, p.Group = sp.ID, t.Group
-	if o := m.otherTab(sp, t); o != nil && p.Kind != state.KindFile {
-		p.Of, p.Group = o.ID, ""
-	}
-	return p
-}
-
 // terminal is the focused pane, or the one that goes with a tab without a terminal: that of the mirror whose folder it
 // shows, else the one used last in the space. It is empty if there is none.
 func (m *Model) terminal() state.ID {
@@ -102,11 +93,11 @@ func (m *Model) stand() (git *api.Git, sum *api.GitFolder) {
 }
 
 // showsKind reports that there is something to show for a kind of area in the folder openArea is about. Only one with
-// repositories has something for the overview and git.
+// repositories has something for the overview and git, but what is open keeps its button.
 func (m *Model) showsKind(kind state.Kind) bool {
 	sp, t := m.client.Tab()
 	o := m.otherTab(sp, t)
-	if kind == state.KindFiles || o == nil && (len(m.areaSpace().Groups) > 0 || sp.Showing(kind, t.Group) != nil) {
+	if kind == state.KindFiles || m.viewShows(kind) || !m.narrow() && m.side.Dock.holds(kind) || o == nil && (len(m.areaSpace().Groups) > 0 || sp.Showing(kind, t.Group) != nil) {
 		return true
 	}
 	if o != nil && sp.ShowingSame(state.Content{Kind: kind, Dir: m.dirOfOther(o), Away: true}, "") != nil {

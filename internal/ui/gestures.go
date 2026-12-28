@@ -41,7 +41,10 @@ const (
 	onSplitButton
 	onEditPrompt
 	onFull
-	onAreaBody
+	onAreaBody // of a tab, or with action of a view
+	onView     // a tab of the second sidebar
+	onViewClose
+	onDockEdge
 	onUnfull // the way out of full screen
 	onNotice
 	onToast
@@ -280,6 +283,8 @@ func (m *Model) focusAt(ev Event) {
 
 func (m *Model) focusTarget(t target, ev Event) {
 	switch {
+	case t.kind == onAreaBody && ev.Kind == Press && t.action != "":
+		m.openArea(state.Kind(t.action))
 	case t.kind == onAreaBody && ev.Kind == Press:
 		m.selectTab(t.id)
 	case t.kind == onFrame || t.kind == onScreen || t.kind == onBar:
@@ -289,8 +294,8 @@ func (m *Model) focusTarget(t target, ev Event) {
 		}
 	case t.kind == onPrompt:
 		m.focusPrompt(t.prompt, ev.Kind == Press)
-	case t.stack != "" && t.stack != m.client.Stack() && ev.Kind == Press:
-		m.client.Act(api.MethodStackFocus, api.Target{ID: t.stack})
+	case t.stack != "" && ev.Kind == Press:
+		m.focusStack(t.stack)
 	}
 }
 
@@ -314,6 +319,8 @@ func (m *Model) gesture(g Gesture) {
 		m.barGesture(t, g)
 	case onAreaBody:
 		m.areaGesture(t, g)
+	case onView, onViewClose, onDockEdge:
+		m.dockGesture(t, g)
 	case onUnfull, onNotice, onToast, onButton, onRetry, onMode, onStatus:
 		if clicked(g) {
 			m.pushed(t)

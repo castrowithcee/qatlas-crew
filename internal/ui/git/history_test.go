@@ -195,7 +195,7 @@ func TestFolderWithOnlyRepositoriesInside(t *testing.T) {
 	f.gone("Git")
 	f.server.SetFolder(sp.ID, api.GitFolder{Repos: 2})
 	f.settle()
-	f.click("Git")
+	f.tabbed()
 	f.see("a  main")
 	// A question that fails leaves the area where it is.
 	d.set(func() { d.fail = true })
@@ -230,11 +230,9 @@ func TestLateHistoryAnswers(t *testing.T) {
 	// Closed while the answers are on their way, opened again.
 	d.set(func() { d.commits++ })
 	h.refresh()
-	x, y := f.find("Git")
-	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
-	f.model.Update(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
+	f.hide()
 	f.settle()
-	f.click("Git")
+	f.tabbed()
 	f.refresh()
 	f.press(tea.Key{Code: tea.KeyHome})
 	f.see("Commit number 42")

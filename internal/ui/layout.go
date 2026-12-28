@@ -15,6 +15,10 @@ type layout struct {
 	groups []group
 	lines  []groupLine // between groups side by side
 	status Rect        // the status line, under the whole width
+	edge   Rect        // the line at the left of the second sidebar
+	dock   []dockBox
+	// covered says that a view shows in place of the groups, of which only the rows at the top are left.
+	covered bool
 }
 
 // arrange splits a terminal. side is the width of the sidebar.
@@ -55,9 +59,11 @@ func (m *Model) layout() layout {
 		l = narrowArrange(m.width, m.height, m.full, m.leadsBack())
 	} else {
 		l = wideArrange(m.width, m.height, m.full, m.sideWidth(), m.side.statusLine())
+		l.giveDock(m.dockWidth())
 	}
 	m.placeGroups(&l)
 	l.clearFoot()
+	m.placeDock(&l)
 	return l
 }
 
@@ -70,7 +76,7 @@ func (m *Model) sideWidth() int {
 }
 
 // PaneRoom is the room for panes in a terminal of the given size, next to the
-// sidebar. The server lays the panes out in it.
+// sidebars. The server lays the panes out in it.
 func PaneRoom(width, height int, side *Sidebar) api.Size {
 	side.start()
 	if width <= side.narrowLimit() {
@@ -78,7 +84,10 @@ func PaneRoom(width, height int, side *Sidebar) api.Size {
 		room.OneTab = true
 		return room
 	}
-	return roomOf(wideArrange(width, height, false, sideWidth(width, side), side.statusLine()).panes)
+	left := sideWidth(width, side)
+	l := wideArrange(width, height, false, left, side.statusLine())
+	l.giveDock(side.Dock.width(width - left))
+	return roomOf(l.panes)
 }
 
 func roomOf(r Rect) api.Size {
@@ -90,6 +99,7 @@ func (m *Model) relayout() {
 	m.dirty = true
 	m.checkRename()
 	m.followNarrow()
+	m.checkViews()
 	m.checkPopup()
 	m.checkPrompts()
 	m.checkMode()

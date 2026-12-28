@@ -136,7 +136,15 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 		return m.actionTip(t.action)
 	case onArea:
 		title := kindTitle(state.Kind(t.action))
+		if m.viewShows(state.Kind(t.action)) {
+			return "Close " + title
+		}
 		return Tip(title, areaTips[title], "", r.Width)
+	case onView:
+		title := kindTitle(state.Kind(t.action))
+		return Tip(title, areaTips[title], "", r.Width)
+	case onViewClose:
+		return Tip("", "Close "+kindTitle(state.Kind(t.action)), "", 0)
 	case onTab, onSpace, onAgent:
 		return m.fullName(t, r)
 	case onStatus:
@@ -189,7 +197,7 @@ func (m *Model) actionTip(name string) string {
 	return Tip("", a.Help+". "+a.Desc, m.boundKey(name, 0), 0)
 }
 
-// areaTips say what the buttons of the areas in the tab row show.
+// areaTips say what the buttons of the areas show.
 var areaTips = map[string]string{
 	"Overview": "How the repositories of this space stand",
 	"Files":    "Browse and edit the files of this space",

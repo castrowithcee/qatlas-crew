@@ -100,7 +100,7 @@ var Actions = []Action{
 
 // gone are the actions of earlier versions, with what there is instead.
 var gone = map[string]string{
-	"toggle_area_beside": "Overview, Files and Git are tabs now, which any group can hold",
+	"toggle_area_beside": "Overview, Files and Git are in the right sidebar now",
 }
 
 // IsGlobal reports an action that is about no space, tab or pane.

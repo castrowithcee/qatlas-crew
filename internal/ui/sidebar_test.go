@@ -479,13 +479,22 @@ func TestSpaceShowsItsLastTab(t *testing.T) {
 	f.on("space:" + string(f.space("two").ID))
 	f.settle()
 	if f.shownKind() != state.KindTerminal {
-		t.Error("the other space shows files")
+		t.Error("the files of the other space have the keyboard")
 	}
+	f.opensTab(state.KindFiles)
 	f.on("space:" + string(f.space("one").ID))
+	f.settle()
+	if f.shownKind() != state.KindTerminal {
+		t.Error("the space shows the tab of the other one")
+	}
+	f.on("space:" + string(f.space("two").ID))
 	f.settle()
 	if f.shownKind() != state.KindFiles {
 		t.Error("the space came back with another tab")
 	}
+	f.on("area:files") // which has been open all the time, and now ends
+	f.on("space:" + string(f.space("one").ID))
+	f.on("area:files")
 	pane := f.agent(f.space("one").Tabs[0], "claude", api.AgentIdle)
 	f.on("agentstab")
 	f.on("agent:" + string(pane))

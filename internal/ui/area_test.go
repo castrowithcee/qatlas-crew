@@ -46,8 +46,11 @@ func (f *fixture) offer(areas ...kindArea) {
 	f.settle()
 }
 
-// shownKind is what the active tab shows.
+// shownKind is what the view with the keyboard shows, else the active tab.
 func (f *fixture) shownKind() state.Kind {
+	if k := f.model.viewWithKeys(); k != "" {
+		return k
+	}
 	_, tab := f.client.Tab()
 	return tab.Kind
 }
@@ -118,6 +121,9 @@ func (f *fixture) tap(x, y int) {
 
 // ownSurface is the ID of a button that each group has in its row, or of its area, of the active one unless id names it.
 func (f *fixture) ownSurface(id string) string {
+	if k := f.model.viewWithKeys(); id == "areabody" && k != "" {
+		return id + ":" + string(k)
+	}
 	if _, tab := f.model.client.Tab(); id == "areabody" && tab != nil {
 		return id + ":" + string(tab.ID)
 	}
@@ -161,13 +167,11 @@ func TestAreaKeysAndFocus(t *testing.T) {
 	f.requests()
 	f.press("esc", "x")
 	f.took(files, "key esc")
-	f.want(target2(api.MethodPaneFocus, pane), key)
+	f.want(key)
 
-	f.on("area:files")
-	f.settle()
-	x, y := f.find("areabody")
+	x, y := f.find("areabody:files") // which stays open
 	f.tap(x+3, y+2)
-	f.took(files, "shown", "click 3,2")
+	f.took(files, "click 3,2")
 	f.press("ctrl+b", "a")
 	f.took(git, "shown")
 	f.press("ctrl+b", "a") // after the last one the terminal

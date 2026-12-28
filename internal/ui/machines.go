@@ -90,7 +90,7 @@ func (s viewed) Ordered(fn func()) {
 }
 
 // NewModel returns a user interface for c alone, which has the given room for
-// panes, the sidebar as side says, and what areas makes in the tabs without a terminal.
+// panes, the sidebars as side says, and what areas makes for the tabs without a terminal and the second sidebar.
 func NewModel(c *client.Client, room api.Size, side *Sidebar, areas AreaMaker) *Model {
 	one := machineState{now: machines.Machine{State: machines.Connected, Client: c}}
 	return newModel(one, c, room, side, areas)
@@ -136,7 +136,7 @@ func (m *Model) showMachine(id string, to destination) {
 		m.machine.heading = &to
 		m.goOn()
 	} else if m.machine.all != nil {
-		m.depart(departure{verb: "Switch", run: func(m *Model) { m.switchTo(id, to) }})
+		m.depart(departure{verb: "Switch", keeps: true, run: func(m *Model) { m.switchTo(id, to) }})
 	}
 }
 
@@ -178,6 +178,7 @@ func (m *Model) syncMachines() error {
 	m.noteHandover(m.machine.all.Machines()[0].Client)
 	err := m.followMachine()
 	m.followPrompts()
+	m.followParked()
 	return err
 }
 
@@ -243,7 +244,9 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	m.side.Host = remote.Host(sel.Target)
 	m.findHome()
 
-	m.areas = areaState{make: m.areas.make}
+	parked, back := m.parkViews(before)
+	m.areas = areaState{make: m.areas.make, tabs: back, parked: parked}
+	m.dock = dockState{}
 	m.side.tabs = map[state.ID]state.ID{}
 	m.side.firstSpace, m.side.firstAgent, m.side.seenSpace, m.side.seenAgent = 0, 0, sideSeen{}, sideSeen{}
 	m.rows, m.started, m.problems = map[state.ID]rowScroll{}, false, nil
@@ -281,12 +284,11 @@ func (m *Model) comeBack(sel machines.Machine) {
 	m.machine.now, m.client = sel, m.showing(sel.Client)
 	m.dropModal()
 	m.images.pictures, m.started = nil, false // its session may be empty at first
-	for _, a := range slices.Concat(m.areas.tabs, m.areas.left) {
+	all := slices.Concat(m.areas.tabs, m.areas.left)
+	for _, a := range all {
 		a.told = false // so that AreaShown comes again
-		if r, ok := a.Area.(Reconnector); ok {
-			r.Reconnect(m.client.Client)
-		}
 	}
+	reconnect(all, m.client.Client)
 	m.store()
 	waiting := m.areas.waiting
 	m.areas.waiting = nil
@@ -296,7 +298,11 @@ func (m *Model) comeBack(sel machines.Machine) {
 	m.introduce()
 	m.relayout()
 	if m.machine.heading == nil {
-		m.machine.heading = &destination{pane: at}
+		dock := m.dock // which goes there too
+		m.machine.heading = &destination{pane: at, then: func(m *Model) {
+			m.dock = dock
+			m.relayout()
+		}}
 	}
 	m.goOn()
 }

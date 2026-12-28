@@ -156,33 +156,17 @@ func TestClickMakesAGroupActive(t *testing.T) {
 	}
 }
 
-// The toolbar is above the group at the upper right and is about the active one.
-func TestToolbarIsAboutTheActiveGroup(t *testing.T) {
+// The toolbar is above the group at the upper right.
+func TestToolbarIsAtTheUpperRight(t *testing.T) {
 	f := startGroups(t, 200, 30, "4")
 	ids := f.stacks()
 	x, y := f.find("area:git")
 	if g := f.model.layout().group(ids[2]); !g.row.contains(x, y) || !g.last || g.active {
 		t.Fatalf("Git is at %d,%d, the row at %+v", x, y, g.row)
 	}
-	tabs := len(f.model.space().Tabs)
-	open := fmt.Sprintf(`tab.open {"kind":"git","space":%q,"stack":%q,"focus":true}`, f.model.space().ID, ids[0])
-	for range 2 { // the second click finds it
-		f.on("area:git")
-		f.want(open)
-		if sp, tab := f.client.Tab(); tab.Kind != state.KindGit || tab.Stack != ids[0] || len(sp.Tabs) != tabs+1 {
-			t.Fatalf("shown is %+v of %d tabs", tab, len(sp.Tabs))
-		}
-	}
+	f.on("area:git")
 	f.write()
 	f.snapshot("groups_area")
-
-	// From another group the click goes to where the tab is.
-	f.on("tab:" + string(f.client.ActiveTab(ids[2])))
-	f.on("area:git")
-	f.settle()
-	if sp, tab := f.client.Tab(); tab.Stack != ids[0] || len(sp.Tabs) != tabs+1 {
-		t.Errorf("shown is %+v of %d tabs", tab, len(sp.Tabs))
-	}
 }
 
 func TestDragLinesBetweenGroups(t *testing.T) {

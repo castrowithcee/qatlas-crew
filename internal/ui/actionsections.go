@@ -32,7 +32,8 @@ var hereActions = []sectionEntry{
 	{id: "do:rename_pane", can: onPane},
 	{id: "do:rename_tab", can: namesTab},
 	{id: "do:" + actClosePane, can: onPane},
-	{id: "do:close_tab", can: inArea}, // on a pane it would do what "Close the pane" does
+	{id: "do:close_tab", can: inTabArea}, // on a pane it would do what "Close the pane" does
+	{id: "view:close"},
 }
 
 var alwaysActions = []sectionEntry{
@@ -44,8 +45,8 @@ var alwaysActions = []sectionEntry{
 }
 
 func onPane(_ *Model, s commandScope) bool       { return s.area == nil && s.pane != "" }
-func inArea(_ *Model, s commandScope) bool       { return s.area != nil }
-func namesTab(_ *Model, s commandScope) bool     { return s.mirror == "" }
+func inTabArea(_ *Model, s commandScope) bool    { return s.area != nil && s.view == "" }
+func namesTab(_ *Model, s commandScope) bool     { return s.mirror == "" && s.view == "" }
 func savesSnippet(m *Model, s commandScope) bool { return onPane(m, s) && s.book.writable() }
 
 // The narrow view shows one group alone.

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -34,7 +35,7 @@ type abroad struct {
 
 func amongMachines(t *testing.T, targets ...string) *abroad {
 	t.Helper()
-	const width, height = 120, 30
+	const width, height = 180, 30
 	f := &abroad{fixture: &fixture{t: t}, disks: map[string]*clienttest.Files{}, ids: map[string]string{}}
 	layout := store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
 	for _, target := range append([]string{""}, targets...) {
@@ -53,7 +54,7 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 	}
 	quiet := config.Default().Notify
 	quiet.Copied = false // a test would wait for the end of its hint
-	side := &ui.Sidebar{Alerts: &ui.Alerts{Settings: func() config.Notify { return quiet }}}
+	side := &ui.Sidebar{Alerts: &ui.Alerts{Settings: func() config.Notify { return quiet }}, Dock: ui.Dock{Width: width - 70}}
 	f.side = side
 	room := ui.PaneRoom(width, height, side)
 	own, err := client.Attach(serve(""), room, "")
@@ -102,7 +103,9 @@ func (f *abroad) goTo(target string) {
 	f.t.Helper()
 	f.click("demo " + target)
 	f.until("the other machine", func() bool { return f.all.Selected().Target == target })
-	f.click("Files")
+	row := f.screen()[1]
+	f.tap(utf8.RuneCountInString(row[:strings.LastIndex(row, "Files")]), 1) // for the keyboard
+	f.settle()
 	f.see("docs/")
 }
 

@@ -160,7 +160,7 @@ func (m *Model) switchMachine(id string, on bool, under overlay) {
 
 // lostWith says what the user loses here without a machine.
 func (m *Model) lostWith(id string) (out []string) {
-	if id == m.machine.now.ID && m.unsaved("") > WorkStored {
+	if id == m.machine.now.ID && m.unsaved("") > WorkStored || m.parkedWork(id) > WorkStored {
 		out = append(out, "Unsaved changes there are lost.")
 	}
 	if m.transfers.uses(id) {

@@ -122,7 +122,7 @@ func sudoOpened(t *testing.T, keep string, noPassword bool) *sudoFixture {
 	f.server.Answer(api.MethodFilesWrite, f.sudo.write)
 	f.area.now = func() time.Time { return f.clock }
 	f.area.SudoKeep = func() string { return keep }
-	f.click("Files")
+	f.listed()
 	return f
 }
 

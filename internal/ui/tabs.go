@@ -148,7 +148,7 @@ func (m *Model) barClick(t target, x, y int) {
 	case onNext:
 		m.scrollTabs(t.stack, 1)
 	case onArea:
-		m.openArea(state.Kind(t.action))
+		m.toggleView(state.Kind(t.action))
 	case onSplitButton:
 		m.splitMenu(t.stack, x, y)
 	case onEditPrompt:
@@ -180,6 +180,7 @@ func (m *Model) stepTabIn(stack state.ID, by int) {
 
 func (m *Model) toggleFull() {
 	m.full, m.rename = !m.full, nil
+	m.leaveView()
 	m.relayout()
 }
 

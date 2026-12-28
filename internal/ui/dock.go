@@ -1,0 +1,97 @@
+package ui
+
+import (
+	"slices"
+
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+const (
+	// dockLeast is the least width of the second sidebar, with the line at its left.
+	dockLeast = 30
+	// dockBeside is the least width the groups keep beside it.
+	dockBeside = 40
+	// dockShare is its width in percent of the room for both, until the user drags it.
+	dockShare = 34
+)
+
+// Dock is what a client knows of its second sidebar: which of the overview, files and git are open, and where. It is one
+// for all spaces and machines, for what a view shows follows from the active tab.
+type Dock struct {
+	// Columns are the groups of views, those of a column one above the other.
+	Columns [][]DockGroup
+	Width   int // as dragged, 0 for the default
+}
+
+// DockGroup is views at the same place, of which Front shows.
+type DockGroup struct {
+	Views []state.Kind
+	Front state.Kind
+}
+
+// group is the one that holds a view, nil without one.
+func (d *Dock) group(kind state.Kind) *DockGroup {
+	for _, column := range d.Columns {
+		for i := range column {
+			if slices.Contains(column[i].Views, kind) {
+				return &column[i]
+			}
+		}
+	}
+	return nil
+}
+
+func (d *Dock) holds(kind state.Kind) bool { return d.group(kind) != nil }
+
+// front reports that the view shows, if the sidebar does.
+func (d *Dock) front(kind state.Kind) bool {
+	g := d.group(kind)
+	return g != nil && g.Front == kind
+}
+
+// open puts a view in front, a new one behind the last tab of the first group.
+func (d *Dock) open(kind state.Kind) {
+	if g := d.group(kind); g != nil {
+		g.Front = kind
+		return
+	}
+	if len(d.Columns) == 0 {
+		d.Columns = [][]DockGroup{{{}}}
+	}
+	g := &d.Columns[0][0]
+	g.Views, g.Front = append(g.Views, kind), kind
+}
+
+// close takes a view out and returns the one that shows in its place, "" for none. A group without views goes.
+func (d *Dock) close(kind state.Kind) (next state.Kind) {
+	g := d.group(kind)
+	if g == nil {
+		return ""
+	}
+	i := slices.Index(g.Views, kind)
+	g.Views = slices.Delete(g.Views, i, i+1)
+	if g.Front == kind && len(g.Views) > 0 {
+		g.Front = g.Views[min(i, len(g.Views)-1)]
+	}
+	if len(g.Views) > 0 {
+		return g.Front
+	}
+	for i := range d.Columns {
+		d.Columns[i] = slices.DeleteFunc(d.Columns[i], func(g DockGroup) bool { return len(g.Views) == 0 })
+	}
+	d.Columns = slices.DeleteFunc(d.Columns, func(column []DockGroup) bool { return len(column) == 0 })
+	return ""
+}
+
+// width is that of the sidebar beside the groups if both have room columns, 0 without views and where there is no room
+// for both.
+func (d *Dock) width(room int) int {
+	if len(d.Columns) == 0 || room < dockLeast+dockBeside {
+		return 0
+	}
+	w := d.Width
+	if w == 0 {
+		w = room * dockShare / 100
+	}
+	return min(max(w, dockLeast), room-dockBeside)
+}

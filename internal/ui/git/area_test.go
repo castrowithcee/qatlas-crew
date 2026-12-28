@@ -177,7 +177,7 @@ func TestDiffInPartsAndOneRequestAtATime(t *testing.T) {
 	d := demo()
 	d.part = 3
 	f := start(t, 120, 24, d)
-	f.click("Git")
+	f.tabbed()
 	c := f.changes()
 	c.choose(slices.IndexFunc(c.entries, func(e entry) bool { return e.path == "main.go" && !e.staged }))
 	f.server.Requests()
@@ -284,11 +284,9 @@ func TestMouseScrollsAndAHiddenAreaCatchesUp(t *testing.T) {
 	c := f.changes()
 	c.choose(0)
 	c.choose(slices.IndexFunc(c.entries, func(e entry) bool { return e.path == "docs/guide.md" }))
-	x, y = f.find("Git")
-	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
-	f.model.Update(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
+	f.hide()
 	f.settle()
-	f.click("Git")
+	f.tabbed()
 	f.refresh()
 	f.see("+ line 0")
 }
