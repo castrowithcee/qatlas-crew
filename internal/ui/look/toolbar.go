@@ -12,6 +12,9 @@ import (
 // Observe, if set, sees the actions of every toolbar drawn. Tests set it.
 var Observe func([]Action)
 
+// Shown, if set, sees every screen drawn. Tests set it.
+var Shown func(screen string)
+
 // Untold, if set, hears the label of every button of a window that no tooltip explains. Tests set it.
 var Untold func(label string)
 
