@@ -7,28 +7,28 @@
   ● claude working · tab 1             ▐
                                        ▐
   demo 2 ──────────────────────────────▐
-  docs-site main                       ▐
-  clean  =  2d ago                     ▐
-  ██████████████████████████████       ▐
-  18.9k lines  Go 75%  Shell 25%       ▐
-                                       ▕
-  shop-api main                        ▕
-  4 changes  ↑1  1d ago                ▕
-  ██████████████████████████████       ▕
-  42.3k lines  Go 75%  Shell 25%       ▕
+  ╭─────────────────────────────────╮  ▐
+  │ docs-site main                  │  ▐
+  │ clean  =  2d ago                │  ▕
+  │ ██████████████████████████████  │  ▕
+  │ 18.9k lines  Go 75%  Shell 25%  │  ▕
+  ╰─────────────────────────────────╯  ▕
+  ╭─────────────────────────────────╮  ▕
+  │ shop-api main                   │  ▕
+  │ 4 changes  ↑1  1d ago           │  ▕
+  │ ██████████████████████████████  │  ▕
+  │ 42.3k lines  Go 75%  Shell 25%  │  ▕
+  ╰─────────────────────────────────╯  ▕
                                        ▕
   clients 5 ───────────────────────────▕
-  bakery-web main                      ▕
-  clean  =  3d ago                     ▕
-  ██████████████████████████████       ▕
-  15.2k lines  Go 75%  Shell 25%       ▕
-                                       ▕
-  choir-calendar main                  ▕
-  clean  =  7d ago                     ▕
-  ██████████████████████████████       ▕
-  6.1k lines  Go 75%  Shell 25%        ▕
-                                       ▕
-  dentist-forms main                   ▕
+  ╭─────────────────────────────────╮  ▕
+  │ bakery-web main                 │  ▕
+  │ clean  =  3d ago                │  ▕
+  │ ██████████████████████████████  │  ▕
+  │ 15.2k lines  Go 75%  Shell 25%  │  ▕
+  ╰─────────────────────────────────╯  ▕
+  ╭─────────────────────────────────╮  ▕
+  │ choir-calendar main             │  ▕
  ‹ Terminal
  ≡ Switch   demo · ⊞ Overview
  0 waiting · 1 working · main
