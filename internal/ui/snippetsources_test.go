@@ -222,19 +222,18 @@ func TestSnippetsFollowTheSystemOfTheTerminal(t *testing.T) {
 
 func TestSnippetsOfOthersInTheActions(t *testing.T) {
 	f, _, id := threeSources(t, "windows", wide, 60)
-	ids := f.actions("")
-	if n := len(ids); n < 2 || !slices.Equal(ids[n-2:], []string{"n:mine/disk", "n:mine/restart"}) {
+	snippet := func(id string) bool { return strings.HasPrefix(id, "n:") }
+	if ids := f.actions(""); slices.ContainsFunc(ids, snippet) {
 		t.Errorf("without a search %q", ids)
 	}
-	f.goList().move(f.model, len(ids))
-	f.says("Search finds 5 more from Qatlas and Team")
 	f.put("port")
 	if ids := f.commandIDs(); slices.Contains(ids, "n:qatlas/port") {
 		t.Errorf("one for Linux on Windows: %q", ids)
 	}
 	f.press("esc")
 	// The name of the one of the team begins with it, that of the own one is it.
-	ids = f.actions("disk")
+	ids := f.actions("disk")
+	ids = slices.DeleteFunc(ids, func(id string) bool { return !snippet(id) })
 	if !slices.Equal(ids, []string{"n:mine/disk", "n:team/disk"}) {
 		t.Errorf("searched %q", ids)
 	}
@@ -246,9 +245,6 @@ func TestSnippetsOfOthersInTheActions(t *testing.T) {
 	f.model.pop.(*searchList).chosen = "n:team/release"
 	f.press("enter")
 	f.wantSent(pasted(t, id, "Go through the list."))
-	if ids = f.actions(""); ids[len(ids)-1] != "n:team/release" {
-		t.Errorf("a used one does not show: %q", ids)
-	}
 }
 
 func TestOwnSnippetThatChangedMeanwhileIsNotRun(t *testing.T) {

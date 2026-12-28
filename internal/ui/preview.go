@@ -179,7 +179,7 @@ func (m *Model) previewCommands(s commandScope) []command {
 	if !m.previewing() || slices.ContainsFunc(s.actions, func(c command) bool { return c.name == stopPreview }) {
 		return nil
 	}
-	return []command{{id: "preview:stop", name: stopPreview, desc: "End the preview in the browser", group: crewGroup,
+	return []command{{id: "preview:stop", name: stopPreview, desc: "End the preview in the browser",
 		run: (*Model).stopPreview}}
 }
 

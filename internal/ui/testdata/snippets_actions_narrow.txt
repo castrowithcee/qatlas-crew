@@ -3,11 +3,11 @@
 |  di                                    |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
 |  ❯ disk                                |
-|      df -h                             |
+|      Snippet · df -h                   |
 |  ✎ Open the output in your … ctrl+b e  |
-|      All output as a text file         |
+|      Action · All output as a text fi… |
 |  ▯ disk of staging                     |
-|      Look at the disk of staging.      |
+|      Snippet · Look at the disk of st… |
 |                                        |
 |                                        |
 |                                        |
@@ -30,9 +30,9 @@
 |.dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedf.|
 |.ffffffffffffffffffffffffffffffffffffff.|
 |.gggaaaaaaaaaaaaaaaaaaaaaaaaaggggggggg..|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.........|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.gggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag..|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |........................................|
 |........................................|
 |........................................|
