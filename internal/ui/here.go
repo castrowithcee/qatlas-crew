@@ -148,8 +148,9 @@ func (m *Model) uploadChosen(to transfer.Place, paths []string) {
 	}
 }
 
-// download copies entries of one root of the machine that shows into a folder of this one. done runs once that begins.
-func (m *Model) download(at []api.FilesAt, done func(*Model)) {
+// download copies entries of one root of the machine that shows into a folder of this one. adjust, unless nil,
+// changes the order, and done runs once that begins.
+func (m *Model) download(at []api.FilesAt, adjust func(*transfer.Order), done func(*Model)) {
 	from := transfer.Place{Machine: m.machine.now.ID, At: api.FilesAt{Root: at[0].Root}}
 	if why := m.reach(&from); why != "" {
 		m.informOver(m.pop, "Not copied", why+".")
@@ -165,7 +166,11 @@ func (m *Model) download(at []api.FilesAt, done func(*Model)) {
 	}
 	title := "Download from " + from.Name + " to " + m.here().name()
 	take := func(m *Model, into []string) {
-		if m.transfer(from, transfer.Place{Machine: hereFiles, At: api.FilesAt{Root: into[0]}}, paths) {
+		o := transfer.Order{From: from, To: transfer.Place{Machine: hereFiles, At: api.FilesAt{Root: into[0]}}, Paths: paths}
+		if adjust != nil {
+			adjust(&o)
+		}
+		if m.order(o) {
 			done(m)
 		}
 	}
@@ -190,6 +195,10 @@ func downloads() string {
 // transferVerb is what a transfer is called, by whether this machine sends or gets the files.
 func transferVerb(o transfer.Order) string {
 	switch {
+	case o.Work == transfer.WorkPack:
+		return "Pack"
+	case o.Work == transfer.WorkUnpack:
+		return "Unpack"
 	case o.Move:
 		return "Move"
 	case o.From.Machine == hereFiles:
@@ -242,7 +251,7 @@ func (h areaHost) DownloadFiles(at []api.FilesAt, sent tea.Msg) {
 	if h.Elsewhere() == "" || len(at) == 0 {
 		return
 	}
-	h.m.download(at, func(m *Model) {
+	h.m.download(at, nil, func(m *Model) {
 		if !h.gone() { // the user may have gone to another machine meanwhile
 			h.sending(sent)(m)
 		}

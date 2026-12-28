@@ -82,7 +82,8 @@ func (p *place) headButtons(exchanges []look.Action) []look.Action {
 	}
 	var out []look.Action
 	if p.browsing() && p.count() > 0 {
-		out = append(append(out, look.Action{Key: barMove, Label: "Move"}), exchanges...)
+		out = append(out, look.Action{Key: barMove, Label: "Move"}, look.Action{ID: doPack, Label: "Pack"})
+		out = append(out, exchanges...)
 		return append(out, look.Action{ID: doCopyPaths, Label: "Copy paths"},
 			look.Action{Key: barDeleteMany, Label: "Delete"}, look.Action{Key: barDone, Label: "Done"})
 	}
