@@ -50,6 +50,8 @@ type settingsPage struct {
 	// of the section Sentinel: nil until the server has answered, noSentinel if it does not know it.
 	sentinel   *api.Sentinel
 	noSentinel bool
+	// following says that the download of Node is asked for, thenProtect that switching on comes after it.
+	following, thenProtect bool
 }
 
 // settingsLine is a line of the content with what can be clicked in it.
@@ -147,7 +149,7 @@ func (p *settingsPage) show(m *Model, section int) {
 	n := len(settingsSections)
 	p.section, p.picking = (section+n)%n, false
 	p.at, p.first, p.editing, p.note, p.list, p.inSources = 0, 0, "", "", "", false
-	p.query, p.inSearch, p.hits, p.keys = renaming{}, false, nil, keysSection{}
+	p.query, p.inSearch, p.hits, p.keys, p.thenProtect = renaming{}, false, nil, keysSection{}, false
 	if load := settingsSections[p.section].load; load != nil {
 		load(m, p)
 	}

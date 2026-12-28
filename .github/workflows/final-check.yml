@@ -79,6 +79,9 @@ jobs:
       - name: Compare third_party with the originals
         run: go run ./tools/checkthirdparty
 
+      - name: Compare the Node.js to download with its release
+        run: go run ./tools/checknode
+
   build:
     needs: needed
     if: needs.needed.outputs.run == 'true'

@@ -72,3 +72,17 @@ func (s *Server) nextRuleFetch(tick <-chan time.Time, last string) bool {
 		}
 	}
 }
+
+// startWatching starts the work that goes on beside the clients until the server stops.
+func (s *Server) startWatching() {
+	s.paneWork.Add(1)
+	go s.watchGit()
+	if s.opts.RenewNode {
+		s.paneWork.Add(1)
+		go s.renewNodeAtStart()
+	}
+	if s.opts.RuleClient != nil {
+		s.paneWork.Add(1)
+		go s.watchRules()
+	}
+}

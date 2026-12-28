@@ -2,7 +2,6 @@ package ui
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent/integration"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -52,21 +51,6 @@ func sentinelSwitch(s *api.Sentinel) settingsItem {
 	return it
 }
 
-func sentinelNode(s *api.Sentinel) settingsItem {
-	version := strings.TrimPrefix(clean(s.Node.Version, false), "v")
-	it := settingsItem{label: "Node", state: "found, version " + version, hint: "The check runs with it."}
-	if s.Node.Problem == "" {
-		return it
-	}
-	it.state = "not usable"
-	then := "Install Node 22 or newer, then switch Sentinel on."
-	if s.Enabled {
-		then = "Every command is refused until Node 22 or newer works."
-	}
-	it.hint = clean(s.Node.Problem, false) + ". " + then
-	return it
-}
-
 // sentinelAgents are the agents Sentinel can protect, then the others that the machine has.
 func sentinelAgents(s *api.Sentinel, others []api.Integration) []settingsItem {
 	var out []settingsItem
@@ -97,8 +81,13 @@ func sentinelAgents(s *api.Sentinel, others []api.Integration) []settingsItem {
 }
 
 func (m *Model) loadSentinel(p *settingsPage) {
-	section := p.section
 	m.loadIntegrations(p) // for the agents without support
+	m.readSentinel(p, nil)
+}
+
+// readSentinel reads the state and follows a download that runs. then runs after a state that was read.
+func (m *Model) readSentinel(p *settingsPage, then func()) {
+	section := p.section
 	request(m, api.MethodSentinelStatus, nil, func(res api.Sentinel, err error) {
 		p.noSentinel = refusedWith(err, api.CodeUnknownMethod)
 		switch {
@@ -110,6 +99,12 @@ func (m *Model) loadSentinel(p *settingsPage) {
 			p.say(look.LevelCritical, "", clean(why(err), false))
 		default:
 			p.sentinel = &res
+			if d := res.Node.Download; d != nil && d.Running {
+				m.followDownload(p)
+			}
+			if then != nil {
+				then()
+			}
 		}
 		m.relayout()
 	})
@@ -119,6 +114,12 @@ func (m *Model) loadSentinel(p *settingsPage) {
 // a file changes.
 func (m *Model) askSentinel(p *settingsPage, on bool) {
 	p.note = ""
+	if on && p.sentinel != nil && p.sentinel.Node.Problem != "" && p.sentinel.Node.Release != nil {
+		if d := p.sentinel.Node.Download; d == nil || !d.Running {
+			m.askDownload(p, true)
+		}
+		return
+	}
 	section := p.section
 	method, verb, question := api.MethodSentinelEnable, sentinelSwitchOn, "Protect agents on this machine?"
 	if !on {
@@ -158,7 +159,7 @@ func (m *Model) changeSentinel(p *settingsPage, method string) {
 		if err != nil {
 			p.say(look.LevelCritical, "", clean(why(err), false))
 		}
-		m.loadSentinel(p)
+		m.readSentinel(p, nil)
 		m.relayout()
 	})
 }

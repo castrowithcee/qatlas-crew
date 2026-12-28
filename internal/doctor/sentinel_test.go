@@ -75,3 +75,28 @@ func TestSentinelOnWithoutNodeAndHook(t *testing.T) {
 		t.Errorf("unreadable switch: %+v", f)
 	}
 }
+
+func TestSentinelOffersNodeAsAnInformedRepair(t *testing.T) {
+	d, _ := sentinelDeps(t)
+	write(t, filepath.Join(d.Layout.Sentinel(), "state.json"), `{"format": 1, "data": {"enabled": true}}`, 0o600)
+	offer, ok := sentinel.NodeOffer(d.Layout)
+	if !ok {
+		t.Skip("no download for this system")
+	}
+	node := run(t, d, "sentinel")[0]
+	if node.Repair == nil {
+		t.Fatalf("no repair: %+v", node)
+	}
+	for _, want := range []string{offer.Version, " MB ", "nodejs.org", "tools"} {
+		if !strings.Contains(node.Repair.Summary, want) {
+			t.Errorf("the summary %q does not name %q", node.Repair.Summary, want)
+		}
+	}
+	d.NamedOnly = func() bool { return true }
+	if node = run(t, d, "sentinel")[0]; node.Repair != nil || !strings.Contains(node.NextStep, "--confirm sentinel.node") {
+		t.Errorf("a blanket yes: %+v", node)
+	}
+	if _, err := os.Stat(d.Layout.Tools()); !os.IsNotExist(err) {
+		t.Error("the check stored something")
+	}
+}

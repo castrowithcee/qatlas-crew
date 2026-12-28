@@ -47,7 +47,7 @@ func SetEnabled(ctx context.Context, l store.Layout, on bool) error {
 		return err
 	}
 	if on {
-		if n := FindNode(ctx); n.Err != nil {
+		if n := FindNode(ctx, l); n.Err != nil {
 			return n.Err
 		}
 		if _, err := install(dir); err != nil {

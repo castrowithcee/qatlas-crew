@@ -474,7 +474,8 @@ Show the switch of Sentinel, the Node.js that runs its check and which agents ar
 dangerous commands of agents in Crew. It is a guard rail, not a security boundary.
 .TP
 .BR "sentinel on" ", " "sentinel off"
-Switch Sentinel on the machine of the server and add or remove its hook for Claude Code. It needs Node 22 or newer.
+Switch Sentinel on the machine of the server and add or remove its hook for Claude Code. It needs Node 22 or newer and
+never downloads it.
 While it is on, a command that cannot be checked is refused. The files that change are shown first and a settings file
 is copied before it is changed. Without a terminal to ask in,
 .B \-\-yes
@@ -483,6 +484,18 @@ is needed. The switch, rules and logs, which hold commands, are in
 (below
 .B QCREW_HOME
 if that is set).
+.TP
+.B "sentinel download"
+Download a fixed version of Node.js from nodejs.org for the check of Sentinel, where there is no Node 22 or newer in
+.BR PATH ,
+which is otherwise used first. Version, size, source and folder are shown first. Without a terminal to ask in,
+.B \-\-yes
+is needed. It is checked against a recorded checksum and kept in
+.I ~/.qatlas/crew/tools/
+without root and without a change to the system. Once downloaded, a newer version that an update of
+.B qcrew
+brings replaces it while Sentinel is on. To remove it, delete
+.IR ~/.qatlas/crew/tools/node/ .
 .TP
 .B events
 Print one JSON line for each event of the session. The event
