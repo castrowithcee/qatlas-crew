@@ -6,8 +6,9 @@ package pty
 type procStat struct {
 	state         byte // 'Z' for a zombie
 	pgrp, session int
-	parent        int // only on Linux
+	parent        int
 	start         uint64
+	cpu, rss      uint64 // only on Linux: clock ticks and pages
 }
 
 func (t *unixTerm) process(pid int, args []string) Process {
