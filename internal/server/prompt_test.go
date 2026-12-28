@@ -234,6 +234,23 @@ func TestPromptOfCodex(t *testing.T) {
 	}
 }
 
+// A block opens in full if its text was pasted through the server.
+func TestPromptHoldsAPastedText(t *testing.T) {
+	p := startPrompt(t)
+	text := "alpha\nbeta\ngamma\ndelta"
+	p.c.must(api.MethodPanePaste, api.PanePaste{Pane: p.pane, Text: text}, nil)
+	p.c.waitScreen(p.pane, "[Pasted text")
+	opened := p.open()
+	if opened.Text != text {
+		t.Fatalf("opened %q", opened.Text)
+	}
+	var res api.PromptWritten
+	p.c.must(api.MethodPromptWrite, api.PromptWrite{Pane: p.pane, State: opened.State, Text: text + "!"}, &res)
+	if res.Unchanged || p.term.text() != text+"!" {
+		t.Fatalf("%+v, the agent has %q", res, p.term.text())
+	}
+}
+
 // Escape would interrupt Codex at work, so a list it does not draw stays.
 func TestPromptOfCodexAtWork(t *testing.T) {
 	p := startPrompt(t)
