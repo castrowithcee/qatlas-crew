@@ -70,10 +70,11 @@ new. Going back to `stable` never installs an older version.
 
 With `Install new versions` (`update_auto: true`, off by default) `qcrew` installs a new version when it starts, before
 it opens the session, and the programs of running sessions go on. A window that is already open only offers it. If the
-update fails or takes too long, or you press `ctrl+c`, the session opens with the version you have and says why; the same
-version is tried again after a day at the earliest. Scripts, servers and other machines never update this way, and with
-`--remote` only the program of your machine does. `update_check: false` turns this off too. Where `qcrew` cannot replace
-itself, it only tells you of the new version.
+update fails or takes too long, or you press `ctrl+c`, the session opens with the version you have and says why; the
+same version is tried again after a day at the earliest. Scripts and servers never update this way, and with `--remote`
+only the program of your machine does. The saved machines follow when the user interface connects to them, see [In the
+user interface](#in-the-user-interface). `update_check: false` turns this off too. Where `qcrew` cannot replace itself,
+it only tells you of the new version.
 
 It only updates what the installer has installed.
 
@@ -1194,7 +1195,7 @@ last picture stays and takes no input.
   to the settings, or to `Sign in` if the machine needs that. A right click or a long press opens its menu.
 - **Settings, Machines:** every saved machine with its state, its address and the reason if it is not connected. The
   switch turns it off and on: one that is off stays here and leaves the sidebar. `More` reconnects, renames and removes
-  it. Neither switching off nor removing ends anything over there.
+  it, and sets whether it is updated automatically. Neither switching off nor removing ends anything over there.
 - **Adding:** pick a name from your ssh config or enter the address once. The list follows `Include`, shows the file of
   each name, leaves out patterns, and runs and changes nothing. A picked name is saved as it is, so `ssh` reads the
   rest on every connection. `Other file` picks another config file: type its path, `tab` completes it, `enter` or a
@@ -1202,6 +1203,12 @@ last picture stays and takes no input.
   fields, an IPv6 address as `user@address` without a port. If `qcrew` is missing or older there, a dialog names the
   version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved
   machine whose `qcrew` does not fit.
+- **Automatic updates:** with `Install new versions` on, connecting to a saved machine first brings an older `qcrew`
+  there up to your version, without asking: it is copied and checked as above, the server is replaced, all programs
+  go on, and a hint names the machine and the version. It never replaces a newer version, one that cannot be compared,
+  such as a development build, or a `qcrew` installed some other way, which is only reported. If it fails, you are
+  connected to the version there and told once. `More` under Settings, Machines leaves one machine out,
+  `Do not update automatically`. Commands, file transfers, previews and `--remote` never update a machine.
 - **Different versions:** they only block what the older side lacks, and the message names both versions and the older
   side. Where `qcrew` can help, it has a button: `Update qcrew there` asks before it installs, or only connects anew if
   a newer program is installed there already. `Update qcrew here` asks before it updates this one, and the text and

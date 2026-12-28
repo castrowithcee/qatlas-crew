@@ -39,6 +39,8 @@ type Setup struct {
 	SSHConfig string
 	// Wanted is what belongs on a target that has in, nil if what is there fits.
 	Wanted func(ctx context.Context, in remote.Install) (*remote.Delivery, error)
+	// AutoUpdates says whether other machines are updated by themselves, nil for no.
+	AutoUpdates func() bool
 }
 
 // setupState is what goes on about the saved machines beside the user interface.

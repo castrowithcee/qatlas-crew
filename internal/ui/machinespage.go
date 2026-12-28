@@ -93,6 +93,9 @@ func (m *Model) machineItem(one remote.Machine) settingsItem {
 				run: func(m *Model, p *settingsPage) { m.repairMachine(id, p) }})
 		}
 	}
+	if one.NoAutoUpdate && m.autoUpdates() {
+		it.state += ", not updated automatically"
+	}
 	it.controls = append(it.controls,
 		switchOf(on, func(m *Model, p *settingsPage) { m.switchMachine(id, !on, p) }),
 		settingsControl{label: "More", run: func(m *Model, p *settingsPage) { m.machineMenu(id, p) }})
@@ -107,10 +110,28 @@ func (m *Model) machineMenu(id string, p *settingsPage) {
 		entries = append(entries, entry{label: "Reconnect", run: func(m *Model) { m.tryAgain(id) }})
 	}
 	entries = append(entries,
-		entry{label: "Rename", run: func(m *Model) { m.renameMachine(id, p) }},
+		entry{label: "Rename", run: func(m *Model) { m.renameMachine(id, p) }})
+	if one, ok := m.savedMachine(id); ok && m.autoUpdates() {
+		label := "Do not update automatically"
+		if one.NoAutoUpdate {
+			label = "Update automatically"
+		}
+		entries = append(entries, entry{label: label, run: func(m *Model) {
+			m.changeMachines("Not changed", p, func(l store.Layout) error {
+				_, err := remote.SetAutoUpdate(l, id, one.NoAutoUpdate)
+				return err
+			})
+		}})
+	}
+	entries = append(entries,
 		sep,
 		entry{label: "Remove", run: func(m *Model) { m.askRemoveMachine(id, p) }})
 	m.openMenuOver(p, p.pressed.X, p.pressed.Y+1, machineGone(id), entries)
+}
+
+// autoUpdates reports whether the settings have other machines updated by themselves.
+func (m *Model) autoUpdates() bool {
+	return m.canSetUp() && m.side.Setup.AutoUpdates != nil && m.side.Setup.AutoUpdates()
 }
 
 // switchMachine switches a machine on or off. Its programs go on either way.
