@@ -5,17 +5,23 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
+// iconCode is an icon that was masked, as Go writes its placeholder or the character of a Nerd Font, or a placeholder
+// that was not replaced.
+var iconCode = regexp.MustCompile(`\\U00(03|0f|10)[0-9a-f]{4}|\\u[ef][0-9a-f]{3}|[\x{3E000}-\x{3EFFF}\x{10E000}-\x{10EFFF}]`)
+
 // Main runs the tests of m and fails if a toolbar drawn by them has an action without an icon, or two actions with
-// the same one, or a window has a button without a tooltip.
+// the same one, a window has a button without a tooltip, or a screen shows the code of an icon.
 func Main(m *testing.M) {
 	var lock sync.Mutex
 	found, bars := map[string]bool{}, 0
@@ -46,6 +52,19 @@ func Main(m *testing.M) {
 			return
 		}
 		found[fmt.Sprintf("button %q of a window has no tooltip: add it to buttonTips", label)] = true
+	}
+	look.Shown = func(screen string) {
+		if !iconCode.MatchString(screen) {
+			return
+		}
+		lock.Lock()
+		defer lock.Unlock()
+		for line := range strings.Lines(screen) {
+			if !iconCode.MatchString(line) {
+				continue
+			}
+			found[fmt.Sprintf("a screen shows the code of an icon: %+q", strings.TrimSpace(ansi.Strip(line)))] = true
+		}
 	}
 	code := m.Run()
 	for problem := range found {

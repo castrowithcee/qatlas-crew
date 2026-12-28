@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -342,6 +343,9 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	l := d.layout(m)
 	l.draw(m, c)
 	d.drawLines(c, l)
+	if d.warns {
+		m.markIcons(c, l.text, icons.Warning)
+	}
 	if d.whole {
 		drawScrollMark(c, l.text, d.first, len(l.lines))
 	}

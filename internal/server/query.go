@@ -63,15 +63,20 @@ func (c *client) paneProcesses(p api.Target) (any, error) {
 }
 
 func wireProgram(p pty.Process) api.Process {
-	out := api.Process{PID: p.ID.PID, Name: cleanText(p.Name, maxName), Args: []string{}, Own: p.Own}
+	return api.Process{PID: p.ID.PID, Name: cleanText(p.Name, maxName), Args: cleanArgs(p.Args), Own: p.Own}
+}
+
+// cleanArgs makes the arguments of a program fit for a message.
+func cleanArgs(args []string) []string {
+	out := []string{}
 	room := maxArgs
-	for _, a := range p.Args {
+	for _, a := range args {
 		if room <= 0 {
 			break
 		}
 		a = cleanText(a, room)
 		room -= len(a) + 1
-		out.Args = append(out.Args, a)
+		out = append(out, a)
 	}
 	return out
 }

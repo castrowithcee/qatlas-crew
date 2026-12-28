@@ -204,7 +204,7 @@ keys:
 ```
 
 The actions are those of herdr where it has them: `help`, `settings`, `new_workspace`, `rename_workspace`,
-`close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
+`close_workspace`, `workspace_picker`, `goto`, `snippets`, `session`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
@@ -780,7 +780,9 @@ edge of a group or pick `Move right` in its menu.
   press `Enter` on it. The folder you come from stays open. `Parent folder` (`u`) does the same, and `Back to space`
   (`b`) returns. The path at the top left leads back up too.
 - The actions stand at the top right. Click a row to mark it, double-click a file or press `Enter` to open it in a tab
-  of its own. Below the list you switch hidden entries, sorting and columns. The letters before a name are those of git:
+  of its own. Below the list you switch hidden entries, `.git`, sorting and columns. `.git`, the folder of a repository
+  or the file of a worktree, is off at first and shows only while hidden entries do. Both switches are also on the
+  settings page under `Files`, hold in every space and stay after a restart. The letters before a name are those of git:
   `M` changed, `N` new, `S` staged, `!` conflict, `·` ignored. A folder with changes in it has a dot, `•`.
 - `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A
   match opens the file at its line, also where it is open already. `Filter` (`/`) looks only through the folders you
@@ -958,6 +960,18 @@ qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
 ```
 
+**Session** in the menu, in the search of the actions and in the switcher of the narrow view does the same without a
+terminal: it lists the sessions of this machine with their state, marks the current one and offers `Switch`, `New`,
+`Restart`, `Stop` and `Delete`. It is missing with `--remote`.
+
+- `Switch` and `New` leave the current session, which keeps running, and open the other one. Unsaved work holds this up
+  as it does `Detach`.
+- `Restart` replaces the server, the programs go on.
+- `Stop` first names the programs of the panes that end, agents among them, and `Cancel` is chosen. If something has
+  started meanwhile it asks again, and if the programs cannot be read it says so. A popup or a command in the
+  background ends too. After stopping the current session you choose another one, start it again or leave Crew.
+- `Delete` is there for sessions that do not run, and asks first.
+
 - **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
   must answer within 15 seconds. Otherwise the error names the log file.
 - **Environment:** new panes get `DISPLAY` and `WAYLAND_DISPLAY` as the client that attached last has them. On Linux
@@ -1027,6 +1041,11 @@ pane behind another one, with `--direction` into a new group beside it, or with 
 keeps its ID and name. `qcrew stack` works on the groups themselves. `qcrew pane neighbor`, `edges` and `processes` tell
 which pane is in the group beside, on which sides the group reaches the edge of the space and which programs run in a
 pane. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
+`qcrew leftover list` shows the processes that detached from their terminal and those that closed terminals left behind,
+with their command line, age, processor time and memory; `qcrew doctor` counts them and what they use. Both only read and
+end nothing. Missing are processes that cleared their environment, programs that macOS protects, programs that cannot be
+read on Linux, such as `ssh-agent`, and on Windows those started through WMI. On Windows closing a terminal ends its
+processes, so only detached ones of open terminals show there.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
 `qcrew space get`, `tab get`, `pane get` and `pane current` show one of what the `list` commands show, and
 `qcrew space move-block w3 w4 --before w1` moves several spaces together. `qcrew pane input --right-click pane` hands the
@@ -1293,6 +1312,8 @@ build has none of. It has to be built for the system of the target.
 Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
+
+`files_show_hidden` and `files_show_git` say whether `Files` shows hidden entries and `.git`, both `false` at first.
 
 `icons` chooses how the icons of the buttons, of the list of actions and of the entries in `Files` show, also on the
 settings page under Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows

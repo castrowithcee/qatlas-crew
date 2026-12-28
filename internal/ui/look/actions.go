@@ -30,6 +30,7 @@ var actionIcons = map[string]tui.IconName{
 	"Use sudo": icons.Key, "End sudo": icons.CircleCross, "Preview in browser": icons.Globe, "Safe preview": icons.Shield, "Stop preview": icons.Stop,
 	// the options below the list of files
 	"Ascending": IconUp, "Descending": IconDown, "Folders first": IconFiles, "Hidden": icons.Eye,
+	"git":     IconGit, // of ".git", as ActionIcon drops the dot
 	"Columns": icons.Table,
 	// git
 	"Stage": icons.Plus, "Stage file": icons.Plus, "Unstage": IconUndo, "Unstage file": IconUndo,
@@ -75,7 +76,7 @@ var actionIcons = map[string]tui.IconName{
 	"Previous agent": icons.Location, "Agent by number": icons.Location, "Go to a space or pane": icons.Location,
 	"Go to the pane of the notification": icons.Location, "Next area": icons.Location,
 	"Open a worktree": IconGit, "Delete the worktree checkout": icons.Trash,
-	"All keys": icons.Key, "Snippets": IconSnippet, "Save as snippet": IconSnippet, "Transfers": icons.Exchange, "Doctor": icons.Tool,
+	"All keys": icons.Key, "Snippets": IconSnippet, "Save as snippet": IconSnippet, "Transfers": icons.Exchange, "Doctor": icons.Tool, "Session": icons.Server, "Restart": IconRefresh,
 	"Show or hide the sidebar": icons.LayoutSidebar, "Read the settings file again": IconRefresh,
 	"Update qcrew": icons.Sparkles, "What's new": icons.Sparkles, "Detach, programs go on": IconDetach,
 	// menus

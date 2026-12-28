@@ -190,6 +190,9 @@ func (m *Model) menuItems() []switchItem {
 		out = append(out, action("menu:Commands", "Commands…", (*Model).openCommands))
 	}
 	for _, a := range narrowDirect {
+		if a.action == actSession && m.side.Sessions == nil {
+			continue
+		}
 		if a.action == "update" {
 			out = append(out, m.updateItems()...)
 			continue
@@ -317,6 +320,7 @@ func (s *switcher) draw(m *Model, c *canvas) *tea.Cursor {
 	c.ClearArea(uv.Rect(0, 0, m.width, m.height))
 	tabs, body, button := m.switchParts()
 	m.drawSideHeads(c, sideParts{tabs: tabs})
+	m.markIcons(c, tabs, look.IconNames()...)
 	if body.Y > tabs.Height {
 		c.rule(Rect{0, tabs.Height, m.width, 1}, look.Current().Quiet)
 	}

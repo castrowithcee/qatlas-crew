@@ -3,10 +3,10 @@
 ────────────────────
       NAME ▲
       ─────────────
->       ..
-    ▸ 􎁅 current ->…
-  • ▸ 􎁅 docs/
-      􎁄 logo.png
-  M   􎁋 main.go
-      􎁊 notes.txt
- 􎀐   􎂪   􎁅   􎀄   􎂋
+>       ..         ▐
+    ▸ 􎁅 current ->…▐
+  • ▸ 􎁅 docs/      ▐
+      􎁄 logo.png   ▐
+  M   􎁋 main.go    ▕
+ 􎀐   􎂪   􎁅   􎀄   􎂤
+ 􎂋
