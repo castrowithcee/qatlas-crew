@@ -112,7 +112,7 @@ func TestDoctorWithNothingToRepair(t *testing.T) {
 	f.choose(doctorTitle)
 	f.settle()
 	f.finds([]string{"0 errors, 0 warnings, ", "ok: colors", "ok: clipboard", "ok: images", "ok: extended keys",
-		"not checked: git\n  PATH is empty\n"}, doctorFix)
+		"unknown: git\n  qcrew cannot search for it, PATH is empty\n  Run 'git --version'"}, doctorFix)
 	f.offersFix(false)
 	f.reportShot("doctor_nothing")
 	f.press("enter")
@@ -196,7 +196,7 @@ func TestDoctorThatCannotCheck(t *testing.T) {
 	f.model.side.Doctor = func() (doctor.Deps, error) { return doctor.Deps{}, errors.New("no home folder") }
 	f.model.showDoctor()
 	f.send(wakeMsg{})
-	f.finds([]string{"The setup was not checked: no home folder"})
+	f.finds([]string{"qcrew could not check the setup: no home folder"})
 	f.offersFix(false)
 }
 
@@ -306,4 +306,20 @@ func TestDoctorTextIsSelectable(t *testing.T) {
 	y := l.content.Y + i
 	f.drag(l.content.X+2, y, [2]int{l.content.X + 20, y}, [2]int{l.content.X + 60, y})
 	f.wantCopies("qcrew session restart api")
+}
+
+// Each state has to be readable on a dark and a light ground, also where the text wraps.
+func TestDoctorStates(t *testing.T) {
+	for _, ground := range []string{"dark", "light"} {
+		for name, width := range map[string]int{"40": 40, "72": 72, "wide": wide} {
+			f := startWindows(t, width, ground)
+			s := withSetup(f, "api")
+			s.servers = append(s.servers, doctor.Server{Session: "lost", State: doctor.ServerInterrupted})
+			// Without pictures the icons are symbols, and the images are the finding for information.
+			f.send(tea.ImageSupportMsg{Protocol: tea.ImageProtocolHalfBlocks}, tea.WindowSizeMsg{Width: width, Height: 56})
+			f.model.showDoctor()
+			f.send(wakeMsg{})
+			f.reportShot("doctor_states_" + name + "_" + ground)
+		}
+	}
 }

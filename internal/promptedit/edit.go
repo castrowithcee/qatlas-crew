@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
 
@@ -22,7 +23,7 @@ const (
 	ErrNoField   Refusal = "the pane shows no input field"
 	ErrQuestion  Refusal = "the agent waits for an answer, give that first"
 	ErrMenu      Refusal = "a list of commands or files is open in the input field, close it first"
-	ErrFolded    Refusal = "the prompt holds a folded text or an image, whose contents the agent does not show"
+	ErrFolded    Refusal = api.PromptFolded
 	ErrUnsettled Refusal = "the input field keeps changing"
 	ErrChanged   Refusal = "the prompt has changed since it was opened"
 	ErrNoPaste   Refusal = "the agent does not accept pasted text right now"
@@ -51,6 +52,9 @@ type Pane interface {
 	// Idle reports whether the agent is certainly at rest now. Only then may
 	// escape be sent where there might be nothing for it to close.
 	Idle() bool
+	// Pasted returns the texts pasted into the agent that it may still show as
+	// blocks, see unfold.
+	Pasted() []string
 }
 
 const (
@@ -117,7 +121,10 @@ func Read(p Pane, kind Kind, last string) (Prompt, error) {
 	out.Text, out.Unsure = unwrap(f.rows, f.columns)
 	out.pattern = pattern(f.rows, f.columns)
 	if folded.MatchString(out.Text) {
-		return Prompt{}, ErrFolded
+		var ok bool
+		if out.Text, ok = unfold(kind, out.Text, p.Pasted()); !ok {
+			return Prompt{}, ErrFolded
+		}
 	}
 	if f.mark == shellMark {
 		out.Text, out.pattern = shellMark+out.Text, shellMark+out.pattern
