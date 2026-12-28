@@ -156,7 +156,7 @@ view the rows below the terminal, names the space it is on.
 | `1` to `9` | show the space or worktree of that row in the list and leave |
 | `h` `j` `k` `l`, `left`, `right` | focus the group on that side, the mode goes on |
 | `tab`, `shift+tab` | focus the next group, the previous one, and leave |
-| `space` | with [other machines](#other-machines): collapse or expand the machine of that space |
+| `space` | with [other machines](#other-machines): collapse or expand the section of that space, its machine or `Pinned` |
 | any other [key of yours](#your-own-keys) after the prefix | do that and leave |
 | `ctrl+space`, `ctrl+b` | the list of actions; `esc` leads back, an action leaves |
 | `esc` | leave |
@@ -280,8 +280,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   The wheel scrolls the list, `by space ▾` or `by urgency ▾` sorts the agents. The keys for spaces and agents choose
   their tab.
 - `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
-  order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
-  use `qcrew space pin`, `unpin` and `move`.
+  order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. With
+  [other machines](#other-machines) the pinned spaces of all of them stand under `Pinned`, and their order there is kept
+  by the `qcrew` you sit at. Scripts use `qcrew space pin`, `unpin` and `move`.
 - `New space` beside `Menu` opens a space: pick its folder in the list, or type to filter. `esc` or a click
   beside the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named
   after the folder; with `prompt_new_workspace_name: true` it asks for the name first.
@@ -1192,9 +1193,12 @@ A plain `qcrew` also connects to all saved machines that are on, starts `qcrew` 
 them in the background. It opens on the one you looked at last. Lost connections come back by themselves. Until then the
 last picture stays and takes no input.
 
-- **Lists:** with a saved machine, the spaces stand below a heading for each machine that says how its connection
-  stands. A click on `▾` collapses a machine, which then still shows the status of its agents. A click beside it leads
-  to the settings, or to `Sign in` if the machine needs that. A right click or a long press opens its menu.
+- **Lists:** with a saved machine, every machine is a section of its own, below a heading that says how its connection
+  stands. The pinned spaces of all machines stand above them under `Pinned`, each with the name of its machine and only
+  there, also after a restart while a machine is not reached. Drag them into any order. A click on a heading collapses
+  its section, which then shows the most urgent status and the number of its spaces. If the machine needs a login, the
+  click leads to `Sign in`. A right click or a long press on the heading of a machine opens its menu, with `Machines`
+  among the entries.
 - **Settings, Machines:** every saved machine with its state, its address and the reason if it is not connected. The
   switch turns it off and on: one that is off stays here and leaves the sidebar. `More` reconnects, renames and removes
   it, and sets whether it is updated automatically. Neither switching off nor removing ends anything over there.

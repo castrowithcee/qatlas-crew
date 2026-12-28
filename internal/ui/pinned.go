@@ -9,7 +9,9 @@ import (
 )
 
 // Pinned spaces come first in the session. A line separates them and their
-// agents from the rest, and each group is ordered on its own.
+// agents from the rest, and each group is ordered on its own. With other
+// machines those of all of them stand in a section of their own, in an order
+// the client keeps.
 
 const pinSign = "★"
 
@@ -24,7 +26,7 @@ func cutsAt(n int, pinned, entry func(int) bool) []int {
 	return out
 }
 
-// spaceCuts are the lines of a list of spaces, one for each machine at most.
+// spaceCuts is the line of a list of spaces. With headings there is none.
 func spaceCuts(rows []sideEntry) []int {
 	return cutsAt(len(rows), func(i int) bool { return rows[i].pinned() }, func(i int) bool { return rows[i].space != nil })
 }
@@ -74,12 +76,101 @@ func pinnedFirst(a, b *state.Space) int {
 	return 1
 }
 
+// placedSpace is a space with the machine it is on.
+type placedSpace struct {
+	view  *machineView
+	space *state.Space
+}
+
+func (p placedSpace) key() state.ID { return scopedID(p.view.ID, p.space.ID) }
+
+// listed are the spaces in the order the lists show them.
+func (m *Model) listed() []placedSpace {
+	views := m.views()
+	var out []placedSpace
+	if m.grouped() {
+		out = m.pinnedSpaces(views)
+	}
+	for _, v := range views {
+		for _, sp := range v.c.Spaces() {
+			if !sp.Pinned || !m.grouped() {
+				out = append(out, placedSpace{v, sp})
+			}
+		}
+	}
+	return out
+}
+
+// unpinned are the spaces of a machine that stand below its heading.
+func unpinned(v *machineView) (out []placedSpace) {
+	for _, sp := range v.c.Spaces() {
+		if !sp.Pinned {
+			out = append(out, placedSpace{v, sp})
+		}
+	}
+	return out
+}
+
+// pinnedSpaces are those of all machines in the order the user dragged them,
+// new ones at the end.
+func (m *Model) pinnedSpaces(views []*machineView) (out []placedSpace) {
+	for _, v := range views {
+		for _, sp := range m.pinnedOf(v) {
+			out = append(out, placedSpace{v, sp})
+		}
+	}
+	at := func(p placedSpace) int {
+		if i := slices.Index(m.side.PinOrder, p.key()); i >= 0 {
+			return i
+		}
+		return len(m.side.PinOrder)
+	}
+	slices.SortStableFunc(out, func(a, b placedSpace) int { return at(a) - at(b) })
+	return out
+}
+
+// movePinned puts a space of "Pinned" before another one, or at the end.
+func (m *Model) movePinned(key, before state.ID) {
+	if key == before {
+		return
+	}
+	var order []state.ID
+	for _, p := range m.pinnedSpaces(m.views()) {
+		if p.key() != key {
+			order = append(order, p.key())
+		}
+	}
+	to := slices.Index(order, before)
+	if to < 0 {
+		to = len(order)
+	}
+	m.side.PinOrder = keepUnlisted(m.side.PinOrder, slices.Insert(order, to, key))
+	m.side.save()
+	m.relayout()
+}
+
+// keepUnlisted is listed, with what is only in saved left in its place: the
+// spaces of a machine that is not there just now.
+func keepUnlisted(saved, listed []state.ID) []state.ID {
+	var out []state.ID
+	next := 0
+	for _, key := range saved {
+		if !slices.Contains(listed, key) {
+			out = append(out, key)
+		} else if next < len(listed) {
+			out = append(out, listed[next])
+			next++
+		}
+	}
+	return append(out, listed[next:]...)
+}
+
 // dropsBefore reports where a dragged space can go among the entries of its
-// machine: before entry i, or at the end for i == len(entries). That is among
+// section: before entry i, or at the end for i == len(entries). That is among
 // the spaces pinned like it, and for a pinned one also right after the last of
 // them.
 func dropsBefore(dragged state.ID, entries []sideEntry) func(int) bool {
-	pinned := slices.ContainsFunc(entries, func(e sideEntry) bool { return e.id() == dragged && e.pinned() })
+	pinned := slices.ContainsFunc(entries, func(e sideEntry) bool { return e.key() == dragged && e.pinned() })
 	cuts := spaceCuts(entries)
 	return func(i int) bool {
 		if i == len(entries) {

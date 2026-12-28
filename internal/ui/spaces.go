@@ -41,8 +41,11 @@ func stepSpace(by int) func(*Model) {
 		sp, _ := m.client.Tab()
 		now := m.machine.now.ID
 		spaces := slices.DeleteFunc(m.allSpaces(), func(s spaceRef) bool {
-			return s.view.ID != now && s.view.State != machines.Connected
+			return m.unreached(s.view) || s.view.ID != now && s.view.State != machines.Connected
 		})
+		if len(spaces) == 0 {
+			return
+		}
 		i := slices.IndexFunc(spaces, func(s spaceRef) bool { return s.view.ID == now && s.id == sp.ID })
 		to := spaces[(i+by+len(spaces))%len(spaces)]
 		m.openSpace(to.view.ID, to.id)
