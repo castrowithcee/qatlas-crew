@@ -35,7 +35,7 @@ func TestMessagesAboutVersionsOfferTheUpdate(t *testing.T) {
 		"area.go":        1,                     // with its own button
 		"prompt.go":      2,                     // notes of the window beside the dialog of versionGap
 		"snippetsend.go": 1, "snippetuse.go": 1, // handed to tellOutdated
-		"transfers.go": 1, "preview.go": 1, // handed to tellOutdated by cannotReach
+		"transfers.go": 2, "preview.go": 1, // in the list, with tellOutdated by cannotReach and tellCopyOutdated
 		"setup.go": 1, "update.go": 1, // about the program, with their own buttons or nothing to update
 		"snippetstatus.go":                1,                                       // about a file of a source
 		filepath.Join("files", "many.go"): 1, filepath.Join("files", "sudo.go"): 1, // with Host.Outdated

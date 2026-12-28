@@ -11,6 +11,7 @@
 |     │  ✎ Open the output in your editor  All output as a text file                                 │     |
 |     │  ⌦ Clear the screen                Removes what the pane shows                               │     |
 |     │  + New tab                         In this space                                             │     |
+|     │  + New agent                       One of those on this machine, in this space               │     |
 |     │  ✎ Rename the pane                 Give the pane a name                                      │     |
 |     │  ✎ Rename the tab                  Give the tab a name                                       │     |
 |     │  ✕ Close the pane                  Ends the program in it                                    │     |
@@ -20,7 +21,6 @@
 |     │  ✲ Settings                        Looks, keys and behavior                                  │     |
 |     │  ⚷ Keys                            And how to work with the mouse                            │     |
 |     │  ↪ Detach                          Programs go on                                            │     |
-|     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -45,13 +45,13 @@
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.hhhhhhh......................................................................................b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
