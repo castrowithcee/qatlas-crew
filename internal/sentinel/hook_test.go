@@ -211,7 +211,7 @@ func TestSwitchNeedsNode(t *testing.T) {
 	if err := SetEnabled(t.Context(), l, true); !errors.Is(err, ErrNodeTooOld) {
 		t.Errorf("old: %v", err)
 	}
-	if n := FindNode(t.Context()); n.Version != "v18.19.0" || n.Path == "" {
+	if n := FindNode(t.Context(), store.Layout{Root: t.TempDir()}); n.Version != "v18.19.0" || n.Path == "" {
 		t.Errorf("found %+v", n)
 	}
 	t.Setenv("PATH", "")

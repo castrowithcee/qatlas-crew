@@ -8,6 +8,13 @@ const (
 	MethodSentinelDisable = "sentinel.disable" // -, IntegrationFiles
 )
 
+// sentinel.node.download starts downloading Node.js, which only an explicit consent to its version allows, and
+// sentinel.node.read follows it. The download goes on when its connection ends.
+const (
+	MethodSentinelNodeDownload = "sentinel.node.download" // SentinelNodeConsent, SentinelDownload
+	MethodSentinelNodeRead     = "sentinel.node.read"     // -, SentinelDownload
+)
+
 // Sentinel is how the protection against dangerous commands stands.
 type Sentinel struct {
 	Enabled bool            `json:"enabled"`
@@ -21,6 +28,35 @@ type SentinelNode struct {
 	Path    string `json:"path,omitempty"`
 	Version string `json:"version,omitempty"`
 	Problem string `json:"problem,omitempty"` // why it cannot be used
+	Own     bool   `json:"own,omitempty"`     // Crew downloaded it
+	// Release is what Crew can download, nil if it has nothing for the system.
+	Release *SentinelRelease `json:"release,omitempty"`
+	// Download is the download that runs, or the last one if it failed.
+	Download *SentinelDownload `json:"download,omitempty"`
+}
+
+// SentinelRelease is the Node.js that Crew can download.
+type SentinelRelease struct {
+	Version string `json:"version"`
+	URL     string `json:"url"`
+	Size    int64  `json:"size"`
+	Dir     string `json:"dir"`
+}
+
+// Megabytes rounds a size in bytes, as questions and progress show it.
+func Megabytes(size int64) int64 { return (size + 500_000) / 1_000_000 }
+
+// SentinelNodeConsent is the yes to the download of one version.
+type SentinelNodeConsent struct {
+	Version string `json:"version"`
+}
+
+// SentinelDownload is how a download stands. Total is -1 while unknown.
+type SentinelDownload struct {
+	Running bool   `json:"running,omitempty"`
+	Done    int64  `json:"done,omitempty"`
+	Total   int64  `json:"total,omitempty"`
+	Problem string `json:"problem,omitempty"` // why it failed
 }
 
 // SentinelAgent is an agent that Sentinel can protect.

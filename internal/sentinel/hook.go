@@ -89,10 +89,6 @@ func check(l store.Layout, flag string, stdin io.Reader) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	node, err := lookNode()
-	if err != nil {
-		return nil, err
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), hookDeadline)
 	defer cancel()
 	env := nodeEnv(
@@ -102,17 +98,74 @@ func check(l store.Layout, flag string, stdin io.Reader) ([]byte, error) {
 		"CC_SAFETY_NET_BLOCK_ON_HOOK_FAILURE=1",
 		"CC_SAFETY_NET_NO_UPDATE_CHECK=1",
 	)
-	out, errOut, err := runTree(ctx, node, stdin, env, filepath.Join(program, gateFile), "hook", flag)
-	var exit *exec.ExitError
-	switch {
-	case ctx.Err() != nil:
-		return nil, fmt.Errorf("the check did not answer within %s", hookDeadline)
-	case errors.As(err, &exit) && exit.ExitCode() == exitTooOld:
-		return nil, fmt.Errorf("%w: %s is %s", ErrNodeTooOld, node, bytes.TrimSpace(errOut))
-	case err != nil:
-		return nil, fmt.Errorf("the check failed: %s", cause(err, errOut))
+	return tryNodes(ctx, dir, lookNode(l), stdin, env, filepath.Join(program, gateFile), "hook", flag)
+}
+
+// tryNodes runs the check with the first Node that can. One in front that could not is remembered and left out from
+// then on, so that not every call starts twice. It never downloads.
+func tryNodes(ctx context.Context, dir string, nodes []string, stdin io.Reader, env []string, args ...string,
+) ([]byte, error) {
+	var input []byte
+	if len(nodes) > 1 {
+		var err error
+		if input, err = io.ReadAll(stdin); err != nil {
+			return nil, err
+		}
+		if skipped(dir, nodes[0]) {
+			nodes = nodes[1:]
+		}
 	}
-	return understood(out, errOut)
+	var failed error
+	for i, node := range nodes {
+		if input != nil {
+			stdin = bytes.NewReader(input)
+		}
+		out, errOut, err := runTree(ctx, node, stdin, env, args...)
+		var exit *exec.ExitError
+		switch {
+		case ctx.Err() != nil:
+			return nil, fmt.Errorf("the check did not answer within %s", hookDeadline)
+		case err == nil:
+			if i > 0 {
+				skip(dir, nodes[0])
+			}
+			return understood(out, errOut)
+		case errors.As(err, &exit) && exit.ExitCode() == exitTooOld:
+			err = fmt.Errorf("%w: %s is %s", ErrNodeTooOld, node, bytes.TrimSpace(errOut))
+		default:
+			err = fmt.Errorf("the check failed: %s", cause(err, errOut))
+		}
+		if failed == nil {
+			failed = err
+		}
+	}
+	if failed == nil {
+		failed = ErrNodeMissing
+	}
+	return nil, failed
+}
+
+// skippedFile names the Node that was left out last, as it was then.
+const skippedFile = "skipped-node"
+
+func nodeMark(path string) []byte {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil
+	}
+	return fmt.Appendf(nil, "%s\n%d\n%d\n", path, info.Size(), info.ModTime().UnixNano())
+}
+
+func skipped(dir, node string) bool {
+	b, err := os.ReadFile(filepath.Join(dir, skippedFile))
+	return err == nil && len(b) > 0 && bytes.Equal(b, nodeMark(node))
+}
+
+// skip is best effort: without the mark the next call only tries the Node again.
+func skip(dir, node string) {
+	if mark := nodeMark(node); mark != nil {
+		_ = writeFile(filepath.Join(dir, skippedFile), mark)
+	}
 }
 
 // understood passes on what cc-safety-net answers: nothing to allow, else a decision that denies or asks.

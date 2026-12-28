@@ -10,13 +10,19 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
 const fakeNode = "QCREW_TEST_FAKE_NODE"
 
-// A copy of the test binary named node plays one that fails.
+// A copy of the test binary named node plays one that fails. A file beside it names the mode, else the
+// environment does.
 func TestMain(m *testing.M) {
 	mode := os.Getenv(fakeNode)
+	if b, err := os.ReadFile(os.Args[0] + ".mode"); err == nil {
+		mode = string(b)
+	}
 	if mode == "" || !strings.HasPrefix(filepath.Base(os.Args[0]), "node") {
 		os.Exit(m.Run())
 	}
@@ -80,7 +86,7 @@ func useFakeNode(t *testing.T, mode string) {
 // needNode skips a test that runs the real check where there is no Node for it.
 func needNode(t *testing.T) string {
 	t.Helper()
-	n := FindNode(t.Context())
+	n := FindNode(t.Context(), store.Layout{Root: t.TempDir()})
 	if n.Err != nil {
 		t.Skip(n.Err)
 	}

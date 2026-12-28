@@ -3,10 +3,13 @@ package doctor
 import (
 	"context"
 	"errors"
+	"fmt"
+	"net/url"
 
 	kit "github.com/castrowithcee/qatlas-kit/doctor"
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent/integration"
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/sentinel"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
@@ -29,7 +32,7 @@ func (d Deps) checkSentinel(ctx context.Context) []kit.Finding {
 	}
 	var out []kit.Finding
 	if on {
-		out = nodeFindings(sentinel.FindNode(ctx))
+		out = d.nodeFindings(sentinel.FindNode(ctx, d.Layout), env.Home)
 	}
 	for _, g := range integration.GuardStatuses(env, sentinel.Guard) {
 		if f, ok := d.guardFinding(env, g, on); ok {
@@ -51,7 +54,7 @@ func (d Deps) sentinelSwitch(err error) []kit.Finding {
 	return problem(kit.SeverityError, "Sentinel", cause, next)
 }
 
-func nodeFindings(n sentinel.Node) []kit.Finding {
+func (d Deps) nodeFindings(n sentinel.Node, home string) []kit.Finding {
 	var cause string
 	switch {
 	case n.Err == nil:
@@ -66,7 +69,37 @@ func nodeFindings(n sentinel.Node) []kit.Finding {
 	f := problem(kit.SeverityError, "Node.js for Sentinel", cause+", so every tool call in Crew is denied",
 		"Install Node.js 22 or newer and make sure it is in PATH, or run '"+sentinelOff+"'.")
 	f[0].ID = "sentinel.node"
+	d.offerDownload(&f[0], home)
 	return f
+}
+
+// offerDownload adds the download as a repair. Its summary says all a yes is given to, as some questions show only
+// that. A --confirm that names no finding gets no repair, for it was given without knowing of a download.
+func (d Deps) offerDownload(f *kit.Finding, home string) {
+	o, ok := sentinel.NodeOffer(d.Layout)
+	if !ok {
+		return
+	}
+	host := o.URL
+	if u, err := url.Parse(o.URL); err == nil {
+		host = u.Host
+	}
+	what := fmt.Sprintf("Node.js %s, %d MB from %s into %s", o.Version, api.Megabytes(o.Size), host,
+		clean(sentinel.ShortDir(o.Dir, home)))
+	f.NextStep = "Run 'qcrew sentinel download' to get " + what +
+		". Or install Node.js 22 or newer into PATH, or run '" + sentinelOff + "'."
+	if d.NamedOnly != nil && d.NamedOnly() {
+		f.NextStep += " --confirm downloads only when named: 'qcrew doctor --confirm sentinel.node'."
+		return
+	}
+	f.Repair = &kit.Repair{
+		Summary: "Download " + what,
+		Display: []string{"qcrew sentinel download", "Source: " + o.URL, "Nothing else on the system changes."},
+		Run: func(ctx context.Context) error {
+			_, err := sentinel.DownloadNode(ctx, d.Layout, nil)
+			return err
+		},
+	}
 }
 
 // guardFinding is what is wrong with the hook of an agent, if anything.

@@ -29,7 +29,7 @@ type Agent struct {
 
 // Read returns how Sentinel stands.
 func Read(ctx context.Context, l store.Layout, e integration.Env) Status {
-	s := Status{Node: FindNode(ctx)}
+	s := Status{Node: FindNode(ctx, l)}
 	s.Enabled, s.Err = Enabled(l)
 	for _, g := range integration.GuardStatuses(e, Guard) {
 		a := Agent{GuardStatus: g}
@@ -65,7 +65,7 @@ func Preview(ctx context.Context, l store.Layout, e integration.Env, on bool) ([
 	if _, err := Enabled(l); err != nil {
 		return nil, err
 	}
-	if n := FindNode(ctx); n.Err != nil {
+	if n := FindNode(ctx, l); n.Err != nil {
 		return nil, n.Err
 	}
 	return integration.PreviewGuards(e, Guard, false)

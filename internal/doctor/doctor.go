@@ -52,6 +52,8 @@ type Deps struct {
 	GOOS    string
 	Environ []string // never part of a report
 	Version string   // of this program
+	// NamedOnly reports a --confirm that names no finding. Nil means no.
+	NamedOnly func() bool
 	// Program is the path of this program, "" if unknown.
 	Program string
 

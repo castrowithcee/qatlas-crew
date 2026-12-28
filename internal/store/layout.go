@@ -60,6 +60,9 @@ func (l Layout) Plugins() string { return filepath.Join(l.Root, "plugins") }
 // It is not created on its own.
 func (l Layout) Sentinel() string { return filepath.Join(l.Root, "sentinel") }
 
+// Tools holds the programs that Crew downloads, such as Node.js.
+func (l Layout) Tools() string { return filepath.Join(l.Root, "tools") }
+
 // AgentRules holds the user's own rules for the detection of agents. It is not
 // created on its own.
 func (l Layout) AgentRules() string { return filepath.Join(l.Root, "agent-detection") }

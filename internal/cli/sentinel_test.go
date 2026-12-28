@@ -45,3 +45,26 @@ func TestSentinelCommands(t *testing.T) {
 		t.Error("the settings file is still there")
 	}
 }
+
+// Without a yes the command only tells what it would download, so this test needs no network.
+func TestSentinelDownloadAsksFirst(t *testing.T) {
+	l := newHome(t)
+	for _, v := range []string{envSession, envPane} {
+		t.Setenv(v, "")
+	}
+	t.Setenv("CLAUDE_CONFIG_DIR", t.TempDir())
+	t.Setenv("PATH", t.TempDir()) // no Node
+	startSession(t, l, "default")
+	t.Cleanup(func() { qcrew(t, 0, "stop", "default") })
+
+	var stdout, stderr strings.Builder
+	code := RunControl([]string{"--agent", "sentinel", "download"}, strings.NewReader(""), &stdout, &stderr)
+	for _, want := range []string{"Node.js 26", " MB", "nodejs.org", "tools"} {
+		if !strings.Contains(stderr.String(), want) {
+			t.Errorf("does not name %q: %q", want, stderr.String())
+		}
+	}
+	if _, err := os.Stat(l.Tools()); code == 0 || !os.IsNotExist(err) {
+		t.Errorf("without --yes: exit %d, %v", code, err)
+	}
+}

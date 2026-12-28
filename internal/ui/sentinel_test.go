@@ -148,3 +148,46 @@ func TestSentinelOlderServer(t *testing.T) {
 	f.section(sectionSentinel)
 	f.asks(outdatedTitle)
 }
+
+func TestSentinelDownloadsNode(t *testing.T) {
+	missing := sentinelState(false)
+	missing.Node = api.SentinelNode{Problem: "Node.js was not found in PATH", Release: &api.SentinelRelease{
+		Version: "26.15.1", URL: "https://nodejs.org/dist/v26.15.1/node.tar.gz", Size: 63_387_939,
+		Dir: "~/.qatlas/crew/tools"}}
+	f := sentinelPage(t, wide, 30, missing)
+	f.snapshot("settings_sentinel_download")
+	running := api.SentinelDownload{Running: true, Done: 1_000_000, Total: 63_387_939}
+	f.server.Answer(api.MethodSentinelNodeDownload, answer(running))
+	f.server.Answer(api.MethodSentinelNodeRead, answer(api.SentinelDownload{}))
+	f.requests()
+
+	f.press("enter") // Protect agents leads to the same question
+	f.asks("Download Node 26.15.1?")
+	f.snapshot("settings_sentinel_download_ask")
+	f.press("esc")
+	if got := f.called(api.MethodSentinelNodeDownload); got != 0 {
+		t.Errorf("downloaded without a yes: %v", got)
+	}
+	// On another machine Cancel is chosen at first.
+	f.model.side.Host = "example.com"
+	f.on("setting:1")
+	f.press("enter")
+	if got := f.called(api.MethodSentinelNodeDownload); got != 0 {
+		t.Errorf("another machine: %v", got)
+	}
+	f.model.side.Host = ""
+	f.on("setting:0")
+	f.settle()
+	f.server.Answer(api.MethodSentinelStatus, answer(sentinelState(false)))
+	f.press("enter")
+	f.asks("Protect agents on this machine?") // and on to the hooks
+}
+
+func TestSentinelShowsTheDownload(t *testing.T) {
+	state := sentinelState(false)
+	state.Node = api.SentinelNode{Problem: "Node.js was not found in PATH",
+		Release:  &api.SentinelRelease{Version: "26.15.1", Size: 63_387_939},
+		Download: &api.SentinelDownload{Done: 1, Total: -1, Problem: "Node.js could not be downloaded"}}
+	f := sentinelPage(t, wide, 30, state)
+	f.snapshot("settings_sentinel_download_failed")
+}

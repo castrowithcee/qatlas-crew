@@ -1,0 +1,72 @@
+| ≡ ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐ns |
+| ❖ │ Settings saved at once                                                                         × │   |
+| · │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
+|   │ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │   |
+|   │ │ ⌕ Search all settings                                                                        │ │   |
+|   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
+|   │                                                                                                  │   |
+|   │  Appearance       │ Checks what an agent is about to run in Crew and refuses what would destroy  │   |
+|   │  Sidebar          │ work or read secrets. The agent reads why.                                   │   |
+|   │  Tabs             │                                                                              │   |
+|   │  Panes            │ It guards against mistakes and is not a security boundary: it does not see   │   |
+|   │  Mouse            │ what a program or script does inside.                                        │   |
+|   │  Terminal         │                                                                              │   |
+|   │  Machines         │ Protect agents                                                        ○ off  │   |
+|   │  Integrations     │ On this machine. Your own hooks stay as they are.                            │   |
+|   │  Sentinel         │                                                                              │   |
+|   │  Prompt editor    │ Node  not found                                               Download Node  │   |
+|   │  Snippets         │ Node.js could not be downloaded                                              │   |
+|   │  Files            │                                                                              │   |
+|   │  Notifications    │ Claude Code  not protected                                                   │   |
+|   │  Updates          │ Sentinel is off                                                              │   |
+|   │  Input methods    │                                                                              │   |
+|   │                   │ Codex  not protected                                                         │   |
+|   │                   │ Sentinel cannot protect this agent yet.                                      │   |
+|   │                   │                                                                              │   |
+|   │                   │ Cursor  not protected                                                        │   |
+|   │                   │ Sentinel cannot protect this agent yet.                                      │   |
+|   │                   │                                                                              │   |
+|   │                   │                                                                              │   |
+|   └──────────────────────────────────────────────────────────────────────────────────────────────────┘   |
+
+|aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
+|cccb.ddddddddeeeeeeeeeeeeee...........................................................................b...|
+|fffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b.e.ggeeeeeeeeeeeeeeeeeee........................................................................e.b...|
+|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b..................................................................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee........................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.dddddddddddddd.......................................................hhhhhhh.b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee............................b...|
+|...b.iiiiiiiiiiiiiiiiiie..............................................................................b...|
+|...b...................e.ddddeeeeeeeeeee..............................................aaaaaaaaaaaaaaa.b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..............................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.dddddddddddeeeeeeeeeeeeeee...................................................b...|
+|...b...................e.eeeeeeeeeeeeeee..............................................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.dddddeeeeeeeeeeeeeee.........................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee......................................b...|
+|...b...................e..............................................................................b...|
+|...b...................e.ddddddeeeeeeeeeeeeeee........................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee......................................b...|
+|...b...................e..............................................................................b...|
+|aaab...................e..............................................................................b...|
+|...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
+
+a "\x1b[2;7m"
+b "\x1b[34m"
+c "\x1b[1;7;34m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[7m"
+g "\x1b[1;34m"
+h "\x1b[4;90m"
+i "\x1b[1;7;4m"
+cursor none
