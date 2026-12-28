@@ -1,0 +1,744 @@
+import {
+  appendAccumulatedCommand,
+  type CommandGroup,
+  type CommandIssue,
+  type CommandNode,
+  type CommandParserLimits,
+  type CommandProgram,
+  type CommandSpan,
+  type CommandView,
+  type CommandWord,
+  type CommandWordPart,
+  countProgramWords,
+  createCommandAccumulator,
+  createCommandWordParts,
+  createCommandWord,
+  createParsedCommandWord,
+  inputLimitProgram,
+  readPowerShellHereStringHeader,
+  type WordProvenance,
+} from './model';
+
+type PowerShellWordResult = {
+  word: CommandWord;
+  next: number;
+  issues: CommandIssue[];
+  nested: CommandProgram[];
+  words: number;
+  limited: boolean;
+};
+
+type PowerShellScanResult = {
+  nodes: CommandNode[];
+  issues: CommandIssue[];
+  next: number;
+  closed: boolean;
+  words: number;
+  limited: boolean;
+};
+
+const AUTO_POWERSHELL_HEADS = new Set([
+  'remove-item',
+  'ri',
+  'del',
+  'erase',
+  'rd',
+  'rmdir',
+  'get-content',
+  'set-content',
+  'add-content',
+  'copy-item',
+  'move-item',
+  'foreach-object',
+  'where-object',
+  'iex',
+  'invoke-expression',
+]);
+
+const AUTO_POWERSHELL_PATH_ALIASES = new Set(['gc', 'cat', 'type', 'cp', 'mv', 'rm']);
+const AUTO_POWERSHELL_PARAMETERS = ['-rec', '-for', '-path', '-literalpath', '-whatif'];
+const POWERSHELL_ENV_VARIABLE = /^\$env:\w/i;
+const POWERSHELL_SEPARATED_VARIABLE = /^(?:\$\{?\w+\}?|~)\\./;
+const WINDOWS_NATIVE_PATH = /^(?:[a-z]:|~|\$env:\w+)\\|^-[^=]*[=:][a-z]:\\/i;
+export const POWERSHELL_MEMBER_ACCESS = /^(?:\.[A-Za-z_]\w*)+/;
+
+export function shouldUsePowerShellParser(source: string, limits: CommandParserLimits): boolean {
+  const candidate = source.toLowerCase().replaceAll('`', '');
+  if (
+    ![...AUTO_POWERSHELL_HEADS].some((head) => candidate.includes(head)) &&
+    !(
+      candidate.includes('rm') &&
+      AUTO_POWERSHELL_PARAMETERS.some((word) => candidate.includes(word))
+    ) &&
+    !candidate.includes('<#') &&
+    !hasPathExpressionSignal(candidate)
+  ) {
+    return false;
+  }
+  const program = parsePowerShellCommand(source, limits);
+  if (hasPosixHeredoc(program)) return false;
+  return (
+    program.issues.some(
+      (issue) => issue.code === 'unclosed-block-comment' || issue.code === 'comment-depth-limit',
+    ) || selectorCommandsFromProgram(program).some(isPowerShellSelectorCommand)
+  );
+}
+
+function hasPosixHeredoc(program: CommandProgram): boolean {
+  return program.nodes.some((node) => {
+    if (node.kind === 'group') return hasPosixHeredoc(node.body);
+    if (node.kind !== 'command') return false;
+    return node.redirections.some((redirection) => redirection.operator === '<<');
+  });
+}
+
+function hasPathExpressionSignal(candidate: string): boolean {
+  if (candidate.includes('$env:')) return true;
+  return (
+    candidate.includes('\\') &&
+    (candidate.includes('$') || candidate.includes('~') || candidate.includes(':\\'))
+  );
+}
+
+function isPowerShellSelectorCommand(command: readonly CommandWord[]): boolean {
+  if (command.some((word) => !word.quoted && WINDOWS_NATIVE_PATH.test(word.text))) return true;
+  const words = command.map((word) => word.text);
+  const headIndex = words[0] === '&' || words[0] === '.' ? 1 : 0;
+  const head = words[headIndex]?.toLowerCase();
+  if (head && AUTO_POWERSHELL_HEADS.has(head)) return true;
+  const args = words.slice(headIndex + 1);
+  if (head && AUTO_POWERSHELL_PATH_ALIASES.has(head) && args.some(isPowerShellPathExpression)) {
+    return true;
+  }
+  if (head !== 'rm') return false;
+  return args.some((word) => {
+    const parameter = word.toLowerCase().split(':', 1)[0] ?? '';
+    return AUTO_POWERSHELL_PARAMETERS.some((prefix) => parameter.startsWith(prefix));
+  });
+}
+
+function isPowerShellPathExpression(word: string): boolean {
+  return POWERSHELL_ENV_VARIABLE.test(word) || POWERSHELL_SEPARATED_VARIABLE.test(word);
+}
+
+export function parsePowerShellCommand(
+  source: string,
+  limits: CommandParserLimits,
+): CommandProgram {
+  if (source.length > limits.maxInputLength) {
+    return inputLimitProgram(source, 'powershell', limits.maxInputLength);
+  }
+
+  const result = scanPowerShellSequence(source, 0, source.length, limits, 0);
+  return {
+    kind: 'program',
+    dialect: 'powershell',
+    source,
+    span: { start: 0, end: source.length },
+    status: getPowerShellParseStatus(result.issues, result.limited),
+    issues: result.issues,
+    nodes: result.nodes,
+  };
+}
+
+function scanPowerShellSequence(
+  source: string,
+  start: number,
+  end: number,
+  limits: CommandParserLimits,
+  depth: number,
+  closingBrace = false,
+): PowerShellScanResult {
+  const nodes: CommandNode[] = [];
+  const issues: CommandIssue[] = [];
+  const accumulator = createCommandAccumulator();
+  let wordCount = 0;
+  let limited = false;
+
+  const flush = () => {
+    if (accumulator.words.length === 0 && accumulator.redirections.length === 0) return;
+    const commandSpan = { start: accumulator.start, end: accumulator.end };
+    appendAccumulatedCommand(nodes, accumulator, {
+      kind: 'command',
+      dialect: 'powershell',
+      source: source.slice(commandSpan.start, commandSpan.end),
+      span: commandSpan,
+      words: accumulator.words,
+      redirections: accumulator.redirections,
+      nested: accumulator.nested,
+      displayText: accumulator.words.map((word) => word.text).join(' '),
+    } satisfies CommandView);
+  };
+
+  const wordLimitResult = (next: number): PowerShellScanResult | undefined => {
+    if (wordCount <= limits.maxWords) return undefined;
+    issues.push({
+      code: 'word-limit',
+      message: `command exceeds ${limits.maxWords} words`,
+    });
+    flush();
+    return { nodes, issues, next, closed: false, words: wordCount, limited: true };
+  };
+
+  let i = start;
+  while (i < end) {
+    const char = source[i];
+    if (!char) break;
+    if (closingBrace && char === '}') {
+      flush();
+      return { nodes, issues, next: i + 1, closed: true, words: wordCount, limited };
+    }
+    const comment = readPowerShellComment(source, i, end, limits.maxDepth);
+    if (comment) {
+      if (comment.issue) issues.push(comment.issue);
+      if (comment.limited) {
+        flush();
+        return {
+          nodes,
+          issues,
+          next: comment.next,
+          closed: false,
+          words: wordCount,
+          limited: true,
+        };
+      }
+      i = comment.next;
+      continue;
+    }
+    if (/\s/.test(char)) {
+      if (char === '\r' || char === '\n') {
+        flush();
+        const next = char === '\r' && source[i + 1] === '\n' ? i + 2 : i + 1;
+        nodes.push(connector(source, i, next));
+        i = next;
+        continue;
+      }
+      i++;
+      continue;
+    }
+    const operator = readOperator(source, i);
+    if (operator) {
+      flush();
+      nodes.push(connector(source, i, i + operator.length));
+      i += operator.length;
+      continue;
+    }
+    if (char === '{') {
+      flush();
+      if (depth >= limits.maxDepth) {
+        issues.push(depthLimitIssue(limits.maxDepth));
+        return { nodes, issues, next: end, closed: false, words: wordCount, limited: true };
+      }
+      const inner = scanPowerShellSequence(source, i + 1, end, limits, depth + 1, true);
+      const bodyEnd = inner.closed ? inner.next - 1 : inner.next;
+      nodes.push({
+        kind: 'group',
+        style: 'brace',
+        span: { start: i, end: inner.next },
+        body: nestedProgram(source, { start: i + 1, end: bodyEnd }, inner),
+      } satisfies CommandGroup);
+      issues.push(...inner.issues);
+      if (!inner.closed) {
+        issues.push({
+          code: 'unclosed-script-block',
+          message: 'PowerShell script block is not closed',
+        });
+      }
+      wordCount += inner.words;
+      limited ||= inner.limited;
+      i = inner.next;
+      continue;
+    }
+    if (char === '}') {
+      flush();
+      nodes.push(connector(source, i, i + 1));
+      i++;
+      continue;
+    }
+    if (char === '>' || char === '<') {
+      accumulator.start = accumulator.start === -1 ? i : accumulator.start;
+      const operatorEnd = source[i + 1] === char ? i + 2 : i + 1;
+      let targetStart = operatorEnd;
+      while (/[ \t]/.test(source[targetStart] ?? '')) targetStart++;
+      const target =
+        targetStart < end ? readPowerShellWord(source, targetStart, end, limits, depth) : undefined;
+      const redirectEnd = target?.next ?? operatorEnd;
+      accumulator.redirections.push({
+        kind: 'redirection',
+        operator: source.slice(i, operatorEnd),
+        span: { start: i, end: redirectEnd },
+        ...(target ? { target: target.word } : {}),
+      });
+      if (target) {
+        issues.push(...target.issues);
+        accumulator.nested.push(...target.nested);
+        wordCount += target.words;
+        limited ||= target.limited;
+      }
+      accumulator.end = redirectEnd;
+      i = redirectEnd;
+      continue;
+    }
+    if (char === ',') {
+      accumulator.start = accumulator.start === -1 ? i : accumulator.start;
+      accumulator.words.push(
+        createCommandWord({
+          text: ',',
+          raw: ',',
+          span: { start: i, end: i + 1 },
+          provenance: 'literal',
+          quoted: false,
+        }),
+      );
+      accumulator.end = ++i;
+      continue;
+    }
+
+    const assignment =
+      accumulator.words.length === 0 ? readGluedAssignment(source, i, end) : undefined;
+    if (assignment) {
+      accumulator.start = i;
+      accumulator.words.push(
+        readPowerShellWord(source, i, assignment.operatorStart, limits, depth).word,
+        createCommandWord({
+          text: assignment.operator,
+          raw: assignment.operator,
+          span: { start: assignment.operatorStart, end: assignment.next },
+          provenance: 'literal',
+          quoted: false,
+        }),
+      );
+      accumulator.end = assignment.next;
+      wordCount += 2;
+      const overLimit = wordLimitResult(assignment.next);
+      if (overLimit) return overLimit;
+      i = assignment.next;
+      continue;
+    }
+    const result = readPowerShellWord(source, i, end, limits, depth);
+    accumulator.start = accumulator.start === -1 ? i : accumulator.start;
+    accumulator.end = result.next;
+    accumulator.words.push(result.word);
+    issues.push(...result.issues);
+    accumulator.nested.push(...result.nested);
+    wordCount += 1 + result.words;
+    limited ||= result.limited;
+    const overLimit = wordLimitResult(result.next);
+    if (overLimit) return overLimit;
+    i = result.next > i ? result.next : i + 1;
+  }
+  flush();
+  return { nodes, issues, next: i, closed: !closingBrace, words: wordCount, limited };
+}
+
+function readPowerShellWord(
+  source: string,
+  start: number,
+  end: number,
+  limits: CommandParserLimits,
+  depth: number,
+): PowerShellWordResult {
+  let text = '';
+  let provenance: WordProvenance = 'literal';
+  let quoted = false;
+  const issues: CommandIssue[] = [];
+  const nested: CommandProgram[] = [];
+  let nestedWords = 0;
+  let limited = false;
+  const consumeSubexpression = (offset: number) => {
+    const subexpression = readPowerShellSubexpression(source, offset, end, limits, depth);
+    text += source.slice(offset, subexpression.next);
+    nested.push(subexpression.program);
+    issues.push(...subexpression.program.issues);
+    nestedWords += countProgramWords(subexpression.program);
+    limited ||= subexpression.program.status === 'limited';
+    provenance = 'command-substitution';
+    return subexpression.next;
+  };
+  let i = start;
+  while (i < end) {
+    const char = source[i];
+    if (
+      !char ||
+      /\s/.test(char) ||
+      readOperator(source, i) ||
+      char === '>' ||
+      char === '<' ||
+      char === '#'
+    ) {
+      break;
+    }
+    if (char === ',') break;
+    if (char === '`') {
+      const next = source[i + 1];
+      if (!next) {
+        issues.push({
+          code: 'trailing-escape',
+          message: 'PowerShell escape has no following character',
+        });
+        i++;
+        break;
+      }
+      text += next;
+      i += 2;
+      continue;
+    }
+    if (source.startsWith('$(', i)) {
+      i = consumeSubexpression(i);
+      continue;
+    }
+    const opening = readQuoteOpening(source, i, i === start);
+    if (opening) {
+      quoted = true;
+      i = opening.bodyStart;
+      const single = opening.quote === "'";
+      const quoteEnd = single ? source.length : end;
+      let closed = false;
+      while (i < quoteEnd) {
+        const inner = source[i];
+        if (single && !opening.hereString && inner === "'" && source[i + 1] === "'") {
+          text += "'";
+          i += 2;
+          continue;
+        }
+        if (!single && inner === '`' && source[i + 1]) {
+          text += source[i + 1];
+          i += 2;
+          continue;
+        }
+        const closing = quoteClosingLength(source, i, opening);
+        if (closing > 0) {
+          closed = true;
+          i += closing;
+          break;
+        }
+        if (!single && inner === '$') {
+          if (source[i + 1] === '(') {
+            i = consumeSubexpression(i);
+            continue;
+          }
+          provenance = 'variable';
+        }
+        text += inner ?? '';
+        i++;
+      }
+      if (opening.hereString) text = text.replace(/(?:\r\n|[\r\n])$/, '');
+      if (!closed) {
+        const kind = single ? 'single' : 'double';
+        issues.push({
+          code: `unclosed-${kind}-quote`,
+          message: `${kind}-quoted word is not closed`,
+        });
+      }
+      continue;
+    }
+    if (char === '$') {
+      provenance = source[i + 1] === '(' ? 'command-substitution' : 'variable';
+    }
+    if (char === '@' && i === start) provenance = 'variable';
+    text += char;
+    i++;
+  }
+  return {
+    word: createParsedCommandWord(
+      source,
+      start,
+      i,
+      text,
+      provenance,
+      quoted,
+      provenance === 'literal' ? undefined : derivePowerShellWordParts(source, start, i),
+    ),
+    next: i,
+    issues,
+    nested,
+    words: nestedWords,
+    limited,
+  };
+}
+
+const GLUED_ASSIGNMENT =
+  /\$(?:\{[^}\s$(`'"]*\}|[\w:]+)(?:\.\w+|\[[^\]\s$(`'"]*\])*([-+*/%]?=)(?!=)/y;
+
+function readGluedAssignment(source: string, start: number, end: number) {
+  GLUED_ASSIGNMENT.lastIndex = start;
+  const match = GLUED_ASSIGNMENT.exec(source);
+  const operator = match?.[1];
+  if (!match || !operator || GLUED_ASSIGNMENT.lastIndex >= end) return undefined;
+  return {
+    operator,
+    operatorStart: GLUED_ASSIGNMENT.lastIndex - operator.length,
+    next: GLUED_ASSIGNMENT.lastIndex,
+  };
+}
+
+function readQuoteOpening(source: string, index: number, wordStart: boolean) {
+  const char = source[index];
+  if (char === "'" || char === '"') return { quote: char, bodyStart: index + 1, hereString: false };
+  const header = wordStart ? readPowerShellHereStringHeader(source, index) : null;
+  return header ? { ...header, hereString: true } : undefined;
+}
+
+function quoteClosingLength(
+  source: string,
+  index: number,
+  opening: NonNullable<ReturnType<typeof readQuoteOpening>>,
+): number {
+  if (!opening.hereString) return source[index] === opening.quote ? 1 : 0;
+  const atLineStart =
+    index === opening.bodyStart || source[index - 1] === '\n' || source[index - 1] === '\r';
+  return atLineStart && source.startsWith(`${opening.quote}@`, index) ? 2 : 0;
+}
+
+function nestedProgram(
+  source: string,
+  span: CommandSpan,
+  result: Pick<PowerShellScanResult, 'nodes' | 'issues' | 'limited'>,
+): CommandProgram {
+  return {
+    kind: 'program',
+    dialect: 'powershell',
+    source: source.slice(span.start, span.end),
+    span,
+    status: result.limited ? 'limited' : result.issues.length > 0 ? 'partial' : 'complete',
+    issues: result.issues,
+    nodes: result.nodes,
+  };
+}
+
+function readPowerShellSubexpression(
+  source: string,
+  start: number,
+  end: number,
+  limits: CommandParserLimits,
+  depth: number,
+): { program: CommandProgram; next: number } {
+  const close = findPowerShellSubexpressionEnd(source, start + 2, end);
+  const span = { start: start + 2, end: close === -1 ? end : close };
+  const next = close === -1 ? end : close + 1;
+  if (depth >= limits.maxDepth) {
+    return {
+      program: nestedProgram(source, span, {
+        limited: true,
+        issues: [depthLimitIssue(limits.maxDepth)],
+        nodes: [],
+      }),
+      next,
+    };
+  }
+
+  const inner = scanPowerShellSequence(source, span.start, span.end, limits, depth + 1);
+  if (close === -1) {
+    inner.issues.push({
+      code: 'unclosed-command-subexpression',
+      message: 'PowerShell command subexpression is not closed',
+    });
+  }
+  return { program: nestedProgram(source, span, inner), next };
+}
+
+function findPowerShellSubexpressionEnd(source: string, start: number, end: number) {
+  let depth = 1;
+  let single = false;
+  let double = false;
+  for (let i = start; i < end; i++) {
+    const char = source[i];
+    if (char === '`') {
+      i++;
+      continue;
+    }
+    if (!double && char === "'") {
+      if (single && source[i + 1] === "'") {
+        i++;
+        continue;
+      }
+      single = !single;
+      continue;
+    }
+    if (!single && char === '"') {
+      double = !double;
+      continue;
+    }
+    if (single) continue;
+    if (source.startsWith('$(', i)) {
+      depth++;
+      i++;
+      continue;
+    }
+    if (!double && char === '(') depth++;
+    if (char !== ')') continue;
+    depth--;
+    if (depth === 0) return i;
+  }
+  return -1;
+}
+
+function derivePowerShellWordParts(source: string, start: number, end: number): CommandWordPart[] {
+  const collector = createCommandWordParts(source);
+  const hereString = readPowerShellHereStringHeader(source, start);
+  let literalStart = start;
+  let single = false;
+  let double = hereString?.quote === '"';
+
+  let i = hereString?.bodyStart ?? start;
+  while (i < end) {
+    const char = source[i];
+    if (char === '`') {
+      i += 2;
+      continue;
+    }
+    if (char === "'" && !hereString) {
+      if (single && source[i + 1] === "'") {
+        i += 2;
+        continue;
+      }
+      single = !single;
+      i++;
+      continue;
+    }
+    if (single) {
+      i++;
+      continue;
+    }
+    if (char === '"' && !hereString) {
+      double = !double;
+      i++;
+      continue;
+    }
+    if (source.startsWith('$(', i)) {
+      const close = findPowerShellSubexpressionEnd(source, i + 2, end);
+      const next = close === -1 ? end : close + 1;
+      collector.push(literalStart, i, 'literal');
+      collector.push(i, next, 'command-substitution');
+      i = next;
+      literalStart = next;
+      continue;
+    }
+    if (char === '$' || (char === '@' && i === start)) {
+      const nameEnd = readPowerShellVariableEnd(source, i + 1, end);
+      const startsMemberAccess =
+        !double &&
+        i === start &&
+        /^(?:\w+(?::\w+)*|\{\w+(?::\w+)*\})$/.test(source.slice(i + 1, nameEnd));
+      const next = startsMemberAccess
+        ? nameEnd + (POWERSHELL_MEMBER_ACCESS.exec(source.slice(nameEnd, end))?.[0].length ?? 0)
+        : nameEnd;
+      collector.push(literalStart, i, 'literal');
+      collector.push(i, next, 'variable');
+      i = next;
+      literalStart = next;
+      continue;
+    }
+    i++;
+  }
+  collector.push(literalStart, end, 'literal');
+  return collector.parts;
+}
+
+function readPowerShellVariableEnd(source: string, start: number, end: number): number {
+  if (source[start] === '{') {
+    const close = source.indexOf('}', start + 1);
+    return close === -1 || close >= end ? end : close + 1;
+  }
+  let next = start;
+  while (next < end && /[A-Za-z0-9_:?]/.test(source[next] ?? '')) next++;
+  return next;
+}
+
+function depthLimitIssue(limit: number): CommandIssue {
+  return {
+    code: 'depth-limit',
+    message: `command structure exceeds parser limit ${limit}`,
+  };
+}
+
+function selectorCommandsFromProgram(program: CommandProgram): CommandWord[][] {
+  return program.nodes.flatMap((node) => {
+    if (node.kind === 'group') return selectorCommandsFromProgram(node.body);
+    if (node.kind !== 'command') return [];
+    return [
+      [
+        ...node.words,
+        ...node.redirections.flatMap((redirection) =>
+          redirection.target ? [redirection.target] : [],
+        ),
+      ]
+        .sort((left, right) => left.span.start - right.span.start)
+        .filter((word) => word.text !== '' && word.raw !== ','),
+      ...node.nested.flatMap(selectorCommandsFromProgram),
+    ];
+  });
+}
+
+function readOperator(source: string, index: number): string | null {
+  for (const operator of ['&&', '||', ';', '|']) {
+    if (source.startsWith(operator, index)) return operator;
+  }
+  return null;
+}
+
+function readPowerShellComment(
+  source: string,
+  start: number,
+  end: number,
+  maxDepth: number,
+): { next: number; issue?: CommandIssue; limited: boolean } | null {
+  if (source[start] === '#' && source[start + 1] !== '>') {
+    let next = start + 1;
+    while (next < end && source[next] !== '\r' && source[next] !== '\n') next++;
+    return { next, limited: false };
+  }
+  if (!source.startsWith('<#', start)) return null;
+
+  let depth = 1;
+  let i = start + 2;
+  while (i < end) {
+    if (source.startsWith('<#', i)) {
+      depth++;
+      if (depth > maxDepth) {
+        return {
+          next: end,
+          issue: {
+            code: 'comment-depth-limit',
+            message: `PowerShell block comment exceeds nesting limit ${maxDepth}`,
+          },
+          limited: true,
+        };
+      }
+      i += 2;
+      continue;
+    }
+    if (source.startsWith('#>', i)) {
+      depth--;
+      i += 2;
+      if (depth === 0) return { next: i, limited: false };
+      continue;
+    }
+    i++;
+  }
+  return {
+    next: end,
+    issue: {
+      code: 'unclosed-block-comment',
+      message: 'PowerShell block comment is not closed',
+    },
+    limited: false,
+  };
+}
+
+function getPowerShellParseStatus(
+  issues: readonly CommandIssue[],
+  limited: boolean,
+): CommandProgram['status'] {
+  if (limited) return 'limited';
+  if (issues.some((issue) => issue.code === 'unclosed-block-comment')) return 'invalid';
+  return issues.length > 0 ? 'partial' : 'complete';
+}
+
+function connector(source: string, start: number, end: number): CommandNode {
+  return {
+    kind: 'connector',
+    operator: source.slice(start, end),
+    span: { start, end },
+  };
+}
