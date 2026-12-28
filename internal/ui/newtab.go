@@ -39,14 +39,14 @@ func (m *Model) newTabIn(space, group, stack state.ID) {
 	number := strconv.Itoa(len(sp.Tabs) + 1)
 	input := &renaming{Line: line.Selected(number)}
 	m.show(&dialog{
-		title: "New tab", input: input, buttons: []string{"Create", "Cancel"},
+		title: "New tab", input: input, buttons: []string{"Create", newAgentTitle, "Cancel"},
 		lost: func(m *Model) bool { return m.spaceByID(space) == nil || stack != "" && !m.hasStack(stack) },
-		accept: func(m *Model) {
+		picks: []func(*Model){func(m *Model) {
 			name := strings.TrimSpace(input.String())
 			if name == number {
 				name = "" // the tab stays unnamed and follows its place
 			}
 			create(m, name)
-		},
+		}, func(m *Model) { m.newAgentIn(agentPlace{space, group, stack}) }, nil},
 	})
 }

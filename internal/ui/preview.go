@@ -47,6 +47,10 @@ type previewMsg struct {
 func (m *Model) startPreview(at api.FilesAt, safe bool) {
 	from := transfer.Place{Machine: m.machine.now.ID}
 	if why := m.reach(&from); why != "" {
+		if why == needsNewer(from.Name) {
+			m.tellOutdated(from.Machine, "A preview")
+			return
+		}
 		m.informOver(m.pop, noPreview, strings.TrimSuffix(why, " to copy files")+".")
 		return
 	}
@@ -74,6 +78,8 @@ func (m *Model) previewPort() int {
 func (p previewMsg) fire(m *Model) {
 	switch {
 	case errors.Is(p.Err, preview.ErrReplaced):
+	case errors.Is(p.Err, transfer.ErrOutdated) && m.free():
+		m.tellOutdated(p.order.From.Machine, "A preview")
 	case p.Err != nil:
 		if why := previewProblem(p.Err, p.order); m.free() {
 			m.informOver(nil, noPreview, why)

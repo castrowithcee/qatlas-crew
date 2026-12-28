@@ -33,16 +33,19 @@ type fleet struct {
 	*fixture
 	layout  store.Layout
 	all     *machines.Manager
-	mu      sync.Mutex                      // for connections that are made at the same time
-	servers map[string]*clienttest.Server   // the newest by target, "" for this machine
-	refuse  map[string]error                // instead of a server
-	block   map[string]bool                 // connections that never end
-	areas   []*testKeeper                   // in the order their tabs were shown
-	files   bool                            // every session has a tab with files from the start
-	disks   map[string]*clienttest.Files    // by target
-	lacks   map[string][]string             // capabilities a server does not have
-	extras  []*proto.Conn                   // the connections for copying files
-	changes map[string]func(*state.Session) // to the session of a new connection
+	mu      sync.Mutex                    // for connections that are made at the same time
+	servers map[string]*clienttest.Server // the newest by target, "" for this machine
+	refuse  map[string]error              // instead of a server
+	block   map[string]bool               // connections that never end
+	areas   []*testKeeper                 // in the order their tabs were shown
+	files   bool                          // every session has a tab with files from the start
+	disks   map[string]*clienttest.Files  // by target
+	lacks   map[string][]string           // capabilities a server does not have
+	extras  []*proto.Conn                 // the connections for copying files
+	// versions are the program versions of servers by target, "" keeps that of clienttest.
+	versions map[string]string
+	// changes are made to the session of a new connection.
+	changes map[string]func(*state.Session)
 }
 
 // The ids on every machine.
@@ -77,12 +80,19 @@ func (f *fleet) serve(target string) *proto.Conn {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	setup, files := twoPanes(name), f.files
-	s, conn := clienttest.Start(f.t, func(s *state.Session) {
+	session := func(s *state.Session) {
 		setup(s)
 		if files {
 			_, _ = s.NewTabOf(state.Content{Kind: state.KindFiles, Dir: "/srv"}, spaceID, "", "", "")
 		}
-	}, f.lacks[target]...)
+	}
+	start := clienttest.Start
+	if version := f.versions[target]; version != "" {
+		start = func(t testing.TB, setup func(*state.Session), lacks ...string) (*clienttest.Server, *proto.Conn) {
+			return clienttest.StartVersion(t, version, setup, lacks...)
+		}
+	}
+	s, conn := start(f.t, session, f.lacks[target]...)
 	f.disk(target).Serve(s)
 	if change := f.changes[target]; change != nil {
 		s.Change(change)
@@ -125,7 +135,7 @@ func fleetWith(t *testing.T, files bool, targets ...string) *fleet {
 func fleetStarted(t *testing.T, files bool, before func(*fleet, *Sidebar), targets ...string) *fleet {
 	t.Helper()
 	f := &fleet{files: files, fixture: &fixture{t: t, clock: &clock{}}, servers: map[string]*clienttest.Server{}, refuse: map[string]error{}, block: map[string]bool{},
-		disks: map[string]*clienttest.Files{}, lacks: map[string][]string{}}
+		disks: map[string]*clienttest.Files{}, lacks: map[string][]string{}, versions: map[string]string{}}
 	f.layout = store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
 	for _, target := range targets {
 		if _, err := remote.Add(f.layout, target, target, ""); err != nil {

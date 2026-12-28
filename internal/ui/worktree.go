@@ -15,13 +15,18 @@ import (
 
 // request sends a request and decodes its answer, which a later Sync brings.
 func request[T any](m *Model, method string, params any, done func(T, error)) {
-	m.client.Call(method, params, func(res json.RawMessage, err error) {
+	m.client.Call(method, params, decoded(done))
+}
+
+// decoded hands an answer on as what it holds.
+func decoded[T any](done func(T, error)) func(json.RawMessage, error) {
+	return func(res json.RawMessage, err error) {
 		var out T
 		if err == nil {
 			err = json.Unmarshal(res, &out)
 		}
 		done(out, err)
-	})
+	}
 }
 
 // why is what the server said about a refusal.
@@ -81,11 +86,13 @@ func (m *Model) worktreeEntries(sp *state.Space) []entry {
 
 // groupMenu opens the menu of a worktree group.
 func (m *Model) groupMenu(id state.ID, x, y int) {
-	if _, g := m.groupByID(id); g == nil {
+	sp, g := m.groupByID(id)
+	if g == nil {
 		return
 	}
 	lost := func(m *Model) bool { _, g := m.groupByID(id); return g == nil }
 	entries := []entry{{label: "Open", run: func(m *Model) { m.openEntry(id) }, as: "Open entry"}, sep}
+	entries = append(entries, m.newAgentEntry(agentPlace{space: sp.ID, group: id}))
 	entries = append(entries, m.pathEntries(api.PathAt{FilesAt: api.FilesAt{Space: id}})...)
 	m.openMenu(x, y, lost, append(entries, sep,
 		entry{label: "Close", run: func(m *Model) { m.askCloseGroup(id) }, as: "Close the space"},

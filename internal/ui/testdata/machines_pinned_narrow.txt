@@ -1,22 +1,23 @@
 |     ❖ Spaces 3          ⚇ Agents 0     |
 |────────────────────────────────────────|
 | ▾ Pinned                               |
-| · home                                ★|
+| · home                               ★ |
 |   this machine                         |
-| · on one                              ★|
+| · on one                             ★ |
 |   one ○ offline                        |
-| · on two                              ★|
+| · on two                             ★ |
 |   two                                  |
 | ▾ this machine                         |
 |  No spaces                             |
-| ▾ one                        ○ offline |
-| ▾ two                                ● |
+| ▾ one                       ○ offline  |
+| ▾ two                               ●  |
 |  No spaces                             |
-| tabs in home ──────────────────────────|
+| tabs in home ───────────────────────── |
 |  · ❯ 1                                 |
 |  · ❯ 2                                 |
 |  + new tab                             |
-| menu ──────────────────────────────────|
+|  + new agent                           |
+| menu ───────────────────────────────── |
 |  Files                                 |
 |  Actions                               |
 |  Settings                              |
@@ -35,30 +36,29 @@
 |  Keys                                  |
 |  Reload config                         |
 |  Doctor                                |
-|  Detach                                |
 | × Close   home · ❯ 1                   |
 | 0 waiting · 0 working                  |
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
 |.ddeeeeee...............................|
-|fffggggfffffffffffffffffffffffffffffffff|
-|ffffffffffffffffffffffffffffffffffffffff|
-|.c.....................................c|
+|fffggggffffffffffffffffffffffffffffffff.|
+|fffffffffffffffffffffffffffffffffffffff.|
+|.c....................................c.|
 |...ccccccccccccc........................|
-|.c.....................................c|
+|.c....................................c.|
 |...ccc..................................|
 |.ddeeeeeeeeeeee.........................|
 |ccccccccccc.............................|
-|.ddeee........................ccccccccc.|
-|.ddeee................................h.|
+|.ddeee.......................ccccccccc..|
+|.ddeee...............................h..|
 |ccccccccccc.............................|
-|eeeeeeeeeeeeeccccccccccccccccccccccccccc|
-|ffffffffffffffffffffffffffffffffffffffff|
+|eeeeeeeeeeeeecccccccccccccccccccccccccc.|
+|fffffffffffffffffffffffffffffffffffffff.|
 |..c.....................................|
 |........................................|
-|eeeeeccccccccccccccccccccccccccccccccccc|
 |........................................|
+|eeeeecccccccccccccccccccccccccccccccccc.|
 |........................................|
 |........................................|
 |........................................|

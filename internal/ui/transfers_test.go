@@ -255,7 +255,7 @@ func TestAServerThatCannotCopy(t *testing.T) {
 		f.takes("a.txt")
 		f.goTo("one")
 		f.pastes("")
-		f.says("Not copied", "qcrew on one needs a newer version to copy files.")
+		f.says(outdatedTitle, "Copying files needs a newer version of qcrew.")
 		if len(f.extras) != 0 || len(f.model.transfers.jobs) != 0 {
 			t.Error("it tried")
 		}
