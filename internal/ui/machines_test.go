@@ -14,6 +14,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/dlclark/regexp2/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
@@ -298,8 +299,20 @@ func (f *fleet) sees(want string, is bool) {
 	}
 }
 
+// syntaxClock keeps the clock of the syntax colors running. Matching starts its goroutine and ends it when unused, and
+// one started in a bubble outlives it.
+var syntaxClock = sync.OnceValue(func() error {
+	re := regexp2.MustCompile("x")
+	re.MatchTimeout = 24 * time.Hour
+	_, err := re.MatchString("x")
+	return err
+})
+
 func inBubble(t *testing.T, fn func(t *testing.T)) {
 	t.Helper()
+	if err := syntaxClock(); err != nil {
+		t.Fatal(err)
+	}
 	synctest.Test(t, fn)
 }
 
