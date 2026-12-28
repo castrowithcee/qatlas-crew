@@ -157,7 +157,11 @@ var branchKeys = map[string]string{"s": actionSwitch, "n": actionNew, "f": actio
 
 func (b *branches) key(msg tea.KeyPressMsg) (done bool) {
 	s := msg.String()
-	if by, ok := step(s, b.list.rows, len(b.all.Branches)); ok {
+	by, moves := step(s, b.list.rows, len(b.all.Branches))
+	if (moves || s == "enter" || s == "m") && b.list.bring(b.sel) {
+		return false
+	}
+	if moves {
 		b.sel = max(min(b.sel+by, len(b.all.Branches)-1), 0)
 		b.list.reveal(b.sel)
 		return false
@@ -170,7 +174,11 @@ func (b *branches) key(msg tea.KeyPressMsg) (done bool) {
 	case "m":
 		b.a.menu(b, 1, b.top+1)
 	default:
-		b.do(branchKeys[s])
+		if id := branchKeys[s]; id == actionSwitch || id == actionNew {
+			b.press(id)
+		} else {
+			b.do(id)
+		}
 	}
 	return false
 }
@@ -189,6 +197,12 @@ func (b *branches) take(msg tea.Msg) {
 }
 
 func (b *branches) press(id string) {
+	switch id {
+	case actionSwitch, actionNew, buttonLog, buttonActions: // they are about the selected branch
+		if b.list.bring(b.sel) {
+			return
+		}
+	}
 	switch {
 	case b.do(id):
 	case id == buttonBack:
@@ -221,7 +235,7 @@ func (b *branches) gesture(g ui.Gesture) {
 	i, on := b.list.at(g.LY)
 	switch {
 	case g.Kind == ui.WheelStep && !g.Sideways:
-		b.list.by(g.Steps)
+		b.list.wheel(g.Steps)
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		if on {
 			b.sel = i

@@ -131,6 +131,17 @@ func (f *createForm) setMode(m *Model, existing bool) {
 	}
 }
 
+// reveal brings the chosen branch back into view and reports whether it was out of it.
+func (f *createForm) reveal(m *Model) bool {
+	rows := f.layout(m).list.Height
+	if rows == 0 || f.pick >= len(f.branches) || !outOfView(f.pick, f.first, rows) {
+		return false
+	}
+	f.first = max(min(f.first, f.pick), f.pick-rows+1, 0)
+	m.relayout()
+	return true
+}
+
 func (f *createForm) choose(m *Model, i int) {
 	f.pick, f.note = max(min(i, len(f.branches)-1), 0), nil
 	f.first = max(min(f.first, f.pick), f.pick-formList+1, 0)
@@ -146,6 +157,9 @@ func (f *createForm) create(m *Model) {
 	case branch == "":
 		f.say(look.LevelWarning, true, "A branch is needed. Type a name or choose an existing one.")
 		m.relayout()
+		return
+	}
+	if f.existing && f.reveal(m) {
 		return
 	}
 	f.busy = true
@@ -210,6 +224,9 @@ func (f *createForm) edit(m *Model, k tea.Key) {
 			f.setMode(m, !f.existing)
 		}
 	case f.focus == focusBranch && f.existing:
+		if (k.Code == tea.KeyUp || k.Code == tea.KeyKpUp || k.Code == tea.KeyDown || k.Code == tea.KeyKpDown) && f.reveal(m) {
+			return
+		}
 		switch k.Code {
 		case tea.KeyUp, tea.KeyKpUp:
 			f.choose(m, f.pick-1)
@@ -251,7 +268,8 @@ func (f *createForm) gesture(m *Model, t target, g Gesture) {
 	case t.kind == onItem && !f.busy && f.inField(m, t.row, g):
 		m.relayout()
 	case g.Kind == WheelStep && !g.Sideways && f.existing && !f.busy:
-		f.choose(m, f.pick+g.Steps)
+		f.first = max(min(f.first+g.Steps*wheelRows, len(f.branches)-f.layout(m).list.Height), 0)
+		m.relayout()
 	case g.Kind != Click:
 	case t.kind == onOutside:
 		m.closePopup()

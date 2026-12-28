@@ -23,6 +23,8 @@ type Menu struct {
 	X, Y   int
 	At     int
 	first  int
+	// followed is the choice, counted from 1, that was brought into view last, and room the rows then.
+	followed, room int
 }
 
 // Rect is a block of screen cells.
@@ -104,7 +106,11 @@ func (m *Menu) shown(width, height int, fn func(i int, r Rect)) {
 	}
 	lines := m.lines()
 	sel := max(slices.Index(lines, m.At), 0)
-	m.first = max(min(m.first, sel, len(lines)-r.Height), sel-r.Height+1, 0)
+	if m.followed != m.At+1 || m.room != r.Height {
+		m.followed, m.room = m.At+1, r.Height
+		m.first = max(min(m.first, sel), sel-r.Height+1)
+	}
+	m.first = max(min(m.first, len(lines)-r.Height), 0)
 	for y := m.first; y < min(len(lines), m.first+r.Height); y++ {
 		fn(lines[y], Rect{r.X, r.Y + y - m.first, r.Width, 1})
 	}
@@ -122,6 +128,20 @@ func (m *Menu) Scroll(first, rows int) {
 	if len(shown) > 0 {
 		m.At = max(min(m.At, shown[len(shown)-1]), shown[0])
 	}
+}
+
+// Wheel scrolls by rows and leaves the selected choice where it is.
+func (m *Menu) Wheel(rows int) { m.first = max(m.first+rows, 0) }
+
+// Reveal brings the selected choice back into view on a screen of the given size and reports whether it was out of it.
+func (m *Menu) Reveal(width, height int) bool {
+	shows := false
+	m.Rows(width, height, func(i int, _ Rect) { shows = shows || i == m.At })
+	if shows || len(m.Labels) == 0 || inner(m.Box(width, height)).Height <= 0 {
+		return false
+	}
+	m.followed = 0
+	return true
 }
 
 // Move selects the choice so many rows further, without going round.

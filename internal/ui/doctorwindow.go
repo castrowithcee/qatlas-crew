@@ -299,7 +299,7 @@ func (w *doctorWindow) place(m *Model, add func(Surface, target)) {
 func (w *doctorWindow) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
-		w.scroll(m, g.Steps)
+		w.scroll(m, g.Steps*wheelRows)
 	case w.Gesture(w.selectable(m), g, g.X, g.Y):
 		m.dirty = true
 	case g.Kind == Click && t.kind == onOutside:

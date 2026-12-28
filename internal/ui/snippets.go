@@ -105,7 +105,7 @@ func (w *snippetWindow) addButtons(m *Model) {
 	}
 	if b.writable() {
 		// New needs no chosen snippet.
-		w.buttons = append(w.buttons, listButton{label: "New", manage: true, run: func(m *Model, _ *searchList, _ string) {
+		w.buttons = append(w.buttons, listButton{label: "New", manage: true, free: true, run: func(m *Model, _ *searchList, _ string) {
 			m.editSnippet(b, nil)
 		}})
 	}

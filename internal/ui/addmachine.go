@@ -158,7 +158,7 @@ func (m *Model) hostList(own string, hosts []remote.ConfigHost, under overlay) *
 	}
 	other := func(m *Model, s *searchList, _ string) { m.show(m.configPicker(under, s)) }
 	return &searchList{title: addTitle, hint: "Find a host", width: addWidth, height: addHeight, under: under, rows: rows,
-		buttons: []listButton{{key: "enter", main: true, run: choose}, {label: "Other file", run: other}}}
+		buttons: []listButton{{key: "enter", main: true, run: choose}, {label: "Other file", free: true, run: other}}}
 }
 
 // The parts of the form, as the rows of its surfaces. The first are its fields.

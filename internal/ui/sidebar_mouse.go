@@ -128,16 +128,16 @@ func (m *Model) showList(agents bool) {
 	}
 }
 
-// wheelSide scrolls the list under the pointer by one entry.
+// wheelSide scrolls the list under the pointer by a step of the wheel.
 func (m *Model) wheelSide(kind targetKind, g Gesture) {
 	if g.Sideways {
 		return
 	}
 	switch kind {
 	case onSpaces, onPinned, onHost, onSpace, onGroups, onSpaceBar:
-		m.scrollSide(onSpaceBar, func(l sideList) int { return l.first + g.Steps })
+		m.scrollSide(onSpaceBar, func(l sideList) int { return l.wheeled(g.Steps) })
 	case onAgents, onAgent, onAgentBar:
-		m.scrollSide(onAgentBar, func(l sideList) int { return l.first + g.Steps })
+		m.scrollSide(onAgentBar, func(l sideList) int { return l.wheeled(g.Steps) })
 	}
 }
 

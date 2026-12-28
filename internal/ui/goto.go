@@ -43,7 +43,7 @@ func (m *Model) showGoTo() {
 		chosen: gotoPane + string(m.foldID(at)),
 		buttons: []listButton{
 			{key: "enter", main: true, run: func(m *Model, s *searchList, id string) { m.goTo(s, id) }},
-			{key: "tab", run: func(m *Model, s *searchList, _ string) { s.filter(m, s.only+1) }},
+			{key: "tab", free: true, run: func(m *Model, s *searchList, _ string) { s.filter(m, s.only+1) }},
 		},
 	}
 	for _, f := range gotoFilters {
