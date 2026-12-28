@@ -1,11 +1,11 @@
 | Sessions                             × |
 | ────────────────────────────────────── |
-|  Search sessions                       |
-| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
+| ╭────────────────────────────────────╮ |
+| │ ⌕ Search sessions                  │ |
+| ╰────────────────────────────────────╯ |
 |  ● default  running  current           |
 |    old      stopped                    |
 |    work     running                    |
-|                                        |
 |                                        |
 |                                        |
 |                                        |
@@ -31,11 +31,12 @@
 
 |.aaaaaaaab..............................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|..bbbbbbbbbbbbbbb.......................|
 |.cccccccccccccccccccccccccccccccccccccc.|
-|.ddd.........bbbbbbbddddddddd...........|
-|.ddd.........bbbbbbb....................|
-|.eeefffffffffffffffffffffffffffffffffff.|
+|.c.ccbbbbbbbbbbbbbbb..................c.|
+|.cccccccccccccccccccccccccccccccccccccc.|
+|.ccc.........bbbbbbbccccccccc...........|
+|.ccc.........bbbbbbb....................|
+|.dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
 |........................................|
 |........................................|
 |........................................|
@@ -57,15 +58,13 @@
 |........................................|
 |........................................|
 |........................................|
-|........................................|
-|........gggggg.ggggggggg.ggggg.hhhhhhhh.|
+|........ffffff.fffffffff.fffff.gggggggg.|
 
 a "\x1b[1m"
 b "\x1b[90m"
-c "\x1b[34m"
-d "\x1b[1;34m"
-e "\x1b[1;7;4;34m"
-f "\x1b[1;7;4m"
-g "\x1b[2;7m"
-h "\x1b[1;7;34m"
-cursor 2,2 shape 0 blink true
+c "\x1b[1;34m"
+d "\x1b[1;7;4;34m"
+e "\x1b[1;7;4m"
+f "\x1b[2;7m"
+g "\x1b[1;7;34m"
+cursor 5,3 shape 0 blink true

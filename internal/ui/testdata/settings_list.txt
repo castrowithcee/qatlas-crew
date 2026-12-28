@@ -1,4 +1,4 @@
-| ≡ ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐ns |
+| ≡ ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮ns |
 | ❖ │ Settings saved at once                                                                         × │   |
 | · │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
 |   │ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │   |
@@ -6,7 +6,7 @@
 |   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
 |   │                                                                                                  │   |
 |   │  Appearance       │ Theme                                                        qatlas light ▾  │   |
-|   │  Sidebar          │ auto follows light and dark of the terminal          ┌─────────────────────┐ │   |
+|   │  Sidebar          │ auto follows light and dark of the terminal          ╭─────────────────────╮ │   |
 |   │  Tabs             │                                                      │   auto             ▐│ │   |
 |   │  Panes            │ Status line                                          │   qatlas dark      ▐│ │   |
 |   │  Mouse            │ Branch, changes and push state of the folder you work│ ● qatlas light     ▐│ │   |
@@ -20,8 +20,8 @@
 |   │  Notifications    │ Redraw on focus                                      │   rose pine dawn   ▕│ │   |
 |   │  Updates          │ When the terminal gets the focus back                │   selenized dark   ▕│ │   |
 |   │  Input methods    │                                                      │   selenized light  ▕│ │   |
-|   │                   │                                                      └─────────────────────┘ │   |
-|   └──────────────────────────────────────────────────────────────────────────────────────────────────┘   |
+|   │                   │                                                      ╰─────────────────────╯ │   |
+|   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
 |cccb.ddddddddeeeeeeeeeeeeee...........................................................................b...|

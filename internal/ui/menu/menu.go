@@ -132,7 +132,11 @@ type Cells interface{ SetCell(x, y int, c *uv.Cell) }
 
 // Styles are those of the frame with its lines, of the selected choice, of the
 // keys and of the key of the selected choice.
-type Styles struct{ Frame, Selected, Key, SelectedKey uv.Style }
+type Styles struct {
+	Frame, Selected, Key, SelectedKey uv.Style
+	// Chars are those of look.FrameChars, round ones if empty.
+	Chars [6]string
+}
 
 // Draw draws the menu over what is on the screen.
 func (m *Menu) Draw(s Cells, width, height int, look Styles) {
@@ -147,7 +151,11 @@ func (m *Menu) Draw(s Cells, width, height int, look Styles) {
 	}
 	framed := inner(box) != box
 	if framed {
-		m.frame(set, box, look.Frame)
+		chars := look.Chars
+		if chars[0] == "" {
+			chars = [6]string{"╭", "╮", "╰", "╯", "─", "│"}
+		}
+		m.frame(set, box, look.Frame, chars)
 	}
 	c, _ := m.layout(width)
 	m.shown(width, height, func(i int, r Rect) {
@@ -176,20 +184,20 @@ func (m *Menu) Draw(s Cells, width, height int, look Styles) {
 	})
 }
 
-func (m *Menu) frame(set func(x, y int, text string, style uv.Style), box Rect, frame uv.Style) {
+func (m *Menu) frame(set func(x, y int, text string, style uv.Style), box Rect, frame uv.Style, chars [6]string) {
 	right, bottom := box.X+box.Width-1, box.Y+box.Height-1
 	for x := box.X + 1; x < right; x++ {
-		set(x, box.Y, "─", frame)
-		set(x, bottom, "─", frame)
+		set(x, box.Y, chars[4], frame)
+		set(x, bottom, chars[4], frame)
 	}
 	for y := box.Y + 1; y < bottom; y++ {
-		set(box.X, y, "│", frame)
-		set(right, y, "│", frame)
+		set(box.X, y, chars[5], frame)
+		set(right, y, chars[5], frame)
 	}
-	set(box.X, box.Y, "┌", frame)
-	set(right, box.Y, "┐", frame)
-	set(box.X, bottom, "└", frame)
-	set(right, bottom, "┘", frame)
+	set(box.X, box.Y, chars[0], frame)
+	set(right, box.Y, chars[1], frame)
+	set(box.X, bottom, chars[2], frame)
+	set(right, bottom, chars[3], frame)
 }
 
 // text writes into the row r from its column x on, as far as it has room.

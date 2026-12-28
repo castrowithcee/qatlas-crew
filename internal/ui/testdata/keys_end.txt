@@ -2,12 +2,12 @@
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                                |
 | · one                   │                                                                                |
 |                         │                                                                                |
-|     ┌──────────────────────────────────────────────────────────────────────────────────────────────┐     |
+|     ╭──────────────────────────────────────────────────────────────────────────────────────────────╮     |
 |     │ Keys                                                                                       × │     |
 |     │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  Search key or action                                                                        │     |
-|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
-|     │  List of actions                           :                                                ▕│     |
+|     │ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
+|     │ │ ⌕ Search key or action                                                                   │ │     |
+|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
 |     │  Find                                 ctrl+f    Resize mode                                 ▕│     |
 |     │  Back                                    esc    ─────────────────────────────────────────── ▕│     |
 |     │                                                 Move a border              h j k l, ← ↓ ↑ → ▕│     |
@@ -26,14 +26,14 @@
 |     │  Next and previous match in a file       ] [    Next and previous group      tab, shift+tab ▕│     |
 |     │  Wrap lines, line numbers                w #    Leave                                   esc ▕│     |
 |     │  Parent, top folder, back to the space                                                      ▕│     |
-|     │                                        u t b                                                ▐│     |
+|     │                                        u t b                                                ▕│     |
 |     │  Sort, reverse, folders first          s S o                                                ▐│     |
 |     │  Hidden entries, columns                 . v                                                ▐│     |
 |     │  Switch a column                       space                                                ▐│     |
 |     │  Stop a search                             x                                                ▐│     |
 |     │  End sudo                             ctrl+l                                                ▐│     |
 |     │                                                                                             ▐│     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+|     ╰──────────────────────────────────────────────────────────────────────────────────────────────╯     |
 |                         │                                                                                |
 |                         │                                                                                |
 |      « Hide sidebar                                                                                      |
@@ -46,9 +46,9 @@
 |.....ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.....|
 |.....f.ggggb........................................................................................f.....|
 |.....f.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.f.....|
-|.....f..bbbbbbbbbbbbbbbbbbbb........................................................................f.....|
-|.....f.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.f.....|
-|.....f............................................h................................................bf.....|
+|.....f.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.f.....|
+|.....f.h.hhbbbbbbbbbbbbbbbbbbbb...................................................................h.f.....|
+|.....f.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.f.....|
 |.....f.......................................hhhhhh....ggggggggggg.................................bf.....|
 |.....f..........................................hhh....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bf.....|
 |.....f............................................................................hhhhhhhhhhhhhhhh.bf.....|
@@ -67,7 +67,7 @@
 |.....f..........................................hhh.................................hhhhhhhhhhhhhh.bf.....|
 |.....f..........................................hhh............................................hhh.bf.....|
 |.....f.............................................................................................bf.....|
-|.....f..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.................................................f.....|
+|.....f..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh................................................bf.....|
 |.....f........................................hhhhh.................................................f.....|
 |.....f..........................................hhh.................................................f.....|
 |.....f........................................hhhhh.................................................f.....|
@@ -88,4 +88,4 @@ e "\x1b[1;7m"
 f "\x1b[34m"
 g "\x1b[1m"
 h "\x1b[1;34m"
-cursor 8,7 shape 0 blink true
+cursor 11,8 shape 0 blink true

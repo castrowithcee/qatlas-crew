@@ -1,13 +1,14 @@
 | ≡ Menu   + New space    │  ❯ 1    ▱ Files ×  +  ◫ Split         │ ❯ 2  ×  +  ◫   ▱ Files   ⤢   ↯ Actions |
 | ❖ Spaces 4  ⚇ Agents 0  │                                       │                                        |
-| ▾ this machine        ┌──────────────────────────────────────────────────────────┐                       |
+| ▾ this machine        ╭──────────────────────────────────────────────────────────╮                       |
 | · home                │ Send "a.txt"                                           × │                       |
 | ▾ one         ○ offlin│ ──────────────────────────────────────────────────────── │                       |
 | · on one              │ To machine  three ▾                                      │                       |
 | ▾ two                 │ /srv                                                     │                       |
-| · on two              │  type to filter                                          │                       |
-| ▾ three               │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                       |
-| · on three            │  Send into this folder                                   │                       |
+| · on two              │ ╭──────────────────────────────────────────────────────╮ │                       |
+| ▾ three               │ │ ⌕ type to filter                                     │ │                       |
+| · on three            │ ╰──────────────────────────────────────────────────────╯ │                       |
+|                       │  Send into this folder                                   │                       |
 |                       │  ..                                                      │                       |
 |                       │  app                                                     │                       |
 |                       │                                                          │                       |
@@ -17,9 +18,8 @@
 |                       │                                                          │                       |
 |                       │                                                          │                       |
 |                       │                                                          │                       |
-|                       │                                                          │                       |
 |                       │                                           Cancel   Send  │                       |
-|                       └──────────────────────────────────────────────────────────┘                       |
+|                       ╰──────────────────────────────────────────────────────────╯                       |
 |      « Hide sidebar                                             │                                        |
 |                                                                                                          |
 
@@ -30,12 +30,12 @@
 |.eefff.........bbbbbbbbe.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.......................|
 |.b.....................e.bbbbbbbbbbbaaaaaaaaa.....................................e.......................|
 |.eefff.................e.hhhh.....................................................e.......................|
-|.b.....................e.ijjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.e.......................|
-|.eefffff...............e.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.e.......................|
-|.b.....................e.dddddddddddddddddddddddddddddddddddddddddddddddddddddddd.e.......................|
+|.b.....................e.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.e.......................|
+|.eefffff...............e.ijiikkkkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjji.e.......................|
+|.b.....................e.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.e.......................|
+|.......................e.dddddddddddddddddddddddddddddddddddddddddddddddddddddddd.e.......................|
 |.......................e........................................................b.e.......................|
 |.......................e........................................................b.e.......................|
-|.......................e..........................................................e.......................|
 |.......................e..........................................................e.......................|
 |.......................e..........................................................e.......................|
 |.......................e..........................................................e.......................|
@@ -56,7 +56,7 @@ e "\x1b[34m"
 f "\x1b[1;90m"
 g "\x1b[1;7m"
 h "\x1b[1m"
-i "\x1b[1;4m"
-j "\x1b[1;4;90m"
-k "\x1b[1;4;34m"
-cursor 26,7 shape 0 blink true
+i "\x1b[1;4;34m"
+j "\x1b[1;4m"
+k "\x1b[1;4;90m"
+cursor 29,8 shape 0 blink true
