@@ -469,7 +469,7 @@ func TestTransfersOnScreen(t *testing.T) {
 			t.Errorf("%+v\n%+v", a, b)
 		}
 		f.send(tea.WindowSizeMsg{Width: 40, Height: 9})
-		f.send(keys("up", "pgdown", "pgdown", "pgdown", "pgdown")...)
+		f.send(keys("up", "up", "pgdown", "pgdown", "pgdown", "pgdown")...)
 		f.snapshot("transfers_low")
 	})
 }

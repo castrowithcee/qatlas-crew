@@ -196,7 +196,11 @@ func (h *history) key(msg tea.KeyPressMsg) (done bool) {
 		return false
 	}
 	l := h.log
-	if by, ok := step(s, l.list.rows, len(l.all)); ok {
+	by, moves := step(s, l.list.rows, len(l.all))
+	if (moves || s == "enter" || s == "m") && l.list.bring(l.sel) {
+		return false
+	}
+	if moves {
 		h.move(by)
 		return false
 	}
@@ -249,7 +253,9 @@ func (h *history) press(id string) {
 		h.open("", "", l.path)
 		h.refresh()
 	case buttonActions:
-		h.a.menu(h, 1, h.top+1)
+		if !l.list.bring(l.sel) {
+			h.a.menu(h, 1, h.top+1)
+		}
 	}
 }
 
@@ -269,7 +275,7 @@ func (h *history) gesture(g ui.Gesture) {
 	l := h.log
 	switch i, on := l.list.at(g.LY); {
 	case g.Kind == ui.WheelStep && !g.Sideways:
-		l.list.by(g.Steps)
+		l.list.wheel(g.Steps)
 		h.pump()
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		if on {

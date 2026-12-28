@@ -20,6 +20,11 @@ func openHere(s *session.Session, side *ui.Sidebar, stdout io.Writer) (*proto.Co
 	if err != nil || !session.Older(conn.Agreed().Peer, buildinfo.Version) {
 		return conn, err
 	}
+	if server := conn.Agreed(); !server.Has(proto.CapHandover) {
+		_, kept := ui.RenewalText("", s.Untold(server.Peer, ""))
+		side.NotRenewed = cmp.Or(kept, side.NotRenewed)
+		return conn, nil
+	}
 	_ = conn.Close()
 	fmt.Fprintf(stdout, "Updating the server of session %q to %s, its programs go on.\n", s.Name(), buildinfo.Version)
 	ended, failed := s.Renew()

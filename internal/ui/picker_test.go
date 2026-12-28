@@ -81,8 +81,15 @@ func TestPickFolderByMouse(t *testing.T) {
 	}
 	f.snapshot("picker_many")
 	f.mustHave(false, "pick:0", "edge", "newspace")
-	f.on("pick:19")
-	f.want(listed("/work/dir17"))
+	f.requests()
+	f.press("enter") // only brings the selected folder back
+	f.want()
+	f.mustHave(true, "pick:0")
+	for range 20 {
+		f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x, Y: y})
+	}
+	f.on("pick:41")
+	f.want(listed("/work/dir39"))
 	f.on("pick:1")
 	f.want(listed("/"))
 	f.on("pick:0")

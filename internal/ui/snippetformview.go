@@ -11,8 +11,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-const wheelRows = 3
-
 // The window of the form: its content scrolls above the notes and the buttons.
 
 type snippetFormLayout struct {

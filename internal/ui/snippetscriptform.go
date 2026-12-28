@@ -162,11 +162,11 @@ func (f *snippetForm) missing() (lost, there []string) {
 // reference is the text as a snippet, for the references in it.
 func (f *snippetForm) reference() snippets.Snippet {
 	sn := f.base
-	sn.Command, sn.Kind, sn.Shell = f.body(), "", f.shell
+	sn.Command, sn.Kind = f.body(), ""
 	if f.kind == snippets.KindText {
 		sn.Kind, sn.Shell = f.kind, ""
 	}
-	return sn
+	return fitted(sn, f.book.program)
 }
 
 // relink points every reference to from to the script to.

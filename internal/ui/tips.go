@@ -50,7 +50,7 @@ var buttonTips = map[string]string{
 	"Edit here": "Use the editor of Crew", "Drop": "Throw the stash away", "Amend": "Change the last commit",
 	integrationConnect: "Let it report its conversation to Crew", integrationUpdate: "Bring what reports to Crew up to date",
 	integrationDisconnect: "Stop it reporting to Crew, the agent stays",
-	setUpLabel:            "Copy qcrew to this machine",
+	setUpLabel:            "Install the qcrew for its system there",
 	updateThere:           "Bring that machine up to date", updateHere: "Bring this qcrew up to date",
 	restartThere: "Restart the server on that machine", openDoctor: "Check and repair the setup here",
 }
