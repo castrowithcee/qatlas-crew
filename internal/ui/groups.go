@@ -224,7 +224,7 @@ const (
 var lineSymbols = [16]string{
 	lineUp: "│", lineDown: "│", lineUp | lineDown: "│",
 	lineLeft: "─", lineRight: "─", lineLeft | lineRight: "─",
-	lineDown | lineRight: "┌", lineDown | lineLeft: "┐", lineUp | lineRight: "└", lineUp | lineLeft: "┘",
+	lineDown | lineRight: "╭", lineDown | lineLeft: "╮", lineUp | lineRight: "╰", lineUp | lineLeft: "╯",
 	lineUp | lineDown | lineRight: "├", lineUp | lineDown | lineLeft: "┤",
 	lineDown | lineLeft | lineRight: "┬", lineUp | lineLeft | lineRight: "┴",
 	lineUp | lineDown | lineLeft | lineRight: "┼",

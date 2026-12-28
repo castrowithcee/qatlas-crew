@@ -1,4 +1,6 @@
-/ filter by name, folder, branch, langu…
+╭──────────────────────────────────────╮
+│ ⌕ filter by name, folder, branch, l… │
+╰──────────────────────────────────────╯
 ● all 15  ○ changed 5  ○ to push 3
 ○ to pull 2
  ▦ Table   ↻ Refresh   ⇅ Sort: Name
@@ -8,7 +10,7 @@
                                        ▐
   demo 2 ──────────────────────────────▐
   ╭─────────────────────────────────╮  ▐
-  │ docs-site main                  │  ▐
+  │ docs-site main                  │  ▕
   │ clean  =  2d ago                │  ▕
   │ ██████████████████████████████  │  ▕
   │ 18.9k lines  Go 75%  Shell 25%  │  ▕
@@ -27,8 +29,6 @@
   │ ██████████████████████████████  │  ▕
   │ 15.2k lines  Go 75%  Shell 25%  │  ▕
   ╰─────────────────────────────────╯  ▕
-  ╭─────────────────────────────────╮  ▕
-  │ choir-calendar main             │  ▕
  ‹ Terminal
  ≡ Switch   demo · ⊞ Overview
  0 waiting · 1 working · main

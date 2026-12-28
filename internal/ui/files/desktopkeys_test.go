@@ -79,7 +79,7 @@ func TestDesktopKeysAndTheMouseInTheSearch(t *testing.T) {
 	f.second = false
 	f.press(ctrl('c'))
 	want("a double click", "one two", "two")
-	if v := f.model.View().Content; !strings.Contains(ansi.Strip(v), "Text: one two") {
+	if v := f.model.View().Content; !strings.Contains(ansi.Strip(v), "⌕ one two") {
 		t.Errorf("shows\n%s", v)
 	}
 	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
@@ -120,6 +120,10 @@ func desktopKeysIn(f *fixture, query func() string) {
 	host.copied = "from elsewhere"
 	f.press(ctrl('v'))
 	want("pasting what another program copied", "from elsewhere", "from elsewhere")
+	x, y := f.at("from elsewhere")
+	f.tap(x+4, y)
+	f.type_("!")
+	want("a click", "from! elsewhere", "from elsewhere")
 }
 
 func TestDesktopKeysInFieldsOfTheKit(t *testing.T) {
@@ -127,7 +131,7 @@ func TestDesktopKeysInFieldsOfTheKit(t *testing.T) {
 		"filter of the files": func(t *testing.T) (*fixture, func() string) {
 			f := opened(t, 100, 24, demo())
 			f.type_("/")
-			return f, func() string { return f.fieldText("/") }
+			return f, func() string { return f.fieldText(0) }
 		},
 		"filter of the folders to move to": func(t *testing.T) (*fixture, func() string) {
 			f := opened(t, 100, 24, demo())
@@ -135,7 +139,7 @@ func TestDesktopKeysInFieldsOfTheKit(t *testing.T) {
 			f.press(tea.Key{Code: tea.KeySpace, Text: " "})
 			f.area.startPick(f.area.at.selected())
 			f.type_("/")
-			return f, func() string { return f.fieldText("/") }
+			return f, func() string { return f.fieldText(0) }
 		},
 		"filter of the matches": func(t *testing.T) (*fixture, func() string) {
 			d := demo()
@@ -163,21 +167,29 @@ func TestDesktopKeysInFieldsOfTheKit(t *testing.T) {
 	}
 }
 
-// fieldText reads a field off the screen, for parts of the kit that do not tell what it holds.
-func (f *fixture) fieldText(label string) string {
+// fieldText reads a search box off the screen, for parts of the kit that do not tell what it holds. below counts the
+// rows after the one with the magnifier.
+func (f *fixture) fieldText(below int) string {
 	f.t.Helper()
-	for _, line := range f.screen() {
-		if _, text, ok := strings.Cut(line, "│"+label); ok {
+	screen := f.screen()
+	for y, line := range screen {
+		if strings.Contains(line, "⌕ ") && strings.Contains(line, "│ ") && y+below < len(screen) {
+			_, text, _ := strings.Cut(screen[y+below], "│  ")
+			text = strings.TrimPrefix(strings.TrimSpace(text), "⌕ ")
 			text, _, _ = strings.Cut(text, "no matches")
-			return strings.TrimSpace(text)
+			text, _, _ = strings.Cut(text, "│")
+			if text = strings.TrimSpace(text); text == "Search…" || text == "Replace with…" {
+				return "" // the hint of an empty field
+			}
+			return text
 		}
 	}
-	f.t.Fatalf("no field %q\n%s", label, strings.Join(f.screen(), "\n"))
+	f.t.Fatalf("no search box\n%s", strings.Join(screen, "\n"))
 	return ""
 }
 
 func TestDesktopKeysInSearchAndReplace(t *testing.T) {
-	for _, field := range []string{"search", "replace"} {
+	for below, field := range []string{"search", "replace"} {
 		t.Run(field, func(t *testing.T) {
 			d := demo()
 			d.files[key(d.root, mainGo)] = text("one\n")
@@ -186,7 +198,7 @@ func TestDesktopKeysInSearchAndReplace(t *testing.T) {
 			if field == "replace" {
 				f.press(tea.Key{Code: tea.KeyTab})
 			}
-			desktopKeysIn(f, func() string { return f.fieldText(field) })
+			desktopKeysIn(f, func() string { return f.fieldText(below) })
 			if got := f.text(); got != "one\n" {
 				t.Errorf("the text became %q", got)
 			}

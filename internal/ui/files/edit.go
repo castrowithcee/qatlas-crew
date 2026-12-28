@@ -60,7 +60,7 @@ func (f *File) newEditor(text string) (*tui.Editor, error) {
 	if err != nil {
 		return nil, err
 	}
-	spec := tui.EditorSpec{Keys: ids, MaxBytes: maxEdit, Numbers: true, Lists: isMarkdown(f.path)}
+	spec := tui.EditorSpec{Keys: ids, MaxBytes: maxEdit, Numbers: true, Lists: isMarkdown(f.path), FieldLook: tui.FieldsFlat}
 	if len(text) <= maxColored {
 		syntax, path := f.syntax, f.path
 		spec.Highlight = func(s string) [][]tui.TextSpan { return syntax.Highlight(path, s) }

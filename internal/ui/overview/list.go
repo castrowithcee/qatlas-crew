@@ -262,8 +262,6 @@ func (a *Area) heading(name string, n, width int) listLine {
 	}}
 }
 
-const filterSign = "/ "
-
 // header is the filter and the quick selections beside the actions, with the cursor of the filter.
 func (a *Area) header(p *place, width int, counts [4]int, focused bool) ([]string, *tea.Cursor) {
 	var cursor *tea.Cursor
@@ -278,25 +276,25 @@ func (a *Area) header(p *place, width int, counts [4]int, focused bool) ([]strin
 // filterRows are the filter and the quick selections in width cells.
 func (a *Area) filterRows(p *place, width int, counts [4]int, focused bool) ([]string, *tea.Cursor) {
 	const hint = "filter by name, folder, branch, language"
+	// filterFrame are the cells of the box of the filter around its hint.
+	const filterFrame = 8
 	lines, spots := a.chips(p, width, counts)
-	field := min(width, len(hint)+4)
-	beside := len(lines) == 1 && field+ansi.StringWidth(lines[0]) <= width
+	field := min(width, len(hint)+filterFrame)
+	beside := len(lines) == 1 && field+1+ansi.StringWidth(lines[0]) <= width
 	if !beside {
 		field = width
 	}
-	text, column := look.Field(&p.query, max(field-len(filterSign), 0), focused && p.typing, a.styles, tui.StyleText)
-	cursor := tea.NewCursor(min(len(filterSign)+column, max(width-1, 0)), 0)
-	if p.query.String() == "" {
-		text = a.styles.Render(tui.StyleHint, hint)
-	}
-	line := ansi.Truncate(a.styles.Render(tui.StyleKey, filterSign)+text, field, "…")
-	a.spots = append(a.spots, spot{tui.Rect{Width: field, Height: 1}, spotFilter})
+	height := look.SearchRows(a.height)
+	box, x, y := look.SearchBox(a.iconStyles(), &p.query, hint, field, height, focused && p.typing)
+	cursor := tea.NewCursor(min(x, max(width-1, 0)), y)
+	a.spots = append(a.spots, spot{tui.Rect{Width: field, Height: height}, spotFilter})
 	if beside {
-		a.spots = append(a.spots, offset(spots, field, 0)...)
-		return []string{pad(line, field) + lines[0]}, cursor
+		a.spots = append(a.spots, offset(spots, field+1, y)...)
+		box[y] = pad(box[y], field+1) + lines[0]
+		return box, cursor
 	}
-	a.spots = append(a.spots, offset(spots, 0, 1)...)
-	return append([]string{line}, lines...), cursor
+	a.spots = append(a.spots, offset(spots, 0, height)...)
+	return append(box, lines...), cursor
 }
 
 // chips is the quick selection, part of the filter: a dot marks the chosen one.

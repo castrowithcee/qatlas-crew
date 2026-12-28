@@ -1,4 +1,4 @@
-| ≡ Menu   + New s┌──────────────────────────────────────────────────────────────────────┐   ⤢   ↯ Actions |
+| ≡ Menu   + New s╭──────────────────────────────────────────────────────────────────────╮   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Ag│ What's new 1.1.0                                                   × │                 |
 | · one           │ ──────────────────────────────────────────────────────────────────── │                 |
 |                 │ Version 1.1.0                                                        │                 |
@@ -20,7 +20,7 @@
 |                 │ · A step that was skipped                                            │                 |
 |                 │                                                                      │                 |
 |                 │ All changes on GitHub ↗                                              │                 |
-|      « Hide side└──────────────────────────────────────────────────────────────────────┘                 |
+|      « Hide side╰──────────────────────────────────────────────────────────────────────╯                 |
 |                                                                                                    1.1.0 |
 
 |aaaaaaaa.aaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..aaa.aaaaaaaaaaa|

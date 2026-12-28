@@ -1,34 +1,34 @@
-/ filter by name, folder, branch, langu…
+╭──────────────────────────────────────╮
+│ ⌕ filter by name, folder, branch, l… │
+╰──────────────────────────────────────╯
 ● all 15  ○ changed 5  ○ to push 3
 ○ to pull 2
  ⊞ Cards   ↻ Refresh
 ────────────────────────────────────────
-  Name▾                Changes   Remote
-  Agents 1 ─────────────────────────────
-  ● claude working · tab 1
-
-  demo 2 ───────────────────────────────
-  docs-site            clean     =
-  shop-api             4         ↑1
-
-  clients 5 ────────────────────────────
-  bakery-web           clean     =
-  choir-calendar       clean     =
-  dentist-forms        clean     ↓4
-  garden-shop          7         ↑2
-  museum-guide         1         =
-
-  infra 3 ──────────────────────────────
-  backup-job           2         ↓2
-  dns-zones            clean     =
-  server-setup         clean     ↑3
-
-  tools 5 ──────────────────────────────
-  imgsize              clean     =
-  logcut               clean     =
-  mailcheck            3         =
-  timer                clean     =
-  漢字-repo            clean     =
+  Name▾               Changes   Remote
+  Agents 1 ────────────────────────────▐
+  ● claude working · tab 1             ▐
+                                       ▐
+  demo 2 ──────────────────────────────▐
+  docs-site           clean     =      ▐
+  shop-api            4         ↑1     ▐
+                                       ▐
+  clients 5 ───────────────────────────▐
+  bakery-web          clean     =      ▐
+  choir-calendar      clean     =      ▐
+  dentist-forms       clean     ↓4     ▐
+  garden-shop         7         ↑2     ▐
+  museum-guide        1         =      ▐
+                                       ▐
+  infra 3 ─────────────────────────────▐
+  backup-job          2         ↓2     ▐
+  dns-zones           clean     =      ▐
+  server-setup        clean     ↑3     ▐
+                                       ▐
+  tools 5 ─────────────────────────────▐
+  imgsize             clean     =      ▐
+  logcut              clean     =      ▕
+  mailcheck           3         =      ▕
  ‹ Terminal
  ≡ Switch   demo · ⊞ Overview
  0 waiting · 1 working · main

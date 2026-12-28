@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	findSign = "Find: "
+	findHint = "filter changed files by path"
 	findItem = "find-field"
 )
 
@@ -23,6 +23,7 @@ type finder struct {
 	query   line.Line
 	finding bool // the field is shown
 	editing bool // and has the keyboard
+	findAt  tui.Rect
 }
 
 func (c *changes) startFind() { c.finding, c.editing = true, true }
@@ -72,22 +73,22 @@ func (c *changes) drawFind(g *page, focused bool) {
 	if !c.finding {
 		return
 	}
-	styles := c.a.styles
-	room := max(g.width-len(findSign), 0)
-	text, column := look.Field(&c.query, room, focused && c.editing, styles, tui.StyleText)
-	if focused && c.editing {
-		g.cursor = tea.NewCursor(min(len(findSign)+column, max(g.width-1, 0)), len(g.lines))
+	height := look.SearchRows(g.height)
+	focused = focused && c.editing
+	rows, x, y := look.SearchBox(c.a.iconStyles(), &c.query, findHint, g.width, height, focused)
+	if focused {
+		g.cursor = tea.NewCursor(min(x, max(g.width-1, 0)), len(g.lines)+y)
 	}
-	g.targets = append(g.targets, tui.Target{
-		Rect: tui.Rect{Y: len(g.lines), Width: g.width, Height: 1}, Zone: tui.ZoneRows, Item: findItem,
-	})
-	g.lines = append(g.lines, styles.Truncate(styles.Render(tui.StyleKey, findSign)+text, g.width))
+	c.findAt = tui.Rect{Y: len(g.lines), Width: g.width, Height: height}
+	g.targets = append(g.targets, tui.Target{Rect: c.findAt, Zone: tui.ZoneRows, Item: findItem})
+	g.lines = append(g.lines, rows...)
 }
 
 // inFind lets the left button put the cursor into the field and select there, and reports whether it did.
 func (c *changes) inFind(g ui.Gesture) bool {
 	_, y := g.Origin()
-	if !c.finding || y != c.layout.top-1 || !ui.LineGesture(&c.query, g, len(findSign), look.FieldWidth) {
+	at, _, _ := look.SearchText(c.a.iconStyles(), c.findAt.Width, c.findAt.Height)
+	if !c.finding || y < c.findAt.Y || y >= c.findAt.Y+c.findAt.Height || !ui.LineGesture(&c.query, g, at, look.FieldWidth) {
 		return false
 	}
 	c.editing = true

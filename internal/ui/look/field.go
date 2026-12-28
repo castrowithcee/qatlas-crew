@@ -13,6 +13,17 @@ import (
 // SearchHeight is the height of a search box with its frame. With less it is one row without one.
 const SearchHeight = 3
 
+// SearchRoom is the height from which a search box has its frame. Lower windows keep the rows for their content.
+const SearchRoom = 12
+
+// SearchRows is the height of the search box in an area of have rows.
+func SearchRows(have int) int {
+	if have >= SearchRoom {
+		return SearchHeight
+	}
+	return 1
+}
+
 // FieldWidth is how many columns text of a Field takes.
 func FieldWidth(text string) int { return lipgloss.Width(tui.Escape(text)) }
 
@@ -35,10 +46,7 @@ func Field(l *line.Line, w int, focused bool, styles tui.Styles, style tui.TextS
 // Framed puts a fine frame with round corners around rows, each cut or filled to width-4 cells. In ASCII the corners
 // are plus signs.
 func Framed(styles tui.Styles, frame tui.TextStyle, width int, rows []string) []string {
-	corners := [6]string{"╭", "╮", "╰", "╯", "─", "│"}
-	if styles.Charset() != tui.CharsetUnicode {
-		corners = [6]string{"+", "+", "+", "+", "-", "|"}
-	}
+	corners := FrameChars(styles)
 	edge := func(left, right string) string {
 		return styles.Render(frame, left+strings.Repeat(corners[4], max(width-2, 0))+right)
 	}
@@ -50,6 +58,15 @@ func Framed(styles tui.Styles, frame tui.TextStyle, width int, rows []string) []
 		out = append(out, side+" "+row+strings.Repeat(" ", max(room-lipgloss.Width(row), 0))+" "+side)
 	}
 	return append(out, edge(corners[2], corners[3]))
+}
+
+// FrameChars are the characters of a frame: the upper left and right and the lower left and right corner, the
+// horizontal and the vertical line.
+func FrameChars(styles tui.Styles) [6]string {
+	if styles.Charset() != tui.CharsetUnicode {
+		return [6]string{"+", "+", "+", "+", "-", "|"}
+	}
+	return [6]string{"╭", "╮", "╰", "╯", "─", "│"}
 }
 
 // searchLead is the magnifier before the text of a search box, "" where the styles draw none.

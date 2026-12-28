@@ -13,16 +13,13 @@ import (
 
 const searchHint = "Search all settings"
 
-// searchRoom is the height of the content from which the search field has its frame.
-const searchRoom = 12
-
 func (p *settingsPage) searching() bool { return strings.TrimSpace(p.query.String()) != "" }
 
 // layoutSearch puts the search field on top of in and returns what is left.
 func (p *settingsPage) layoutSearch(in Rect, l *settingsLayout) Rect {
-	height, gap := 1, 0
-	if in.Height >= searchRoom {
-		height, gap = look.SearchHeight, 1
+	height, gap := look.SearchRows(in.Height), 0
+	if height > 1 {
+		gap = 1
 	}
 	l.search = Rect{in.X, in.Y, in.Width, min(height, in.Height)}
 	used := min(height+gap, in.Height)
@@ -157,27 +154,16 @@ func (p *settingsPage) searchKey(m *Model, k tea.Key) {
 // searchGesture puts the cursor into the search field and selects there.
 func (p *settingsPage) searchGesture(m *Model, g Gesture) {
 	r := p.layout(m).search
-	x, _, _ := look.SearchText(m.iconStyles(), r.Width, r.Height)
 	switch {
 	case clicked(g):
 		p.focusSearch(m)
-		LineGesture(&p.query.Line, g, x, m.method.StringWidth)
+		m.searchBoxGesture(&p.query.Line, r, g)
 	case p.inSearch:
-		LineGesture(&p.query.Line, g, x, m.method.StringWidth)
+		m.searchBoxGesture(&p.query.Line, r, g)
 	}
 	m.relayout()
 }
 
 func (p *settingsPage) drawSearch(m *Model, c *canvas, l settingsLayout) *tea.Cursor {
-	r := l.search
-	if r.Width <= 0 || r.Height <= 0 {
-		return nil
-	}
-	rows, x, y := look.SearchBox(m.iconStyles(), &p.query.Line, searchHint, r.Width, r.Height, p.inSearch)
-	drawStyled(c, r, strings.Join(rows, "\n"))
-	m.markIcons(c, r, look.IconNames()...)
-	if !p.inSearch || x >= r.Width {
-		return nil
-	}
-	return tea.NewCursor(r.X+x, r.Y+y)
+	return m.drawSearchBox(c, l.search, &p.query.Line, searchHint, p.inSearch)
 }

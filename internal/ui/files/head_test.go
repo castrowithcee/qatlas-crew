@@ -22,7 +22,7 @@ func TestDesktopKeysOfTheList(t *testing.T) {
 	f.see("Delete notes.txt?")
 	f.press(esc)
 	f.press(ctrl('f'))
-	f.see("/ *")
+	f.see("⌕ *")
 	f.press(delKey, f2) // they belong to the text now
 	f.gone("Delete notes.txt?", "Rename")
 	f.click("Cancel")
@@ -53,7 +53,7 @@ func TestHeadAndFootByMouse(t *testing.T) {
 	f.see("New file")
 	f.press(esc)
 	f.click("Find")
-	f.see("/ *", "Apply")
+	f.see("⌕ *", "Apply")
 	f.click("Cancel")
 	f.gone("Apply")
 
