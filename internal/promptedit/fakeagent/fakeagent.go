@@ -195,7 +195,11 @@ func (a *Agent) paste(text string) {
 	lines := strings.Count(text, "\n")
 	if !a.Unfolded && (len(utf16.Encode([]rune(text))) > maxPaste || lines > maxPasteLines) {
 		a.folded++
-		a.insert(fmt.Sprintf("[Pasted text #%d +%d lines]", a.folded, lines))
+		more := ""
+		if lines > 0 {
+			more = fmt.Sprintf(" +%d lines", lines)
+		}
+		a.insert(fmt.Sprintf("[Pasted text #%d%s]", a.folded, more))
 		return
 	}
 	a.insert(string([]rune(text)[min(a.Swallow, len([]rune(text))):]))

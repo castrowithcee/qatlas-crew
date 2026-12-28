@@ -27,6 +27,11 @@ const (
 	MethodPromptSend = "prompt.send"
 )
 
+// PromptFolded is the message of a prompt_refused error for a block whose text
+// is not known.
+const PromptFolded = "a folded text or an image in the prompt cannot be shown here. " +
+	"To edit a text, delete its block in the agent and paste the text again"
+
 // Error codes about prompts.
 const (
 	CodeNoAgent = "no_agent" // the pane has no agent whose prompt can be edited

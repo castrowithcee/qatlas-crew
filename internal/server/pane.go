@@ -71,6 +71,8 @@ type pane struct {
 	naming                 naming
 	front                  front
 
+	pastes pastes // has its own lock
+
 	// inMu keeps input in order.
 	inMu  sync.Mutex
 	claim *claim       // see claim
@@ -444,6 +446,18 @@ func (p *pane) held() bool { return time.Now().Before(p.heldUntil) }
 // prompt is edited it drops the input: later it could mean something else.
 func (p *pane) input(b []byte) error {
 	p.touched()
+	// An Enter that only chooses from a list leaves the prompt, so look before it.
+	chooses := submits(b) && p.listOpen()
+	if err := p.unclaimed(b); err != nil {
+		return err
+	}
+	if !chooses {
+		p.notePasted(b)
+	}
+	return nil
+}
+
+func (p *pane) unclaimed(b []byte) error {
 	p.inMu.Lock()
 	defer p.inMu.Unlock()
 	if p.claim.valid() {
@@ -475,6 +489,7 @@ func (p *pane) write(b []byte) error {
 }
 
 func (p *pane) release() {
+	p.pastes.end()
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.ended()
