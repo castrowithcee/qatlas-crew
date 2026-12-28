@@ -188,7 +188,7 @@ func sendsPrompt(k tea.Key) bool {
 
 func (m *Model) promptKeyPress(w *promptWindow, k tea.Key) {
 	m.dirty = true
-	if w.waits(typedBehind{key: k}) || m.lineKey(w, &k) {
+	if w.waits(typedBehind{key: k}) {
 		return
 	}
 	if applies := m.appliesPrompt(w, k); applies || sendsPrompt(k) {
