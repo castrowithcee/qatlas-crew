@@ -19,7 +19,7 @@ var AreaTitles = map[string]string{
 // StateWord is what people read for a severity.
 func StateWord(s kit.Severity) string {
 	if s == kit.SeverityUnchecked {
-		return "not checked"
+		return "unknown"
 	}
 	return string(s)
 }
@@ -30,7 +30,7 @@ func Tally(r kit.Report) string {
 	for _, f := range r.Findings {
 		count[f.Severity]++
 	}
-	return fmt.Sprintf("%s, %s, %d not checked.", counted(count[kit.SeverityError], "error"),
+	return fmt.Sprintf("%s, %s, %d unknown.", counted(count[kit.SeverityError], "error"),
 		counted(count[kit.SeverityWarning], "warning"), count[kit.SeverityUnchecked])
 }
 

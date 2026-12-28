@@ -169,8 +169,8 @@ func TestDoctorExitsWith3OnErrors(t *testing.T) {
 func TestDoctorReportIsReadable(t *testing.T) {
 	fakeDoctor(t, false, true)
 	out, _ := ctl(t, "", 0, "doctor")
-	for _, want := range []string{"Version\n", "  warning      session work [server.s", "  not checked  colors\n",
-		"               Run 'qcrew session restart work', which keeps the programs.\n", "\n0 errors, 1 warning, "} {
+	for _, want := range []string{"Version\n", "  warning  session work [server.s", "  unknown  colors\n",
+		"           Run 'qcrew session restart work', which keeps the programs.\n", "\n0 errors, 1 warning, "} {
 		if !strings.Contains(out, want) {
 			t.Errorf("no %q in:\n%s", want, out)
 		}

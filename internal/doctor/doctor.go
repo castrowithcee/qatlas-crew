@@ -132,7 +132,7 @@ func (d Deps) checks() []kit.Check {
 			Run: func(context.Context) ([]kit.Finding, error) { return run(), nil }}
 	}
 	terminal := d.terminalChecks()
-	machines := kit.Check{ID: "machines", Title: "other machines", Area: AreaMachines, Requires: []string{"ssh"},
+	machines := kit.Check{ID: "machines", Title: "other machines", Area: AreaMachines,
 		Timeout: d.MachineTimeout + grace, Run: d.checkMachines}
 	return append(append([]kit.Check{
 		quick("programs", "qcrew in PATH", AreaVersion, d.checkPrograms),
@@ -142,8 +142,8 @@ func (d Deps) checks() []kit.Check {
 		quick("rights", "rights in the data folder", AreaSettings, d.checkRights),
 		quick("space", "free space", AreaSettings, d.checkSpace),
 	}, terminal...),
-		quick("git", "git", AreaTools, d.checkTool("git", "Install git and make sure it is in PATH.")),
-		quick("ssh", "ssh", AreaTools, d.checkTool("ssh", "Install the OpenSSH client and make sure it is in PATH.")),
+		quick("git", "git", AreaTools, d.checkTool("git", "git --version", "Install git and make sure it is in PATH.")),
+		quick("ssh", "ssh", AreaTools, d.checkTool("ssh", "ssh -V", "Install the OpenSSH client and make sure it is in PATH.")),
 		kit.Check{ID: "integrations", Title: "integrations", Area: AreaTools, Timeout: 2 * time.Second,
 			Run: func(context.Context) ([]kit.Finding, error) { return d.checkIntegrations(), nil }},
 		machines,
@@ -154,8 +154,9 @@ func ok(subject string) []kit.Finding {
 	return []kit.Finding{{Severity: kit.SeverityOK, Subject: subject}}
 }
 
-func unchecked(subject, reason string) []kit.Finding {
-	return []kit.Finding{{Severity: kit.SeverityUnchecked, Subject: subject, Reason: reason}}
+// unchecked says why qcrew cannot tell, and in check how to find out and what is fine.
+func unchecked(subject, reason, check string) []kit.Finding {
+	return []kit.Finding{{Severity: kit.SeverityUnchecked, Subject: subject, Reason: reason, NextStep: check}}
 }
 
 func problem(severity kit.Severity, subject, cause, next string) []kit.Finding {
