@@ -134,6 +134,14 @@ func (e *Emulator) HoldSources(hold bool) {
 	e.sourcesHeld = hold
 }
 
+// AllowTemporary adds a folder, asked for at each use and "" for none, in which
+// temporary files are removed too.
+func (e *Emulator) AllowTemporary(dir func() string) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.temporary = dir
+}
+
 // input feeds program output, with the data of the sources it names. The
 // caller holds e.mu.
 func (e *Emulator) input(p []byte) {
@@ -156,7 +164,11 @@ func (e *Emulator) endSource() {
 	var data []byte
 	var err error = errSource
 	if !e.sourcesHeld {
-		data, err = readSource(k, e.sources.payload)
+		var extra []string
+		if e.temporary != nil {
+			extra = append(extra, e.temporary())
+		}
+		data, err = readSource(k, e.sources.payload, extra...)
 	}
 	if err != nil || k["a"] == "q" && len(data) > maxQueryData {
 		e.feed([]byte("\x1b\\"))

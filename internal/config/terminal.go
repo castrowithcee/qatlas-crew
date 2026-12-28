@@ -17,6 +17,8 @@ type Terminal struct {
 	ShellMode string `yaml:"shell_mode"`
 	// NewCwd says where a new pane without a folder of its own starts: CwdFollow, CwdHome, CwdCurrent or a path.
 	NewCwd string `yaml:"new_cwd"`
+	// TempFolder gives a new pane its own folder for temporary files, which goes with the pane.
+	TempFolder bool `yaml:"terminal_temp_folder"`
 }
 
 // The values of shell_mode.
@@ -34,7 +36,9 @@ const (
 )
 
 // DefaultTerminal returns the settings of new panes used when nothing else is set.
-func DefaultTerminal() Terminal { return Terminal{ShellMode: ShellAuto, NewCwd: CwdFollow} }
+func DefaultTerminal() Terminal {
+	return Terminal{ShellMode: ShellAuto, NewCwd: CwdFollow, TempFolder: true}
+}
 
 func knownShellMode(s string) bool { return s == ShellAuto || s == ShellLogin || s == ShellNonLogin }
 
@@ -71,6 +75,8 @@ func (t *Terminal) set(name string, v *yaml.Node) string {
 			s = word
 		}
 		t.NewCwd = s
+	case "terminal_temp_folder":
+		return setSwitch(name, v, &t.TempFolder)
 	default:
 		return unknownSetting
 	}

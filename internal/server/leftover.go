@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 
@@ -44,6 +45,7 @@ func (c *client) leftoverEnd(p api.LeftoverEnd) (any, error) {
 			return nil, err
 		}
 		ended, left := endLeftovers(picked)
+		c.s.sweepSoon()
 		return api.LeftoverEnded{Ended: wireLeftovers(ended), Left: wireLeftovers(left)}, nil
 	}), nil
 }
@@ -86,20 +88,30 @@ func (s *Server) leftBehind(closed []*pane, by *client) {
 	}
 	// Whoever closes in a window has been asked there, so only other closes are told.
 	asked := by != nil && by.attached
+	exited := false
+	for _, p := range closed {
+		s.temps.dying[p.id] = true
+		exited = exited || slices.Contains(s.exited, p.id)
+	}
 	s.paneWork.Add(1)
-	go s.afterClose(closed, asked)
+	go s.afterClose(closed, asked, exited)
 }
 
 // afterClose waits for the programs of the panes to end, ends what detached from
-// them if the settings say so, and tells once if something is left.
-func (s *Server) afterClose(closed []*pane, asked bool) {
+// them if the settings say so, tells once if something is left, and removes
+// their temporary folders.
+func (s *Server) afterClose(closed []*pane, asked, exited bool) {
 	defer s.paneWork.Done()
 	defer s.guard("leftover processes")
 	ids := map[state.ID]*pane{}
 	for _, p := range closed {
 		<-p.gone
 		ids[p.id] = nil
+		s.mu.Lock()
+		delete(s.temps.dying, p.id)
+		s.mu.Unlock()
 	}
+	defer s.sweepClosed(slices.Collect(maps.Keys(ids)), exited)
 	end := s.settings != nil && s.settings.Config().Tabs.EndLeftovers
 	if asked && !end {
 		return

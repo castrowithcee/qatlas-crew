@@ -122,3 +122,31 @@ func TestLeftoversEndOnClose(t *testing.T) {
 		t.Errorf("service alive %v, told %v", testutil.Alive(service.PID), s.told())
 	}
 }
+
+func TestTempFolderStaysWhileAProcessRuns(t *testing.T) {
+	temp := ownTemp(t, "temp-left")
+	addr := testAddr(t)
+	l, err := proto.Listen(addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := serveOn(t, pty.Native{}, addr, l, nil, withTemp(t, temp.Session, temp))
+	window, _ := s.attach(120, 24)
+	window.space(api.Launch{Command: []string{"/bin/sh", "-c", "exec sleep 300"}}) // stays
+	for _, name := range []string{"detached-helper", "tmux"} {                     // services run too
+		made, p := detachAs(t, window, name)
+		dir := temp.Path(string(made.Pane))
+		window.must(api.MethodPaneClose, api.Target{ID: made.Pane}, nil)
+		// The folder of a terminal closed later goes, so the sweep has run.
+		next := window.space(api.Launch{Command: []string{"/bin/sh", "-c", "exec sleep 300"}})
+		testutil.WaitFor(t, deadline, "the folder of the next", func() bool { return temp.Usable(string(next.Pane)) != "" })
+		window.must(api.MethodPaneClose, api.Target{ID: next.Pane}, nil)
+		gone(t, temp.Path(string(next.Pane)))
+		kept(t, dir)
+		if name == "tmux" {
+			continue
+		}
+		window.must(api.MethodLeftoverEnd, api.LeftoverEnd{IDs: []string{p.ID}}, nil)
+		gone(t, dir)
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	tea "charm.land/bubbletea/v2"
 	kit "github.com/castrowithcee/qatlas-kit/doctor"
@@ -370,5 +371,12 @@ func TestLocal(t *testing.T) {
 	}
 	if _, err := New(Deps{}); err == nil {
 		t.Error("want an error for missing dependencies")
+	}
+}
+
+func TestTempFolderSize(t *testing.T) {
+	files := fstest.MapFS{"a/b": {Data: make([]byte, 7)}, "c": {Data: make([]byte, 5)}}
+	if got := folderSize(context.Background(), files); got != 12 {
+		t.Errorf("size %d", got)
 	}
 }
