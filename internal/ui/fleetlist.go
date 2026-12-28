@@ -105,10 +105,8 @@ type spaceRef struct {
 // allSpaces lists the spaces in the order the lists show them.
 func (m *Model) allSpaces() []spaceRef {
 	var out []spaceRef
-	for _, v := range m.views() {
-		for _, sp := range v.c.Spaces() {
-			out = append(out, spaceRef{v, sp.ID})
-		}
+	for _, p := range m.listed() {
+		out = append(out, spaceRef{p.view, p.space.ID})
 	}
 	return out
 }

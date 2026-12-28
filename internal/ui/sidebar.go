@@ -92,7 +92,7 @@ type sideSeen struct {
 
 // dropSlot is a gap between spaces: before one, or at the end.
 type dropSlot struct {
-	before state.ID
+	before state.ID // the key of the space, "" for the end
 	row    int
 }
 
@@ -177,14 +177,17 @@ func (l sideList) each(fn func(i int, r Rect)) {
 	}
 }
 
-// sideEntry is a space, one of its worktree groups below it, or the heading
-// of a machine.
+// sideEntry is a space, one of its worktree groups below it, the heading of a
+// machine or of the pinned spaces, or the line of a machine without spaces.
 type sideEntry struct {
 	view   *machineView
-	space  *state.Space // nil for a heading
+	space  *state.Space // nil for a heading and an empty machine
 	group  *state.Group // nil for the space itself
 	last   bool         // of the groups that show
 	status string
+	pin    bool // below "Pinned", or its heading
+	empty  bool // the line of a machine without spaces
+	count  int  // the spaces a collapsed heading hides
 }
 
 func (e sideEntry) id() state.ID {
@@ -209,6 +212,11 @@ func (e sideEntry) groupID() state.ID {
 
 func (e sideEntry) pinned() bool { return e.space != nil && e.space.Pinned }
 
+// tall reports that the entry has a second row.
+func (e sideEntry) tall() bool {
+	return e.space != nil && e.group == nil && (e.pin || hasGit(e.view.c, e.space.ID))
+}
+
 // flat reports that the sidebar shows no worktree groups. The narrow view has
 // no sidebar and lists all of them.
 func (m *Model) flat() bool { return m.side.Hidden && !m.narrow() }
@@ -219,60 +227,73 @@ func (m *Model) collapsedOn(machine string, sp *state.Space) bool {
 	return !m.narrow() && slices.Contains(m.side.Collapsed, scopedID(machine, sp.ID))
 }
 
-// spaceRows lists the spaces of all machines with their groups, below a heading
-// for each machine if there are others.
+// spaceRows lists the spaces of all machines with their groups. With other
+// machines the pinned ones of all of them come first, then each machine below
+// its heading.
 func (m *Model) spaceRows() []sideEntry {
+	if !m.grouped() {
+		return m.spaceEntries()
+	}
+	views := m.views()
 	var out []sideEntry
-	grouped := m.grouped()
-	for _, v := range m.views() {
-		folded := m.hostFolded(v.ID)
-		if grouped {
-			own := sideEntry{view: v}
-			if folded {
-				own.status = hostStatus(v)
-			}
-			out = append(out, own)
+	if pinned := m.pinnedSpaces(views); len(pinned) > 0 {
+		out = m.section(sideEntry{view: views[0], pin: true}, pinned)
+	}
+	for _, v := range views {
+		out = append(out, m.section(sideEntry{view: v}, unpinned(v))...)
+	}
+	return out
+}
+
+// section is a heading and, unless it is collapsed, the spaces below it.
+func (m *Model) section(head sideEntry, spaces []placedSpace) []sideEntry {
+	if m.folded(head.foldKey()) {
+		head.count = len(spaces)
+		for _, p := range spaces {
+			head.status = api.MoreUrgent(head.status, p.view.c.AgentStatus(p.space.ID))
 		}
-		if !folded {
-			out = append(out, m.viewEntries(v)...)
-		}
+		return []sideEntry{head}
+	}
+	out := []sideEntry{head}
+	for _, p := range spaces {
+		out = append(out, m.entriesOf(p, head.pin)...)
+	}
+	if len(spaces) == 0 {
+		out = append(out, sideEntry{view: head.view, empty: true})
 	}
 	return out
 }
 
 // spaceEntries is spaceRows without the headings, but with the spaces of
-// collapsed machines.
+// collapsed sections.
 func (m *Model) spaceEntries() []sideEntry {
 	var out []sideEntry
-	for _, v := range m.views() {
-		out = append(out, m.viewEntries(v)...)
+	for _, p := range m.listed() {
+		out = append(out, m.entriesOf(p, p.space.Pinned && m.grouped())...)
 	}
 	return out
 }
 
-// viewEntries lists the spaces of a machine with their groups. Of a collapsed
-// space only the group the client looks at shows.
-func (m *Model) viewEntries(v *machineView) []sideEntry {
-	_, tab := v.c.Tab()
-	var out []sideEntry
-	for _, sp := range v.c.Spaces() {
-		if m.flat() || len(sp.Groups) == 0 {
-			out = append(out, sideEntry{view: v, space: sp, status: v.c.AgentStatus(sp.ID)})
-			continue
-		}
-		folded := m.collapsedOn(v.ID, sp)
-		own := sideEntry{view: v, space: sp, status: groupStatus(v.c, sp, "")}
-		if folded {
-			own.status = v.c.AgentStatus(sp.ID)
-		}
-		out = append(out, own)
-		for _, g := range sp.Groups {
-			if !folded || tab != nil && tab.Group == g.ID {
-				out = append(out, sideEntry{view: v, space: sp, group: g, status: groupStatus(v.c, sp, g.ID)})
-			}
-		}
-		out[len(out)-1].last = true
+// entriesOf is a space and its groups. Of a collapsed space only the group the
+// client looks at shows.
+func (m *Model) entriesOf(p placedSpace, pin bool) []sideEntry {
+	v, sp := p.view, p.space
+	if m.flat() || len(sp.Groups) == 0 {
+		return []sideEntry{{view: v, space: sp, pin: pin, status: v.c.AgentStatus(sp.ID)}}
 	}
+	_, tab := v.c.Tab()
+	folded := m.collapsedOn(v.ID, sp)
+	own := sideEntry{view: v, space: sp, pin: pin, status: groupStatus(v.c, sp, "")}
+	if folded {
+		own.status = v.c.AgentStatus(sp.ID)
+	}
+	out := []sideEntry{own}
+	for _, g := range sp.Groups {
+		if !folded || tab != nil && tab.Group == g.ID {
+			out = append(out, sideEntry{view: v, space: sp, group: g, pin: pin, status: groupStatus(v.c, sp, g.ID)})
+		}
+	}
+	out[len(out)-1].last = true
 	return out
 }
 
@@ -302,7 +323,10 @@ func (m *Model) spaceList(p sideParts) ([]sideEntry, sideList) {
 	heights := make([]int, len(entries))
 	for i, e := range entries {
 		heights[i] = 1
-		if e.space != nil && e.group == nil && !p.strip && hasGit(e.view.c, e.space.ID) {
+		switch {
+		case p.strip && e.empty:
+			heights[i] = 0
+		case !p.strip && e.tall():
 			heights[i] = 2
 		}
 	}
@@ -323,12 +347,10 @@ func (e agentEntry) key() state.ID { return scopedID(e.view.ID, e.info.ID) }
 // first.
 func (m *Model) agentEntries() []agentEntry {
 	var out []agentEntry
-	for _, v := range m.views() {
-		for _, sp := range v.c.Spaces() {
-			for _, t := range sp.Tabs {
-				if info := v.c.Pane(t.Pane.ID); info.Agent != "" {
-					out = append(out, agentEntry{v, sp, t, info})
-				}
+	for _, p := range m.listed() {
+		for _, t := range p.space.Tabs {
+			if info := p.view.c.Pane(t.Pane.ID); info.Agent != "" {
+				out = append(out, agentEntry{p.view, p.space, t, info})
 			}
 		}
 	}

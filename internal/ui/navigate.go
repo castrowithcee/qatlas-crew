@@ -65,8 +65,8 @@ func (m *Model) movePreview(by int) {
 		i = (i + by + n) % n
 	}
 	m.mode.preview = entries[i].key()
-	if on := entries[i].view.ID; m.hostFolded(on) { // it opens for the preview, as in herdr
-		m.foldHost(on)
+	if key := entries[i].foldKey(); m.folded(key) { // it opens for the preview, as in herdr
+		m.fold(key)
 	}
 	m.relayout()
 }

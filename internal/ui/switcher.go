@@ -11,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -33,7 +34,7 @@ type switchItem struct {
 	on     bool // the one that is current
 	run    func(*Model)
 	menu   func(m *Model, x, y int) // for a long press, nil if there is none
-	fold   func(*Model)             // for a tap on its arrow, nil if it has none
+	fold   func(*Model)             // for a tap, which leaves the switcher open, nil if it has none
 	height int                      // 1 if 0
 	draw   func(c *canvas, r Rect)  // in place of spans, nil for one line of them
 	rule   bool                     // a line goes on behind the text
@@ -75,7 +76,11 @@ func (m *Model) spaceItems() []switchItem {
 		if slices.Contains(cuts, i) {
 			out = append(out, cutItem())
 		}
-		if e.space == nil {
+		switch {
+		case e.empty:
+			out = append(out, switchItem{spans: []span{{"  No spaces", look.Current().Quiet}}})
+			continue
+		case e.space == nil:
 			out = append(out, m.hostItem(e))
 			continue
 		}
@@ -84,16 +89,25 @@ func (m *Model) spaceItems() []switchItem {
 	return out
 }
 
-// hostItem is the heading of a machine.
+// hostItem is the heading of a machine or of the pinned spaces.
 func (m *Model) hostItem(e sideEntry) switchItem {
-	id := e.view.ID
-	return switchItem{
-		id:   "host:" + id,
+	key := e.foldKey()
+	it := switchItem{
+		id:   "pinned",
 		draw: func(c *canvas, r Rect) { m.drawHost(c, r, e) },
-		run:  func(m *Model) { m.openHost(id) },
-		menu: func(m *Model, x, y int) { m.hostMenu(id, x, y) },
-		fold: func(m *Model) { m.foldHost(id) },
+		run:  func(m *Model) { m.fold(key) },
+		fold: func(m *Model) { m.fold(key) },
 	}
+	if e.pin {
+		return it
+	}
+	id := e.view.ID
+	it.id = "host:" + id
+	it.menu = func(m *Model, x, y int) { m.hostMenu(id, x, y) }
+	if e.view.State == machines.LoginNeeded {
+		it.run, it.fold = func(m *Model) { m.openHost(id) }, nil
+	}
+	return it
 }
 
 func (m *Model) agentItems() []switchItem {
@@ -126,7 +140,7 @@ func (m *Model) agentItems() []switchItem {
 func (m *Model) spaceItem(e sideEntry) switchItem {
 	machine, id, key := e.view.ID, e.id(), e.key()
 	height := 1
-	if e.group == nil && hasGit(e.view.c, e.space.ID) {
+	if e.tall() {
 		height = 2
 	}
 	return switchItem{
@@ -274,9 +288,6 @@ func (s *switcher) place(m *Model, add func(Surface, target)) {
 		if items[i].run != nil {
 			add(Surface{ID: "sw:" + items[i].id, Rect: r}, target{kind: onSwitchItem, row: i})
 		}
-		if items[i].fold != nil {
-			add(Surface{ID: "fold:" + items[i].id, Rect: foldArea(r)}, target{kind: onSwitchItem, row: i, action: actFold})
-		}
 	})
 }
 
@@ -302,7 +313,7 @@ func (s *switcher) choose(m *Model, t target, g Gesture) {
 	if asksForMenu(g) && it.menu == nil {
 		return
 	}
-	if t.action == actFold && !asksForMenu(g) {
+	if it.fold != nil && !asksForMenu(g) {
 		it.fold(m)
 		return
 	}

@@ -31,7 +31,7 @@ func sshConfig(t *testing.T) string {
 }
 
 func openAdd(f *fleet) {
-	f.heading("host:")
+	f.machinesPage()
 	f.clickText("+ Add machine")
 }
 

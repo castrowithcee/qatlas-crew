@@ -5,6 +5,8 @@
 package ui
 
 import (
+	"strconv"
+
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
@@ -41,10 +43,17 @@ func hostWords(one machines.Machine) (string, uv.Style) {
 	return sign.text, sign.style
 }
 
-// drawHost draws the heading of a machine: an arrow, its name, and how it stands
-// at the right. A collapsed one also shows the status of its agents.
+// drawHost draws a heading: an arrow, the name, and how a machine stands at the
+// right. A collapsed one also shows the most urgent status and the number of its
+// spaces.
 func (m *Model) drawHost(c *canvas, r Rect, e sideEntry) {
-	mark, style := hostWords(e.view.Machine)
+	name, mark, style := "Pinned", "", uv.Style{}
+	signIn := false
+	if !e.pin {
+		name = machineName(e.view.Machine)
+		mark, style = hostWords(e.view.Machine)
+		signIn = e.view.State == machines.LoginNeeded
+	}
 	room := r.Width - 4
 	if mark != "" {
 		width := m.method.StringWidth(mark)
@@ -52,26 +61,35 @@ func (m *Model) drawHost(c *canvas, r Rect, e sideEntry) {
 		room -= width + 1
 	}
 	spans := []span{{"▾ ", look.Current().Focus}}
-	if m.hostFolded(e.view.ID) {
+	var count string
+	if m.folded(e.foldKey()) {
 		spans[0].text = "▸ "
 		if e.status != "" {
 			spans, room = append(spans, dot(e.status), span{text: " "}), room-2
 		}
+		count = " " + strconv.Itoa(e.count)
+		room -= len(count)
+	} else if signIn {
+		spans[0].text = "  " // a click signs in
 	}
-	name := m.method.Truncate(machineName(e.view.Machine), max(room, 0), "…")
-	c.line(r.X+1, r.Y, r.Width-1, append(spans, span{name, look.Current().Head})...)
+	name = m.method.Truncate(name, max(room, 0), "…")
+	c.line(r.X+1, r.Y, r.Width-1, append(spans, span{name, look.Current().Head}, span{count, look.Current().Quiet})...)
 }
 
 // drawHostRow draws a heading, in the hidden sidebar as its sign and first
 // letter, with an arrow between them while it is collapsed.
 func (m *Model) drawHostRow(c *canvas, r Rect, e sideEntry, strip bool) {
 	if strip {
-		sign, _ := hostMark(e.view.Machine)
+		sign, name := span{pinSign, look.Current().Quiet}, "P"
+		if !e.pin {
+			sign, _ = hostMark(e.view.Machine)
+			name = m.method.Truncate(machineName(e.view.Machine), 1, "")
+		}
 		if sign.text == "" {
 			sign.text = " "
 		}
-		spans := []span{sign, {text: " "}, {m.method.Truncate(machineName(e.view.Machine), 1, ""), look.Current().Head}}
-		if m.hostFolded(e.view.ID) {
+		spans := []span{sign, {text: " "}, {name, look.Current().Head}}
+		if m.folded(e.foldKey()) {
 			spans[1] = span{"▸", look.Current().Focus}
 			if e.status != "" {
 				spans = append(spans, dot(e.status))
@@ -86,14 +104,14 @@ func (m *Model) drawHostRow(c *canvas, r Rect, e sideEntry, strip bool) {
 	}
 }
 
-// openHost is a click on the heading of a machine: it goes to what the machine
-// needs.
+// openHost is a click on the heading of a machine: it collapses or expands it,
+// or leads to the login the machine needs.
 func (m *Model) openHost(id string) {
 	if v, ok := m.viewOf(id); ok && v.State == machines.LoginNeeded {
 		m.signIn(id, nil, false)
 		return
 	}
-	m.openMachines()
+	m.fold(hostFoldKey(id))
 }
 
 // hostMenu opens the menu of a machine.
@@ -117,10 +135,10 @@ func (m *Model) hostMenu(id string, x, y int) {
 		entries = append(entries, sep, entry{label: "Rename", run: func(m *Model) { m.renameMachine(id, nil) }})
 	}
 	fold := "Collapse"
-	if m.hostFolded(id) {
+	if m.folded(hostFoldKey(id)) {
 		fold = "Expand"
 	}
-	entries = append(entries, entry{label: fold, run: func(m *Model) { m.foldHost(id) }},
+	entries = append(entries, entry{label: fold, run: func(m *Model) { m.fold(hostFoldKey(id)) }},
 		entry{label: "Machines", run: (*Model).openMachines})
 	if id != machines.Own {
 		entries = append(entries, sep, entry{label: "Remove", run: func(m *Model) { m.askRemoveMachine(id, nil) }})

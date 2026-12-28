@@ -41,11 +41,11 @@
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.cccccccccccccccccccccccccccccccccccccc.|
-|.cdeecccccccccccccccccccddddddddddddddc.|
-|.cccccccccccccccccccccccccccccccccccccc.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.b.ccbbbbbbbbbbbbbbbbbbb..............b.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |........................................|
-|.ffffffffffffffffffffffffffffffffffffff.|
+|.dddddddddddddddddddddddddddddddddddddd.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
@@ -54,14 +54,14 @@
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbb............................|
 |........................................|
-|.ggaaabbbbbbbbbbbbbbbbbbbb..............|
+|.eeaaabbbbbbbbbbbbbbbbbbbb..............|
 |.bbb....................................|
-|.hhhhhh.ffffffff........................|
+|.ffffff.dddddddd........................|
 |........................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbb..........................|
-|.fffffffffffffff........................|
+|.ddddddddddddddd........................|
 |........................................|
 |........................................|
 |........................................|
@@ -82,10 +82,8 @@
 
 a "\x1b[1m"
 b "\x1b[90m"
-c "\x1b[1;4;90m"
-d "\x1b[1;4m"
-e "\x1b[1;4;34m"
-f "\x1b[2;7m"
-g "\x1b[32m"
-h "\x1b[4;32m"
+c "\x1b[1;34m"
+d "\x1b[2;7m"
+e "\x1b[32m"
+f "\x1b[4;32m"
 cursor none

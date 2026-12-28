@@ -160,8 +160,8 @@ var frameTips = map[targetKind]struct{ sentence, action string }{
 	onNewSpace:   {"Open a folder on this or another machine", "new_workspace"},
 	onSort:       {"Order the agents by space or by urgency", ""},
 	onSpacesTab:  {"List the spaces", ""}, onAgentsTab: {"List the agents of all spaces", ""},
-	onMenu:     {"Settings, keys, snippets and everything about Crew", ""},
-	onHostFold: {"Fold or unfold the spaces of this machine", ""}, onGroups: {"Fold or unfold the worktrees", ""},
+	onMenu:   {"Settings, keys, snippets and everything about Crew", ""},
+	onPinned: {"Fold or unfold the pinned spaces", ""}, onGroups: {"Fold or unfold the worktrees", ""},
 	onFloatClose: {"Close this popup", ""}, onMode: {"Leave this mode", ""},
 }
 

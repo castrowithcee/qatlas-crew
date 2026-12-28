@@ -2,7 +2,7 @@
 |────────────────────────────────────────|
 | ▾ this machine                         |
 | · home                                 |
-| ▸ one                                ● |
+| ▸ one 1                              ● |
 | tabs in home ──────────────────────────|
 |  · ❯ 1                                 |
 |  · ❯ 2                                 |
@@ -43,7 +43,7 @@
 |cccccccccccccccccccccccccccccccccccccccc|
 |.ddeeeeeeeeeeee.........................|
 |fffggggfffffffffffffffffffffffffffffffff|
-|hiieee................................j.|
+|hiijjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkh|
 |eeeeeeeeeeeeeccccccccccccccccccccccccccc|
 |ffffffffffffffffffffffffffffffffffffffff|
 |..c.....................................|
@@ -89,5 +89,6 @@ f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[1;4m"
 i "\x1b[1;4;34m"
-j "\x1b[32m"
+j "\x1b[1;4;90m"
+k "\x1b[1;4;32m"
 cursor none
