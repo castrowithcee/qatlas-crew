@@ -1,11 +1,14 @@
 package ui
 
 import (
+	"maps"
 	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	kit "github.com/castrowithcee/qatlas-kit/doctor"
+	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/doctor"
@@ -15,22 +18,30 @@ import (
 const (
 	doctorTitle = "Doctor"
 	doctorWidth = 72
-	// doctorWord is the column of the words for the severities, the longest is "not checked".
-	doctorWord = 13
+	// doctorWord is the column of the words for the severities, the longest is "warning" or "unknown".
+	doctorWord = 9
 
 	doctorClose = "Close"
 	doctorFix   = "Fix"
 	doctorCopy  = "Copy report"
 )
 
-// doctorText is a paragraph of the window: text in a style, after a word in a column of its own if there is one.
+// doctorText is a paragraph of the window: text in a style, after an icon and a word in columns of their own if it is
+// the first of a finding, or under its text if it follows one.
 type doctorText struct {
+	icon        tui.IconName
 	word        string
 	wordStyle   uv.Style
-	indent      int
+	under       bool
+	indent      int // without a column, and in the copied report
 	text        string
 	style       uv.Style
 	step, steps int // draws a bar instead of text if steps is not 0
+}
+
+var severityIcons = map[kit.Severity]tui.IconName{
+	kit.SeverityError: icons.CircleCross, kit.SeverityWarning: icons.Warning, kit.SeverityUnchecked: icons.Help,
+	kit.SeverityInfo: icons.Info, kit.SeverityOK: icons.Check,
 }
 
 func severityStyle(s kit.Severity) uv.Style {
@@ -40,6 +51,8 @@ func severityStyle(s kit.Severity) uv.Style {
 		return uv.Style{Fg: t.Blocked, Attrs: uv.AttrBold}
 	case kit.SeverityWarning:
 		return uv.Style{Fg: t.Working, Attrs: uv.AttrBold}
+	case kit.SeverityOK:
+		return uv.Style{Fg: t.Idle}
 	}
 	return t.Quiet
 }
@@ -61,7 +74,7 @@ func (w *doctorWindow) texts() (out []doctorText) {
 		out = append(out, doctorText{})
 	}
 	if w.failed != "" {
-		return append(out, doctorText{text: "The setup was not checked: " + w.failed, style: behindStyle()})
+		return append(out, doctorText{text: "qcrew could not check the setup: " + w.failed, style: behindStyle()})
 	}
 	out = append(out, doctorText{text: doctor.Tally(w.report), style: bold})
 	if len(w.fixes) > 0 {
@@ -83,15 +96,16 @@ func (w *doctorWindow) texts() (out []doctorText) {
 }
 
 func findingTexts(f kit.Finding) []doctorText {
-	out := []doctorText{{word: doctor.StateWord(f.Severity), wordStyle: severityStyle(f.Severity), text: f.Subject}}
+	out := []doctorText{{icon: severityIcons[f.Severity], word: doctor.StateWord(f.Severity),
+		wordStyle: severityStyle(f.Severity), text: f.Subject}}
 	next, commands := doctor.NextStep(f)
 	for _, text := range []string{f.Cause, f.Reason, next} {
 		if text != "" {
-			out = append(out, doctorText{indent: 2, text: text})
+			out = append(out, doctorText{under: true, indent: 2, text: text})
 		}
 	}
 	for _, command := range commands {
-		out = append(out, doctorText{indent: 4, text: command})
+		out = append(out, doctorText{under: true, indent: 4, text: command})
 	}
 	return out
 }
@@ -104,7 +118,21 @@ type doctorRow struct {
 	spans []span
 }
 
+// severityIconWidth is the column of the severity icons, 0 where none are shown.
+func (m *Model) severityIconWidth() (width int) {
+	styles := m.iconStyles()
+	for _, name := range severityIcons {
+		width = max(width, m.method.StringWidth(styles.Icon(name)))
+	}
+	return width
+}
+
 func (w *doctorWindow) rows(m *Model, width int) (out []doctorRow) {
+	styles, icon := m.iconStyles(), m.severityIconWidth()
+	before := 0 // the icon and the blank after it, which are not selected
+	if icon > 0 {
+		before = icon + 1
+	}
 	for _, p := range w.texts() {
 		if p.steps > 0 {
 			spans := barSpans(p.step * 100 / p.steps)
@@ -112,18 +140,20 @@ func (w *doctorWindow) rows(m *Model, width int) (out []doctorRow) {
 			continue
 		}
 		at := p.indent
-		word := ""
-		if p.word != "" {
-			at = doctorWord
-			word = p.word + strings.Repeat(" ", max(doctorWord-len(p.word), 0))
+		if p.word != "" || p.under {
+			at = before + doctorWord
 		}
 		text := clean(p.text, false)
 		pieces := wrapped(m, text, width-at)
 		seps := WrapSeps(text, pieces)
 		for i, piece := range pieces {
 			row := doctorRow{at: at, text: piece, sep: seps[i], spans: []span{{strings.Repeat(" ", at), uv.Style{}}, {piece, p.style}}}
-			if i == 0 && word != "" {
-				row = doctorRow{text: word + piece, sep: seps[i], spans: []span{{word, p.wordStyle}, {piece, p.style}}}
+			if i == 0 && p.word != "" {
+				word := p.word + strings.Repeat(" ", max(doctorWord-len(p.word), 0))
+				glyph := styles.Icon(p.icon)
+				gap := strings.Repeat(" ", before-m.method.StringWidth(glyph))
+				row = doctorRow{at: before, text: word + piece, sep: seps[i],
+					spans: []span{{glyph, p.wordStyle}, {gap, uv.Style{}}, {word, p.wordStyle}, {piece, p.style}}}
 			}
 			out = append(out, row)
 		}
@@ -303,6 +333,7 @@ func (w *doctorWindow) draw(m *Model, c *canvas) *tea.Cursor {
 	for i := range min(l.content.Height, len(rows)-w.first) {
 		c.line(l.content.X, l.content.Y+i, l.content.Width, rows[w.first+i].spans...)
 	}
+	m.markIcons(c, l.content, slices.Collect(maps.Values(severityIcons))...)
 	markText(c, w.Marked())
 	return nil
 }

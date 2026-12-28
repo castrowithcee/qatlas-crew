@@ -3,10 +3,10 @@
 ────────────────────
       NAME ▲
       ─────────────
->       ..         ▐
-    ▸ 􎁅 current ->…▐
-  • ▸ 􎁅 docs/      ▕
-  sort: name
-  ▲ ascending
-  [x] folders first
-  [ ] hidden entries
+>       ..
+    ▸ 􎁅 current ->…
+  • ▸ 􎁅 docs/
+      􎁄 logo.png
+  M   􎁋 main.go
+      􎁊 notes.txt
+ 􎀐   􎂪   􎁅   􎀄   􎂋

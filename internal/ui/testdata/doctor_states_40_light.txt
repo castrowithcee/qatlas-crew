@@ -1,0 +1,125 @@
+| Doctor               ❐ Copy report   × |
+| ────────────────────────────────────── |
+| 1 error, 1 warning, 4 unknown.        ▐|
+|                                       ▐|
+| Fix does this:                        ▐|
+| · Replace the older server of session ▐|
+| api, its programs go on               ▐|
+|   qcrew session restart api           ▐|
+|                                       ▐|
+| Version                               ▐|
+| ⊗ error    session lost               ▐|
+|            its programs run without a ▐|
+|            server                     ▐|
+|            Run 'qcrew session restart ▐|
+|            lost', which keeps the     ▐|
+|            programs.                  ▐|
+| ▲ warning  session api                ▐|
+|            its server is v1.1.0, this ▐|
+|            program is v1.2.0          ▐|
+|            Run 'qcrew session restart ▐|
+|            api', which keeps the      ▐|
+|            programs.                  ▐|
+| ? unknown  qcrew v1.2.0               ▐|
+|            qcrew cannot search for    ▐|
+|            other copies, PATH is empty▐|
+|            Run 'which -a qcrew' in a  ▐|
+|            terminal. One path means   ▐|
+|            all is well.               ▐|
+|                                       ▐|
+| Tools                                 ▐|
+| ? unknown  git                        ▐|
+|            qcrew cannot search for it,▐|
+|            PATH is empty              ▐|
+|            Run 'git --version' in a   ▐|
+|            terminal. A version number ▐|
+|            means all is well.         ▐|
+| ? unknown  ssh                        ▐|
+|            qcrew cannot search for it,▐|
+|            PATH is empty              ▐|
+|            Run 'ssh -V' in a terminal.▐|
+|            A version number means all ▐|
+|            is well.                   ▕|
+| ? unknown  integrations               ▕|
+|            qcrew cannot tell, it does ▕|
+|            not know your home folder  ▕|
+|            Run 'qcrew integration     ▕|
+|            list' where HOME is set.   ▕|
+|            "installed" means all is   ▕|
+|            well.                      ▕|
+|                                       ▕|
+| Terminal                              ▕|
+| i info     images                     ▕|
+|            the terminal draws no      ▕|
+|            images, so pictures from   ▕|
+|                                        |
+|                           Close   Fix  |
+
+|abbbbbbcaaaaaaaaaaaaadddddddddddddddaaaa|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaacccccccccccccccccccccccccaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|afffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|agagggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|ahahhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|acacccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|afffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|acacccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|acacccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|acacccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|affffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|acacccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiiiajjjjja|
+
+a "\x1b[38;2;76;79;105;48;2;239;241;245m"
+b "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
+c "\x1b[38;2;128;131;150;48;2;239;241;245m"
+d "\x1b[38;2;76;79;105;48;2;219;222;228m"
+e "\x1b[38;2;193;196;206;48;2;239;241;245m"
+f "\x1b[1;38;2;30;102;245;48;2;239;241;245m"
+g "\x1b[1;38;2;210;15;57;48;2;239;241;245m"
+h "\x1b[1;38;2;223;142;29;48;2;239;241;245m"
+i "\x1b[4;38;2;76;79;105;48;2;219;222;228m"
+j "\x1b[1;38;2;255;255;255;48;2;30;102;245m"
+cursor none
