@@ -154,14 +154,15 @@ func startForeignServer(t *testing.T, l store.Layout) int {
 	return foreign.Process.Pid
 }
 
-func TestOpenKeepsAServerThatCannotLeave(t *testing.T) {
+func TestOpenKeepsAServerThatCannotTellWhatEnds(t *testing.T) {
 	l := newHome(t)
 	k := startTicker(t, l)
 	kill(t, serverPID(t, l, session.Default))
 	foreign := startForeignServer(t, l)
 	install(t, newVersion)
 	o := openOnce(l)
-	if o.err != nil || o.peer != "v0.0.1" || o.side.Renewed != "" || !strings.Contains(o.side.NotRenewed, "cannot leave the programs") {
+	if o.err != nil || o.peer != "v0.0.1" || o.side.Renewed+o.said.String() != "" ||
+		!strings.Contains(o.side.NotRenewed, "cannot tell whether something would end with it. Replace it with 'qcrew session restart "+session.Default+"'") {
 		t.Errorf("%+v", o)
 	}
 	if !testutil.Alive(foreign) {

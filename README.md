@@ -1005,9 +1005,9 @@ terminal: it lists the sessions of this machine with their state, marks the curr
   question, and says so for a moment. For a session on [another machine](#other-machines) the `qcrew` installed there
   counts. Every program in a pane goes on. A newer server always stays, and so does one whose version cannot be compared,
   such as a development build. The switch waits up to ten seconds for a git action like a push or commit. If that still
-  runs, or a popup or a command in the background would end, the session opens with the server it has and tells why. On
-  another machine, a server older than v0.3 stays too, as it cannot tell whether something would end. Commands that
-  control a session and scripts never replace a server.
+  runs, or a popup or a command in the background would end, the session opens with the server it has and tells why. A
+  server older than v0.3 stays too, as it cannot tell whether something would end, and `qcrew` names the command that
+  replaces it. Commands that control a session and scripts never replace a server.
 - **Open windows:** when the server is replaced, by whatever way, the other windows of the session open it again by
   themselves, with the `qcrew` that is installed then. Unsaved text in Files is kept as a draft before. A window with text
   that is nowhere else, such as a commit message or a prompt you are writing, stays as it is and only connects again.
