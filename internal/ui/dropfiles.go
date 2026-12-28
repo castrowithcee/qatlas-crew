@@ -92,7 +92,7 @@ func (m *Model) askDropped(d droppedFiles) {
 	}
 	to := transfer.Place{Machine: m.machine.now.ID, At: d.into}
 	if why := m.reach(&to); why != "" {
-		m.informOver(nil, "Not copied", why+".")
+		m.cannotReach(nil, "Not copied", to, why)
 		return
 	}
 	m.show(&dialog{

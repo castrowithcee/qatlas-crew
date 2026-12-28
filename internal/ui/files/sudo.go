@@ -75,6 +75,9 @@ func (a *base) sudoSays(u *unlock, s api.SudoState, err error) {
 	}
 	switch {
 	case err != nil:
+		if codeOf(err) == api.CodeUnknownMethod {
+			a.host.Outdated("Using sudo")
+		}
 		u.fail(sudoFailure(err))
 	case s.Status == api.SudoOpen:
 		a.opened(s)
@@ -104,7 +107,7 @@ func sudoFailure(err error) string {
 	case api.CodeSudoWrong:
 		return "sudo did not take the password"
 	case api.CodeUnknownMethod:
-		return "the server on that machine is too old for sudo, update it"
+		return "the server on that machine is too old for sudo"
 	}
 	return reason(err)
 }

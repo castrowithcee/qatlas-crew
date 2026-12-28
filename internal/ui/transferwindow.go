@@ -148,6 +148,9 @@ func (w *transferWindow) lines(m *Model, width int) (out []transferLine) {
 
 func transferTitle(j transfer.Job) string {
 	from, to := j.Order.From, j.Order.To
+	if stays(j.Order) {
+		return transferVerb(j.Order) + " on " + from.Name
+	}
 	if from.Machine == to.Machine {
 		return transferVerb(j.Order)
 	}
@@ -177,6 +180,9 @@ func transferStand(j transfer.Job) (text string, bad bool) {
 	missing := counted(j.Trouble, "entry", "entries") + " not copied:"
 	if j.Order.Move {
 		missing = counted(j.Trouble, "entry", "entries") + " not moved. What is incomplete also stays at its old place:"
+	}
+	if text, bad, ok := packStand(j); ok {
+		return text, bad
 	}
 	switch {
 	case j.State == transfer.Preparing:
@@ -269,9 +275,9 @@ func (w *transferWindow) press(m *Model, label string) {
 // retryTransfer goes on with what a transfer has not copied yet.
 func (m *Model) retryTransfer(j transfer.Job) {
 	from, to := j.Order.From, j.Order.To
-	for _, why := range []string{m.reach(&from), m.reach(&to)} {
-		if why != "" {
-			m.informOver(m.pop, "Not copied", why+".")
+	for _, p := range []*transfer.Place{&from, &to} {
+		if why := m.reach(p); why != "" {
+			m.cannotReach(m.pop, "Not copied", *p, why)
 			return
 		}
 	}

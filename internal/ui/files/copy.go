@@ -142,7 +142,7 @@ func (a *Area) copyChoices(t target) (out []ui.Choice) {
 		add("Send to", opSend)
 	}
 	if a.host.Elsewhere() == "" {
-		return out
+		return append(out, a.packChoices(t)...)
 	}
 	add("Upload here", opUpload)
 	if a.host.FoldersApart() {
@@ -151,7 +151,7 @@ func (a *Area) copyChoices(t target) (out []ui.Choice) {
 	if usable {
 		add("Download", opDownload)
 	}
-	return out
+	return append(out, a.packChoices(t)...)
 }
 
 func (a *Area) copyOp(msg opMsg) {
@@ -187,6 +187,8 @@ func (a *Area) do(id string) bool {
 		a.upload(p.marked(), false)
 	case doDownload:
 		a.download(p)
+	case doPack:
+		a.packAction(packMsg{p.chosen(), doPack})
 	default:
 		return false
 	}
@@ -198,6 +200,7 @@ func (a *Area) arrived(msg ui.FilesArrived) {
 	for _, m := range msg.Moved {
 		a.moved(msg.Root, m.From, m.To)
 	}
+	a.showMade(msg)
 	if a.shown && a.at.browsing() {
 		a.refresh(a.at)
 	}

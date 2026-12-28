@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -36,7 +38,8 @@ type dialog struct {
 	lines   []string // wrapped to the width, they scroll
 	note    string   // quiet words below them that stay, "" for none
 	input   *renaming
-	problem string // why the input has to be typed again, said below it
+	problem string         // why the input has to be typed again, said below it
+	options *dialogOptions // a choice below the input, nil for none
 	buttons []string
 	tips    []string // of the buttons that buttonTips does not know
 	accept  func(*Model)
@@ -49,6 +52,7 @@ type dialog struct {
 	at      int               // the chosen button
 	// stays is for a window that shows something: its buttons leave it open, and its main one is that which closes it.
 	stays bool
+	warns bool // the first line is a warning
 	// whole is for content that has to be read: its scrolling is marked, and the
 	// first button goes on to its end before it accepts.
 	whole bool
@@ -61,6 +65,7 @@ type dialog struct {
 type dialogLayout struct {
 	windowLayout
 	text, input    Rect
+	options        Rect
 	lines, note    []string
 	problem        []messageRow
 	seps, noteSeps []string // what stands before each of them in the text
@@ -110,6 +115,7 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	}
 	out.problem = m.messageRows(look.LevelWarning, w.room(m), d.problem)
 	extra += len(out.problem)
+	extra += d.options.rows()
 	w.rows = len(out.lines) + extra
 	out.windowLayout = w.layout(m)
 	in := out.content
@@ -120,6 +126,10 @@ func (d *dialog) layout(m *Model) dialogLayout {
 		out.noteAt += fieldRows
 	}
 	out.noteAt += len(out.problem)
+	if d.options != nil {
+		out.options = Rect{in.X, out.input.Y + out.input.Height + 1, in.Width, 1}
+		out.noteAt += d.options.rows()
+	}
 	d.first = max(min(d.first, len(out.lines)-out.text.Height), 0)
 	return out
 }
@@ -273,6 +283,8 @@ func (d *dialog) key(m *Model, k tea.Key) {
 		d.press(m, d.at)
 	case d.moveChoice(k):
 		m.relayout()
+	case d.options.key(k):
+		m.relayout()
 	case k.Code == tea.KeyUp || k.Code == tea.KeyKpUp:
 		d.scroll(m, -1)
 	case k.Code == tea.KeyDown || k.Code == tea.KeyKpDown:
@@ -319,6 +331,7 @@ func (d *dialog) place(m *Model, add func(Surface, target)) {
 	if d.input != nil {
 		placeField(add, l.input)
 	}
+	d.options.place(m, l.options, add)
 }
 
 func (d *dialog) gesture(m *Model, t target, g Gesture) {
@@ -329,6 +342,8 @@ func (d *dialog) gesture(m *Model, t target, g Gesture) {
 		m.relayout()
 	case d.selects(m, g):
 		m.dirty = true
+	case t.action == actOption:
+		d.options.click(m, t.row, g)
 	case t.action == actLink:
 		if g.Kind == Click && g.Button == Left {
 			m.follow(d.link)
@@ -345,6 +360,9 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	l := d.layout(m)
 	l.draw(m, c)
 	d.drawLines(c, l)
+	if d.warns {
+		m.markIcons(c, l.text, icons.Warning)
+	}
 	if d.whole {
 		drawScrollMark(c, l.text, d.first, len(l.lines))
 	}
@@ -358,6 +376,7 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 			m.drawMessageRow(c, l.text.X, y, l.text.Width, row)
 		}
 	}
+	d.options.draw(m, c, l.options)
 	markText(c, d.Marked())
 	if d.input == nil {
 		return nil
@@ -387,6 +406,8 @@ func (d *dialog) drawLines(c *canvas, l dialogLayout) {
 		}
 		switch y := l.text.Y + i - d.first; {
 		case i < d.first:
+		case i == 0 && d.warns:
+			drawStyled(c, Rect{l.text.X, y, l.text.Width, 1}, look.Styles().Render(tui.StyleWarn, line))
 		case line == ruleMark:
 			c.rule(Rect{l.text.X, y, l.text.Width, 1}, look.Current().Frame)
 		default:

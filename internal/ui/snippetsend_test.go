@@ -181,7 +181,10 @@ func TestScriptNeedsAServerThatTakesIt(t *testing.T) {
 	for _, name := range []string{"a.sh", "uses"} {
 		f.searchSnippets(name)
 		f.press("enter")
-		f.refusedWith("Crew on build is too old to take scripts, update it there")
+		if d, ok := f.model.pop.(*dialog); !ok || d.title != outdatedTitle || !strings.Contains(d.lines[0], "Running scripts") {
+			t.Errorf("%s: no offer to update, but %+v", name, f.model.pop)
+		}
+		f.press("esc")
 		f.wantSent()
 	}
 	f.wantSentFor("plain", pasted(t, f.client.Focused(), "ls"))

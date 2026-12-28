@@ -27,6 +27,8 @@ type Sidebar struct {
 	Alerts  *Alerts  `json:"-"`
 	Prompts *Prompts `json:"-"`
 	Updates *Updates `json:"-"`
+	// Sessions are those of this machine, nil if they cannot be handled here.
+	Sessions *Sessions `json:"-"`
 	// Setup changes the saved machines, nil if they cannot be changed here.
 	Setup *Setup `json:"-"`
 	// Doctor is what the checks of the setup look at, without the terminal, nil if they cannot run here.
@@ -86,6 +88,8 @@ type Sidebar struct {
 	FileSwitches func() config.FileSwitches `json:"-"`
 	// Host names the machine of the server if it is not this one.
 	Host string `json:"-"`
+	// Session is the name of the session this client opened, "" if it is not known.
+	Session string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 

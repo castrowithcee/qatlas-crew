@@ -63,6 +63,8 @@ var syncCauses = map[snippetsource.Kind]string{
 	snippetsource.ProblemNoToken:        "The token is gone.",
 	snippetsource.ProblemNewer:          "A newer version wrote a file, update qcrew.",
 	snippetsource.ProblemDamaged:        "A file cannot be read.",
+	snippetsource.ProblemUnsent:         "Your changes there are never sent.",
+	snippetsource.ProblemProvided:       "Nothing is sent to the repository of Qatlas.",
 }
 
 // standsOf are the connected sources as they are now, or why the list of them cannot be read.

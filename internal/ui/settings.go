@@ -18,8 +18,11 @@ import (
 type settingsSection struct {
 	name  string
 	items func(m *Model, p *settingsPage) []settingsItem
-	// load asks for what the section shows that is not in the settings file, nil for none.
+	// load asks for what the section shows that is not in the settings file, nil for none. The search does not list
+	// the items of such a section.
 	load func(m *Model, p *settingsPage)
+	// find are words for what the section has of its own, besides its rows: the search then offers to open it.
+	find string
 }
 
 // settingsItem is one thing of a section with what can be clicked in it.
@@ -29,6 +32,7 @@ type settingsItem struct {
 	mark        span   // before the label
 	state       string // follows the label
 	controls    []settingsControl
+	head        bool // a title over what follows
 }
 
 type settingsControl struct {
@@ -118,7 +122,7 @@ var settingsSections = []settingsSection{
 		settingRow{"restart_programs", "Start programs again", "Full screen ones, after a restart of the machine", onOff},
 		settingRow{"resume_agents", "Resume agents", "Their last conversation, after a restart of the machine", onOff},
 		settingRow{"resume_agents_delay_ms", "Pause between agents", "Milliseconds, 0 for none", nil},
-		settingRow{"allow_nested", "Open qcrew inside its own panes", "", onOff},
+		settingRow{"allow_nested", "Open qcrew inside its own panes", "Off: a second qcrew in a pane is refused", onOff},
 		settingRow{"default_shell", "Shell", "For new panes. Empty takes that of the system", nil},
 		settingRow{"shell_mode", "Login shell", "auto: on macOS only", []settingChoice{{"auto", config.ShellAuto},
 			{"login", config.ShellLogin}, {"non-login", config.ShellNonLogin}}},
@@ -128,19 +132,21 @@ var settingsSections = []settingsSection{
 		settingRow{"image_paste_key", "Key that pastes an image", "To other machines. Empty for none", nil},
 		settingRow{"ssh_options", "Own options for ssh", "Shared connection and keepalives to other machines", onOff},
 	)},
-	{name: sectionMachines, items: machineItems, load: func(*Model, *settingsPage) {}}, // nothing of it is in the settings file
-	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrations},
+	{name: sectionMachines, items: machineItems, load: func(*Model, *settingsPage) {},
+		find: "ssh remote computer host server"}, // nothing of it is in the settings file
+	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrations,
+		find: "agents hook claude codex"},
 	{name: "Prompt editor", items: settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
 		settingRow{"prompt_layout", "Opens", "Where you last put the editor. The narrow view has the line or the whole screen", promptLayouts()},
 		settingRow{"prompt_always_open", "Always open", "A line under every agent, without the agent's / and @ lists. enter starts a new line, ctrl+enter sends", onOff},
 	)},
-	{name: sectionSnippets, items: func(m *Model, p *settingsPage) []settingsItem {
+	{name: sectionSnippets, find: "repository team token sync commands", items: func(m *Model, p *settingsPage) []settingsItem {
 		run := settingRow{"snippet_run", "Run button", "Off: a snippet is only put in, you send it yourself", onOff}
 		return append(m.syncItems(), settingRows(run)(m, p)...)
 	}},
 	{name: "Files", items: settingRows(
-		settingRow{"file_editor", "Edit with", "",
+		settingRow{"file_editor", "Edit with", "What a double click on a file opens. $EDITOR runs in a tab of its own",
 			[]settingChoice{{"builtin", config.EditorBuiltin}, {"$EDITOR", config.EditorExternal}}},
 		settingRow{"worktree_directory", "Folder for new worktrees", "Absolute, or starting with ~", nil},
 		settingRow{"sudo_keep", "Sudo stays open", "After you gave the password for a file that needs sudo",
@@ -151,14 +157,14 @@ var settingsSections = []settingsSection{
 		settingRow{"files_show_git", ".git", "Shows only while hidden entries do", onOff},
 	)},
 	{name: "Notifications", items: settingRows(
-		settingRow{"notify_delivery", "Tell about waiting agents", "", []settingChoice{{"off", config.DeliveryOff},
+		settingRow{"notify_delivery", "Tell about waiting agents", "When an agent waits for an answer or is done", []settingChoice{{"off", config.DeliveryOff},
 			{"in crew", config.DeliveryCrew}, {"terminal", config.DeliveryTerminal}, {"system", config.DeliverySystem}}},
 		settingRow{"notify_delay_seconds", "Wait before telling", "Seconds an agent has to keep its status", nil},
-		settingRow{"notify_position", "Where crew shows it", "", positions(config.TopLeft, config.TopRight,
+		settingRow{"notify_position", "Where crew shows it", "The corner of the note. For the choice \"in crew\"", positions(config.TopLeft, config.TopRight,
 			config.BottomLeft, config.BottomRight)},
-		settingRow{"notify_sound", "Sound", "", onOff},
-		settingRow{"notify_copied", "Say that text was copied", "", onOff},
-		settingRow{"notify_copied_position", "Where to say it", "", positions(config.TopLeft, config.TopCenter,
+		settingRow{"notify_sound", "Sound", "Play a short sound when an agent waits or is done", onOff},
+		settingRow{"notify_copied", "Say that text was copied", "A short note that goes away by itself", onOff},
+		settingRow{"notify_copied_position", "Where to say it", "The place of the note about copied text", positions(config.TopLeft, config.TopCenter,
 			config.TopRight, config.BottomLeft, config.BottomCenter, config.BottomRight)},
 	)},
 	{name: "Updates", items: settingRows(
@@ -166,7 +172,7 @@ var settingsSections = []settingsSection{
 		settingRow{"update_channel", "Versions", "preview also finds release candidates",
 			[]settingChoice{{"stable", config.ChannelStable}, {"preview", config.ChannelPreview}}},
 		settingRow{"update_auto", "Install new versions", "When qcrew starts. Your programs keep running", onOff},
-		settingRow{"agent_rules_update", "Fetch newer agent detection rules", "", onOff},
+		settingRow{"agent_rules_update", "Fetch newer agent detection rules", "So that new versions of agents are recognized without an update of qcrew", onOff},
 	)},
 	{name: "Input methods", items: settingRows(
 		settingRow{"reveal_hidden_cursor_for_cjk_ime", "Show hidden cursors", "Keeps input methods where the program types", onOff},

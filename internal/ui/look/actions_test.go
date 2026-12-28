@@ -75,3 +75,23 @@ func TestSomeActionsShowTheirIconAlone(t *testing.T) {
 		t.Errorf("%+v", got)
 	}
 }
+
+func TestMovingShowsAnArrowInItsDirection(t *testing.T) {
+	for label, want := range map[string]tui.IconName{
+		"Move right": IconMove, "Move left": IconLeft, "Move up": IconUp, "Move down": IconDown,
+		"Move to front": IconLeft, "Move to back": IconMove,
+		"Move the tab to the front": IconLeft, "Move the tab to the back": IconMove,
+	} {
+		if got := ActionIcon(label); got != want {
+			t.Errorf("%q: %q, want %q", label, got, want)
+		}
+	}
+	styles := Current().Kit.WithIcons(NewIcons([]string{}))
+	seen := map[string]bool{}
+	for _, name := range []tui.IconName{IconMove, IconLeft, IconUp, IconDown} {
+		seen[styles.Icon(name)] = true
+	}
+	if len(seen) != 4 {
+		t.Errorf("the four directions show %d different icons", len(seen))
+	}
+}

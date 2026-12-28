@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	settingsWidth  = 96
+	settingsWidth  = 100
 	settingsHeight = 30
 	settingsNav    = 18
 )
@@ -27,14 +27,18 @@ type settingsPage struct {
 	at      int // the control that has the keyboard
 	// inSources says that the panel of the snippet sources has it instead.
 	inSources bool
-	pressed   Rect // where the last control that ran shows
-	first     int  // the first line that shows
-	picking   bool
-	editing   string // the key whose value is typed
-	input     renaming
-	note      string // why the last change was not made
-	level     look.Level
-	noteKey   string // the setting the note is about, "" for none
+	// inSearch says that the search field has it. query is what is typed there and hits what matches it.
+	inSearch bool
+	query    renaming
+	hits     map[string]bool
+	pressed  Rect // where the last control that ran shows
+	first    int  // the first line that shows
+	picking  bool
+	editing  string // the key whose value is typed
+	input    renaming
+	note     string // why the last change was not made
+	level    look.Level
+	noteKey  string // the setting the note is about, "" for none
 
 	list      string // the key whose list is open
 	listFirst int    // the first choice that shows
@@ -56,6 +60,7 @@ type settingsHit struct{ x, width, control int }
 
 type settingsLayout struct {
 	windowLayout
+	search               Rect
 	selector, body, note Rect
 	divider              Rect   // between the sections and the settings
 	panel                Rect   // of the snippet sources, above the body
@@ -73,12 +78,17 @@ func (p *settingsPage) layout(m *Model) settingsLayout {
 	in := l.content
 	l.note = Rect{in.X, in.Y + max(in.Height-1, 0), in.Width, min(1, in.Height)}
 	in.Height = max(in.Height-1, 0)
+	in = p.layoutSearch(in, &l)
 	if m.narrow() {
 		p.layoutNarrow(in, &l)
 	} else {
 		p.layoutWide(in, &l)
 	}
-	l.items = settingsSections[p.section].items(m, p)
+	if p.searching() {
+		l.items = p.found(m)
+	} else {
+		l.items = settingsSections[p.section].items(m, p)
+	}
 	if p.note != "" && !p.noteAtItem(l.items) { // it grows upwards over the content
 		l.notes = m.messageRows(p.level, l.note.Width, p.note)
 		grow := min(len(l.notes)-1, l.body.Height)
@@ -104,7 +114,7 @@ func (p *settingsPage) layoutWide(in Rect, l *settingsLayout) {
 	for i := range min(len(settingsSections), in.Height) {
 		l.sections = append(l.sections, Rect{in.X, in.Y + i, nav, 1})
 	}
-	l.divider = Rect{in.X + nav, in.Y, min(1, in.Width-nav), in.Height}
+	l.divider = Rect{in.X + nav, in.Y, min(1, in.Width-nav), in.Height + l.note.Height} // down to the frame
 	// The scrollbar is beside the content.
 	l.body = Rect{in.X + nav + 2, in.Y, max(in.Width-nav-1, 0), in.Height}
 }
@@ -133,6 +143,7 @@ func (p *settingsPage) show(m *Model, section int) {
 	n := len(settingsSections)
 	p.section, p.picking = (section+n)%n, false
 	p.at, p.first, p.editing, p.note, p.list, p.inSources = 0, 0, "", "", "", false
+	p.query, p.inSearch, p.hits = renaming{}, false, nil
 	if load := settingsSections[p.section].load; load != nil {
 		load(m, p)
 	}
@@ -253,6 +264,9 @@ func (p *settingsPage) showNote(m *Model) {
 }
 
 func (p *settingsPage) key(m *Model, k tea.Key) {
+	if p.searchTakes(m, k) {
+		return
+	}
 	if p.editing != "" {
 		p.typedKey(m, k)
 		return
@@ -263,12 +277,7 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 	}
 	switch k.Code {
 	case tea.KeyEscape:
-		if p.picking {
-			p.picking = false
-			m.relayout()
-		} else {
-			m.closePopup()
-		}
+		p.escape(m)
 	case tea.KeyTab:
 		by := 1
 		if k.Mod&tea.ModShift != 0 {
@@ -282,7 +291,11 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 	case tea.KeyRight, tea.KeyKpRight:
 		p.focus(m, p.at+1)
 	case tea.KeyUp, tea.KeyKpUp:
-		p.focus(m, l.step(p.at, -1))
+		if to := l.step(p.at, -1); to != p.at {
+			p.focus(m, to)
+		} else {
+			p.focusSearch(m)
+		}
 	case tea.KeyDown, tea.KeyKpDown:
 		p.focus(m, l.step(p.at, 1))
 	case tea.KeyPgUp, tea.KeyKpPgUp:
@@ -302,7 +315,10 @@ func (p *settingsPage) partKey(m *Model, k tea.Key, l settingsLayout) bool {
 }
 
 func (p *settingsPage) paste(m *Model, text string) {
-	if p.editing != "" {
+	if p.inSearch {
+		p.query.Insert(text)
+		p.search(m)
+	} else if p.editing != "" {
 		p.input.Insert(text)
 		p.note = ""
 		m.relayout()
@@ -330,6 +346,8 @@ func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 		add(Surface{ID: "sources", Rect: l.panel}, target{kind: onItem, action: "sources"})
 		p.placeSourceTips(m, l.panel, add)
 	}
+	add(Surface{ID: "settingsearch", Rect: l.search},
+		target{kind: onItem, action: "search", tip: "Search all settings (ctrl+f)"})
 	if l.selector.Height > 0 {
 		add(Surface{ID: "settingspick", Rect: l.selector}, target{kind: onItem, action: "pick", tip: "Choose a section of the settings"})
 	}
@@ -368,6 +386,8 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 		p.scroll(m, g.Steps)
 	case t.action == actField && m.fieldGesture(&p.input, g):
 		m.relayout()
+	case t.action == "search":
+		p.searchGesture(m, g)
 	case !clicked(g):
 	case t.kind == onOutside:
 		m.closePopup()
@@ -377,7 +397,7 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 	case t.action == "section":
 		p.show(m, t.row)
 	case t.action == "control":
-		p.inSources = false
+		p.inSources, p.inSearch = false, false
 		if m.sources.open {
 			m.sources.panel.SetFocused(false)
 		}
@@ -395,9 +415,10 @@ func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 			c.line(l.divider.X, l.divider.Y+y, l.divider.Width, span{"│", look.Current().Quiet})
 		}
 	}
+	cursor := p.drawSearch(m, c, l)
 	for i, r := range l.sections {
 		style := uv.Style{}
-		if i == p.section {
+		if i == p.section && !p.searching() {
 			style = look.Current().Selected
 		}
 		c.line(r.X, r.Y, r.Width, span{m.pad(" "+settingsSections[i].name, r.Width), style})
@@ -406,7 +427,9 @@ func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 		m.drawMessageRow(c, l.note.X, l.note.Y+i, l.note.Width, l.notes[i])
 	}
 	p.drawSources(m, c, l.panel)
-	cursor := p.drawBody(m, c, l)
+	if typed := p.drawBody(m, c, l); typed != nil {
+		cursor = typed
+	}
 	if l.list.open() {
 		p.drawList(m, c, l.list)
 	}

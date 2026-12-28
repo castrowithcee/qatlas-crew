@@ -57,6 +57,7 @@ func Run(m *Model) error {
 	defer m.previews.all.Close()  // no preview
 	defer m.hereNow.close()       // and no dialog of the system
 	defer m.stopSnippetSync()     // and no transfer of snippets
+	defer m.sessions.work.Wait()  // and no half of an action on a session
 	side := m.side
 	m.colors.profile = tui.DetectColorProfile(os.Stdout, os.Environ())
 	m.colors.terminal.Palette = asksPalette()
@@ -111,6 +112,9 @@ func Run(m *Model) error {
 func (m *Model) quit(err error) {
 	if !m.done {
 		m.done, m.err = true, err
+		if u := m.side.Updates; u != nil && u.Chosen != "" {
+			m.holdPrompts()
+		}
 		m.keepPrompts(m.prompts)
 	}
 }

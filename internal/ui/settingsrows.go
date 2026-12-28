@@ -20,7 +20,7 @@ func (p *settingsPage) content(m *Model, l *settingsLayout) {
 	for _, problem := range p.file.Problems {
 		l.lines = append(l.lines, messageLines(m.messageRows(look.LevelWarning, width, problem.Error()))...)
 	}
-	if p.file.Blocked != "" && settingsSections[p.section].load == nil {
+	if p.file.Blocked != "" && (p.searching() || settingsSections[p.section].load == nil) {
 		if len(p.file.Problems) == 0 {
 			l.lines = append(l.lines, messageLines(m.messageRows(look.LevelCritical, width, p.file.Blocked))...)
 		}
@@ -57,9 +57,14 @@ func (p *settingsPage) noteLines(m *Model, key string, width int) []settingsLine
 }
 
 // row adds the lines of one item: the name and what explains it at the left, the value or the actions at the right,
-// and a fine line below. In the narrow view the value goes below the text. first is the number of its first control.
+// and a blank line below. In the narrow view the value goes below the text. first is the number of its first control.
 func (p *settingsPage) row(m *Model, l *settingsLayout, it settingsItem, first, width int) int {
 	next := first + len(it.controls)
+	if it.head {
+		l.lines = append(l.lines, settingsLine{spans: []span{{it.label, uv.Style{Fg: look.Current().Accent.Fg, Attrs: uv.AttrBold}}}},
+			settingsLine{})
+		return next
+	}
 	editing := it.key != "" && it.key == p.editing
 	natural := -1
 	for _, c := range it.controls {
@@ -83,12 +88,7 @@ func (p *settingsPage) row(m *Model, l *settingsLayout, it settingsItem, first, 
 	default:
 		l.lines = append(append(l.lines, text...), values...)
 	}
-	l.lines = append(l.lines, p.noteLines(m, it.key, width)...)
-	rule := settingsLine{}
-	if it.label != "" {
-		rule.spans = []span{{strings.Repeat("─", width), look.Current().Frame}}
-	}
-	l.lines = append(l.lines, rule)
+	l.lines = append(append(l.lines, p.noteLines(m, it.key, width)...), settingsLine{})
 	return next
 }
 
@@ -173,7 +173,7 @@ func (p *settingsPage) controlLines(m *Model, controls []settingsControl, first,
 			lines, line, x = append(lines, line), settingsLine{}, 0
 		}
 		style := p.controlStyle(c)
-		if first+i == p.at && !p.inSources {
+		if first+i == p.at && !p.inSources && !p.inSearch {
 			style.Underline = uv.UnderlineSingle
 		}
 		line.spans = append(line.spans, span{label, style}, span{text: " "})

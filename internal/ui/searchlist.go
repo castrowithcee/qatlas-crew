@@ -41,6 +41,7 @@ type rowLink struct {
 type listButton struct {
 	key    string
 	label  string // "" for one that only its key does
+	tip    string // "" for the usual one of the label
 	main   bool   // the one a click on a row does
 	manage bool   // it changes the list, so it stands in the head
 	// with says whether it is there for the chosen row, nil for always.
@@ -129,7 +130,7 @@ func (s *searchList) window() popupWindow {
 		height: cmp.Or(s.height, searchHeight), fills: true}
 	for i, b := range s.buttons {
 		wb := windowButton{label: b.label, surface: "choice:" + strconv.Itoa(i),
-			target: target{kind: onItem, action: "button", row: i}, main: b.main}
+			target: target{kind: onItem, action: "button", row: i, tip: b.tip}, main: b.main}
 		switch {
 		case b.label == "" || b.with != nil && !b.with(s.chosen):
 		case b.manage:
@@ -408,6 +409,9 @@ func (s *searchList) clickRow(m *Model, id string, g Gesture) {
 		return
 	}
 	s.chosen = id
+	if s.pickOnly {
+		m.relayout() // the row may have other buttons
+	}
 	if i := slices.IndexFunc(s.buttons, func(b listButton) bool { return b.main }); i >= 0 && !s.pickOnly {
 		s.press(m, s.buttons[i])
 	}

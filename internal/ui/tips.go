@@ -34,11 +34,13 @@ var buttonTips = map[string]string{
 	"Connect agents": "Choose which agents report to Crew", "Settings": "Open the settings",
 	"Show in folder": "Show what arrived in Files", "Sign in": "Give this machine your password or key",
 	"Skip": "Leave this file out", "Start": "Close the welcome and begin", "Stop": "End the copying",
+	"Stop session": "End the session with its programs", "Switch session": "Leave and open the other one",
 	"Stop preview": "End the preview in the browser", "Switch off": "Disconnect and keep the machine",
 	"Try again": "Do it once more", "Update": "Get the newest version", "Update now": "Get the newest version now",
 	"Use ~/.ssh/config": "Read your own ssh config", "Write text": "Write the text into the field",
 	"Install": "Set this up", "Open": "Open the file with sudo", "Upload": "Upload what is marked",
 	"Download here": "Download into the shown folder",
+	"Pack":          "Pack into one archive",
 	"Detach":        "Leave this window, the programs go on", "Switch": "Go to the other machine", "OK": "Do it",
 	"Stash": "Put the changes aside", "Restore": "Go on with the text that was not saved", "Rename": "Give it this name",
 	"Open again": "Bring the tab back with your changes",
@@ -48,6 +50,8 @@ var buttonTips = map[string]string{
 	integrationConnect: "Let it report its conversation to Crew", integrationUpdate: "Bring what reports to Crew up to date",
 	integrationDisconnect: "Stop it reporting to Crew, the agent stays",
 	setUpLabel:            "Copy qcrew to this machine",
+	updateThere:           "Bring that machine up to date", updateHere: "Bring this qcrew up to date",
+	restartThere: "Restart the server on that machine", openDoctor: "Check and repair the setup here",
 }
 
 // sourceTips say what the buttons of the snippet sources do, by the ID the panel gives them up to its colon.

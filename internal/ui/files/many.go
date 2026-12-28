@@ -28,7 +28,7 @@ type replaceMsg struct {
 
 func manyFailure(err error) string {
 	if codeOf(err) == api.CodeUnknownMethod {
-		return "the server there is too old, update it"
+		return "the server there is too old"
 	}
 	return reason(err)
 }
@@ -40,6 +40,10 @@ func (a *Area) answeredSeveral(msg tea.Msg) {
 		a.selectionChoice(msg)
 	case removeManyMsg:
 		a.removeMany(msg.batch, msg.all)
+	case packMsg:
+		a.packAction(msg)
+	case packNamedMsg:
+		a.packNamed(msg)
 	case replaceMsg:
 		a.moveMany(msg.batch, msg.into, true)
 	}
@@ -110,6 +114,9 @@ func callMany[T any](a *Area, b batch, method string, params any, done func(T)) 
 			err = json.Unmarshal(res, &out)
 		}
 		if err != nil {
+			if codeOf(err) == api.CodeUnknownMethod {
+				a.host.Outdated("Changing several entries at once")
+			}
 			a.tell(b.place, "Could not do that: "+manyFailure(err)+".")
 			return
 		}
