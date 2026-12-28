@@ -204,7 +204,7 @@ keys:
 ```
 
 The actions are those of herdr where it has them: `help`, `settings`, `new_workspace`, `rename_workspace`,
-`close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
+`close_workspace`, `workspace_picker`, `goto`, `snippets`, `session`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
@@ -959,6 +959,18 @@ qcrew session restart work  # replace the server, the programs go on
 qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
 ```
+
+**Session** in the menu, in the search of the actions and in the switcher of the narrow view does the same without a
+terminal: it lists the sessions of this machine with their state, marks the current one and offers `Switch`, `New`,
+`Restart`, `Stop` and `Delete`. It is missing with `--remote`.
+
+- `Switch` and `New` leave the current session, which keeps running, and open the other one. Unsaved work holds this up
+  as it does `Detach`.
+- `Restart` replaces the server, the programs go on.
+- `Stop` first names the programs of the panes that end, agents among them, and `Cancel` is chosen. If something has
+  started meanwhile it asks again, and if the programs cannot be read it says so. A popup or a command in the
+  background ends too. After stopping the current session you choose another one, start it again or leave Crew.
+- `Delete` is there for sessions that do not run, and asks first.
 
 - **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
   must answer within 15 seconds. Otherwise the error names the log file.

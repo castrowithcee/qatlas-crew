@@ -92,6 +92,7 @@ var Actions = []Action{
 	{Name: "open_notification_target", Group: Everywhere, Help: "Go to the pane of the notification", Desc: "Where the last notice came from"},
 	{Name: "reload_config", Group: Everywhere, Help: "Read the settings file again", Desc: "After you have changed it"},
 	{Name: "doctor", Group: Everywhere, Help: "Doctor", Desc: "Check the setup and repair it"},
+	{Name: "session", Group: Everywhere, Help: "Session", Desc: "Switch, start, restart, stop or delete"},
 	{Name: "update", Group: Everywhere, Help: "Update qcrew", Desc: "Get the newest version"},
 	{Name: "detach", Group: Everywhere, Help: "Detach, programs go on", Desc: "Programs go on"},
 }
