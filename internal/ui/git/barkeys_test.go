@@ -130,17 +130,17 @@ func TestPushAndPullAboveTheChanges(t *testing.T) {
 	}
 }
 
-// In little width the rare actions are in the menu of More.
+// In little width the actions lose their names, and the menu of More has what one line of signs does not hold.
 func TestMoreInLittleWidth(t *testing.T) {
 	f := opened(t, 80, 40, ahead())
 	f.gone("Branches", "History", "Stashes")
 	for _, to := range []string{"Branches", "History", "Stashes"} {
-		f.click(" More ")
-		f.see("Stage all", "Unstage all", "Amend last commit...", "Pull", "Find")
+		f.click("⋯")
+		f.see("Stage all", "Unstage all", "Amend last commit...", "Pull", "Push", "Find")
 		f.click(to)
 		f.see("‹ Changes")
 		f.click("‹ Changes")
-		f.see(" More ")
+		f.see("⋯")
 	}
 }
 
@@ -290,13 +290,13 @@ func TestActionsOfBranchesAndStashesByWidth(t *testing.T) {
 	f.see("‹ Changes", "▤ Stash changes   ▣ With new files   ✓ Apply   ⇧ Pop   ⌫ Drop")
 	f = opened(t, 80, 30, d)
 	f.press(letter('3'))
-	f.see("‹ Changes", "⋯ More")
-	f.click(" More ")
+	f.see("‹ Changes", "⋯")
+	f.click("⋯")
 	f.see("History of this branch", "New branch...", "Fetch")
 	f.press(esc)
 	f.press(letter('4'))
-	f.see("▤ Stash changes   ✓ Apply   ⇧ Pop   ⋯ More")
-	f.click(" More ")
+	f.see("▤ Stash changes   ▣ With new files   ✓   ⇧   ⌫   ⋯")
+	f.click("⋯")
 	f.see("Stash changes and new files...", "Drop...")
 }
 

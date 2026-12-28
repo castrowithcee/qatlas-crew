@@ -1,0 +1,30 @@
+ ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                                                                                            ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │                                                                                                                   │ ⊞ Overview                                             ×
+ · demo                  │                                                                                                                   │  demo  /work/demo
+   main                  │                                                                                                                   │ ⎇ Git   ▱ Files   ❖ Open as space   ❐ Copy path
+                         │                                                                                                                   │──────────────────────────────────────────────────────────
+                         │                                                                                                                   │  State                                                  ▐
+                         │                                                                                                                   │  ───────────────────────────────────────────────────────▐
+                         │                                                                                                                   │  Branch       task/a-rather-long-branch-name            ▐
+                         │                                                                                                                   │  Changes      3                                         ▐
+                         │                                                                                                                   │  Upstream     no upstream                               ▐
+                         │                                                                                                                   │  Last commit  3d ago                                    ▐
+                         │                                                                                                                   │                                                         ▐
+                         │                                                                                                                   │  Code                                                   ▐
+                         │                                                                                                                   │  ───────────────────────────────────────────────────────▐
+                         │                                                                                                                   │  Lines        42.3k                                     ▐
+                         │                                                                                                                   │  Go           ██████████████ 71%                        ▐
+                         │                                                                                                                   │  SQL          ██ 12%                                    ▐
+                         │                                                                                                                   │  Shell        █ 7%                                      ▐
+                         │                                                                                                                   │  YAML         █ 3%                                      ▐
+                         │                                                                                                                   │  Markdown     █ 3%                                      ▐
+                         │                                                                                                                   │  CSS          █ 2%                                      ▐
+                         │                                                                                                                   │  other        █ 2%                                      ▕
+                         │                                                                                                                   │                                                         ▕
+                         │                                                                                                                   │  Activity                                               ▕
+                         │                                                                                                                   │  ───────────────────────────────────────────────────────▕
+                         │                                                                                                                   │  12 weeks     ·▄·█▄▄·▄█▄▄▄                              ▕
+                         │                                                                                                                   │  Commits      11 of 12                                  ▕
+                         │                                                                                                                   │                                                         ▕
+      « Hide sidebar                                                                                                                         │  Recent commits                                         ▕
+

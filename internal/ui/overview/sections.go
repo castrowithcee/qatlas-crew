@@ -57,7 +57,7 @@ func (a *Area) stateSection(d *api.OverviewRepo, width int) []cell {
 	if t.Changes > 0 {
 		changes = text(tui.StyleWarn, strconv.Itoa(t.Changes))
 	}
-	lines := []cell{a.field(width, "Branch", text(tui.StyleTitle, branch)), a.field(width, "Changes", changes)}
+	lines := append(a.branchLines(width, branch), a.field(width, "Changes", changes))
 	switch {
 	case t.Unborn:
 		lines = append(lines, a.field(width, "Commits", text(tui.StyleHint, "no commits yet")))
@@ -79,6 +79,19 @@ func (a *Area) stateSection(d *api.OverviewRepo, width int) []cell {
 		lines = append(lines, a.field(width, "Last commit", text(tui.StyleText, a.age(d.Recent[0].When)+" ago")))
 	}
 	return a.section("State", width, lines)
+}
+
+// branchLines name the branch, on lines of its own where the value column of a narrow view would cut it.
+func (a *Area) branchLines(width int, branch string) []cell {
+	shown := tui.Escape(branch)
+	if look.Narrow || ansi.StringWidth(shown) <= width-2-labelWidth {
+		return []cell{a.field(width, "Branch", a.styles.Render(tui.StyleTitle, shown))}
+	}
+	out := []cell{a.field(width, "Branch", "")}
+	for _, part := range strings.Split(ansi.Hardwrap(shown, max(width-2, 1), true), "\n") {
+		out = append(out, a.styled(width, -1, a.styles.Render(tui.StyleTitle, part)))
+	}
+	return out
 }
 
 // share is a language and its whole percent of the lines.

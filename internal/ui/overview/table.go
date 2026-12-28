@@ -12,8 +12,10 @@ import (
 )
 
 const (
-	// allColumns is the least width that holds more than name, changes and remote.
+	// allColumns is the least width that holds more than name, branch, changes and remote.
 	allColumns = 66
+	// withRemote is the least width of a narrower table that keeps the remote beside the branch.
+	withRemote = 52
 	colChanges = 8
 	colRemote  = 7
 	colLines   = 6
@@ -24,17 +26,26 @@ const (
 )
 
 // columns are the widths of the table, zero for what a narrow one leaves out.
-type columns struct{ name, branch, langs, lines, last int }
+type columns struct{ name, branch, remote, langs, lines, last int }
 
 func columnsOf(width int) columns {
 	rest := width - 2 - colChanges - colRemote - 2*colGap // 2 for the mark
 	if width < allColumns {
-		return columns{name: max(rest, 0)}
+		if look.Narrow {
+			return columns{name: max(rest, 0), remote: colRemote}
+		}
+		remote := colRemote
+		if width < withRemote {
+			remote, rest = 0, rest+colRemote+colGap
+		}
+		rest = max(rest-colGap, 0)
+		branch := rest / 2
+		return columns{name: rest - branch, branch: branch, remote: remote}
 	}
 	rest -= colLines + colLast + 4*colGap
 	langs := min(mostLangs, max(rest/4, len("Languages")))
 	branch := min(mostBranch, (rest-langs)*2/5)
-	return columns{name: rest - langs - branch, branch: branch, langs: langs, lines: colLines, last: colLast}
+	return columns{name: rest - langs - branch, branch: branch, remote: colRemote, langs: langs, lines: colLines, last: colLast}
 }
 
 // fit is text, which is drawn already, cut or filled to width cells, on the right with right.
@@ -56,7 +67,10 @@ func (c columns) join(t tableCells) string {
 	if c.branch > 0 {
 		parts = append(parts, fit(t.branch, c.branch, false))
 	}
-	parts = append(parts, fit(t.changes, colChanges, false), fit(t.remote, colRemote, false))
+	parts = append(parts, fit(t.changes, colChanges, false))
+	if c.remote > 0 {
+		parts = append(parts, fit(t.remote, c.remote, false))
+	}
 	if c.langs > 0 {
 		parts = append(parts, fit(t.langs, c.langs, false), fit(t.lines, c.lines, true), fit(t.last, c.last, true))
 	}
@@ -82,7 +96,7 @@ func (a *Area) titles(p *place, width, y int) string {
 		x += c.branch + colGap
 	}
 	t.changes = title(orderChanges, x, colChanges)
-	x += colChanges + colGap + colRemote + colGap + c.langs + colGap
+	x += colChanges + colGap + c.remote + colGap + c.langs + colGap
 	if c.lines > 0 {
 		t.lines = title(orderLines, x, c.lines)
 	}

@@ -6,6 +6,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // action is something a menu or a button of the view does.
@@ -324,6 +325,9 @@ func (c *changes) more() (choices []ui.Choice) {
 	choices = append(choices, ui.Choice{})
 	if c.status.Upstream != "" {
 		choice("Pull", actionPull)
+	}
+	if !c.layout.wide && !look.Narrow && c.status.Ahead > 0 {
+		choice("Push", actionPush)
 	}
 	choice("Find", buttonFind)
 	if !c.layout.wide {
