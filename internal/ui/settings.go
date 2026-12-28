@@ -158,7 +158,10 @@ var settingsSections = []settingsSection{
 			config.TopRight, config.BottomLeft, config.BottomCenter, config.BottomRight)},
 	)},
 	{name: "Updates", items: settingRows(
-		settingRow{"update_check", "Look for new versions", "", onOff},
+		settingRow{"update_check", "Look for new versions", "qcrew tells you in the menu", onOff},
+		settingRow{"update_channel", "Versions", "preview also finds release candidates",
+			[]settingChoice{{"stable", config.ChannelStable}, {"preview", config.ChannelPreview}}},
+		settingRow{"update_auto", "Install new versions", "When qcrew starts. Your programs keep running", onOff},
 		settingRow{"agent_rules_update", "Fetch newer agent detection rules", "", onOff},
 	)},
 	{name: "Input methods", items: settingRows(
@@ -280,7 +283,7 @@ func (m *Model) applySettings(p *settingsPage, key string) {
 			m.relayout()
 		}
 	})
-	if key == "update_check" {
+	if key == "update_check" || key == "update_channel" {
 		m.lookAgain()
 	}
 	m.relayout()
