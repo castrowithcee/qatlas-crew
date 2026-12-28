@@ -41,6 +41,14 @@ func (p *programCopy) outdatedBy(text string) {
 	}
 }
 
+// takeProgramCopy puts what a program copied on the clipboard.
+func (m *Model) takeProgramCopy() {
+	if text, pane, ok := m.client.Copied(); ok {
+		m.clip = text
+		m.texts.program = programCopy{of: m.client.Client, pane: pane, text: text}
+	}
+}
+
 func unixLines(text string) string {
 	return strings.TrimRight(strings.ReplaceAll(strings.ReplaceAll(text, "\r\n", "\n"), "\r", "\n"), "\n")
 }

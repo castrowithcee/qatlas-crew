@@ -104,6 +104,7 @@ type Model struct {
 	previews  previewState
 	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState
+	sessions  sessionsState
 
 	// snippetList is the list of snippets that was opened last, watched the one that follows the folder.
 	snippetList, watched *snippetWindow
@@ -227,6 +228,7 @@ func (m *Model) finish() tea.Cmd {
 	m.followSetup()
 	m.followSources()
 	m.followSnippetList()
+	m.followSessions()
 	m.followKeyboard()
 	m.switchPixels()
 	m.noteTitle()
@@ -272,13 +274,10 @@ func (m *Model) sync() {
 	}
 	m.bell = m.client.Rang() || m.bell
 	m.refused(m.client.Refused())
-	if text, pane, ok := m.client.Copied(); ok {
-		m.clip = text
-		m.texts.program = programCopy{of: m.client.Client, pane: pane, text: text}
-	}
+	m.takeProgramCopy()
 	if _, tab := m.client.Tab(); tab != nil {
 		m.started = true
-	} else if m.started && len(m.client.Spaces()) == 0 {
+	} else if m.started && len(m.client.Spaces()) == 0 && !m.sessions.ends() {
 		m.lastSpaceClosed()
 	}
 	if m.unwanted != m.client.Notice() {
@@ -401,7 +400,7 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 
 func (m *Model) paste(text string) {
 	m.dropTip()
-	m.texts.program.outdatedBy(text) // the clipboard may hold it now
+	m.texts.program.outdatedBy(text)
 	if m.pop == nil { // else it goes there
 		m.clearSelection()
 	}

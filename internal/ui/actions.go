@@ -21,6 +21,7 @@ const (
 	actPrevTab    = "previous_tab"
 	actDetach     = "detach"
 	actNewSpace   = "new_workspace"
+	actSession    = "session"
 
 	actSaveSnippet = "save_snippet"
 )
@@ -74,6 +75,7 @@ func makeActions() map[string]func(*Model) {
 		"goto":      (*Model).showGoTo,
 		"transfers": (*Model).showTransfers,
 		"doctor":    (*Model).showDoctor,
+		actSession:  (*Model).showSessions,
 		"snippets":  func(m *Model) { m.showSnippets(m.terminal()) },
 
 		actSaveSnippet: func(m *Model) { m.saveSelection(m.client.Focused()) },

@@ -34,6 +34,7 @@ var buttonTips = map[string]string{
 	"Connect agents": "Choose which agents report to Crew", "Settings": "Open the settings",
 	"Show in folder": "Show what arrived in Files", "Sign in": "Give this machine your password or key",
 	"Skip": "Leave this file out", "Start": "Close the welcome and begin", "Stop": "End the copying",
+	"Stop session": "End the session with its programs", "Switch session": "Leave and open the other one",
 	"Stop preview": "End the preview in the browser", "Switch off": "Disconnect and keep the machine",
 	"Try again": "Do it once more", "Update": "Get the newest version", "Update now": "Get the newest version now",
 	"Use ~/.ssh/config": "Read your own ssh config", "Write text": "Write the text into the field",

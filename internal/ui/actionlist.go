@@ -93,6 +93,9 @@ func (m *Model) commands(s commandScope) []command {
 		}
 	}
 	for _, a := range config.Actions {
+		if a.Name == actSession && m.side.Sessions == nil {
+			continue
+		}
 		out = append(out, m.actionCommands(s, a)...)
 	}
 	out = append(append(out, m.ownCommands(s)...), m.openAreaCommands()...)

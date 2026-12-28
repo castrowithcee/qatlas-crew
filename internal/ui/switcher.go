@@ -190,6 +190,9 @@ func (m *Model) menuItems() []switchItem {
 		out = append(out, action("menu:Commands", "Commands…", (*Model).openCommands))
 	}
 	for _, a := range narrowDirect {
+		if a.action == actSession && m.side.Sessions == nil {
+			continue
+		}
 		if a.action == "update" {
 			out = append(out, m.updateItems()...)
 			continue
