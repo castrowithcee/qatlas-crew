@@ -272,8 +272,9 @@ func (m *Model) sync() {
 	}
 	m.bell = m.client.Rang() || m.bell
 	m.refused(m.client.Refused())
-	if text, ok := m.client.Copied(); ok {
+	if text, pane, ok := m.client.Copied(); ok {
 		m.clip = text
+		m.texts.program = programCopy{of: m.client.Client, pane: pane, text: text}
 	}
 	if _, tab := m.client.Tab(); tab != nil {
 		m.started = true
@@ -400,6 +401,7 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 
 func (m *Model) paste(text string) {
 	m.dropTip()
+	m.texts.program.outdatedBy(text) // the clipboard may hold it now
 	if m.pop == nil { // else it goes there
 		m.clearSelection()
 	}

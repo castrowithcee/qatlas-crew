@@ -473,7 +473,12 @@ you pick.
   the others stay, and the window says why. A folder of a newer format is never written.
 
 `Save as snippet` in the menu of a pane, or in the list of actions, opens the window of `New` with the text you have
-selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Without a selection it is empty.
+selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Some programs take the mouse and
+select by themselves. Without a selection in `qcrew` the window therefore takes the text that the program in the pane
+copied last, as long as nothing else was copied since, and else, for a program that takes the mouse, the clipboard of
+the machine you sit at. It says where the text is from, and warns at once if it looks like a password or token. Where
+that clipboard cannot be read, such as through SSH without a forwarded display, the window has only what the program
+copied, or stays empty and says so. `qcrew` then does not notice what you copied since in another application.
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
