@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
@@ -47,7 +48,7 @@ func TestConnectingReplacesAnOlderServer(t *testing.T) {
 	far.write("seen-in-files", nil)
 	far.pane = far.openPane("test-tick", filepath.Join(far.root, "tick"))
 	testutil.WaitFor(t, deadline, "the program", func() bool { far.tickPID, _ = far.ticks(); return far.tickPID != 0 })
-	far.pids = append(far.pids, far.tickPID)
+	far.seen = append(far.seen, process{far.tickPID, time.Now()})
 	far.wantProgramGoesOn("before")
 	server, _, _ := far.serverNow()
 
@@ -75,9 +76,7 @@ func TestConnectingReplacesAnOlderServer(t *testing.T) {
 	here.serverNow()
 	for _, m := range []*machine{far, here} {
 		m.qcrew(0, "session", "stop")
-		for _, pid := range m.pids {
-			testutil.WaitFor(t, deadline, fmt.Sprintf("the end of process %d", pid), func() bool { return !testutil.Alive(pid) })
-		}
+		m.wantAllEnded()
 	}
 }
 
@@ -113,7 +112,7 @@ func TestConnectingUpdatesASavedMachine(t *testing.T) {
 	}
 	far.pane = far.openPane("test-tick", filepath.Join(far.root, "tick"))
 	testutil.WaitFor(t, deadline, "the program", func() bool { far.tickPID, _ = far.ticks(); return far.tickPID != 0 })
-	far.pids = append(far.pids, far.tickPID)
+	far.seen = append(far.seen, process{far.tickPID, time.Now()})
 	far.wantProgramGoesOn("before")
 	server, _, _ := far.serverNow()
 
@@ -137,8 +136,6 @@ func TestConnectingUpdatesASavedMachine(t *testing.T) {
 	here.qcrew(0, "session", "stop", "ui")
 	for _, m := range []*machine{far, here} {
 		m.qcrew(0, "session", "stop")
-		for _, pid := range m.pids {
-			testutil.WaitFor(t, deadline, fmt.Sprintf("the end of process %d", pid), func() bool { return !testutil.Alive(pid) })
-		}
+		m.wantAllEnded()
 	}
 }
