@@ -402,14 +402,15 @@ it at once. While `qatlas` is off, the list of snippets offers it, until you cli
 move into these sources, `up` from the first button leaves them again.
 
 Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the narrow view. Your
-own snippets come first, the last used on top and then by name, followed by a section for each other source in the same
-way. Without a search a source that is not yours shows only the snippets you have used, and a line says how many more a
-search finds. A search finds what you type as one piece of text in the name, the text or a tag, whatever the capitals.
-The list of actions also shows each snippet by these rules and inserts it.
+own snippets come first, the last used on top and then by name, followed by those of each other source in the same way.
+With several sources, each snippet names its own. Without a search a source that is not yours shows only the snippets
+you have used, and a line says how many more a search finds. A search finds what you type as one piece of text in the
+name, the text or a tag, whatever the capitals. The list of actions also shows each snippet by these rules and inserts
+it.
 
-- With several sources, `All`, `Mine` and one button per source filter the list, and `qcrew` remembers your choice. A
-  click on a tag shows the snippets with that tag, until you click its `×`. `backspace` in an empty search drops a
-  filter too.
+- With several sources, `Source` above the list offers `All`, `Mine` and each other one, and `qcrew` remembers your
+  choice. A click on a tag shows the snippets with that tag, until you click its `×`. `backspace` in an empty search
+  drops a filter too.
 - Snippets for another system than that of the terminal, which is that of the server, are left out. A button such as
   `Linux ×` says so: click it to show all, and `○ Linux only` to filter again. Nothing is left out while `ssh` runs in
   the terminal or if the server does not name its system. `powershell` snippets are listed in PowerShell, other commands
@@ -457,8 +458,9 @@ selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
-- `Name`, then `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a
-  command or text later, nor the other way round.
+- `Name`, then `Source`, which is where the snippet is saved. Where you can write to several, choose one.
+- `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a command or
+  text later, nor the other way round.
 - For a script, `File in your scripts folder`, such as `backup/db.sh`, its text, and `Arguments`, such as
   `{{database}} {{days}}`, whose names get rows like those of a command. A new file name in `qcrew` also changes the
   references to the script in the snippets of its source. A file renamed outside of it has to be chosen again. An
@@ -1049,7 +1051,7 @@ qcrew doctor --output json   # the findings for scripts
 `qcrew doctor` checks the versions of `qcrew` and of the servers of your sessions, `config.yaml`, the rights and free
 space of the [data folder](#settings-and-data), what your terminal can do, `git`, `ssh`, the installed
 [integrations](#integrations) and the saved [machines](#other-machines). Each finding says what is wrong and what to do
-next, and what cannot be determined is shown as `not checked`, in the other formats as `unchecked`. The report names
+next, and what cannot be determined is shown as `unknown`, in the other formats as `unchecked`. The report names
 the ID of everything there is to mend, and `qcrew doctor ID` limits the run to it.
 
 At a terminal it can then replace older servers, whose programs go on, update outdated integrations and set the rights

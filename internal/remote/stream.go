@@ -103,6 +103,28 @@ func (s SSH) start(command string) (*stream, error) {
 	return t, nil
 }
 
+// reach is start up to the marker of the target, with the input closed if there is none to send. ctx ends ssh until
+// stop is called. Without a stream there is nothing to close; with one it is returned along with an error.
+func (s SSH) reach(ctx context.Context, line string, noInput bool) (t *stream, stop func() bool, err error) {
+	for {
+		if t, err = s.start(line); err != nil {
+			return nil, nil, err
+		}
+		if noInput {
+			_ = t.in.Close()
+		}
+		stop = context.AfterFunc(ctx, t.kill)
+		err = t.skipPreamble()
+		// A shared connection hides why a proxy ended. Once without it, ssh tells.
+		if s.Apart || !s.Shares() || ctx.Err() != nil || !proxyHidesWhy(err) {
+			return t, stop, err
+		}
+		stop()
+		_ = t.Close()
+		s.Apart = true
+	}
+}
+
 func (t *stream) kill() {
 	if t.cmd.Cancel == nil || t.cmd.Cancel() != nil {
 		_ = t.cmd.Process.Kill()
