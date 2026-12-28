@@ -85,7 +85,7 @@ func (f *fixture) rows() (out []string) {
 	x, y := f.at("NAME")
 	for _, line := range f.screen()[y+2:] {
 		cells := []rune(line)
-		if len(cells) < x || strings.Contains(line, "hidden entries") || strings.Contains(line, "sort:") {
+		if len(cells) < x || strings.Contains(line, "Hidden") || strings.Contains(line, "Sort:") {
 			break
 		}
 		name := sized.ReplaceAllString(string(cells[x-2:]), "")

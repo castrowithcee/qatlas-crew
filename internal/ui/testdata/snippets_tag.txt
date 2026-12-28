@@ -3,10 +3,10 @@
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Search name, text or tag                                                                    │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
-|     │ ● All  ○ Mine  ○ Qatlas  ○ Team  git ×                                             Windows × │     |
-|     │  Qatlas                                                                                      │     |
-|     │  ❯ tidy                    git fetch --prune +2                           git                │     |
-|     │  ❯ undo last commit        git reset --soft HEAD~1                        git                │     |
+|     │ Source  ● All  ○ Mine  ○ Qatlas  ○ Team  git ×                                     Windows × │     |
+|     │  ❯ tidy                    git fetch --prune +2                   Qatlas  git                │     |
+|     │  ❯ undo last commit        git reset --soft HEAD~1                Qatlas  git                │     |
+|     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -28,10 +28,10 @@
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b..eeeeeeeeeeeeeeeeeeeeeeee....................................................................b.....|
 |.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b.hhhhh..eeeeee..eeeeeeee..eeeeee..hhhhh.............................................hhhhhhhhh.b.....|
-|.....b.iiiiiii......................................................................................b.....|
+|.....b.eeeeee..hhhhh..eeeeee..eeeeeeee..eeeeee..hhhhh.....................................hhhhhhhhh.b.....|
 |.....b.fffggggggggggggggggggggggfffffffffffffffffffcccfffffffffffffffffffffffffffcccfffffffffffffff.b.....|
-|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeee........................hhh................b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeee................eeeeee..hhh................b.....|
+|.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
@@ -56,5 +56,4 @@ e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[1;34m"
-i "\x1b[1;90m"
 cursor 8,3 shape 0 blink true
