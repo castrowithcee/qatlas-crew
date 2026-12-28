@@ -27,6 +27,8 @@ type Sidebar struct {
 	Alerts  *Alerts  `json:"-"`
 	Prompts *Prompts `json:"-"`
 	Updates *Updates `json:"-"`
+	// Sessions are those of this machine, nil if they cannot be handled here.
+	Sessions *Sessions `json:"-"`
 	// Setup changes the saved machines, nil if they cannot be changed here.
 	Setup *Setup `json:"-"`
 	// Doctor is what the checks of the setup look at, without the terminal, nil if they cannot run here.
@@ -86,6 +88,8 @@ type Sidebar struct {
 	FileSwitches func() config.FileSwitches `json:"-"`
 	// Host names the machine of the server if it is not this one.
 	Host string `json:"-"`
+	// Session is the name of the session this client opened, "" if it is not known.
+	Session string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 
@@ -102,6 +106,8 @@ type Sidebar struct {
 	Cards bool `json:"cards,omitempty"`
 	// SnippetSource is the source the list of snippets shows alone, "" for all.
 	SnippetSource string `json:"snippet_source,omitempty"`
+	// LastAgent is the id of the agent that "New agent" started last.
+	LastAgent string `json:"last_agent,omitempty"`
 	// SnippetOfferClosed says that the list no longer offers the snippets of Qatlas.
 	SnippetOfferClosed bool `json:"snippet_offer_closed,omitempty"`
 }

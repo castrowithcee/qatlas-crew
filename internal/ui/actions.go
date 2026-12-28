@@ -17,10 +17,12 @@ const (
 	actClosePane  = "close_pane"
 	actZoom       = "zoom"
 	actNewTab     = "new_tab"
+	actNewAgent   = "new_agent"
 	actNextTab    = "next_tab"
 	actPrevTab    = "previous_tab"
 	actDetach     = "detach"
 	actNewSpace   = "new_workspace"
+	actSession    = "session"
 
 	actSaveSnippet = "save_snippet"
 )
@@ -54,6 +56,7 @@ func makeActions() map[string]func(*Model) {
 		"even_panes":      (*Model).evenGroups,
 		"edit_scrollback": (*Model).editScrollback,
 		"clear_pane":      func(m *Model) { m.clearPane(m.client.Focused()) },
+		actNewAgent:       (*Model).newAgent,
 		actNewTab:         (*Model).newTab, "close_tab": (*Model).closeTab,
 		actNextTab: stepTab(1), actPrevTab: stepTab(-1),
 		"move_tab_previous": shiftTab(-1), "move_tab_next": shiftTab(1),
@@ -74,6 +77,7 @@ func makeActions() map[string]func(*Model) {
 		"goto":      (*Model).showGoTo,
 		"transfers": (*Model).showTransfers,
 		"doctor":    (*Model).showDoctor,
+		actSession:  (*Model).showSessions,
 		"snippets":  func(m *Model) { m.showSnippets(m.terminal()) },
 
 		actSaveSnippet: func(m *Model) { m.saveSelection(m.client.Focused()) },

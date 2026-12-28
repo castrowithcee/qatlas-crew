@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -48,6 +47,7 @@ type copiedFiles struct {
 type FilesArrived struct {
 	Root  string           // of what has moved
 	Moved []transfer.Moved // entries that have another place now
+	Made  string           // the new archive or folder below Root, "" for none
 }
 
 func newTransferState() transferState {
@@ -92,7 +92,11 @@ func (m *Model) transfersShow() bool {
 func (m *Model) transferEnded(j transfer.Job) {
 	here := j.Order.To.Machine == m.machine.now.ID
 	if (here || j.Order.To.Machine == hereFiles && m.machine.now.ID == machines.Own) && !m.away() {
-		m.broadcast(FilesArrived{Root: j.Order.From.At.Root, Moved: j.Moved})
+		root := j.Order.From.At.Root
+		if j.Made != "" {
+			root = j.MadeRoot
+		}
+		m.broadcast(FilesArrived{Root: root, Moved: j.Moved, Made: j.Made})
 	}
 	if j.State == transfer.Failed || j.Trouble > 0 {
 		if m.transfers.unseen = ""; !m.transfersShow() {
@@ -100,10 +104,15 @@ func (m *Model) transferEnded(j transfer.Job) {
 		}
 	}
 	m.hintEnded(j, here)
+	m.tellCopyOutdated(j)
 }
 
 // hintEnded says it in a few words. here is whether the machine shows that the files went to.
 func (m *Model) hintEnded(j transfer.Job, here bool) {
+	if stays(j.Order) {
+		m.madeHint(j)
+		return
+	}
 	switch {
 	case j.State == transfer.Failed:
 		m.hintRefused(notDone(j.Order) + ": " + transferProblem(j.Err))
@@ -112,7 +121,7 @@ func (m *Model) hintEnded(j transfer.Job, here bool) {
 	case j.State == transfer.Stopped:
 		m.hintSay("Stopped, nothing half copied is left")
 	case j.Trouble > 0:
-		m.hintRefused(counted(j.Trouble, "entry was", "entries were") + " not copied")
+		m.hintRefused(counted(j.Trouble, "entry was", "entries were") + trouble(j))
 	case j.Entries == 0:
 		m.hintSay("Nothing " + strings.ToLower(strings.TrimPrefix(notDone(j.Order), "Not ")))
 	case j.Order.To.Machine == hereFiles:
@@ -136,14 +145,6 @@ func (m *Model) hintUnmoved(j transfer.Job) {
 	m.hintRefused("Not all could be moved, see Transfers")
 }
 
-// notDone heads what is said about a transfer that did not work.
-func notDone(o transfer.Order) string {
-	if o.Move {
-		return "Not moved"
-	}
-	return "Not copied"
-}
-
 func counted(n int, one, more string) string {
 	if n == 1 {
 		return "1 " + one
@@ -158,6 +159,8 @@ func transferProblem(err error) string {
 		return clean(err.Error(), false)
 	}
 	switch {
+	case errors.Is(err, transfer.ErrPackOutdated):
+		return "qcrew on " + e.Name + " needs a newer version to pack and unpack files"
 	case errors.Is(err, transfer.ErrOutdated):
 		return needsNewer(e.Name)
 	case errors.Is(err, transfer.ErrLost):
@@ -178,7 +181,7 @@ func (s *transferState) running() []transfer.Job {
 
 // uses reports that files are being copied from or to a machine.
 func (s *transferState) uses(machine string) bool {
-	return slices.ContainsFunc(s.running(), func(j transfer.Job) bool {
+	return slices.ContainsFunc(s.copying(), func(j transfer.Job) bool {
 		return j.Order.From.Machine == machine || j.Order.To.Machine == machine
 	})
 }
@@ -317,10 +320,11 @@ func (m *Model) transfer(from, to transfer.Place, paths []string) bool {
 }
 
 func (m *Model) order(o transfer.Order) bool {
-	why := cmp.Or(m.reach(&o.From), m.reach(&o.To))
-	if why != "" {
-		m.informOver(m.pop, notDone(o), why+".")
-		return false
+	for _, p := range []*transfer.Place{&o.From, &o.To} {
+		if why := m.reach(p); why != "" {
+			m.cannotReach(m.pop, notDone(o), *p, why)
+			return false
+		}
 	}
 	for _, j := range m.transfers.jobs {
 		if j.State == transfer.Done && j.Trouble == 0 { // there is nothing more to see
@@ -443,7 +447,11 @@ func (m *Model) stopLost() {
 	for _, j := range m.transfers.running() {
 		for _, machine := range []string{j.Order.From.Machine, j.Order.To.Machine} {
 			if _, ok := m.viewOf(machine); !ok && machine != hereFiles {
-				m.transfers.all.Stop(j.ID)
+				if stays(j.Order) {
+					m.transfers.all.Drop(j.ID)
+				} else {
+					m.transfers.all.Stop(j.ID)
+				}
 			}
 		}
 	}
@@ -452,7 +460,7 @@ func (m *Model) stopLost() {
 
 // stopsWith reports that closing a space ends the user interface and so what is being copied.
 func (m *Model) stopsWith(space state.ID) bool {
-	return space != "" && len(m.transfers.running()) > 0 && m.machine.now.ID == machines.Own && len(m.client.Spaces()) == 1
+	return space != "" && len(m.transfers.copying()) > 0 && m.machine.now.ID == machines.Own && len(m.client.Spaces()) == 1
 }
 
 func (h areaHost) CopyFiles(at []api.FilesAt) {

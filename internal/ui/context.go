@@ -32,6 +32,8 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 		open = func() { m.hostMenu(t.machine, g.X, g.Y) }
 	case onTab, onClose:
 		open = func() { m.tabMenu(t.id, g.X, g.Y) }
+	case onNewTab:
+		open = func() { m.newTabMenu(t.stack, g.X, g.Y) }
 	case onScreen, onFrame:
 		open = func() { m.paneMenu(t.tile.id, g.X, g.Y) }
 	case onAgent:
@@ -54,7 +56,7 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 // longPressable are the surfaces that wait for a long press. Everywhere else a
 // slow click stays a click.
 func longPressable(k targetKind) bool {
-	return k == onSpace || k == onHost || k == onHostFold || k == onTab || k == onScreen || k == onFrame || k == onAgent || k == onSwitchItem
+	return k == onSpace || k == onHost || k == onHostFold || k == onTab || k == onNewTab || k == onScreen || k == onFrame || k == onAgent || k == onSwitchItem
 }
 
 // waitsLong reports whether a press there may become a long one.
@@ -110,7 +112,7 @@ func (m *Model) spaceMenu(id state.ID, x, y int) {
 	if m.goesBeside(m.machine.now.ID, sp) {
 		entries = append(entries, besideEntry(id))
 	}
-	entries = append(entries, m.worktreeEntries(sp)...)
+	entries = append(append(entries, m.newAgentEntry(agentPlace{space: id})), m.worktreeEntries(sp)...)
 	if len(sp.Groups) > 0 && !m.flat() && !m.narrow() {
 		fold := "Collapse"
 		if m.collapsed(sp) {
@@ -283,6 +285,9 @@ func (m *Model) globalMenu(x, y int) {
 	)
 	if !newer {
 		entries = append(entries, m.updateEntries()...)
+	}
+	if m.side.Sessions != nil {
+		entries = append(entries, entry{label: sessionTitle, run: (*Model).showSessions, key: m.boundKey(actSession, 0)})
 	}
 	m.openMenu(x, y, nil, append(entries, entry{label: "Detach", run: (*Model).detach, key: m.boundKey(actDetach, 0),
 		as: "Detach, programs go on"}))

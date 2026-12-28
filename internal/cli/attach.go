@@ -57,8 +57,15 @@ func attachTo(s *session.Session, f *far, note string, stdout io.Writer) error {
 		name, args = f.session, f.arguments()
 	}
 	for {
-		version, err := showSession(s, f, note, stdout)
+		version, next, err := showSession(s, f, note, stdout)
 		note = ""
+		if next != "" && err == nil {
+			if s, err = switchSession(next); err != nil {
+				return err
+			}
+			name, args = s.Name(), []string{"session", "attach", s.Name()}
+			continue
+		}
 		if errors.Is(err, ui.ErrHandover) {
 			return openAgain(s, f, args, stdout)
 		}
@@ -84,28 +91,64 @@ func refuseNested(s *session.Session) error {
 		"config.yaml has \"allow_nested: true\"")
 }
 
-// showSession returns the version the user wants to update to, "" if the client
-// ended for another reason.
-func showSession(s *session.Session, f *far, note string, stdout io.Writer) (string, error) {
+// switchSession is the session next that the user has chosen in the window of another one.
+func switchSession(next string) (*session.Session, error) {
+	layout, err := store.Home()
+	if err != nil {
+		return nil, err
+	}
+	return session.Open(layout, next)
+}
+
+// showSession returns the version the user wants to update to, or the session to open instead, each "" if the
+// client ended for another reason.
+func showSession(s *session.Session, f *far, note string, stdout io.Writer) (version, next string, err error) {
 	if !term.IsTerminal(os.Stdin.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {
-		return "", errors.New("a session can only be opened in a terminal, but input or output is redirected")
+		return "", "", errors.New("a session can only be opened in a terminal, but input or output is redirected")
 	}
 	width, height, err := term.GetSize(os.Stdout.Fd())
 	if err != nil {
-		return "", fmt.Errorf("the size of the terminal is unknown: %w", err)
+		return "", "", fmt.Errorf("the size of the terminal is unknown: %w", err)
 	}
 	dir, env := surroundings(f)
+	side, layout, err := sidebarFor(s, f, stdout)
+	if err != nil {
+		return "", "", err
+	}
+	side.NotRenewed = note // a server that stays old says so instead
+	conn, err := open(s, f, side, stdout)
+	if err != nil {
+		return "", "", err
+	}
+	room := ui.PaneRoom(width, height, side)
+	c, err := client.Attach(conn, room, dir, env...)
+	if err != nil {
+		return "", "", err
+	}
+	model, leave := surface(c, f, side, manager.Options{Layout: layout, Dial: dialer(s, layout, side.Renewals), DialExtra: extraDialer(s, layout),
+		Own: c, Size: room, Dir: dir, Env: env})
+	w := startWatchdog()
+	err = ui.Run(model)
+	w.stop()
+	ended := leave() // may take a while, so the terminal is as before by then
+	version, next, err = sayEnd(s, f, side, ended, err, stdout)
+	sayKept(side.Prompts, stdout)
+	return version, next, heldBack(err, f, side.Prompts, stdout)
+}
+
+// sidebarFor is the sidebar of the session s with all that the client is started with.
+func sidebarFor(s *session.Session, f *far, stdout io.Writer) (*ui.Sidebar, store.Layout, error) {
 	side, err := loadSidebar(s, f)
 	if err != nil {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
 	settings := readSettings(s, side, stdout)
-	side.ConfigFile, side.NotRenewed = s.ConfigFile(), note // a server that stays old says so instead
+	side.ConfigFile, side.Session = s.ConfigFile(), shownSession(s, f)
 	// Without a home folder the window says that there is no folder.
 	side.SnippetsDir, _ = store.SnippetsDir()
 	layout, err := store.Home()
 	if err != nil {
-		return "", err
+		return nil, layout, err
 	}
 	side.Updates = updates(layout, settings)
 	side.Doctor, side.Renewals = doctorDeps, &ui.Renewals{}
@@ -115,26 +158,27 @@ func showSession(s *session.Session, f *far, note string, stdout io.Writer) (str
 	if layout.Unused() { // before the server saves its session there
 		side.Welcome = layout.Greet
 	}
-	conn, err := open(s, f, side, stdout)
-	if err != nil {
-		return "", err
+	if f == nil {
+		side.Sessions = sessionControl(layout, s.Name())
 	}
-	room := ui.PaneRoom(width, height, side)
-	c, err := client.Attach(conn, room, dir, env...)
-	if err != nil {
-		return "", err
-	}
-	model, leave := surface(c, f, side, manager.Options{Layout: layout, Dial: dialer(s, layout, side.Renewals), DialExtra: extraDialer(s, layout),
-		Own: c, Size: room, Dir: dir, Env: env})
-	w := startWatchdog()
-	err = ui.Run(model)
-	w.stop()
-	ended := leave() // may take a while, so the terminal is as before by then
-	version := ""
+	return side, layout, nil
+}
+
+// sayEnd says why the session is no longer on the screen, after ui.Run has ended with err. ended is that the server
+// here has.
+func sayEnd(s *session.Session, f *far, side *ui.Sidebar, ended bool, err error,
+	stdout io.Writer) (version, next string, _ error) {
+	stopped := false
 	if err == nil {
 		version = side.Updates.Chosen
+		if side.Sessions != nil {
+			next, stopped = side.Sessions.Next, side.Sessions.Stopped
+		}
 	}
 	switch {
+	case next != "": // the next session takes over the screen
+	case stopped:
+		fmt.Fprintf(stdout, "Session %q has stopped.\n", s.Name())
 	case version != "", errors.Is(err, ui.ErrHandover):
 	case err == nil && ended:
 		fmt.Fprintf(stdout, "Detached. The server of session %q has ended before.\n", s.Name())
@@ -143,8 +187,15 @@ func showSession(s *session.Session, f *far, note string, stdout io.Writer) (str
 	default:
 		err = farewell(s, err, stdout)
 	}
-	sayKept(side.Prompts, stdout)
-	return version, heldBack(err, f, side.Prompts, stdout)
+	return version, next, err
+}
+
+// shownSession is the name of the session that shows, here or with f elsewhere.
+func shownSession(s *session.Session, f *far) string {
+	if f != nil {
+		return f.session
+	}
+	return s.Name()
 }
 
 // here is this machine as far as the user interface takes files from it. The user sits at another one if they came

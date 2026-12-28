@@ -281,12 +281,13 @@ func TestAnOlderServerSaysSo(t *testing.T) {
 	f, d := two(t)
 	d.old = true
 	f.press(delKey, enter)
-	f.see("too old, update it")
+	f.see("too old", "Update needed")
+	f.press(esc)
 	f.ctrlClick(mainGo)
 	f.click("Move")
 	f.open("docs/")
 	f.click("Move here")
-	f.see("too old, update it")
+	f.see("too old", "Update needed")
 }
 
 func TestCopyingPaths(t *testing.T) {

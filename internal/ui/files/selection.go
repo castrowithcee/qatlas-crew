@@ -166,6 +166,8 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 		a.upload(p.marked(), true)
 	case doDownload:
 		a.download(p)
+	case doPack, doZip:
+		a.packAction(packMsg{p.selected(), msg.what})
 	case doCopyPaths:
 		a.copyPaths(p)
 	case barMove:
@@ -177,7 +179,7 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 
 func (a *Area) selectionChoices(p *place) []ui.Choice {
 	choice := func(label, what string) ui.Choice { return ui.Choice{Label: label, Msg: selectionMsg{p, what}} }
-	out := []ui.Choice{choice("Move", barMove), choice("Copy", keyCopy)}
+	out := []ui.Choice{choice("Move", barMove), choice("Copy", keyCopy), choice("Pack", doPack)}
 	if a.host.CanSend() {
 		out = append(out, choice("Send to", doSend))
 	}
@@ -186,7 +188,7 @@ func (a *Area) selectionChoices(p *place) []ui.Choice {
 		if a.host.FoldersApart() {
 			out = append(out, choice("Upload folder here", opUploadFolder))
 		}
-		out = append(out, choice("Download", doDownload))
+		out = append(out, choice("Download", doDownload), choice("Download as ZIP", doZip))
 	}
 	return append(out, choice("Copy paths", doCopyPaths), ui.Choice{}, choice("Done", barDone),
 		ui.Choice{}, choice("Delete", barDeleteMany))

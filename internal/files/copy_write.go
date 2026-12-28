@@ -468,6 +468,11 @@ func (in *Incoming) take() error {
 	return in.t.swap(in.tmp, in.name, in.old)
 }
 
+// IsNoRoom reports whether the system refused something for a full disk or quota.
+func IsNoRoom(err error) bool {
+	return slices.ContainsFunc(noRoom, func(e error) bool { return errors.Is(err, e) })
+}
+
 // copyError tells apart what the system says about a new entry.
 func copyError(err error) error {
 	switch {

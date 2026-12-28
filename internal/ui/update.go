@@ -40,6 +40,8 @@ type Updates struct {
 	newer   string // as last found
 	since   string // the version before this one, as Seen said
 	looking bool   // the user waits for an answer
+	// declines has the question about the update preselect refusing it, as it came from a message.
+	declines bool
 }
 
 // updateSeen is the end of a look on its own.
@@ -105,7 +107,8 @@ func (m *Model) update() {
 
 func (l updateLooked) fire(m *Model) {
 	u := m.side.Updates
-	u.looking = false
+	declines := u.declines
+	u.looking, u.declines = false, false
 	latest := clean(l.latest, false)
 	if l.err == nil {
 		u.newer = ""
@@ -118,12 +121,17 @@ func (l updateLooked) fire(m *Model) {
 	case l.err != nil:
 		m.tellUpdate(noUpdate, clean(l.err.Error(), false))
 	case !l.newer:
-		m.tellUpdate(noUpdate, "This is "+u.Running+", there is no newer version.")
+		lines := []string{"This is " + u.Running + ", there is no newer version."}
+		if declines {
+			lines = append(lines, "The other side has a newer one: see update_channel in the settings, or update qcrew "+
+				"here the way you installed it.")
+		}
+		m.tellUpdate(noUpdate, lines...)
 	case l.blocked != nil:
 		m.tellUpdate(noUpdate, "Version "+latest+" is available, this is "+u.Running+".",
 			clean(cmp.Or(l.blocked.Error(), "It cannot be installed."), false))
 	default:
-		m.askUpdate(l.latest, l.notes)
+		m.askUpdate(l.latest, l.notes, declines)
 	}
 }
 
@@ -133,7 +141,7 @@ func (m *Model) tellUpdate(title string, lines ...string) {
 
 // askUpdate shows what is new in version and asks before the client detaches to install it. notes is the news
 // file of that release, "" if it could not be loaded. Unsaved work is treated as when detaching.
-func (m *Model) askUpdate(version, notes string) {
+func (m *Model) askUpdate(version, notes string, declines bool) {
 	u := m.side.Updates
 	lines := newsLines(news.Between(news.Parse(notes), u.Running, version))
 	if len(lines) == 0 {
@@ -144,6 +152,9 @@ func (m *Model) askUpdate(version, notes string) {
 	d.accept = func(m *Model) {
 		m.detach()
 		u.Chosen = version // detach forgets an earlier choice
+	}
+	if declines {
+		d.at = 1
 	}
 	m.show(d)
 }

@@ -61,7 +61,8 @@ func (m *Model) switchItems() []switchItem {
 	if sp, _ := m.client.Tab(); sp != nil {
 		out = append(out, heading("tabs in "+clean(sp.Name, false)))
 		out = append(out, m.tabEntries()...)
-		out = append(out, action("newtab", "+ new tab", func(m *Model) { m.do(actNewTab) }))
+		out = append(out, action("newtab", "+ new tab", func(m *Model) { m.do(actNewTab) }),
+			action("newagent", "+ new agent", func(m *Model) { m.do(actNewAgent) }))
 	}
 	out = append(out, heading("menu"))
 	return append(out, m.menuItems()...)
@@ -190,6 +191,9 @@ func (m *Model) menuItems() []switchItem {
 		out = append(out, action("menu:Commands", "Commands…", (*Model).openCommands))
 	}
 	for _, a := range narrowDirect {
+		if a.action == actSession && m.side.Sessions == nil {
+			continue
+		}
 		if a.action == "update" {
 			out = append(out, m.updateItems()...)
 			continue

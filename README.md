@@ -117,6 +117,10 @@ programs keep running, and `qcrew` shows them and your tabs again as you left th
 - `ctrl+b` opens the same list, as does `Actions` in the top row, in the `Menu` and in the switcher of the
   [narrow view](#narrow-view), and in Files, Git and Overview also `:`. Some systems keep `ctrl+space` for themselves:
   macOS can switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
+- `New agent` starts one of the agents found on the machine of the space: a click on it opens a terminal in the folder of
+  the space or worktree and starts the agent there, in a new tab or with `new group beside` next to the active group.
+  The one you started last comes first, and when the agent ends its shell stays. You find it in the list, in the menu of
+  a space, in the window that asks for the name of a new tab, and with a right-click or a long press on `+`.
 - All other keys go to the program in the focused pane. `ctrl+space` or `ctrl+b` pressed twice sends the second one
   there too.
 - `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
@@ -204,9 +208,9 @@ keys:
 ```
 
 The actions are those of herdr where it has them: `help`, `settings`, `new_workspace`, `rename_workspace`,
-`close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
-`previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
-`previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
+`close_workspace`, `workspace_picker`, `goto`, `snippets`, `session`, `detach`, `reload_config`, `open_notification_target`,
+`previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `new_agent`,
+`rename_tab`, `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
@@ -406,7 +410,8 @@ not go back into it.
 another one. `Connect repository` takes a private repository, empty or with snippets from another of your devices, and
 `Sync now` transfers both ways. `Disconnect` keeps the snippets. Below are further sources, each with a switch, and `Add
 repository`. `qatlas`, from `github.com/castrowithcee/qatlas-snippets`, is offered there and off until you turn it on. A
-source that is off is not listed or searched. The git login of your machine is used. Where it does not suffice, `Give
+source that is off is not listed or searched. `qcrew` never writes to `qatlas`, also not for those who may: changes made
+in its folder by other means are not sent, and until they are undone nothing new is fetched there. The git login of your machine is used. Where it does not suffice, `Give
 access` offers a token, which stays on this device and works for every repository on that host it may open, or a deploy
 key, which opens one repository and is added there by you. Errors stand in the settings with what to do, and your
 snippets stay usable without a network. Crew syncs by itself: it gets what is new when it starts, sends what you save,
@@ -468,12 +473,17 @@ you pick.
 - A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
   `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. `Edit` on a snippet
-  of a source you cannot write to saves a version of your own, which stands in for the original. `Delete` is offered
+  of `qatlas` or of another source you cannot write to saves a version of your own, which stands in for the original. `Delete` is offered
   only where you can write, and deleting your version brings the original back. A file that cannot be read is left out,
   the others stay, and the window says why. A folder of a newer format is never written.
 
 `Save as snippet` in the menu of a pane, or in the list of actions, opens the window of `New` with the text you have
-selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Without a selection it is empty.
+selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Some programs take the mouse and
+select by themselves. Without a selection in `qcrew` the window therefore takes the text that the program in the pane
+copied last, as long as nothing else was copied since, and else, for a program that takes the mouse, the clipboard of
+the machine you sit at. It says where the text is from, and warns at once if it looks like a password or token. Where
+that clipboard cannot be read, such as through SSH without a forwarded display, the window has only what the program
+copied, or stays empty and says so. `qcrew` then does not notice what you copied since in another application.
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
@@ -815,7 +825,13 @@ edge of a group or pick `Move right` in its menu.
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.
 - In a space on another machine, `Upload` brings files from the machine `qcrew` runs on into the marked folder, or beside
   the marked file. `Download` puts the selected entries, or else the marked one, there. See
-  [Upload and download](#upload-and-download).
+  [Upload and download](#upload-and-download). `Download as ZIP`, in the menu, packs them into one zip file on the way
+  there. That archive lies in a private folder of the other machine and is removed afterwards, also when you stop.
+- `Pack`, in the menu and above a selection, makes a `.zip` or `.tar.gz` archive of the entries, which have to share a
+  folder, in that folder. `Unpack`, in the menu of a `.zip`, `.tar`, `.tar.gz` or `.tgz` file, puts its content into a
+  new folder beside it. A name that is taken gets a number, nothing is replaced. Both run on the machine of the files,
+  show under [`Transfers`](#copying-files-between-machines) with `Stop`, and go on there if you disconnect. What stayed
+  out is listed with the reason. Neither uses `sudo`.
 - Files and folders that you drag from your desktop onto the list are copied into the marked folder, or beside the marked
   file, on this or another machine. `qcrew` cannot tell a drop from a paste, so it always asks first.
   The files have to be on the machine `qcrew` runs on. If they are not, it says so: start `qcrew` on the computer you sit
@@ -959,6 +975,18 @@ qcrew session restart work  # replace the server, the programs go on
 qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
 ```
+
+**Session** in the menu, in the search of the actions and in the switcher of the narrow view does the same without a
+terminal: it lists the sessions of this machine with their state, marks the current one and offers `Switch`, `New`,
+`Restart`, `Stop` and `Delete`. It is missing with `--remote`.
+
+- `Switch` and `New` leave the current session, which keeps running, and open the other one. Unsaved work holds this up
+  as it does `Detach`.
+- `Restart` replaces the server, the programs go on.
+- `Stop` first names the programs of the panes that end, agents among them, and `Cancel` is chosen. If something has
+  started meanwhile it asks again, and if the programs cannot be read it says so. A popup or a command in the
+  background ends too. After stopping the current session you choose another one, start it again or leave Crew.
+- `Delete` is there for sessions that do not run, and asks first.
 
 - **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
   must answer within 15 seconds. Otherwise the error names the log file.
@@ -1174,6 +1202,12 @@ last picture stays and takes no input.
   fields, an IPv6 address as `user@address` without a port. If `qcrew` is missing or older there, a dialog names the
   version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved
   machine whose `qcrew` does not fit.
+- **Different versions:** they only block what the older side lacks, and the message names both versions and the older
+  side. Where `qcrew` can help, it has a button: `Update qcrew there` asks before it installs, or only connects anew if
+  a newer program is installed there already. `Update qcrew here` asks before it updates this one, and the text and
+  cursor of open prompts come back afterwards. Nothing is sent by itself. If connecting anew could not replace a
+  server, `Restart it there` asks before it restarts it, and `Open Doctor` checks and repairs the one here. Where no
+  button can help, such as with `--remote`, the message says what to do.
 - **Signing in:** `ssh` asks for the password in a tab of its own on this machine, and `qcrew` never sees it. The
   login stays after the tab has closed, also through `ProxyJump` or `ProxyCommand`. On Windows
   and with `ssh_options: false` a login cannot be shared, so there `ssh` has to log in without asking, for example with a
@@ -1198,7 +1232,8 @@ neither has to be the one you sit at. On your own machine, `Send to` picks anoth
   there, a `.qcrew-copy-*.tmp` file, goes with a later copy of files into that folder, once it is a day old.
 - The files go through the `qcrew` you use, on a connection of their own that ends with the last transfer. Detaching,
   switching off a machine or closing the last space asks first while files are being copied.
-- Both machines need a version of `qcrew` that can copy files. If one is too old, `qcrew` names it.
+- Both machines need a version of `qcrew` that can copy files. If one is too old, `qcrew` names it and offers the update,
+  see [In the user interface](#in-the-user-interface).
 - With `--remote`, files can be copied within the target, uploaded to it and downloaded from it.
 
 #### Upload and download
@@ -1293,6 +1328,10 @@ build has none of. It has to be built for the system of the target.
 Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
+
+The field on top of the settings page searches all sections by name, explanation and value. A match is changed right
+there; a section with its own content, such as `Machines`, has a button that opens it. `ctrl+f` jumps into the field,
+and `esc` clears it before it closes the page.
 
 `files_show_hidden` and `files_show_git` say whether `Files` shows hidden entries and `.git`, both `false` at first.
 

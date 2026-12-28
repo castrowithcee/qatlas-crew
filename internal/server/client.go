@@ -144,6 +144,7 @@ func (c *client) handshake() error {
 func (c *client) leave() {
 	c.close()
 	_ = c.exchange.Close()
+	c.s.dropDownloads(c)
 	c.takeSudo()()
 	c.endCopying()
 	c.endDrag("")

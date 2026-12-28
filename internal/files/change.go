@@ -61,6 +61,9 @@ func usableName(name string, windows bool) bool {
 		!strings.HasSuffix(name, " ") && !slices.Contains(reserved, strings.ToUpper(strings.TrimRight(stem, " ")))
 }
 
+// UsableName reports whether this system can hold an entry of that name.
+func UsableName(name string) bool { return usableName(name, runtime.GOOS == "windows") }
+
 // Create makes an empty file, or with dir a folder, and returns the revision of the file.
 func (t *Tree) Create(rel string, dir bool) (string, error) {
 	name, err := checkNew(rel)

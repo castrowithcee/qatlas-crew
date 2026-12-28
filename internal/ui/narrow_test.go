@@ -183,6 +183,10 @@ var ways = map[string]way{
 	"save_snippet":    dialogEntry("Pane", "Save as snippet", "Snippets"), // no folder for them here
 	"rename_pane":     dialogEntry("Pane", "Rename pane", "Rename pane"),
 	"close_pane":      paneEntry("Pane", "Close pane", api.MethodPaneClose),
+	"new_agent": func(f *fixture, _ state.ID) {
+		f.line("newagent")
+		f.asks(newAgentTitle)
+	},
 	"new_tab": func(f *fixture, _ state.ID) {
 		f.line("newtab")
 		f.press("enter")
@@ -281,6 +285,11 @@ var ways = map[string]way{
 		f.line("do:doctor")
 		f.finds([]string{"0 errors, 0 warnings"})
 	},
+	"session": func(f *fixture, _ state.ID) {
+		withSessions(f)
+		f.line("do:session")
+		f.asks("Sessions")
+	},
 	"update": func(f *fixture, _ state.ID) {
 		updating(f, "v1.1.0")
 		f.line("do:update")
@@ -354,7 +363,7 @@ func TestLongPressInTheNarrowView(t *testing.T) {
 	f, _ := tapped(t)
 	f.on("switch")
 	f.longPress("sw:space:" + string(f.space("two").ID))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Open beside", "Close")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Open beside", "New agent", "Close")
 	f.press("esc")
 	f.on("switch")
 	f.longPress("sw:tab:" + string(f.secondTab()))
