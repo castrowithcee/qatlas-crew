@@ -140,6 +140,10 @@ func TestPackingThatFails(t *testing.T) {
 				if j := f.job(); j.State != transfer.Failed {
 					t.Errorf("%+v", j)
 				}
+				if c.jobs == nil {
+					f.says(outdatedTitle, "Packing and unpacking files")
+					f.presses("Close")
+				}
 				f.send(does((*Model).showTransfers))
 				f.sees(c.want, true)
 				f.apart()
