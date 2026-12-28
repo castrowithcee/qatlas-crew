@@ -406,7 +406,8 @@ not go back into it.
 another one. `Connect repository` takes a private repository, empty or with snippets from another of your devices, and
 `Sync now` transfers both ways. `Disconnect` keeps the snippets. Below are further sources, each with a switch, and `Add
 repository`. `qatlas`, from `github.com/castrowithcee/qatlas-snippets`, is offered there and off until you turn it on. A
-source that is off is not listed or searched. The git login of your machine is used. Where it does not suffice, `Give
+source that is off is not listed or searched. `qcrew` never writes to `qatlas`, also not for those who may: changes made
+in its folder by other means are not sent, and until they are undone nothing new is fetched there. The git login of your machine is used. Where it does not suffice, `Give
 access` offers a token, which stays on this device and works for every repository on that host it may open, or a deploy
 key, which opens one repository and is added there by you. Errors stand in the settings with what to do, and your
 snippets stay usable without a network. Crew syncs by itself: it gets what is new when it starts, sends what you save,
@@ -468,7 +469,7 @@ you pick.
 - A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
   `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. `Edit` on a snippet
-  of a source you cannot write to saves a version of your own, which stands in for the original. `Delete` is offered
+  of `qatlas` or of another source you cannot write to saves a version of your own, which stands in for the original. `Delete` is offered
   only where you can write, and deleting your version brings the original back. A file that cannot be read is left out,
   the others stay, and the window says why. A folder of a newer format is never written.
 

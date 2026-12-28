@@ -65,7 +65,7 @@ type snippetBook struct {
 	list     *snippetlist.List
 	held     *snippetlist.Collection     // nil if nothing could be read
 	sources  map[string]*snippets.Source // those that could be read
-	writes   map[string]bool             // what canWrite found out
+	writes   map[string]bool             // what canWrite found out, false for a provided one
 	all      []snippetEntry
 	problems []string // what was left out, and why
 	err      error    // why there is no collection at all
@@ -163,6 +163,11 @@ func (b *snippetBook) readOwn(dir string) error {
 		return err
 	}
 	b.offer = offered(listed)
+	for _, e := range listed {
+		if provided(e) {
+			b.writes[e.Name] = false
+		}
+	}
 	if slices.ContainsFunc(listed, func(e snippetsync.Entry) bool { return e.Name == ownSource }) {
 		return nil
 	}
@@ -199,7 +204,7 @@ func (b *snippetBook) note(s snippetlist.Source) {
 func (b snippetBook) writable() bool { return b.sources[ownSource] != nil }
 
 // canWrite reports whether the snippets of a source may be changed: the own
-// ones always, others where the remote is known to take it.
+// ones always, others where the remote is known to take it, provided ones never.
 func (b snippetBook) canWrite(source string) bool {
 	if b.sources[source] == nil || b.own(source) {
 		return b.sources[source] != nil
