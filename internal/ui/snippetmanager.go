@@ -146,8 +146,8 @@ func (t sourceTexts) icon(id tui.TextID) string {
 	return t.m.iconStyles().Icon(look.ActionIcon(t.Translator.Lookup(id)))
 }
 
-// standIn is a printable character as wide as the icon of the text i, which nobody writes: a sign of the Phaistos
-// disc or a compatibility ideograph. The buttons of the kit mask an icon itself.
+// standIn is a printable character as wide as the icon of the text i, which hardly anybody writes: a sign of the
+// Phaistos disc or a compatibility ideograph. The buttons of the kit mask an icon itself.
 func standIn(i, width int) string {
 	if width == 1 {
 		return string(rune(0x101D0 + i))
@@ -160,7 +160,9 @@ func (t sourceTexts) iconed(view string) string {
 	var pairs []string
 	for i, id := range iconedSourceTexts {
 		if icon := t.icon(id); icon != "" {
-			pairs = append(pairs, standIn(i, ansi.StringWidth(icon)), icon)
+			// With the start of the name, so that the same character in an address stays.
+			name := " " + t.Translator.Lookup(id)[:1]
+			pairs = append(pairs, standIn(i, ansi.StringWidth(icon))+name, icon+name)
 		}
 	}
 	return strings.NewReplacer(pairs...).Replace(view)

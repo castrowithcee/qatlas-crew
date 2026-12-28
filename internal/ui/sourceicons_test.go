@@ -32,6 +32,10 @@ func TestSourceButtonsInEveryFormOfTheIcons(t *testing.T) {
 			for _, id := range iconedSourceTexts {
 				icon, label := texts.icon(id), texts.Translator.Lookup(id)
 				button := ansi.Strip(texts.iconed(styles.Button(tui.ButtonNormal, texts.Lookup(id), false)))
+				foreign := "https://example.invalid/" + standIn(0, 1) + standIn(1, 2) + ".git"
+				if got := texts.iconed(foreign); got != foreign {
+					t.Errorf("an address reads %+q", got)
+				}
 				if icon == "" || strings.TrimSpace(button) != icon+" "+label {
 					t.Errorf("the button %q reads %+q", label, button)
 				}
