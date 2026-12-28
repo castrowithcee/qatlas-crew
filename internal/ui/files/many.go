@@ -40,6 +40,10 @@ func (a *Area) answeredSeveral(msg tea.Msg) {
 		a.selectionChoice(msg)
 	case removeManyMsg:
 		a.removeMany(msg.batch, msg.all)
+	case packMsg:
+		a.packAction(msg)
+	case packNamedMsg:
+		a.packNamed(msg)
 	case replaceMsg:
 		a.moveMany(msg.batch, msg.into, true)
 	}

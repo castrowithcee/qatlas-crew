@@ -62,7 +62,7 @@ type Host interface {
 	// sent.
 	SendFiles(at []api.FilesAt, sent tea.Msg)
 	// Elsewhere names the machine qcrew runs on if the area shows the files of another one, else it is "". Only then
-	// UploadFiles and DownloadFiles do something.
+	// UploadFiles, DownloadFiles and DownloadZip do something.
 	Elsewhere() string
 	// FoldersApart reports that UploadFiles asks either for files or for a folder.
 	FoldersApart() bool
@@ -71,6 +71,13 @@ type Host interface {
 	UploadFiles(in api.FilesAt, marked string, folder bool)
 	// DownloadFiles asks for a folder of that machine and copies the entries of one root there. The area then gets sent.
 	DownloadFiles(at []api.FilesAt, sent tea.Msg)
+	// PackFiles makes an archive name of entries of one folder of the machine, in that folder, in the format, and
+	// UnpackFiles unpacks an archive beside itself. Both go on in the background, and the area then gets
+	// FilesArrived. PackFiles then sends sent.
+	PackFiles(at []api.FilesAt, name, format string, sent tea.Msg)
+	UnpackFiles(at api.FilesAt)
+	// DownloadZip is DownloadFiles for entries of one folder that are packed into one zip file name on the way.
+	DownloadZip(at []api.FilesAt, name string, sent tea.Msg)
 	// Preview shows a file in the browser of the user, or with safe without its scripts and the Internet. One preview
 	// runs at a time. Previewing reports that one does, or starts, and StopPreview ends it.
 	Preview(at api.FilesAt, safe bool)
@@ -131,6 +138,11 @@ type Question struct {
 	// choice then sends what Named returns for the trimmed input.
 	Text  string
 	Named func(string) tea.Msg
+	// Options adds a choice named OptionLabel below the input. Picked then takes the place of Named and also gets
+	// the index of the chosen one.
+	OptionLabel string
+	Options     []string
+	Picked      func(name string, option int) tea.Msg
 }
 
 // Hosted is an area that uses the frame.
@@ -214,6 +226,9 @@ func (h areaHost) Ask(q Question) {
 			pick = h.sending(c.Msg)
 		}
 		d.picks = append(d.picks, pick)
+	}
+	if q.Picked != nil {
+		d.askOption(h, q)
 	}
 	if q.Named != nil {
 		input := &renaming{Line: line.New(clean(q.Text, false))}
@@ -423,7 +438,7 @@ func (m *Model) tryLeave() {
 }
 
 // stopsCopying reports that files are being copied, which d ends.
-func (m *Model) stopsCopying(d *departure) bool { return d.ends && len(m.transfers.running()) > 0 }
+func (m *Model) stopsCopying(d *departure) bool { return d.ends && len(m.transfers.copying()) > 0 }
 
 func (m *Model) askLose() {
 	d := m.leaving

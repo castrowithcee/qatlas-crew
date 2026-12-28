@@ -20,6 +20,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/archive"
+
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
@@ -90,6 +92,8 @@ type Options struct {
 	Now       func() time.Time
 	SaveEvery time.Duration
 	Sudo      SudoOptions // for tests
+	// WrapTarget changes where archives are made, for tests.
+	WrapTarget func(archive.Target) archive.Target
 }
 
 // Server runs one session.
@@ -149,6 +153,7 @@ type Server struct {
 	loaded   string // notice from restoring, see tell
 
 	syncs    gitSyncs
+	archives archiveJobs
 	notices  notices       // guarded by mu
 	counting chan struct{} // capacity 1: held while a repository is counted
 	onlySudo sync.Map      // see noteSudo
@@ -190,6 +195,7 @@ func New(o Options) *Server {
 	if o.StateDir != "" { // left over if the last server was killed
 		dropOldDiscarded(filepath.Join(o.StateDir, discardedFolder), time.Now())
 	}
+	s.sweepDownloads()
 	return s
 }
 
@@ -236,6 +242,7 @@ func (s *Server) Serve(l proto.Listener) error {
 	if !waitTimeout(&s.paneWork, stopTimeout) {
 		err = ErrLeftover
 	}
+	s.closeDownloads()
 	s.endHolder(s.leaving)
 	if !s.leaving {
 		s.pasted.end(s)

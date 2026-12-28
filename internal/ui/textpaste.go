@@ -15,6 +15,7 @@ type textPaste struct {
 	read    func() string   // from the clipboard of this machine
 	copied  string          // what was copied last here, for where there is none
 	writing <-chan struct{} // closed once the last copy is on the clipboard, nil without one
+	program programCopy
 	reading bool
 	waiting []tea.Msg // input that belongs behind the paste
 }
@@ -51,22 +52,29 @@ func (m *Model) pasteKey() {
 		return
 	}
 	texts.reading = true
-	writing := texts.writing
-	m.later = append(m.later, func() tea.Msg {
+	read := texts.reader()
+	m.later = append(m.later, func() tea.Msg { return textRead{read(), to} })
+}
+
+// reader returns a function for a command that reads the clipboard, after what
+// is on its way there. It gives "" for one that cannot be read in time.
+func (t *textPaste) reader() func() string {
+	writing := t.writing
+	return func() string {
 		got := make(chan string, 1)
 		go func() {
 			if writing != nil {
 				<-writing
 			}
-			got <- texts.read()
+			got <- t.read()
 		}()
 		select {
 		case text := <-got:
-			return textRead{text, to}
+			return text
 		case <-time.After(textReadLimit):
-			return textRead{"", to}
+			return ""
 		}
-	})
+	}
 }
 
 // waitsForPaste holds back input while the clipboard is read.

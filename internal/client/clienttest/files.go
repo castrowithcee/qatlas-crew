@@ -15,6 +15,8 @@ import (
 // is absolute, and the content of a folder is Folder.
 type Files struct {
 	Root string // of a space
+	// Jobs makes the machine pack and unpack, nil for one that is too old for it. Set it before Serve.
+	Jobs *Jobs
 
 	mu     sync.Mutex
 	all    map[string]string
@@ -73,6 +75,7 @@ func (f *Files) Hold() (release func()) {
 
 // Serve lets s answer about these files.
 func (f *Files) Serve(s *Server) {
+	f.serveJobs(s)
 	s.Answer(api.MethodFilesList, serving(f, f.list))
 	s.Answer(api.MethodPathOf, serving(f, func(p api.PathAt) any { return api.FullPath{Path: f.at(p.FilesAt, "")} }))
 	s.Answer(api.MethodTransferList, serving(f, f.tree))

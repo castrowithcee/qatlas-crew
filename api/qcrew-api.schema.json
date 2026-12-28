@@ -342,6 +342,11 @@
             "files.transfer.part",
             "files.transfer.finish",
             "files.transfer.end",
+            "files.pack",
+            "files.unpack",
+            "files.pack.download",
+            "files.job.read",
+            "files.job.end",
             "files.draft.write",
             "files.draft.read",
             "files.draft.drop",
@@ -7298,6 +7303,293 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.pack",
+      "summary": "Start packing files and folders into an archive",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "format": {
+            "description": "zip or tar.gz; a download is a zip file",
+            "type": "string"
+          },
+          "name": {
+            "description": "name of the archive; a taken one gets a number",
+            "type": "string"
+          },
+          "names": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "names of the entries in the folder, without a path"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "names",
+          "name"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "job": {
+            "description": "job to read with files.job.read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.unpack",
+      "summary": "Start unpacking an archive into a new folder",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "job": {
+            "description": "job to read with files.job.read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.pack.download",
+      "summary": "Start packing files and folders into a temporary zip file to download",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "format": {
+            "description": "zip or tar.gz; a download is a zip file",
+            "type": "string"
+          },
+          "name": {
+            "description": "name of the archive; a taken one gets a number",
+            "type": "string"
+          },
+          "names": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "names of the entries in the folder, without a path"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "names",
+          "name"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "job": {
+            "description": "job to read with files.job.read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.job.read",
+      "summary": "Read how packing or unpacking stands",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "job": {
+            "description": "job of files.pack, files.unpack or files.pack.download",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "bytes": {
+            "description": "bytes done",
+            "type": "integer"
+          },
+          "done": {
+            "description": "the job has ended",
+            "type": "boolean"
+          },
+          "entry": {
+            "description": "entry in work, untrusted",
+            "type": "string"
+          },
+          "failed": {
+            "description": "it failed or was stopped, and nothing was made",
+            "type": "boolean"
+          },
+          "files": {
+            "description": "files and links done",
+            "type": "integer"
+          },
+          "left": {
+            "description": "the first entries that stayed out",
+            "items": {
+              "properties": {
+                "name": {
+                  "description": "name in the archive or below the folder, untrusted",
+                  "type": "string"
+                },
+                "reason": {
+                  "description": "why it stayed out",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "reason"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "left_count": {
+            "description": "number of entries that stayed out",
+            "type": "integer"
+          },
+          "leftover": {
+            "description": "a temporary folder could not be removed",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "path of the new archive or folder",
+            "type": "string"
+          },
+          "reason": {
+            "description": "why it failed",
+            "type": "string"
+          },
+          "root": {
+            "description": "folder the path is relative to, for a download the private folder of the archive",
+            "type": "string"
+          },
+          "total_bytes": {
+            "description": "bytes in all, 0 while unknown",
+            "type": "integer"
+          },
+          "total_files": {
+            "description": "files and links in all, 0 while unknown",
+            "type": "integer"
+          },
+          "unread": {
+            "description": "the first entries that could not be read, so no archive was made",
+            "items": {
+              "properties": {
+                "name": {
+                  "description": "name in the archive or below the folder, untrusted",
+                  "type": "string"
+                },
+                "reason": {
+                  "description": "why it stayed out",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "reason"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unread_count": {
+            "description": "number of entries that could not be read",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.job.end",
+      "summary": "Stop packing or unpacking, or remove the archive of a download",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "job": {
+            "description": "job of files.pack, files.unpack or files.pack.download",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
         ],
         "type": "object"
       }

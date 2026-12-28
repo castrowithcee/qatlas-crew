@@ -407,7 +407,8 @@ not go back into it.
 another one. `Connect repository` takes a private repository, empty or with snippets from another of your devices, and
 `Sync now` transfers both ways. `Disconnect` keeps the snippets. Below are further sources, each with a switch, and `Add
 repository`. `qatlas`, from `github.com/castrowithcee/qatlas-snippets`, is offered there and off until you turn it on. A
-source that is off is not listed or searched. The git login of your machine is used. Where it does not suffice, `Give
+source that is off is not listed or searched. `qcrew` never writes to `qatlas`, also not for those who may: changes made
+in its folder by other means are not sent, and until they are undone nothing new is fetched there. The git login of your machine is used. Where it does not suffice, `Give
 access` offers a token, which stays on this device and works for every repository on that host it may open, or a deploy
 key, which opens one repository and is added there by you. Errors stand in the settings with what to do, and your
 snippets stay usable without a network. Crew syncs by itself: it gets what is new when it starts, sends what you save,
@@ -469,12 +470,17 @@ you pick.
 - A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
   `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. `Edit` on a snippet
-  of a source you cannot write to saves a version of your own, which stands in for the original. `Delete` is offered
+  of `qatlas` or of another source you cannot write to saves a version of your own, which stands in for the original. `Delete` is offered
   only where you can write, and deleting your version brings the original back. A file that cannot be read is left out,
   the others stay, and the window says why. A folder of a newer format is never written.
 
 `Save as snippet` in the menu of a pane, or in the list of actions, opens the window of `New` with the text you have
-selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Without a selection it is empty.
+selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Some programs take the mouse and
+select by themselves. Without a selection in `qcrew` the window therefore takes the text that the program in the pane
+copied last, as long as nothing else was copied since, and else, for a program that takes the mouse, the clipboard of
+the machine you sit at. It says where the text is from, and warns at once if it looks like a password or token. Where
+that clipboard cannot be read, such as through SSH without a forwarded display, the window has only what the program
+copied, or stays empty and says so. `qcrew` then does not notice what you copied since in another application.
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
@@ -816,7 +822,13 @@ edge of a group or pick `Move right` in its menu.
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.
 - In a space on another machine, `Upload` brings files from the machine `qcrew` runs on into the marked folder, or beside
   the marked file. `Download` puts the selected entries, or else the marked one, there. See
-  [Upload and download](#upload-and-download).
+  [Upload and download](#upload-and-download). `Download as ZIP`, in the menu, packs them into one zip file on the way
+  there. That archive lies in a private folder of the other machine and is removed afterwards, also when you stop.
+- `Pack`, in the menu and above a selection, makes a `.zip` or `.tar.gz` archive of the entries, which have to share a
+  folder, in that folder. `Unpack`, in the menu of a `.zip`, `.tar`, `.tar.gz` or `.tgz` file, puts its content into a
+  new folder beside it. A name that is taken gets a number, nothing is replaced. Both run on the machine of the files,
+  show under [`Transfers`](#copying-files-between-machines) with `Stop`, and go on there if you disconnect. What stayed
+  out is listed with the reason. Neither uses `sudo`.
 - Files and folders that you drag from your desktop onto the list are copied into the marked folder, or beside the marked
   file, on this or another machine. `qcrew` cannot tell a drop from a paste, so it always asks first.
   The files have to be on the machine `qcrew` runs on. If they are not, it says so: start `qcrew` on the computer you sit
@@ -1319,6 +1331,10 @@ build has none of. It has to be built for the system of the target.
 Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
+
+The field on top of the settings page searches all sections by name, explanation and value. A match is changed right
+there; a section with its own content, such as `Machines`, has a button that opens it. `ctrl+f` jumps into the field,
+and `esc` clears it before it closes the page.
 
 `files_show_hidden` and `files_show_git` say whether `Files` shows hidden entries and `.git`, both `false` at first.
 

@@ -1,37 +1,41 @@
 | Settings saved at once               × |
 | ────────────────────────────────────── |
+| ╭────────────────────────────────────╮ |
+| │ ⌕ Search all settings              │ |
+| ╰────────────────────────────────────╯ |
+|                                        |
 |  Integrations ▾                        |
 | ────────────────────────────────────── |
-| Connected to Crew, an agent reports    |
-| which conversation runs in which pane. |
-| Some agents also report when they wait |
-| for you.                               |
-|                                        |
-| Claude Code                            |
-| found, connection out of date          |
-| Connected, it continues after a        |
-| restart.                               |
-|  ↻ Update connection   ✕ Disconnect    |
-| ────────────────────────────────────── |
-| Codex  found, not connected            |
-| Connected, it continues after a        |
-| restart.                               |
-|  + Connect to Crew                     |
-| ────────────────────────────────────── |
-| Cursor  found, connected               |
-| Connected, it continues after a        |
-| restart.                               |
-|  ✕ Disconnect                          |
-| ────────────────────────────────────── |
-| OpenCode  not found                    |
-| ────────────────────────────────────── |
-|                                        |
-|                                        |
+| Connected to Crew, an agent reports   ▐|
+| which conversation runs in which pane.▐|
+| Some agents also report when they wait▐|
+| for you.                              ▐|
+|                                       ▐|
+| Claude Code                           ▐|
+| found, connection out of date         ▐|
+| Connected, it continues after a       ▐|
+| restart.                              ▐|
+|  ↻ Update connection   ✕ Disconnect   ▐|
+|                                       ▐|
+| Codex  found, not connected           ▐|
+| Connected, it continues after a       ▐|
+| restart.                              ▐|
+|  + Connect to Crew                    ▐|
+|                                       ▐|
+| Cursor  found, connected              ▐|
+| Connected, it continues after a       ▐|
+| restart.                              ▐|
+|  ✕ Disconnect                         ▕|
+|                                       ▕|
 |                                        |
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.cccccccccccccccccccccccccccccccccccccc.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.b.ccbbbbbbbbbbbbbbbbbbb..............b.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|........................................|
+|.dddddddddddddddddddddddddddddddddddddd.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
@@ -42,26 +46,23 @@
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbb..........|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
 |.bbbbbbbb...............................|
-|.ddddddddddddddddddddd.cccccccccccccc...|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.eeeeeeeeeeeeeeeeeeeee.dddddddddddddd...|
+|........................................|
 |.aaaaabbbbbbbbbbbbbbbbbbbbbb............|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
 |.bbbbbbbb...............................|
-|.ccccccccccccccccccc....................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.ddddddddddddddddddd....................|
+|........................................|
 |.aaaaaabbbbbbbbbbbbbbbbbb...............|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
 |.bbbbbbbb...............................|
-|.cccccccccccccc.........................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.aaaaaaaabbbbbbbbbbb....................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|........................................|
-|........................................|
+|.dddddddddddddd........................b|
+|.......................................b|
 |........................................|
 
 a "\x1b[1m"
 b "\x1b[90m"
-c "\x1b[2;7m"
-d "\x1b[1;7;4;34m"
+c "\x1b[1;34m"
+d "\x1b[2;7m"
+e "\x1b[1;7;4;34m"
 cursor none
