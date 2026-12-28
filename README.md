@@ -550,8 +550,9 @@ such as for a permission, nothing is pasted or sent, and the text stays in the w
 after the text has reached the field, the window says so and offers no `Send` any more: answer the question and send the
 field off in the agent.
 
-- A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
-  new text and paste it, as it does whenever reading fails.
+- A block of pasted text opens in full if it was pasted through `qcrew` since the prompt was last sent, and if its
+  length tells it apart. `qcrew` keeps such texts in memory only, never on disk. Otherwise, and with an image, the
+  field is not read: delete the block and paste the text again, or write new text in the window and paste that.
 - A line break of yours can look like one the agent made to fit its field. The window says in how many places it
   may have read one as something else.
 - Codex does not say how many rows of a long prompt are out of view, so the window reads it row by row. It does not
