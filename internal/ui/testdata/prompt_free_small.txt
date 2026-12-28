@@ -2,7 +2,7 @@
 | ❖ Spaces 1  ⚇ Agents 1  │row 0                                                                           |
 | · one                   │row 1                                                                           |
 |                         │row 2                                                                           |
-|                         │row 3          ┌ Edit prompt claude ──────────────────────── × ┐                |
+|                         │row 3          ╭ Edit prompt claude ──────────────────────── × ╮                |
 |                         │row 4          │ ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □    │                |
 |                         │row 5          │one                                            │                |
 |                         │row 6          │two                                            │                |
@@ -12,7 +12,7 @@
 |                         │row 10         │                                               │                |
 |                         │row 11         │                                               │                |
 |                         │row 12         │                         Cancel   Apply   Send │                |
-|                         │row 13         └───────────────────────────────────────────────◢                |
+|                         │row 13         ╰───────────────────────────────────────────────◢                |
 |                         │row 14                                                                          |
 |                         │row 15                                                                          |
 |                         │row 16                                                                          |

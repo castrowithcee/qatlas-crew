@@ -46,6 +46,7 @@ type snippetForm struct {
 	file, args renaming
 	tail       string
 	text       *tui.Editor
+	styles     tui.Styles // with the icons, as of the last layout
 	kind       string
 	shell      string
 	os         []string
@@ -56,11 +57,11 @@ type snippetForm struct {
 
 	focus  string
 	big    bool
-	top    int  // the first row of the content that shows
-	follow bool // the content scrolls to the part with the keyboard
-	note   string
-	warned bool // the text looks like a secret, and saving once more keeps it
-	alone  bool // it was not opened from the list
+	top    int                    // the first row of the content that shows
+	follow bool                   // the content scrolls to the part with the keyboard
+	msgs   map[string]formMessage // by the part they are at, "" for none of them
+	warned bool                   // the text looks like a secret, and saving once more keeps it
+	alone  bool                   // it was not opened from the list
 }
 
 // snippetValues are what the form showed when it opened.
@@ -78,7 +79,7 @@ func newSnippetEditor(text string) (*tui.Editor, error) {
 	if err != nil {
 		return nil, err
 	}
-	e, err := tui.NewEditor(tui.EditorSpec{Keys: ids, MaxBytes: maxPrompt, Wrap: true}, keys, translator)
+	e, err := tui.NewEditor(tui.EditorSpec{Keys: ids, MaxBytes: maxPrompt, Wrap: true, FieldLook: tui.FieldsFlat}, keys, translator)
 	if err != nil {
 		return nil, err
 	}
@@ -146,11 +147,6 @@ func (f *snippetForm) modified() bool {
 	return now.name != f.start.name || now.text != f.start.text || now.kind != f.start.kind || now.shell != f.start.shell ||
 		now.in != f.start.in || now.file != f.start.file || now.args != f.start.args || !slices.Equal(now.tags, f.start.tags) || !slices.Equal(now.os, f.start.os) ||
 		strings.TrimSpace(f.tag.String()) != "" || f.varsModified()
-}
-
-func (f *snippetForm) say(m *Model, note string) {
-	f.note = note
-	m.relayout()
 }
 
 // cancel closes the form, asking first if that would lose something.

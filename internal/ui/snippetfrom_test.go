@@ -46,8 +46,8 @@ func (f *fixture) wantFrom(id state.ID, text, note string) {
 	f.model.saveSelection(id)
 	f.send(wakeMsg{})
 	f.settle()
-	if got := f.form(); got.body() != text || got.note != note {
-		f.t.Errorf("the form holds %q and says %q, want %q and %q", got.body(), got.note, text, note)
+	if got := f.form(); got.body() != text || got.msgs[partText].text != note {
+		f.t.Errorf("the form holds %q and says %q, want %q and %q", got.body(), got.msgs[partText].text, text, note)
 	}
 }
 
@@ -102,8 +102,8 @@ func TestProgramCopyNeedsItsConnection(t *testing.T) {
 func TestSaveFromTheClipboard(t *testing.T) {
 	f, id, reads := selfSelecting(t, "make all\n")
 	f.wantFrom(id, "make all", fromClipboard)
-	if *reads != 1 || f.form().modified() || f.form().warning() != "" {
-		t.Errorf("read %d times, modified %v, warning %q", *reads, f.form().modified(), f.form().warning())
+	if *reads != 1 || f.form().modified() || f.form().secretAt() != "" {
+		t.Errorf("read %d times, modified %v, warning at %q", *reads, f.form().modified(), f.form().secretAt())
 	}
 }
 
@@ -124,7 +124,7 @@ func TestSecretIsToldAtOnce(t *testing.T) {
 				note = fromProgram
 			}
 			f.wantFrom(id, secret, note)
-			if f.form().warning() == "" {
+			if f.form().secretAt() == "" {
 				t.Error("no warning")
 			}
 		})

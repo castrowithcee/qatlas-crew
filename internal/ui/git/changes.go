@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // The groups of the list, in their order.
@@ -52,9 +53,10 @@ type changes struct {
 	opened bool // where only one of both fits, the diff is on the screen
 	layout layout
 
-	busy    bool     // a change is under way
-	again   bool     // ask for the status once more
-	note    string   // the last thing to tell
+	busy    bool   // a change is under way
+	again   bool   // ask for the status once more
+	note    string // the last thing to tell
+	level   look.Level
 	writing *message // the commit message on the screen
 	finder
 	marked [][2]int // before the drag that marks lines

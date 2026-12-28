@@ -1,9 +1,9 @@
-|┌──────────────────┐|
+|╭──────────────────╮|
 |│ ❐ Copy path      ▐|
 |│ § Save as snippet▕|
 |│ § Snippets       ▕|
 |├──────────────────▕|
-|└──────────────────┘|
+|╰──────────────────╯|
 
 |aaaaaaaaaaaaaaaaaaaa|
 |abbbbbbbbbbbbbbbbbb.|

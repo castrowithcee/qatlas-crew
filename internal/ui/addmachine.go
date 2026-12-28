@@ -97,8 +97,9 @@ func (m *Model) addMachine(under overlay) {
 	}
 	w.list = m.hostList(own, hosts, under)
 	w.list.tabs = &windowTabs{on: 0, pick: pick}
-	w.list.below = append([]string{"User, port, key and agent come from your ssh config, now and after every change to it.",
-		shortPath(path)}, notes...)
+	w.list.below = []string{"User, port, key and agent come from your ssh config, now and after every change to it.",
+		shortPath(path)}
+	w.list.warnings = notes
 	w.form = &machineForm{under: under, tabs: &windowTabs{on: 1, pick: pick}, notes: notes}
 	if len(hosts) == 0 && own == "" {
 		m.show(w.form)
@@ -230,18 +231,18 @@ func (f *machineForm) target() (string, bool) {
 func checkAddress(address string, ipv6 bool) string {
 	switch {
 	case address == "":
-		return "is missing"
+		return "The address is missing. Type a host name or IP."
 	case strings.HasPrefix(address, "-") || sshRefuses(address, `\/@?#[]`):
-		return "is not a host name or IP"
+		return "This is not a host name or IP."
 	case !ipv6 && strings.Contains(address, ":"):
-		return "takes no port, it has its own field"
+		return "The address takes no port, it has its own field."
 	}
 	return ""
 }
 
 func checkUser(user string) string {
 	if strings.HasPrefix(user, "-") || sshRefuses(user, ":") || strings.HasSuffix(user, `\`) {
-		return "is not a user name"
+		return "This is not a user name."
 	}
 	return ""
 }
@@ -251,17 +252,17 @@ func checkPort(port string, ipv6 bool) string {
 		return ""
 	}
 	if n, err := strconv.ParseUint(port, 10, 16); err != nil || n == 0 {
-		return "must be a number from 1 to 65535"
+		return "The port must be a number from 1 to 65535."
 	}
 	if ipv6 {
-		return "not with an IPv6 address, set it in your ssh config"
+		return "An IPv6 address takes no port here, set it in your ssh config."
 	}
 	return ""
 }
 
 func checkMachineName(name string) string {
 	if len(name) > 128 || strings.ContainsFunc(name, harmful) {
-		return "is too long or holds control characters"
+		return "The name is too long or holds control characters."
 	}
 	return ""
 }
@@ -344,6 +345,8 @@ type machineFormLayout struct {
 	windowLayout
 	tabs   []Rect
 	fields [addFields]Rect // each below its label
+	errs   [addFields][]messageRow
+	warns  []messageRow // about the files that could not be read
 	notes  []string
 	noteAt int
 }
@@ -355,15 +358,25 @@ func (f *machineForm) layout(m *Model) machineFormLayout {
 	l := machineFormLayout{windowLayout: w.layout(m)}
 	var in Rect
 	l.tabs, in = f.tabs.layout(m, l.content)
-	for _, line := range append([]string{"Kept by qcrew, your ssh config stays as it is. ssh still picks the key."}, f.notes...) {
-		l.notes = append(l.notes, wrapped(m, line, l.room(m))...)
-	}
-	field := fieldHeight(in.Height, addFields*(1+fieldRows)+len(l.notes))
+	l.notes = wrapped(m, "Kept by qcrew, your ssh config stays as it is. ssh still picks the key.", l.room(m))
+	l.warns = m.messageRows(look.LevelWarning, l.room(m), f.notes...)
+	said := len(l.warns)
 	for i := range addFields {
-		y := i*(1+field) + 1
-		l.fields[i] = Rect{in.X, in.Y + y, in.Width, max(min(field, in.Height-y), 0)}
+		l.errs[i] = m.messageRows(look.LevelWarning, in.Width, f.errs[i])
+		said += len(l.errs[i])
 	}
-	l.noteAt = in.Y + addFields*(1+field)
+	// The hint gives way to what has to be read.
+	if said > 0 && addFields*(1+fieldRows)+len(l.notes)+said > in.Height {
+		l.notes = nil
+	}
+	field := fieldHeight(in.Height, addFields*(1+fieldRows)+len(l.notes)+said)
+	y := 0
+	for i := range addFields {
+		y++
+		l.fields[i] = Rect{in.X, in.Y + y, in.Width, max(min(field, in.Height-y), 0)}
+		y += field + len(l.errs[i])
+	}
+	l.noteAt = in.Y + y
 	return l
 }
 
@@ -387,19 +400,28 @@ func (f *machineForm) draw(m *Model, c *canvas) *tea.Cursor {
 		if r.Height == 0 {
 			continue
 		}
-		spans := []span{{addLabels[i], look.Current().Quiet}}
-		if f.errs[i] != "" {
-			spans = append(spans, span{"  " + clean(f.errs[i], false), uv.Style{Fg: look.Current().Blocked}})
+		c.line(r.X, r.Y-1, r.Width, span{addLabels[i], look.Current().Quiet})
+		for n, row := range l.errs[i] {
+			if y := r.Y + r.Height + n; y < l.content.Y+l.content.Height {
+				m.drawMessageRow(c, r.X, y, r.Width, row)
+			}
 		}
-		c.line(r.X, r.Y-1, r.Width, spans...)
 		if at := m.drawField(c, r, &f.fields[i], "", i == f.focus); at != nil {
 			cursor = at
 		}
 	}
-	for i, line := range l.notes {
-		if y := l.noteAt + i; y < l.content.Y+l.content.Height {
+	y := l.noteAt
+	for _, line := range l.notes {
+		if y < l.content.Y+l.content.Height {
 			c.line(l.content.X, y, l.content.Width, span{line, look.Current().Quiet})
 		}
+		y++
+	}
+	for _, row := range l.warns {
+		if y < l.content.Y+l.content.Height {
+			m.drawMessageRow(c, l.content.X, y, l.content.Width, row)
+		}
+		y++
 	}
 	return cursor
 }

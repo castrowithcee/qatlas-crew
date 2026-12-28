@@ -23,7 +23,7 @@ type Area struct {
 	base
 	at        *place
 	git       api.Git
-	searchRow int // of the field of the text search
+	searchBox tui.Rect // of the field of the text search
 	// Switches are those of the settings, nil if the area keeps its own choice, which is then own.
 	Switches func() config.FileSwitches
 	own      config.FileSwitches

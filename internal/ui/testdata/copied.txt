@@ -8,9 +8,9 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|                         │                            ┌─────────────────────┐                             |
+|                         │                            ╭─────────────────────╮                             |
 |                         │                            │● Copied to clipboard│                             |
-|      « Hide sidebar                                  └─────────────────────┘                             |
+|      « Hide sidebar                                  ╰─────────────────────╯                             |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaa.aaaaaaaaa..................................aaa.aaaaaaaaaaa|
