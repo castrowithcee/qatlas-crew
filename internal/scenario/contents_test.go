@@ -29,15 +29,18 @@ func (m *machine) savedText(pane string) string {
 func (m *machine) crash() {
 	m.t.Helper()
 	m.serverNow()
-	for _, pid := range append(m.pids, m.tickPID) {
-		if p, err := os.FindProcess(pid); err == nil {
+	for _, seen := range m.seen {
+		if p, err := os.FindProcess(seen.pid); err == nil && seen.alive() {
 			_ = p.Kill()
 		}
 	}
-	for _, pid := range append(m.pids, m.tickPID) {
-		testutil.WaitFor(m.t, deadline, "the end of all processes", func() bool { return !testutil.Alive(pid) })
+	m.wantAllEnded()
+	m.seen = nil
+	// The next program may get the same id.
+	m.tickPID = 0
+	if err := os.Remove(filepath.Join(m.root, "tick")); err != nil {
+		m.t.Fatal(err)
 	}
-	m.pids = nil
 }
 
 // What a pane shows comes back after a crash of the machine, and leaves the disk with the setting.
@@ -60,6 +63,7 @@ func TestContentsSurviveTheMachine(t *testing.T) {
 	started := func() bool { pid, _ := m.ticks(); return pid != 0 && pid != m.tickPID }
 	testutil.WaitFor(t, deadline, "the program", started)
 	m.tickPID, _ = m.ticks()
+	m.seen = append(m.seen, process{m.tickPID, time.Now()})
 	m.wantProgramGoesOn("earlier")
 	testutil.WaitFor(t, deadline, "the saved contents", func() bool { return strings.Contains(m.savedText(m.pane), "got [earlier]") })
 	m.crash()
@@ -79,6 +83,7 @@ func TestContentsSurviveTheMachine(t *testing.T) {
 	m.qcrew(0, "pane", "send", m.pane, "", "--enter")
 	testutil.WaitFor(t, deadline, "the new program", started)
 	m.tickPID, _ = m.ticks()
+	m.seen = append(m.seen, process{m.tickPID, time.Now()})
 	m.wantProgramGoesOn("later")
 	out = m.qcrew(0, "pane", "read", m.pane, "--source", "history")
 	if before, after, ok := strings.Cut(out, "got [earlier]"); !ok || strings.Contains(before, "later") || !strings.Contains(after, "got [later]") {
@@ -92,7 +97,5 @@ func TestContentsSurviveTheMachine(t *testing.T) {
 	})
 	m.serverNow()
 	m.qcrew(0, "session", "stop")
-	for _, pid := range append(m.pids, m.tickPID) {
-		testutil.WaitFor(t, deadline, "the end of all processes", func() bool { return !testutil.Alive(pid) })
-	}
+	m.wantAllEnded()
 }

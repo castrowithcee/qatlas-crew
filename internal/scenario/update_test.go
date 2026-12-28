@@ -124,9 +124,39 @@ type machine struct {
 	root    string
 	server  *testrelease.Server
 	env     []string
-	pids    []int  // of all processes seen
-	tickPID int    // of the program that has to go on
-	pane    string // where it runs
+	seen    []process // all of them
+	tickPID int       // of the program that has to go on
+	pane    string    // where it runs
+}
+
+// process is one that ran at a time. The system may give its id to another one later.
+type process struct {
+	pid int
+	at  time.Time
+}
+
+func (p process) alive() bool { return testutil.AliveSince(p.pid, p.at) }
+
+// logged reads the time and the id of a process from a line it has logged.
+func (m *machine) logged(at, pid []byte) process {
+	m.t.Helper()
+	t, err := time.Parse(time.RFC3339, string(at))
+	if err != nil {
+		m.t.Fatal(err)
+	}
+	n, err := strconv.Atoi(string(pid))
+	if err != nil {
+		m.t.Fatal(err)
+	}
+	return process{n, t.UTC()} // in UTC two of the same line are equal
+}
+
+// wantAllEnded checks that no process seen so far is left.
+func (m *machine) wantAllEnded() {
+	m.t.Helper()
+	for _, p := range m.seen {
+		testutil.WaitFor(m.t, deadline, fmt.Sprintf("the end of process %d", p.pid), func() bool { return !p.alive() })
+	}
 }
 
 func newMachine(t *testing.T, program []byte) *machine {
@@ -205,19 +235,19 @@ func (m *machine) startServer() {
 		m.t.Fatal(err)
 	}
 	go func() { _ = cmd.Wait() }()
-	m.pids = append(m.pids, cmd.Process.Pid)
+	m.seen = append(m.seen, process{cmd.Process.Pid, time.Now()})
 	testutil.WaitFor(m.t, deadline, "the server", func() bool {
 		return strings.Contains(m.qcrew(0, "session", "list"), "running")
 	})
 }
 
 var (
-	serving = regexp.MustCompile(`msg=serving pid=(\d+) version=(\S+)`)
-	holding = regexp.MustCompile(`msg=holding pid=(\d+) `)
+	serving = regexp.MustCompile(`time=(\S+) level=INFO msg=serving pid=(\d+) version=(\S+)`)
+	holding = regexp.MustCompile(`time=(\S+) level=INFO msg=holding pid=(\d+) `)
 )
 
 // serverNow returns the process and the version of the server that started last, and the number of holders so far.
-func (m *machine) serverNow() (pid int, version string, holders int) {
+func (m *machine) serverNow() (server process, version string, holders int) {
 	m.t.Helper()
 	log, err := os.ReadFile(filepath.Join(m.root, "crew", "logs", "default.log"))
 	if err != nil {
@@ -228,14 +258,13 @@ func (m *machine) serverNow() (pid int, version string, holders int) {
 		m.t.Fatalf("no server in the log:\n%s", log)
 	}
 	last := all[len(all)-1]
-	pid, _ = strconv.Atoi(string(last[1]))
+	server = m.logged(last[1], last[2])
 	held := holding.FindAllSubmatch(log, -1)
 	for _, h := range held {
-		n, _ := strconv.Atoi(string(h[1]))
-		m.pids = append(m.pids, n)
+		m.seen = append(m.seen, m.logged(h[1], h[2]))
 	}
-	m.pids = append(m.pids, pid)
-	return pid, string(last[2]), len(held)
+	m.seen = append(m.seen, server)
+	return server, string(last[3]), len(held)
 }
 
 // openPane runs this test binary with args in a space of its own and returns the pane.
@@ -276,20 +305,21 @@ func (m *machine) wantProgramGoesOn(word string) {
 }
 
 // wantServer checks the version of the server, and that it is another process than before.
-func (m *machine) wantServer(version string, before int) int {
+func (m *machine) wantServer(version string, before process) process {
 	m.t.Helper()
-	var pid, holders int
+	var now process
+	var holders int
 	var got string
 	// What a server logs can take a moment to show.
 	testutil.WaitFor(m.t, deadline, "the new server in the log", func() bool {
-		pid, got, holders = m.serverNow()
-		return pid != before
+		now, got, holders = m.serverNow()
+		return now != before
 	})
 	if got != version || holders != 1 {
-		m.t.Errorf("the server is %s in process %d (before: %d) with %d holders, want %s and one", got, pid, before, holders, version)
+		m.t.Errorf("the server is %s in process %d (before: %d) with %d holders, want %s and one", got, now.pid, before.pid, holders, version)
 	}
-	testutil.WaitFor(m.t, deadline, "the end of the old server", func() bool { return !testutil.Alive(before) })
-	return pid
+	testutil.WaitFor(m.t, deadline, "the end of the old server", func() bool { return !before.alive() })
+	return now
 }
 
 // A program in a session goes on through updates that fail, one that is started in a pane and one from outside.
@@ -306,13 +336,13 @@ func TestUpdateKeepsPrograms(t *testing.T) {
 	})
 	m.pane = m.openPane("test-tick", filepath.Join(m.root, "tick"))
 	testutil.WaitFor(t, deadline, "the program", func() bool { m.tickPID, _ = m.ticks(); return m.tickPID != 0 })
-	m.pids = append(m.pids, m.tickPID)
+	m.seen = append(m.seen, process{m.tickPID, time.Now()})
 	m.wantProgramGoesOn("before")
 	server, _, _ := m.serverNow()
 
 	m.failingUpdates(before, after)
-	if pid, version, _ := m.serverNow(); pid != server || version != oldVersion {
-		t.Errorf("a failed update changed the server to %s in process %d", version, pid)
+	if now, version, _ := m.serverNow(); now != server || version != oldVersion {
+		t.Errorf("a failed update changed the server to %s in process %d", version, now.pid)
 	}
 	m.wantProgramGoesOn("failed")
 
@@ -469,10 +499,10 @@ func (m *machine) updateWhenItStarts(after []byte) {
 		done := filepath.Join(m.root, fmt.Sprintf("started%d", i))
 		pane := m.openPane("test-run", done, m.program(), "session", "attach", "auto")
 		if i > 0 { // the server that is replaced takes the wait below with it
-			testutil.WaitFor(m.t, deadline, "the new server", func() bool { pid, _, _ := m.serverNow(); return pid != server })
+			testutil.WaitFor(m.t, deadline, "the new server", func() bool { now, _, _ := m.serverNow(); return now != server })
 		}
 		m.qcrew(0, "pane", "wait", pane, "--regex", step.shows, "--timeout", deadline.String())
-		if pid, _, _ := m.serverNow(); i == 0 && pid != server {
+		if now, _, _ := m.serverNow(); i == 0 && now != server {
 			m.t.Error("a failed update replaced the server")
 		}
 		m.qcrew(0, "pane", "keys", pane, "ctrl+b", "q")
@@ -495,8 +525,7 @@ func (m *machine) servers(session string) int {
 	}
 	all := serving.FindAllSubmatch(log, -1)
 	for _, found := range append(holding.FindAllSubmatch(log, -1), all...) {
-		n, _ := strconv.Atoi(string(found[1]))
-		m.pids = append(m.pids, n)
+		m.seen = append(m.seen, m.logged(found[1], found[2]))
 	}
 	return len(all)
 }
@@ -507,9 +536,7 @@ func (m *machine) wantNothingLeft() {
 	stop := func() {
 		m.t.Helper()
 		m.qcrew(0, "session", "stop")
-		for _, pid := range m.pids {
-			testutil.WaitFor(m.t, deadline, fmt.Sprintf("the end of process %d", pid), func() bool { return !testutil.Alive(pid) })
-		}
+		m.wantAllEnded()
 	}
 	stop()
 	bin := func() (names []string) {
