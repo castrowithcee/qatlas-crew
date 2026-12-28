@@ -20,6 +20,10 @@ deps:
 run *args:
     go run ./cmd/qcrew {{args}}
 
+# Compare third_party with the originals it names; needs the network.
+check-third-party:
+    go run ./tools/checkthirdparty
+
 # Rewrite the index of the agent detection rules after changing one.
 rule-index:
     go run ./tools/ruleindex
