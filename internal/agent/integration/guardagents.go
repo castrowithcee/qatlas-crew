@@ -23,6 +23,8 @@ type guardTarget struct {
 	plan func(e Env, g Guard, dir string, remove bool) ([]*edit, error)
 	// doubt says why the agent may not run an installed entry.
 	doubt func(e Env, g Guard, dir string) (reason string, unsure bool, err error)
+	// shared names the settings file for an agent whose folder others make too.
+	shared string
 }
 
 // guarded are the agents that can have the entry.
@@ -40,6 +42,28 @@ var guarded = []guardTarget{
 	{
 		id: "kimi", plan: kimiGuard,
 		note: "Kimi Code runs the call anyway if the hook crashes or times out, and has no switch against that.",
+	},
+	{
+		id: "copilot", plan: copilotGuard, doubt: copilotDoubt,
+		note: "GitHub Copilot CLI runs the call anyway if the hook times out, and has no switch against that.",
+	},
+	{
+		id: "cursor", plan: cursorGuard, doubt: cursorDoubt,
+		note: "Cursor Agent runs the call anyway if the hook crashes or times out.",
+	},
+	{id: "grok", plan: grokGuard, doubt: grokDoubt},
+	{
+		id: "devin", plan: devinGuard,
+		note: "Devin CLI runs the call anyway if the hook crashes or times out, and has no switch against that.",
+	},
+	{
+		id: "agy", plan: agyGuard,
+		note: "Antigravity CLI runs the call anyway if the hook crashes or times out, and has no switch against that.",
+	},
+	{
+		id: "gemini", plan: geminiGuard, doubt: geminiDoubt, shared: "settings.json",
+		note: "Gemini CLI runs the call anyway if the hook times out or ends with another exit code than 0 or 2, " +
+			"and has no switch against that.",
 	},
 }
 
@@ -62,11 +86,7 @@ func claudeGuard(e Env, g Guard, dir string, remove bool) ([]*edit, error) {
 // codexSpec runs the script with sh: Codex hands it to the shell of the user,
 // which may not read it.
 func codexSpec(e Env, g Guard) hookSpec {
-	command := guardCommand(e.GOOS, g.Command, "codex")
-	if e.GOOS != "windows" {
-		command = "/bin/sh -c '" + command + "'"
-	}
-	return guardSpec(command, g.seconds())
+	return guardSpec(shGuardCommand(e.GOOS, g.Command, "codex"), g.seconds())
 }
 
 func codexGuard(e Env, g Guard, dir string, remove bool) ([]*edit, error) {
@@ -220,25 +240,31 @@ func droidDoubt(_ Env, _ Guard, dir string) (string, bool, error) {
 
 // switchedOff reports whether the settings file says true under keys.
 func switchedOff(path, name string, keys ...string) (string, bool, error) {
+	data, n, err := settingAt(path, keys...)
+	if err != nil || n == nil || string(data[n.start:n.end]) != "true" {
+		return "", false, err
+	}
+	return "hooks are switched off in " + filepath.Base(path) + " of " + name, false, nil
+}
+
+// settingAt returns the value under keys in the settings file, nil without one.
+func settingAt(path string, keys ...string) ([]byte, *jsonNode, error) {
 	f, err := readScript(path)
 	if err != nil || !f.exists {
-		return "", false, err
+		return nil, nil, err
 	}
 	data := []byte(strings.TrimPrefix(string(f.old), string(byteOrderMark)))
 	n, err := parseJSON(data)
 	if err != nil {
-		return "", false, fmt.Errorf("%s: %w", path, err)
+		return nil, nil, fmt.Errorf("%s: %w", path, err)
 	}
 	for _, key := range keys {
 		if n == nil || n.kind != '{' {
-			return "", false, nil
+			return nil, nil, nil
 		}
 		n = n.get(key)
 	}
-	if n == nil || string(data[n.start:n.end]) != "true" {
-		return "", false, nil
-	}
-	return "hooks are switched off in " + filepath.Base(path) + " of " + name, false, nil
+	return data, n, nil
 }
 
 var kimiSentinel = kimiMarks{

@@ -720,9 +720,9 @@ program of the session, which the hook runs.
 ### Sentinel
 
 Sentinel checks what an agent is about to run in Crew and refuses what would destroy work or read secrets, with a
-reason that the agent reads. It can protect Claude Code, Codex, Qwen Code, Droid and Kimi Code; the other agents are not
-protected yet. It is off until you switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or
-newer.
+reason that the agent reads. It can protect Claude Code, Codex, Qwen Code, Droid, Kimi Code, GitHub Copilot CLI, Cursor
+Agent, Grok CLI, Devin CLI, Antigravity CLI and Gemini CLI; the other agents are not protected yet. It is off until you
+switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or newer.
 
 ```sh
 qcrew sentinel status
@@ -751,6 +751,12 @@ The switch and the files are those of the machine of the server.
 | Qwen Code | `settings.json` | |
 | Droid | `settings.json`, or `hooks.json` where your `PreToolUse` hooks are | Runs no hooks in a folder until you trust it. |
 | Kimi Code | `config.toml` | Runs the call if the hook crashes or times out. It has no switch against that. |
+| GitHub Copilot CLI | `hooks/qcrew-sentinel.json` | Runs the call if the hook times out. It has no switch against that. Shown as `not confirmed` if `settings.json` says `disableAllHooks`. |
+| Cursor Agent | `hooks.json` | Always `not confirmed`: some versions of `cursor-agent` were reported not to run the hooks of the user. Runs the call if the hook crashes or times out. |
+| Grok CLI | `hooks/qcrew-sentinel.json` | `not confirmed` on Windows. Grok also runs the hooks of Claude Code and Cursor; those of Sentinel stay quiet there. |
+| Devin CLI | `config.json` | Runs the call if the hook crashes or times out. It has no switch against that. |
+| Antigravity CLI | `hooks.json` | Runs the call if the hook crashes or times out. It has no switch against that. |
+| Gemini CLI | `settings.json` | Runs the call if the hook times out or ends with another exit code than 0 or 2. It has no switch against that. Has no [integration](#integrations), only this hook. |
 
 Crew never gets around the trust Codex asks for. It reads whether Codex has noted any trust for the hook, but not
 whether that still fits it, so it shows Codex as `not protected` or `not confirmed`, never as `protected`. Check `/hooks`.

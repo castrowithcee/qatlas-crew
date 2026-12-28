@@ -18,12 +18,15 @@ type hookGroup struct {
 }
 
 type hookEntry struct {
+	Name    string `json:"name,omitempty"`
 	Type    string `json:"type"`
 	Command string `json:"command"`
 	Timeout int    `json:"timeout"`
 	Quiet   bool   `json:"quiet,omitempty"`
 	// OnFailure "block" has Claude Code refuse the call if the hook fails.
 	OnFailure string `json:"onFailure,omitempty"`
+	// FailClosed does the same for Grok.
+	FailClosed bool `json:"failClosed,omitempty"`
 }
 
 // hookSpec is what an integration adds to a file with hooks.
@@ -103,8 +106,10 @@ func (d hooksDocument) runs(n *jsonNode, spec hookSpec) bool {
 		return false
 	}
 	if spec.mine != nil {
-		command, ok := h.Command.(string)
-		return ok && spec.mine(command)
+		return slices.ContainsFunc([]any{h.Command, h.Bash, h.Powershell}, func(v any) bool {
+			command, ok := v.(string)
+			return ok && spec.mine(command)
+		})
 	}
 	return h.Command == spec.command || h.Bash == spec.command || h.Powershell == spec.command
 }

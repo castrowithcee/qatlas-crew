@@ -54,22 +54,38 @@ const foreignToolHook = `{
 }
 `
 
+var entryCases = []struct {
+	id, file, foreign string
+	parts             []string
+}{
+	{"codex", "hooks.json", foreignToolHook, []string{`"timeout":30,`, `"onFailure":"block"`}},
+	{"qwen", "settings.json", foreignToolHook, []string{`"timeout":30000,`, `"onFailure":"block"`}},
+	{"droid", "settings.json", foreignToolHook, []string{`"timeout":30,`, `"onFailure":"block"`}},
+	{"kimi", "config.toml", "[[hooks]]\nevent = \"Stop\"\ncommand = \"say mine\"\n",
+		[]string{`event="PreToolUse"`, "timeout=30\n"}},
+	{"copilot", "hooks/qcrew-sentinel.json",
+		`{"version": 1, "hooks": {"preToolUse": [{"type": "command", "bash": "say mine"}]}}` + "\n",
+		[]string{`"preToolUse"`, `"timeoutSec":30,`}},
+	{"cursor", "hooks.json", `{"version": 1, "hooks": {"preToolUse": [{"command": "say mine"}]}}` + "\n",
+		[]string{`"timeout":30`}},
+	{"grok", "hooks/qcrew-sentinel.json", foreignToolHook, []string{`"timeout":30,`, `"failClosed":true`}},
+	{"devin", "config.json", foreignToolHook, []string{`"timeout":30`}},
+	{"agy", "hooks.json", `{"mine": {"PreToolUse": [{"hooks": [{"command": "say mine"}]}]}}` + "\n",
+		[]string{`"qcrew-sentinel"`, `"matcher":"*"`, `"timeout":30`}},
+	{"gemini", "settings.json",
+		`{"hooks": {"BeforeTool": [{"hooks": [{"type": "command", "command": "say mine"}]}]}}` + "\n",
+		[]string{`"BeforeTool"`, `"name":"qcrew-sentinel"`, `"timeout":30000`}},
+}
+
 func TestGuardOfEveryAgent(t *testing.T) {
-	cases := []struct {
-		id, file, foreign string
-		parts             []string
-	}{
-		{"codex", "hooks.json", foreignToolHook, []string{`"timeout":30,`, `"onFailure":"block"`}},
-		{"qwen", "settings.json", foreignToolHook, []string{`"timeout":30000,`, `"onFailure":"block"`}},
-		{"droid", "settings.json", foreignToolHook, []string{`"timeout":30,`, `"onFailure":"block"`}},
-		{"kimi", "config.toml", "[[hooks]]\nevent = \"Stop\"\ncommand = \"say mine\"\n",
-			[]string{`event="PreToolUse"`, "timeout=30\n"}},
-	}
-	for _, c := range cases {
+	for _, c := range entryCases {
 		for _, goos := range []string{"linux", "darwin", "windows"} {
 			t.Run(c.id+"/"+goos, func(t *testing.T) {
 				e, dir := agentDir(t, goos, c.id)
 				path := filepath.Join(dir, c.file)
+				if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+					t.Fatal(err)
+				}
 				write(t, path, c.foreign)
 				if s := guardStatus(t, e, c.id); s.State != GuardMissing || s.Problem != "" {
 					t.Fatalf("before %+v", s)
