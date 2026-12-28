@@ -25,11 +25,12 @@ const (
 
 // leftoverList is what the window of the leftover processes shows.
 type leftoverList struct {
-	list []api.Leftover
-	read bool
-	busy string // what is under way, "" for nothing
-	said string // how the last ending went
-	fail string // why the list cannot be read
+	window *searchList
+	list   []api.Leftover
+	read   bool
+	busy   string // what is under way, "" for nothing
+	said   string // how the last ending went
+	fail   string // why the list cannot be read
 }
 
 // showLeftovers opens the list of the processes that terminals left behind.
@@ -46,7 +47,7 @@ func (m *Model) showLeftovers() {
 	can := func(id string) bool {
 		return w.busy == "" && slices.ContainsFunc(w.list, func(one api.Leftover) bool { return rowID(one) == id })
 	}
-	m.show(&searchList{
+	w.window = &searchList{
 		title: title, hint: "Search processes", height: leftoversHigh, pickOnly: true,
 		below: []string{"Known services stay unless you end them one by one."},
 		rows:  w.rows,
@@ -68,7 +69,8 @@ func (m *Model) showLeftovers() {
 			{key: "esc", label: "Close", tip: "Close the list (esc)", main: true,
 				run: func(m *Model, _ *searchList, _ string) { m.closePopup() }},
 		},
-	})
+	}
+	m.show(w.window)
 	w.load(m)
 }
 
@@ -76,6 +78,11 @@ func (w *leftoverList) endable() bool {
 	return w.busy == "" && slices.ContainsFunc(w.list, func(one api.Leftover) bool {
 		return one.Service == ""
 	})
+}
+
+// warn puts what went wrong below the list.
+func (w *leftoverList) warn() {
+	w.window.warnings = slices.DeleteFunc([]string{w.fail, w.said}, func(text string) bool { return text == "" })
 }
 
 func (w *leftoverList) load(m *Model) {
@@ -94,6 +101,7 @@ func (w *leftoverList) load(m *Model) {
 		case err != nil:
 			w.fail = "The processes cannot be read: " + clean(err.Error(), false)
 		}
+		w.warn()
 		m.relayout()
 	})
 }
@@ -105,6 +113,7 @@ func (w *leftoverList) end(m *Model, p api.LeftoverEnd) {
 		return
 	}
 	w.busy, w.said = "Ending...", ""
+	w.warn()
 	m.client.Call(api.MethodLeftoverEnd, p, func(res json.RawMessage, err error) {
 		var done api.LeftoverEnded
 		if err == nil {
@@ -145,10 +154,8 @@ func (w *leftoverList) rows(m *Model, words []string, _, width int) (out []listR
 			out = append(out, listRow{spans: []span{{" " + line, style}}})
 		}
 	}
-	for _, text := range []string{w.busy, w.fail, w.said} {
-		if text != "" {
-			note(text, behindStyle())
-		}
+	if w.busy != "" {
+		note(w.busy, quiet)
 	}
 	if w.read && w.fail == "" && len(w.list) == 0 {
 		note("No leftover processes.", quiet)

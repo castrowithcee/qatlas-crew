@@ -5,6 +5,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // The things the view does with what is not committed.
@@ -38,7 +39,7 @@ func (c *changes) change(method string, params any) {
 			return
 		}
 		if err != nil {
-			c.note = reason(err)
+			c.say(look.LevelCritical, "Not done: "+reason(err))
 		}
 		c.reread()
 	})
@@ -90,7 +91,7 @@ func canDiscard(e entry) bool {
 func (c *changes) askDiscard() {
 	e, ok := c.current()
 	if !ok || !canDiscard(e) {
-		c.note = "Nothing to discard here."
+		c.say(look.LevelWarning, "Nothing to discard here.")
 		return
 	}
 	lost := "Everything changed in " + e.path + " and not staged is lost."

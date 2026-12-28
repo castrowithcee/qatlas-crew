@@ -38,6 +38,7 @@ func (f *snippetForm) build(m *Model, width int, own bool, view int) formBuild {
 	b.label("Name")
 	b.input(partName, &f.name, 0, width, fieldRows, "")
 	b.y += fieldRows
+	b.messages(partName)
 	b.source()
 	b.kind()
 	b.fileField()
@@ -113,8 +114,12 @@ func (b *formBuild) text() {
 	if f.big {
 		rows = b.view - 2
 	}
-	// On a low screen the whole field stays in sight.
-	rows = max(min(rows, b.view-2), 1)
+	// On a low screen the whole field and its message stay in sight.
+	said := 0
+	for _, msg := range f.messagesAt(partText) {
+		said += len(m.messageRows(msg.level, b.width, msg.text))
+	}
+	rows = max(min(rows, b.view-2-said), 1)
 	b.parts = append(b.parts, formPart{key: partText, r: Rect{0, b.y, b.width, rows}, draw: f.drawText})
 	b.y += rows
 	below := look.Current().Quiet
@@ -122,6 +127,7 @@ func (b *formBuild) text() {
 		below = uv.Style{Fg: look.Current().Accent.Fg}
 	}
 	b.line(span{strings.Repeat("▔", b.width), below})
+	b.messages(partText)
 }
 
 func (f *snippetForm) drawText(c *canvas, r Rect) *tea.Cursor {

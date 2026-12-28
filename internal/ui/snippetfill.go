@@ -60,6 +60,18 @@ func (s *snippetFill) values() map[string]string {
 	return out
 }
 
+// valueAt is the value the shell cannot take, "" if it is none of them alone.
+func (s *snippetFill) valueAt(m *Model) string {
+	values := s.values()
+	for _, name := range s.names {
+		one := map[string]string{name: values[name]}
+		if valueProblem(m.client.Pane(s.use.pane).Program, one) != "" && strings.Contains(values[name], `\`) {
+			return name
+		}
+	}
+	return ""
+}
+
 // problem is why the shell in front cannot take the values, "" for none.
 func (s *snippetFill) problem(m *Model) string {
 	if s.use.sn.KindOf() != snippets.KindCommand {
@@ -72,6 +84,10 @@ func (s *snippetFill) canRun(m *Model) bool { return s.use.prompt == nil && m.si
 
 func (s *snippetFill) submit(m *Model, run bool) {
 	if s.problem(m) != "" {
+		if name := s.valueAt(m); name != "" {
+			s.focus, s.follow = fillField(name), true
+		}
+		m.relayout()
 		return // the window says why
 	}
 	u := s.use

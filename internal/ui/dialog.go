@@ -38,6 +38,7 @@ type dialog struct {
 	lines   []string // wrapped to the width, they scroll
 	note    string   // quiet words below them that stay, "" for none
 	input   *renaming
+	problem string         // why the input has to be typed again, said below it
 	options *dialogOptions // a choice below the input, nil for none
 	buttons []string
 	tips    []string // of the buttons that buttonTips does not know
@@ -66,6 +67,7 @@ type dialogLayout struct {
 	text, input    Rect
 	options        Rect
 	lines, note    []string
+	problem        []messageRow
 	seps, noteSeps []string // what stands before each of them in the text
 	noteAt         int      // the row of the first line of note
 }
@@ -111,6 +113,8 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	if d.input != nil {
 		extra += fieldRows
 	}
+	out.problem = m.messageRows(look.LevelWarning, w.room(m), d.problem)
+	extra += len(out.problem)
 	extra += d.options.rows()
 	w.rows = len(out.lines) + extra
 	out.windowLayout = w.layout(m)
@@ -121,6 +125,7 @@ func (d *dialog) layout(m *Model) dialogLayout {
 		out.input = Rect{in.X, in.Y + out.text.Height, in.Width, min(fieldRows, in.Height-out.text.Height)}
 		out.noteAt += fieldRows
 	}
+	out.noteAt += len(out.problem)
 	if d.options != nil {
 		out.options = Rect{in.X, out.input.Y + out.input.Height + 1, in.Width, 1}
 		out.noteAt += d.options.rows()
@@ -364,6 +369,11 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	for i, line := range l.note {
 		if y := l.noteAt + i; y < l.content.Y+l.content.Height {
 			c.line(l.text.X, y, l.text.Width, span{line, look.Current().Quiet})
+		}
+	}
+	for i, row := range l.problem {
+		if y := l.input.Y + l.input.Height + i; y < l.content.Y+l.content.Height {
+			m.drawMessageRow(c, l.text.X, y, l.text.Width, row)
 		}
 	}
 	d.options.draw(m, c, l.options)

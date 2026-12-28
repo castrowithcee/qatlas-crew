@@ -73,7 +73,21 @@ func (f *fixture) later(d time.Duration) {
 
 func (f *fixture) toast() string {
 	_, lines := f.model.toastBox(f.model.layout().panes)
-	return strings.Join(lines, " | ")
+	return strings.Join(f.bare(lines), " | ")
+}
+
+// bare are the lines of the toast without the icon before them.
+func (f *fixture) bare(lines []string) []string {
+	if len(lines) == 0 {
+		return nil
+	}
+	t, _ := f.model.alerts.toasts.Shown()
+	lead := f.model.iconStyles().Icon(toastLevel(t).Icon()) + " "
+	out := []string{strings.TrimPrefix(lines[0], lead)}
+	for _, line := range lines[1:] {
+		out = append(out, strings.TrimPrefix(line, strings.Repeat(" ", f.model.method.StringWidth(lead))))
+	}
+	return out
 }
 
 func TestToastLeadsToThePane(t *testing.T) {
