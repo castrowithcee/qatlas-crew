@@ -265,6 +265,8 @@ var Methods = []Method{
 	{Name: MethodPaneProcesses, Summary: "List the programs of a pane", Args: Target{}, Result: Processes{},
 		Command: &Command{Path: "pane processes", Target: KindPane, IDField: "id",
 			Example: "qcrew pane processes w1:p2"}},
+	{Name: MethodLeftoverList, Summary: "List the processes that terminals left behind", Result: Leftovers{},
+		Command: &Command{Path: "leftover list", Example: "qcrew leftover list"}},
 	{Name: MethodLayoutExport, Summary: "Describe a tab, or all stacks of a space with their tabs", Args: Target{},
 		Result: Layout{}, Command: &Command{Path: "layout export", Target: KindTab, IDField: "id",
 			Example: "qcrew layout export w1 > layout.json"}},

@@ -14,6 +14,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/doctor"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/notify"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
@@ -34,6 +35,7 @@ const (
 	sessionTimeout  = 6 * time.Second
 	terminalTimeout = 2 * time.Second
 	tmuxTimeout     = 500 * time.Millisecond
+	leftoverTimeout = 2 * time.Second
 	machineTimeout  = 12 * time.Second
 	// grace is what the kit allows beyond the own limit of a check, to end its processes.
 	grace = 2 * time.Second
@@ -54,6 +56,8 @@ type Deps struct {
 
 	// Sessions returns the sessions of this machine that have a server or programs, and starts nothing.
 	Sessions func(context.Context) ([]Server, error)
+	// Leftovers asks the server of a session for what its terminals left behind. Nil skips the check.
+	Leftovers func(ctx context.Context, name string) ([]api.Leftover, error)
 	// Renew replaces an older server of the session by one of this program, its programs go on.
 	Renew func(name string) error
 	// Terminal tells what the terminal can do. Nil means there is none.
@@ -94,6 +98,9 @@ func Local() (Deps, error) {
 		},
 	}
 	d.Sessions = func(ctx context.Context) ([]Server, error) { return localSessions(ctx, layout) }
+	d.Leftovers = func(ctx context.Context, name string) ([]api.Leftover, error) {
+		return askLeftovers(ctx, layout, name)
+	}
 	d.Renew = func(name string) error { return renew(layout, name) }
 	d.Tmux = tmux(d.Environ)
 	return d, nil
@@ -134,7 +141,7 @@ func (d Deps) checks() []kit.Check {
 	terminal := d.terminalChecks()
 	machines := kit.Check{ID: "machines", Title: "other machines", Area: AreaMachines,
 		Timeout: d.MachineTimeout + grace, Run: d.checkMachines}
-	return append(append([]kit.Check{
+	all := append(append([]kit.Check{
 		quick("programs", "qcrew in PATH", AreaVersion, d.checkPrograms),
 		{ID: "server", Title: "servers of the sessions", Area: AreaVersion, Timeout: d.SessionTimeout + grace,
 			Run: d.checkServers},
@@ -148,6 +155,11 @@ func (d Deps) checks() []kit.Check {
 			Run: func(context.Context) ([]kit.Finding, error) { return d.checkIntegrations(), nil }},
 		machines,
 	)
+	if d.Leftovers != nil {
+		all = append(all, kit.Check{ID: "leftovers", Title: "leftover processes", Area: AreaTools,
+			Timeout: leftoverTimeout + grace, Run: d.checkLeftovers})
+	}
+	return all
 }
 
 func ok(subject string) []kit.Finding {

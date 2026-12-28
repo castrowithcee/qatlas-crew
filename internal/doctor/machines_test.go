@@ -115,7 +115,7 @@ func TestMachines(t *testing.T) {
 }
 
 func TestHangingMachinesEndInTime(t *testing.T) {
-	if sum := sessionTimeout + terminalTimeout + 3*tmuxTimeout + machineTimeout + grace; sum >= 30*time.Second {
+	if sum := sessionTimeout + terminalTimeout + 3*tmuxTimeout + leftoverTimeout + machineTimeout + grace; sum >= 30*time.Second {
 		t.Fatalf("the default limits add up to %s", sum)
 	}
 	targets := []string{"hang.a", "hang.b", "hang.c"}
