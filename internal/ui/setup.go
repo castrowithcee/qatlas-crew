@@ -96,6 +96,7 @@ type setupRun struct {
 	session string  // to save, "" until it is known
 	under   overlay // the settings, if it was started there
 	tried   bool    // the user has tried to sign in
+	renew   bool    // only the server is older if there is nothing to install
 	note    string  // what there is to say at the end
 }
 
@@ -113,9 +114,16 @@ func (r *setupRun) title() string {
 }
 
 // repairMachine sets up a saved machine whose qcrew does not fit.
-func (m *Model) repairMachine(id string, under overlay) {
+func (m *Model) repairMachine(id string, under overlay) { m.setUp(id, under, false) }
+
+// updateMachine brings a saved machine with an older server up to date. If the program installed there is new
+// enough already, connecting anew replaces the server.
+func (m *Model) updateMachine(id string) { m.setUp(id, nil, true) }
+
+func (m *Model) setUp(id string, under overlay, renew bool) {
 	if v, ok := m.viewOf(id); ok && m.side.Setup != nil {
-		r := &setupRun{host: m.side.Setup.Host(v.Target, v.SSHConfig), target: v.Target, config: v.SSHConfig, id: id, name: v.Name, session: v.Session, under: under}
+		r := &setupRun{host: m.side.Setup.Host(v.Target, v.SSHConfig), target: v.Target, config: v.SSHConfig, id: id,
+			name: v.Name, session: v.Session, under: under, renew: renew}
 		r.begin(m)
 	}
 }
@@ -222,6 +230,10 @@ func (r *setupRun) found(m *Model, in remote.Install, d *remote.Delivery, err er
 		r.join(m)
 	case r.note != "":
 		r.failed(m, errors.New(r.note))
+	case r.renew:
+		if !r.lost()(m) {
+			m.renewMachine(r.id)
+		}
 	default:
 		r.askRestart(m, in, false)
 	}
@@ -295,6 +307,10 @@ func (r *setupRun) askRestart(m *Model, in remote.Install, updated bool) {
 			return r.ready
 		case len(names) == 0:
 			return func(m *Model) {
+				if session.Older(m.runningVersion(), in.Version) {
+					m.showGap(m.versionGap(r.id, "Using "+clean(r.name, false), in.Version))
+					return
+				}
 				m.informOver(r.under, r.title(), nothing+" If it is newer, update qcrew on this machine.")
 			}
 		}

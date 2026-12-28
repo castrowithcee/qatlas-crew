@@ -2,6 +2,7 @@ package ui
 
 import (
 	"cmp"
+	"errors"
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -80,8 +81,7 @@ func (m *Model) openTab(p api.TabOpen, then func(*areaTab)) {
 		return
 	}
 	if !m.client.OpensTabs() {
-		m.inform(kindTitle(p.Kind), "The session on "+machineName(m.machine.now)+
-			" runs an older version of qcrew, which has no tabs for this. Update qcrew there, then restart the session.")
+		m.tellOutdated(m.machine.now.ID, "A "+kindTitle(p.Kind)+" tab")
 		return
 	}
 	if sp := m.space(); sp != nil && sp.ID == p.Space && p.Stack == "" {
@@ -90,7 +90,12 @@ func (m *Model) openTab(p api.TabOpen, then func(*areaTab)) {
 	var tab state.ID
 	on := m.client
 	m.client.OpenTab(p, func(opened api.TabOpened, err error) {
-		if tab = opened.Tab; err != nil && on.still() {
+		tab = opened.Tab
+		switch {
+		case err == nil || !on.still():
+		case errors.Is(err, client.ErrNoMirrors):
+			m.tellOutdated(m.machine.now.ID, "Showing a terminal in another space")
+		default:
 			m.refused(reasonOf(err))
 		}
 	})

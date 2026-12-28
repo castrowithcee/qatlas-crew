@@ -275,9 +275,9 @@ func (w *transferWindow) press(m *Model, label string) {
 // retryTransfer goes on with what a transfer has not copied yet.
 func (m *Model) retryTransfer(j transfer.Job) {
 	from, to := j.Order.From, j.Order.To
-	for _, why := range []string{m.reach(&from), m.reach(&to)} {
-		if why != "" {
-			m.informOver(m.pop, "Not copied", why+".")
+	for _, p := range []*transfer.Place{&from, &to} {
+		if why := m.reach(p); why != "" {
+			m.cannotReach(m.pop, "Not copied", *p, why)
 			return
 		}
 	}

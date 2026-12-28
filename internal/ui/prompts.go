@@ -118,7 +118,8 @@ func (m *Model) checkPrompts() {
 	var ended []*promptWindow
 	for _, w := range slices.Clone(m.prompts) {
 		c := m.promptClient(w)
-		if c == nil || w.writing || w.gone || hasPane(c, w.pane) {
+		// A restored window waits for the state of its machine before it can tell that its pane is gone.
+		if c == nil || w.writing || w.gone || hasPane(c, w.pane) || w.restored && len(c.Spaces()) == 0 {
 			continue
 		}
 		w.gone = true

@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/client"
@@ -310,6 +311,8 @@ func (m *Model) areaGesture(t target, g Gesture) {
 	if a := m.areaByID(t.id); a != nil {
 		m.deliver(a, g)
 		m.copyOnRelease(a.Area, g)
+	} else if clicked(g) {
+		m.tellOutdated(m.machine.now.ID, "This tab")
 	}
 }
 
@@ -322,7 +325,9 @@ func (m *Model) drawAreas(c *canvas, l layout) (at *tea.Cursor) {
 		}
 		a := m.areaByID(g.tab.ID)
 		if a == nil {
-			drawMessage(c, g.at, "This tab shows "+clean(string(g.tab.Kind), false)+", which needs a newer version of qcrew here.")
+			drawMessage(c, g.at, m.warnSign()+"This tab shows "+clean(string(g.tab.Kind), false)+
+				", which needs a newer version of qcrew here.\n\n[ How to update ]")
+			m.markIcons(c, g.at, icons.Warning)
 			continue
 		}
 		text, cursor := a.View(g.at.Width, g.at.Height, g.active)

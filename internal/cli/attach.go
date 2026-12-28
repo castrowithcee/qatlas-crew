@@ -143,7 +143,7 @@ func sidebarFor(s *session.Session, f *far, stdout io.Writer) (*ui.Sidebar, stor
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
 	settings := readSettings(s, side, stdout)
-	side.ConfigFile = s.ConfigFile()
+	side.ConfigFile, side.Session = s.ConfigFile(), shownSession(s, f)
 	// Without a home folder the window says that there is no folder.
 	side.SnippetsDir, _ = store.SnippetsDir()
 	layout, err := store.Home()
@@ -188,6 +188,14 @@ func sayEnd(s *session.Session, f *far, side *ui.Sidebar, ended bool, err error,
 		err = farewell(s, err, stdout)
 	}
 	return version, next, err
+}
+
+// shownSession is the name of the session that shows, here or with f elsewhere.
+func shownSession(s *session.Session, f *far) string {
+	if f != nil {
+		return f.session
+	}
+	return s.Name()
 }
 
 // here is this machine as far as the user interface takes files from it. The user sits at another one if they came

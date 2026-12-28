@@ -71,7 +71,7 @@ func (m *Model) noteTyped(pane state.ID) {
 func (m *Model) takesScripts(system string) error {
 	switch {
 	case !m.client.TakesScripts():
-		return errors.New("Crew on " + m.side.Host + " is too old to take scripts, update it there")
+		return outdatedError{"Running scripts", "Crew on " + m.side.Host + " is too old to take scripts"}
 	case system == "":
 		return errors.New("Crew does not know how to run scripts on the system of " + m.side.Host)
 	}
@@ -98,7 +98,7 @@ func (m *Model) scriptTexts(u snippetUse) ([]snippetlist.ScriptText, bool) {
 func (m *Model) placeScripts(u snippetUse, then func(snippetUse)) {
 	var err error
 	if u.files, err = m.scriptFiles(u); err != nil {
-		m.hintRefused("Not possible: " + err.Error())
+		m.refuseFor(err, "Not possible: ")
 		return
 	}
 	if !m.sendsScripts(u) {
@@ -155,7 +155,7 @@ func (m *Model) withScripts(u snippetUse, line string, then func(snippetUse, str
 		return
 	}
 	if why := m.unfit(u, line); why != "" {
-		m.hintRefused(why)
+		m.sayUnfit(why)
 		return
 	}
 	texts, ok := m.scriptTexts(u)

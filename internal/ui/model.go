@@ -144,6 +144,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 	m.restyle()
 	m.watchAlerts() // what is so now is no news
 	m.checkConfig()
+	m.restorePrompts()
 	return m
 }
 
