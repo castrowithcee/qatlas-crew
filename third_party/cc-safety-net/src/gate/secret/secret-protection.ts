@@ -1,0 +1,3365 @@
+import { isAbsolute, posix, resolve, win32 } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { AnalysisLimit, type Budget } from '@/core/budget';
+import { normalizeMsysDrivePath, resolveExistingPath } from '@/core/paths/canonicalization';
+import { parseRecursiveSecretAllowPath } from '@/core/policy/allow-paths';
+import { AWK_INTERPRETERS, GIT_GLOBAL_OPTS_WITH_VALUE } from '@/core/rules/constants';
+import {
+  SECRET_BASENAME_RULES,
+  SECRET_BROAD_SSH_KEY_BASENAME_RULE,
+  SECRET_CODING_CLI_RULES,
+  SECRET_ENV_VARIANT_RULE,
+  SECRET_EXTENSION_PATTERN_RULES,
+  SECRET_EXTENSION_RULES,
+  SECRET_HOME_PATH_RULES,
+  SECRET_VARIANT_DOT_SUFFIX_RULES,
+  SECRET_VARIANT_SEPARATOR_RULES,
+} from '@/core/rules/secret';
+import { advanceQuoteScanState, normalizeCommandToken, parseShellArgv } from '@/core/shell/tokens';
+import type { EnvironmentContext } from '@/gate/analysis';
+import { extractAwkSystemCommands } from '@/gate/analyzer/awk';
+import { FIND_PRIMARIES_THAT_NEVER_WIDEN, getFindPrimaryArity } from '@/gate/analyzer/find';
+import { closingParenthesis, firstArgumentHasName } from '@/gate/analyzer/interpreters';
+import { readPowerShellScript } from '@/gate/analyzer/powershell-wrapper';
+import {
+  parseEnvAssignment,
+  reconstructEnvSplitWords,
+  stripWrappers,
+  stripWrappersWithInfo,
+} from '@/gate/analyzer/wrapper-prelude';
+import { extractXargsChildCommandWithInfo } from '@/gate/analyzer/xargs';
+import type { CommandSyntaxFacts, SemanticFactStore, SemanticFacts } from '@/gate/facts';
+import {
+  ADOPT_AS_OPERAND,
+  type GuardSyntax,
+  isCodeInterpreter,
+  readGuardTokens,
+  SHELL_STDIN_INTERPRETERS,
+  splitPowerShellAttachedParameter,
+  walkGuardSyntax,
+} from '@/gate/guards/guard-walk';
+import { safetyNetSubcommandIndex } from '@/gate/guards/safety-net-invocation';
+import {
+  getExecutedCommandSyntaxFact,
+  projectSensitiveShellText,
+  StructuralShellSyntaxLimitError,
+  UnparseableCommandError,
+} from '@/gate/guards/semantic-facts';
+
+export const REASON_SECRET_PROTECTION = 'Access to a sensitive path is not allowed.';
+export const SECRET_PROTECTION_INTENT = 'hard_stop';
+
+const NON_PATH_OPERAND_COMMANDS = new Set(['echo', 'printf']);
+
+const PATH_ROOT_COMMANDS = new Set(['find']);
+const SHELL_RESERVED_WORDS = new Set(['!', 'do', 'elif', 'else', 'if', 'then', 'until', 'while']);
+const FIND_EXEC_PRIMARIES = new Set(['-exec', '-execdir']);
+const FIND_EXEC_TERMINATORS = new Set([';', '+']);
+const FIND_COMPOUND_EXPRESSION_TOKENS = new Set(['(', ')', '-o', '-or', ',']);
+const FIND_NAME_PRIMARIES = new Set(['-name', '-iname']);
+const FIND_SYMLINK_OPTIONS = new Set(['-H', '-L', '-P']);
+const FIND_TOKENS_THAT_NEVER_WIDEN_A_NAME_EXCLUSION = new Set(['-P', '-links']);
+const FIND_NON_METADATA_ARGS = new Set([
+  '-delete',
+  '-files0-from',
+  '-exec',
+  '-execdir',
+  '-fls',
+  '-fprint',
+  '-fprint0',
+  '-fprintf',
+  '-ok',
+  '-okdir',
+]);
+const FIND_MATCH_PATH_PRIMARIES = new Set([
+  '-name',
+  '-iname',
+  '-path',
+  '-ipath',
+  '-wholename',
+  '-iwholename',
+  '-samefile',
+]);
+
+const CURL_UPLOAD_FLAGS = new Set([
+  '-d',
+  '--data',
+  '--data-ascii',
+  '--data-binary',
+  '--data-urlencode',
+  '-F',
+  '--form',
+]);
+
+const INLINE_ACCESS_NAMESPACES = new Set([
+  'bun',
+  'child_process',
+  'deno',
+  'dotenv',
+  'fs',
+  'subprocess',
+]);
+const INLINE_ACCESS_IDENTIFIER_PARTS = new Set([
+  'append',
+  'awk',
+  'base64',
+  'cat',
+  'chmod',
+  'chown',
+  'connect',
+  'copy',
+  'cp',
+  'database',
+  'dd',
+  'eval',
+  'exec',
+  'fetch',
+  'file',
+  'function',
+  'grep',
+  'head',
+  'include',
+  'load',
+  'move',
+  'mv',
+  'open',
+  'fopen',
+  'popen',
+  'read',
+  'readfile',
+  'remove',
+  'rename',
+  'require',
+  'rg',
+  'rm',
+  'sed',
+  'shell',
+  'source',
+  'spawn',
+  'strings',
+  'system',
+  'tail',
+  'tar',
+  'truncate',
+  'unlink',
+  'write',
+  'xxd',
+  'zip',
+]);
+const CODE_EVAL_FLAGS = new Set(['-c', '-e', '-r', '-E', '--eval', '--exec']);
+const INTERPRETERS_BY_CLUSTERED_CODE_EVAL_FLAG = new Map([
+  ['c', new Set(['bash', 'sh', 'zsh', 'dash', 'ksh', 'python'])],
+  ['e', new Set(['node', 'deno', 'bun', 'ruby', 'perl', 'rscript', 'osascript'])],
+  ['E', new Set(['perl'])],
+  ['r', new Set(['php'])],
+]);
+
+const PATTERN_FIRST_COMMANDS = new Set(['grep', 'rg']);
+const SELECT_STRING_COMMANDS = new Set(['select-string', 'sls']);
+const SELECT_STRING_VALUE_PARAMETERS = [
+  'path',
+  'literalpath',
+  'lp',
+  'pspath',
+  'inputobject',
+  'include',
+  'exclude',
+  'encoding',
+  'context',
+  'culture',
+];
+const SELECT_STRING_PARAMETERS = [
+  'pattern',
+  ...SELECT_STRING_VALUE_PARAMETERS,
+  'allmatches',
+  'casesensitive',
+  'list',
+  'noemphasis',
+  'notmatch',
+  'quiet',
+  'raw',
+  'simplematch',
+];
+const SED_LONG_VALUE_OPTIONS = new Set(['expression', 'file', 'line-length']);
+const SED_LONG_OPTIONS = [
+  'debug',
+  'expression',
+  'file',
+  'follow-symlinks',
+  'help',
+  'in-place',
+  'line-length',
+  'null-data',
+  'posix',
+  'quiet',
+  'regexp-extended',
+  'sandbox',
+  'separate',
+  'silent',
+  'unbuffered',
+  'version',
+  'zero-terminated',
+];
+const DOCKER_VALUE_OPTIONS = new Set([
+  '-c',
+  '--context',
+  '--config',
+  '-H',
+  '--host',
+  '-l',
+  '--log-level',
+  '--tlscacert',
+  '--tlscert',
+  '--tlskey',
+]);
+const COMPOSE_VALUE_OPTIONS = new Set([
+  '-f',
+  '--file',
+  '-p',
+  '--project-name',
+  '--project-directory',
+  '--env-file',
+  '--profile',
+  '--ansi',
+  '--parallel',
+  '--progress',
+]);
+const COMPOSE_CONFIG_SUBCOMMANDS = new Set(['config', 'convert']);
+const COMPOSE_CONFIG_NAMES_ONLY =
+  /^(?:-q|--quiet|-h|--help|--services|--profiles|--volumes|--images|--networks|--models|--variables|--no-interpolate|--hash(?:=.*)?)$/;
+const SEARCH_NAMES_ONLY_LONG = new Set([
+  'files-with-matches',
+  'files-without-match',
+  'count',
+  'quiet',
+]);
+const SEARCH_VALUELESS_LONG = new Set([
+  ...SEARCH_NAMES_ONLY_LONG,
+  'ignore-case',
+  'fixed-strings',
+  'hidden',
+]);
+const NAME_LISTING_METADATA_COMMANDS = new Set(['wc', ...PATTERN_FIRST_COMMANDS]);
+const IDENTITY_FILE_VALUE_FLAGS = new Map([
+  ['ssh', /[BbcDEeFIiJLlmOoPpQRSWw]/],
+  ['scp', /[cDFiJloPSX]/],
+  ['sftp', /[BbcDFiJloPRSsX]/],
+]);
+const CERTIFICATE_PIPE_PROGRAMS = new Set(['cd', 'grep', 'head', 'openssl', 'tail', 'tailscale']);
+const WC_COUNT_OPTION = /^(?:-[lwcm]+|--(?:lines|words|bytes|chars))$/;
+const GH_TEXT_FLAGS = new Set(['--search', '-S', '--title', '-t', '--body', '-b', '--jq', '-q']);
+const GIT_MESSAGE_SUBCOMMANDS = new Set(['commit', 'merge', 'notes', 'stash', 'tag']);
+const GIT_MESSAGE_FLAGS = new Set(['-m', '--message']);
+const GIT_GREP_FLAGS = new Set(['--grep']);
+const POWERSHELL_HEADS = new Set(['powershell', 'pwsh']);
+const JQ_COMMANDS = new Set(['jq', 'gojq', 'jaq']);
+const PATTERN_FILE_SHORT = 'f';
+const PATTERN_FILE_LONG = 'file';
+const PATTERNLESS_FILES_LONG = 'files';
+const PATTERN_SUPPLY_SHORT = new Set(['e', 'f']);
+const PATTERN_SUPPLY_LONG = new Set(['regexp', 'file']);
+const PATTERN_ARG_SHORT = new Set(['e', 'f', 'A', 'B', 'C', 'm']);
+const PATTERN_ARG_LONG = new Set([
+  'regexp',
+  'file',
+  'after-context',
+  'before-context',
+  'context',
+  'max-count',
+]);
+
+const PIPE_INPUT_PATH_MARKER = '__CC_SAFETY_NET_PIPE_INPUT__';
+const BARE_PATH_PATTERN = /[\w./~@+-]*[./~][\w./~@+-]*/g;
+const PYTHON_STRING_PREFIX = /(?:^|[^\w])([rRbBuUfF]{1,2})$/;
+const UNMASKABLE_SIMPLE_CODE = /^(?:`|%[qQwWiIxX]?[([{<|!/]|<<<?[~-]?['"]?[A-Za-z_])/;
+const SIMPLE_INTERPOLATION = /#\{|\$\{|\{\$|[$@][A-Za-z_]/;
+const SHELL_EXEC_CALL =
+  /\b(?:subprocess\s*\.\s*(?:run|call|Popen|check_output|check_call|getoutput|getstatusoutput)|(?:[\w$]+\s*\.\s*)*(?:exec(?:File)?(?:Sync)?|spawn(?:File)?(?:Sync)?|system|popen|shell_exec|passthru|child_process|eval))\s*\(/g;
+const SHELL_EXEC_PREFIX = /\b(?:system|exec|spawn|popen)\s*$/;
+const LANGUAGE_EVAL_CALL = /\b(?:eval|exec)\s*\(/g;
+const LANGUAGE_EVAL_PREFIX = /\b(?:eval|exec)\s*$/;
+const VALUE_CONSUMING_INTERPRETER_FLAGS = new Map([
+  ['bash', new Set(['-O'])],
+  ['sh', new Set(['-O'])],
+  ['zsh', new Set(['-o'])],
+  ['dash', new Set(['-o'])],
+  ['ksh', new Set(['-o'])],
+  ['python', new Set(['-W', '-X'])],
+  ['node', new Set(['-r', '--require', '--loader', '--import', '--input-type'])],
+]);
+
+type SecretTarget = {
+  target: string;
+  ruleId: string;
+};
+
+type SecretCandidate = {
+  readonly target: string;
+  readonly cwd: string;
+  readonly isRedirectionWriteTarget?: true;
+  readonly isCreatedPath?: true;
+  readonly isCertificateInput?: true;
+  readonly isIdentityFile?: true;
+  readonly certificateOutputMayFeedReader?: true;
+  readonly literalRole?: 'data' | 'write';
+  readonly loopVariable?: string;
+  readonly isBareCodeWord?: true;
+};
+
+type SecretProtectionPolicy = {
+  readonly disabledRules?: readonly string[];
+  readonly denyPaths: readonly string[];
+  readonly allowPaths?: readonly string[];
+};
+
+type SecretInspectionOptions = {
+  readonly strict?: boolean;
+};
+
+type LiteralFamily = 'python' | 'javascript' | 'simple' | 'opaque';
+
+type CodeLiteral = {
+  readonly start: number;
+  readonly text: string;
+  readonly tokenStart: number;
+  readonly tokenEnd: number;
+};
+
+type Identifier = { readonly name: string; readonly index: number };
+
+type LiteralScan = {
+  readonly masked: string[];
+  readonly literals: CodeLiteral[];
+  readonly comments: string[];
+};
+
+type MaskedCode =
+  | {
+      readonly kind: 'masked';
+      readonly masked: string;
+      readonly literals: readonly CodeLiteral[];
+      readonly comments: readonly string[];
+    }
+  | { readonly kind: 'unmaskable' };
+
+type PathExtractionOptions = {
+  readonly skipMetadataOnlySegments?: boolean;
+  readonly inlineLiteralsPresumedData?: boolean;
+  readonly displayOperandsAreCapturedOutput?: boolean;
+  readonly segmentMayFeedReader?: boolean;
+  readonly commandHoldsPipe?: boolean;
+};
+
+function findSensitivePolicyPathTarget(
+  candidates: readonly SecretCandidate[],
+  config: SecretProtectionPolicy | undefined,
+  configCwd: string,
+  environment: EnvironmentContext,
+  budget: Budget,
+  activeDefaultTargets?: ReadonlyMap<string, 'path' | 'data' | 'write'>,
+): SecretTarget | null {
+  for (const candidate of candidates) {
+    const target = candidate.target;
+    if (
+      matchesPolicyPath(
+        target,
+        candidate.cwd,
+        config?.denyPaths ?? [],
+        configCwd,
+        environment,
+        budget,
+      )
+    ) {
+      return { target, ruleId: 'secret.deny-path' };
+    }
+    if (activeDefaultTargets && !activeDefaultTargets.has(target)) continue;
+    const ruleId = isSensitivePath(target, candidate.cwd, config, environment, budget);
+    if (ruleId) {
+      if (activeDefaultTargets !== undefined && candidate.isIdentityFile === true) continue;
+      const standardModeFileNameRule =
+        activeDefaultTargets !== undefined &&
+        !ruleId.startsWith('secret.home.') &&
+        !ruleId.startsWith('secret.cli.');
+      const matchedDirectory =
+        standardModeFileNameRule &&
+        environment.paths.isDirectory(
+          candidateAbsolutePath(target, candidate.cwd, environment, budget),
+        );
+      if (matchedDirectory) continue;
+      const dataRoleLiteral =
+        standardModeFileNameRule && activeDefaultTargets?.get(target) === 'data';
+      if (dataRoleLiteral) continue;
+      const writeCreatesNewFile =
+        standardModeFileNameRule &&
+        (candidate.isRedirectionWriteTarget === true ||
+          activeDefaultTargets?.get(target) === 'write') &&
+        !target.includes('$') &&
+        !candidateExistsOnDisk(target, candidate.cwd, environment, budget);
+      if (writeCreatesNewFile) continue;
+      if (
+        standardModeFileNameRule &&
+        (candidate.isCreatedPath === true || candidate.isCertificateInput === true)
+      ) {
+        continue;
+      }
+      const spacedNonPathWord =
+        standardModeFileNameRule &&
+        /\s/.test(target) &&
+        !target.includes('$') &&
+        !/^(?:[~./]|[A-Za-z]:[\\/])/.test(target) &&
+        !candidateExistsOnDisk(target, candidate.cwd, environment, budget);
+      if (spacedNonPathWord) continue;
+      const bareCodeWordNamingNoFile =
+        standardModeFileNameRule &&
+        candidate.isBareCodeWord === true &&
+        !/^[~.]|[\\/]/.test(target) &&
+        !candidateExistsOnDisk(target, candidate.cwd, environment, budget);
+      if (bareCodeWordNamingNoFile) continue;
+      if (
+        !ruleId.startsWith('secret.cli.') &&
+        matchesAllowedPath(
+          target,
+          candidate.cwd,
+          config?.allowPaths ?? [],
+          configCwd,
+          environment,
+          budget,
+        )
+      ) {
+        continue;
+      }
+      return { target, ruleId };
+    }
+  }
+  return null;
+}
+
+export function findSensitiveTargetInSemanticFacts(
+  facts: SemanticFacts,
+  config: SecretProtectionPolicy | undefined,
+  environment: EnvironmentContext,
+  budget: Budget,
+  options: SecretInspectionOptions = {},
+): SecretTarget | null {
+  const candidates = extractToolPathTargets(facts, environment, budget);
+  const target = findSensitivePolicyPathTarget(
+    candidates,
+    config,
+    facts.invocation.context.configCwd,
+    environment,
+    budget,
+  );
+  if (target === null || target.ruleId === 'secret.deny-path' || options.strict !== false) {
+    return target;
+  }
+  const refinedWithLoopWords = extractToolPathTargets(facts, environment, budget, {
+    skipMetadataOnlySegments: true,
+    inlineLiteralsPresumedData: true,
+  });
+  const loopsReferencing = new Map<string, Set<string | undefined>>();
+  refinedWithLoopWords.forEach((other) =>
+    referencedShellVariables(other.target).forEach((name) =>
+      loopsReferencing.set(name, (loopsReferencing.get(name) ?? new Set()).add(other.loopVariable)),
+    ),
+  );
+  const referencedOutsideLoop = (name: string, loopVariable: string) =>
+    (loopsReferencing.get(name)?.size ?? 0) >
+    (loopsReferencing.get(name)?.has(loopVariable) ? 1 : 0);
+  const refinedCandidates = refinedWithLoopWords.filter(
+    ({ loopVariable }) =>
+      loopVariable === undefined ||
+      referencedOutsideLoop(loopVariable, loopVariable) ||
+      referencedOutsideLoop('!', loopVariable),
+  );
+  const pathRoleTargets = new Set(
+    refinedCandidates
+      .filter((candidate) => candidate.literalRole === undefined)
+      .map((candidate) => candidate.target),
+  );
+  const writeRoleTargets = new Set(
+    refinedCandidates
+      .filter((candidate) => candidate.literalRole === 'write')
+      .map((candidate) => candidate.target),
+  );
+  const refinedTarget = findSensitivePolicyPathTarget(
+    candidates,
+    config,
+    facts.invocation.context.configCwd,
+    environment,
+    budget,
+    new Map(
+      refinedCandidates.map((candidate) => [
+        candidate.target,
+        pathRoleTargets.has(candidate.target)
+          ? 'path'
+          : writeRoleTargets.has(candidate.target)
+            ? 'write'
+            : 'data',
+      ]),
+    ),
+  );
+  return refinedTarget?.ruleId !== 'secret.deny-path' && isMetadataOnlyCommand(facts, environment)
+    ? null
+    : refinedTarget;
+}
+
+function isMetadataOnlyCommand(facts: SemanticFacts, environment: EnvironmentContext): boolean {
+  const syntax = getExecutedCommandSyntaxFact(facts);
+  if (!syntax) return false;
+  if (syntax.program.nodes.some((node) => node.kind === 'command' && node.nested.length > 0)) {
+    return false;
+  }
+
+  const tokens: string[] = [];
+  for (const token of readGuardTokens(syntax.shell)) {
+    if (token.kind === 'operator' && token.boundary) return false;
+    if (token.kind === 'redirection') return false;
+    if (token.kind === 'operator') continue;
+    tokens.push(projectSensitiveShellText(token.text, environment));
+  }
+
+  const stripped = strippedEffectiveArgv(tokens, environment);
+  if (stripped === null || stripped.length === 0) return false;
+  const command = basename(stripped[0] ?? '').toLowerCase();
+  if (facts.invocation.route.kind === 'unknown') {
+    return syntax.program.dialect === 'powershell' && (command === 'ls' || command === 'stat');
+  }
+  return isMetadataOnlyArgv(command, stripped.slice(1));
+}
+
+function effectiveArgv(
+  tokens: readonly string[],
+  environment: EnvironmentContext,
+): readonly string[] {
+  return strippedEffectiveArgv(tokens, environment) ?? stripWrappers(tokens, environment);
+}
+
+function strippedEffectiveArgv(
+  tokens: readonly string[],
+  environment: EnvironmentContext,
+): readonly string[] | null {
+  const prelude = stripWrappersWithInfo(tokens, environment);
+  if (prelude.envSplitValues === undefined) return prelude.tokens;
+  const splitArgv = reconstructEnvSplitWords(prelude.envSplitValues, prelude.tokens);
+  return splitArgv === null ? null : strippedEffectiveArgv(splitArgv, environment);
+}
+
+function isMetadataOnlyArgv(command: string, args: readonly string[]): boolean {
+  if (command === 'ls' || command === 'stat') return true;
+  if (command === 'test') return args.length === 2 && (args[0] === '-e' || args[0] === '-f');
+  if (command === '[') {
+    return args.length === 3 && (args[0] === '-e' || args[0] === '-f') && args[2] === ']';
+  }
+  if (command === 'git') return args[0] === 'check-ignore';
+  if (command === 'wc')
+    return args.every((arg) => !arg.startsWith('-') || WC_COUNT_OPTION.test(arg));
+  if (PATTERN_FIRST_COMMANDS.has(command)) return isNamesOrCountsOnlySearch(command, args);
+  if (command !== 'find') return false;
+  return !args.some((arg) => FIND_NON_METADATA_ARGS.has(arg));
+}
+
+function isNamesOrCountsOnlySearch(command: string, args: readonly string[]): boolean {
+  const beforeDoubleDash = args.includes('--') ? args.slice(0, args.indexOf('--')) : args;
+  if (
+    beforeDoubleDash.some(
+      (arg) => /^--(?:(?:file|pre)(?:=|$)|json|format)/.test(arg) || /^-[^-]*f/.test(arg),
+    )
+  ) {
+    return false;
+  }
+  const valueFlag = command === 'rg' ? /[ABCEMTdegjmrt]/ : /[ABCDdefm]/;
+  const namesOnlyFlag = command === 'rg' ? /[clq]/ : /[Lclq]/;
+  const isShortCluster = (arg: string) => /^-[^-]/.test(arg);
+  const consumedAsValue = (index: number) => {
+    const previous = beforeDoubleDash[index - 1] ?? '';
+    return (
+      (/^--[^=]+$/.test(previous) && !SEARCH_VALUELESS_LONG.has(previous.slice(2))) ||
+      (isShortCluster(previous) && previous.slice(1).search(valueFlag) === previous.length - 2)
+    );
+  };
+  const firstOperand = beforeDoubleDash.findIndex(
+    (arg, index) => !arg.startsWith('-') && !consumedAsValue(index),
+  );
+  const optionArgs =
+    command === 'grep' && firstOperand >= 0
+      ? beforeDoubleDash.slice(0, firstOperand)
+      : beforeDoubleDash;
+  return optionArgs.some((arg, index) => {
+    if (consumedAsValue(index)) return false;
+    if (arg.startsWith('--')) return SEARCH_NAMES_ONLY_LONG.has(arg.slice(2));
+    return isShortCluster(arg) && namesOnlyFlag.test(arg.slice(1).split(valueFlag)[0] ?? '');
+  });
+}
+
+function extractToolPathTargets(
+  facts: SemanticFacts,
+  environment: EnvironmentContext,
+  budget: Budget,
+  options: PathExtractionOptions = {},
+): SecretCandidate[] {
+  const cwd = facts.invocation.context.executionCwd;
+  const route = facts.invocation.route.kind;
+  if (route !== 'command' && route !== 'unknown') {
+    return facts.paths.map((target) => ({ target, cwd }));
+  }
+
+  const command = getExecutedCommandSyntaxFact(facts);
+  return [
+    ...(command
+      ? extractCommandPathTargets(
+          command.shell,
+          facts.store,
+          options,
+          environment,
+          cwd,
+          budget,
+          isPowerShell(command),
+        )
+      : []),
+    ...(route === 'unknown' ? facts.paths.map((target) => ({ target, cwd })) : []),
+  ];
+}
+
+function isPowerShell(command: CommandSyntaxFacts): boolean {
+  return command.program.dialect === 'powershell';
+}
+
+function extractCommandPathTargets(
+  syntax: GuardSyntax,
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+  powershell = false,
+): SecretCandidate[] {
+  if (syntax.status === 'structural-limit') throw new StructuralShellSyntaxLimitError();
+  if (syntax.status === 'unclosed-quote') return [];
+  if (syntax.status === 'invalid') throw new UnparseableCommandError();
+
+  const targets: SecretCandidate[] = [
+    ...syntax.assignmentFallbacks.map((target) => ({ target, cwd })),
+    ...extractCommandSubstitutionPathTargets(
+      projectSensitiveShellText(syntax.source, environment),
+      store,
+      options,
+      environment,
+      cwd,
+      budget,
+    ),
+  ];
+
+  const map = (text: string) =>
+    projectSensitiveShellText(rewritePowerShellHomePrefix(text, powershell), environment);
+  const holdsProcessSubstitution = /[<>=]\(/.test(syntax.source);
+  const holdsCoprocess = /\bcoproc\b|\|&/.test(syntax.source);
+  const pipedWords: string[] = [];
+  const programs: string[] = [];
+  const withPipeAhead = (pipeAhead: boolean) => ({
+    ...options,
+    commandHoldsPipe: options.commandHoldsPipe === true || pipeAhead || holdsCoprocess,
+  });
+  walkGuardSyntax(syntax, cwd, environment, budget, {
+    word: map,
+    segment: (tokens, state, pipeProducer, boundary, shellWords, pipeAhead) => {
+      if (tokens.length === 0) return null;
+      const scriptOptions = withPipeAhead(pipeAhead);
+      if (scriptOptions.commandHoldsPipe) pipedWords.push(...tokens);
+      programs.push(
+        basename(withoutTimeout(effectiveArgv(tokens, environment))[0] ?? '').toLowerCase(),
+      );
+      const segmentOptions =
+        holdsProcessSubstitution || boundary === '|' || boundary === '|&'
+          ? { ...scriptOptions, segmentMayFeedReader: true }
+          : scriptOptions;
+      targets.push(
+        ...extractSegmentPathTargets(
+          tokens,
+          store,
+          segmentOptions,
+          environment,
+          state.cwd,
+          budget,
+          shellWords,
+        ),
+      );
+      const spaceSeparated = powershell
+        ? tokens.flatMap((token) =>
+            splitPowerShellAttachedParameter(token).map((part) =>
+              rewritePowerShellHomePrefix(part, powershell),
+            ),
+          )
+        : tokens;
+      if (spaceSeparated.length > tokens.length) {
+        targets.push(
+          ...extractSegmentPathTargets(
+            spaceSeparated,
+            store,
+            segmentOptions,
+            environment,
+            state.cwd,
+            budget,
+          ),
+        );
+      }
+      if (pipeProducer !== null) {
+        targets.push(
+          ...extractPipeCarrierPathTargets(
+            pipeProducer,
+            tokens,
+            store,
+            scriptOptions,
+            environment,
+            state.cwd,
+            budget,
+          ),
+        );
+      }
+      return null;
+    },
+    redirection: (redirection, state, pipeAhead) => {
+      if (redirection.body !== undefined && redirection.consumer !== undefined) {
+        const scriptOptions = withPipeAhead(pipeAhead);
+        targets.push(
+          ...extractStdinScriptPathTargets(
+            redirection.consumer,
+            [redirection.body],
+            store,
+            scriptOptions,
+            environment,
+            state.cwd,
+            budget,
+            (body) =>
+              rewalkInterpreterHeredocAsShell(
+                redirection.consumer ?? [],
+                body,
+                store,
+                scriptOptions,
+                environment,
+                state.cwd,
+                budget,
+              ),
+          ),
+        );
+      }
+      if (redirection.targetOrder === 'legacy-segment') return ADOPT_AS_OPERAND;
+      targets.push({
+        target: map(redirection.target),
+        cwd: state.cwd,
+        ...(redirection.role === 'file-write' ? { isRedirectionWriteTarget: true as const } : {}),
+      });
+      return null;
+    },
+  });
+
+  const pipedNames = new Set(pipedWords.flatMap(referencedShellVariables));
+  const certificateOutputMayReachReader =
+    holdsProcessSubstitution ||
+    /\$\(|`/.test(syntax.source) ||
+    !programs.every((program) => CERTIFICATE_PIPE_PROGRAMS.has(program));
+  return targets.map(({ loopVariable, ...candidate }) => {
+    if (candidate.certificateOutputMayFeedReader === true && certificateOutputMayReachReader) {
+      return { target: candidate.target, cwd: candidate.cwd };
+    }
+    return loopVariable === undefined ||
+      holdsProcessSubstitution ||
+      pipedNames.has(loopVariable) ||
+      pipedNames.has('!')
+      ? candidate
+      : { ...candidate, loopVariable };
+  });
+}
+
+function referencedShellVariables(text: string): string[] {
+  return [
+    ...(/^[A-Za-z_][A-Za-z0-9_]*$/.test(text) ? [text] : []),
+    ...Array.from(
+      text.matchAll(/\$(?:\{(!)|\{?([A-Za-z_][A-Za-z0-9_]*))/g),
+      (match) => match[1] ?? match[2] ?? '',
+    ),
+  ];
+}
+
+function walkShellText(
+  text: string,
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+  powershell = false,
+): SecretCandidate[] | null {
+  const syntax = store.getShellSyntax(
+    text,
+    powershell ? store.getCommandProgram(text, 'powershell') : undefined,
+  );
+  if (syntax.status === 'structural-limit') throw new StructuralShellSyntaxLimitError();
+  return syntax.status === 'complete'
+    ? extractCommandPathTargets(syntax, store, options, environment, cwd, budget, powershell)
+    : null;
+}
+
+function extractSegmentPathTargets(
+  tokens: readonly string[],
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  segmentCwd: string,
+  budget: Budget,
+  shellWords?: ReadonlySet<number>,
+): SecretCandidate[] {
+  const atSegment = (target: string) => ({ target, cwd: segmentCwd });
+  const reservedPrefix = tokens.findIndex((token) => !SHELL_RESERVED_WORDS.has(token));
+  if (options.skipMetadataOnlySegments === true && reservedPrefix > 0) {
+    return extractSegmentPathTargets(
+      tokens.slice(reservedPrefix),
+      store,
+      options,
+      environment,
+      segmentCwd,
+      budget,
+      new Set([...(shellWords ?? [])].map((index) => index - reservedPrefix)),
+    );
+  }
+  const loopVariable = tokens[1] ?? '';
+  if (
+    options.skipMetadataOnlySegments === true &&
+    tokens[0] === 'for' &&
+    tokens[2] === 'in' &&
+    /^[A-Za-z_][A-Za-z0-9_]*$/.test(loopVariable)
+  ) {
+    return tokens
+      .slice(3)
+      .flatMap((token) => extractOperandPathCandidates('for', token))
+      .map((target) => ({ ...atSegment(target), loopVariable }));
+  }
+  if (shellWords?.size) {
+    const argv = tokens.filter((_, index) => !shellWords.has(index));
+    if (JQ_COMMANDS.has(basename(effectiveArgv(argv, environment)[0] ?? '').toLowerCase())) {
+      return [
+        ...tokens.filter((_, index) => shellWords.has(index)).map(atSegment),
+        ...extractSegmentPathTargets(argv, store, options, environment, segmentCwd, budget),
+      ];
+    }
+  }
+  const prelude = stripWrappersWithInfo(tokens, environment, segmentCwd);
+  const cwd = typeof prelude.cwd === 'string' ? prelude.cwd : segmentCwd;
+  const redirectionTargets = new Set(tokens.filter((_, index) => shellWords?.has(index)));
+  const here = (target: string) => ({
+    target,
+    cwd: redirectionTargets.has(target) ? segmentCwd : cwd,
+  });
+  const stripped = prelude.tokens;
+  const envSplitValues = prelude.envSplitValues ?? [];
+  const preludeTargets = [
+    ...tokens
+      .slice(0, tokens.length - stripped.length)
+      .filter(
+        (token) =>
+          !isWrapperToken(token) &&
+          parseEnvAssignment(token) === null &&
+          !envSplitValues.includes(token),
+      )
+      .flatMap((token) => extractOperandPathCandidates('', token))
+      .map(atSegment),
+    ...[...prelude.envAssignments.values()].filter((value) => value !== '').map(here),
+  ];
+  if (envSplitValues.length > 0) {
+    const splitArgv = reconstructEnvSplitWords(envSplitValues, stripped);
+    if (splitArgv !== null) {
+      return [
+        ...preludeTargets,
+        ...extractSegmentPathTargets(
+          splitArgv,
+          store,
+          options,
+          environment,
+          segmentCwd,
+          budget,
+          new Set([...(shellWords ?? [])].map((index) => index + splitArgv.length - tokens.length)),
+        ),
+      ];
+    }
+    return [
+      ...preludeTargets,
+      ...envSplitValues.flatMap(
+        (value) => walkShellText(value, store, options, environment, cwd, budget) ?? [here(value)],
+      ),
+      ...stripped.flatMap((token) => extractOperandPathCandidates('', token)).map(here),
+    ];
+  }
+  if (stripped.length === 0) return preludeTargets;
+
+  const executable = stripped[0] ?? '';
+  const command = basename(executable).toLowerCase();
+  const post = stripped.slice(1);
+  const outputMayFeedReader =
+    options.segmentMayFeedReader === true ||
+    options.commandHoldsPipe === true ||
+    options.displayOperandsAreCapturedOutput === true;
+  const metadataOutputMayFeedReader =
+    outputMayFeedReader && NAME_LISTING_METADATA_COMMANDS.has(command);
+  if (
+    options.skipMetadataOnlySegments === true &&
+    !metadataOutputMayFeedReader &&
+    isMetadataOnlyArgv(command, post)
+  ) {
+    return preludeTargets;
+  }
+  const explainTargets = extractSafetyNetExplainPathTargets(executable, command, post);
+
+  if (explainTargets) {
+    return [...preludeTargets, ...explainTargets.map(here)];
+  }
+
+  if (NON_PATH_OPERAND_COMMANDS.has(command)) {
+    return options.displayOperandsAreCapturedOutput === true
+      ? [...preludeTargets, ...extractDisplayCommandOperands(stripped).map(here)]
+      : preludeTargets;
+  }
+
+  if (command === 'eval') {
+    return [
+      ...preludeTargets,
+      ...(walkShellText(post.join(' '), store, options, environment, cwd, budget) ??
+        post.map(here)),
+    ];
+  }
+
+  const powerShellScript = POWERSHELL_HEADS.has(normalizeCommandToken(executable))
+    ? readPowerShellScript(stripped)
+    : undefined;
+  if (powerShellScript !== undefined) budget.charge('derivedTokens', stripped.length);
+  const powerShellTargets =
+    powerShellScript === undefined
+      ? null
+      : walkShellText(powerShellScript, store, options, environment, cwd, budget, true);
+  if (powerShellTargets?.length) return [...preludeTargets, ...powerShellTargets];
+
+  if (command === 'export') {
+    return [
+      ...preludeTargets,
+      ...post
+        .flatMap((token) =>
+          /^[A-Za-z_][A-Za-z0-9_]*=/.test(token)
+            ? [token.slice(token.indexOf('=') + 1)]
+            : extractOperandPathCandidates(command, token),
+        )
+        .map(here),
+    ];
+  }
+  if (command === 'git') {
+    return [
+      ...preludeTargets,
+      ...extractGitOperandPathTargets(post, cwd, environment, budget).map((candidate) =>
+        redirectionTargets.has(candidate.target) ? here(candidate.target) : candidate,
+      ),
+    ];
+  }
+  if (command === 'gh') {
+    return [
+      ...preludeTargets,
+      ...extractTextFlagOperandCandidates(command, post, GH_TEXT_FLAGS).map(here),
+    ];
+  }
+  if (JQ_COMMANDS.has(command)) {
+    return [...preludeTargets, ...extractJqPathTargets(post).map(here)];
+  }
+  if (PATTERN_FIRST_COMMANDS.has(command)) {
+    return [...preludeTargets, ...extractPatternCommandTargets(post).map(here)];
+  }
+  if (SELECT_STRING_COMMANDS.has(command)) {
+    return [...preludeTargets, ...extractSelectStringTargets(post).map(here)];
+  }
+  if (command === 'sed') {
+    const scripts = sedScriptIndexes(post);
+    return [
+      ...preludeTargets,
+      ...post.flatMap((token, index) =>
+        extractOperandPathCandidates(command, token).map((target) =>
+          scripts.has(index) && options.inlineLiteralsPresumedData === true
+            ? { ...here(target), literalRole: 'data' as const }
+            : here(target),
+        ),
+      ),
+    ];
+  }
+  if (PATH_ROOT_COMMANDS.has(command)) {
+    return [
+      ...preludeTargets,
+      ...extractFindCommandTargets(post, store, options, environment, cwd, budget).map(here),
+    ];
+  }
+  if (command === 'mkdir' || command === 'touch') {
+    const createsOperands =
+      options.segmentMayFeedReader !== true &&
+      !(command === 'touch' && post.some((token) => /^(?:--r|-[^-]*r)/.test(token)));
+    return [
+      ...preludeTargets,
+      ...post.flatMap((token) =>
+        extractOperandPathCandidates(command, token).map((target) =>
+          createsOperands && !token.startsWith('-') && !redirectionTargets.has(token)
+            ? { ...here(target), isCreatedPath: true as const }
+            : here(target),
+        ),
+      ),
+    ];
+  }
+  if (AWK_INTERPRETERS.has(command)) {
+    return [
+      ...preludeTargets,
+      ...post.flatMap((token) => extractOperandPathCandidates('awk', token)).map(here),
+      ...post.flatMap((token) =>
+        extractAwkSystemCommandTargets(token, store, options, environment, cwd, budget),
+      ),
+      ...post.flatMap(extractAwkGetlineRedirectTargets).map(here),
+    ];
+  }
+  if (command === 'curl') {
+    return [
+      ...preludeTargets,
+      ...post
+        .filter(
+          (token, index) =>
+            attachedCurlUploadOperand(token) === null &&
+            curlOperandUploadFlag(post[index - 1]) === null,
+        )
+        .flatMap((token) => extractOperandPathCandidates(command, token))
+        .map(here),
+      ...extractCurlUploadPathTargets(post).map(here),
+    ];
+  }
+  if (isCodeInterpreter(command)) {
+    const shellArgv = SHELL_STDIN_INTERPRETERS.has(command)
+      ? parseShellArgv([command, ...post])
+      : null;
+    if (shellArgv !== null && shellArgv.command !== null && shellArgv.commandIndex !== null) {
+      const syntax = store.getShellSyntax(shellArgv.command);
+      if (syntax.status === 'structural-limit') throw new StructuralShellSyntaxLimitError();
+      if (syntax.status === 'complete') {
+        return [
+          ...preludeTargets,
+          ...extractCommandPathTargets(syntax, store, options, environment, cwd, budget),
+          ...post
+            .slice(shellArgv.commandIndex)
+            .filter((token) => !token.startsWith('-'))
+            .map(here),
+        ];
+      }
+    }
+    return [
+      ...preludeTargets,
+      ...extractInterpreterPathTargets(command, post, store, options, environment, cwd, budget),
+    ];
+  }
+  const composeArgv = withoutTimeout(stripped);
+  const composeEnvFile = composeConfigEnvFile(
+    basename(composeArgv[0] ?? '').toLowerCase(),
+    composeArgv.slice(1),
+  );
+  const composeEnvFileTargets =
+    composeEnvFile !== null && candidateExistsOnDisk(composeEnvFile, cwd, environment, budget)
+      ? [here(composeEnvFile)]
+      : [];
+  const optionValue = (option: string, index: number) =>
+    new RegExp(`^--?${option}=`).test(post[index] ?? '') ||
+    new RegExp(`^--?${option}$`).test(post[index - 1] ?? '');
+  const writesTailscaleCertFiles = runsTailscaleCert(stripped);
+  const readsOnlyCertificate = command === 'openssl' && post[0] === 'x509';
+  const identityFileValueFlags = IDENTITY_FILE_VALUE_FLAGS.get(command);
+  const identityFileIndexes =
+    identityFileValueFlags === undefined
+      ? new Set<number>()
+      : sshIdentityFileIndexes(command, post, identityFileValueFlags);
+  const certificateOutput = outputMayFeedReader
+    ? { certificateOutputMayFeedReader: true as const }
+    : {};
+  return [
+    ...preludeTargets,
+    ...composeEnvFileTargets,
+    ...post.flatMap((token, index) =>
+      extractOperandPathCandidates(command, token).map((target) =>
+        writesTailscaleCertFiles && optionValue('(?:cert|key)-file', index)
+          ? { ...here(target), isCreatedPath: true as const, ...certificateOutput }
+          : readsOnlyCertificate && optionValue('in', index)
+            ? { ...here(target), isCertificateInput: true as const, ...certificateOutput }
+            : identityFileIndexes.has(index) && !redirectionTargets.has(token)
+              ? { ...here(target), isIdentityFile: true as const }
+              : here(target),
+      ),
+    ),
+  ];
+}
+
+function sshIdentityFileIndexes(
+  command: string,
+  args: readonly string[],
+  valueFlags: RegExp,
+): Set<number> {
+  const indexes = new Set<number>();
+  const handsIdentityToProgram =
+    command !== 'ssh' &&
+    args.some((arg) => /^-./.test(arg) && arg[arg.slice(1).search(valueFlags) + 1] === 'S');
+  if (handsIdentityToProgram) return indexes;
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index] ?? '';
+    if (arg === '--' || !/^-./.test(arg)) return indexes;
+    const valueFlag = arg.slice(1).search(valueFlags);
+    if (valueFlag !== arg.length - 2) continue;
+    if (arg.endsWith('i')) indexes.add(index + 1);
+    index += 1;
+  }
+  return indexes;
+}
+
+function withoutTimeout(argv: readonly string[]): readonly string[] {
+  return basename(argv[0] ?? '').toLowerCase() === 'timeout' ? argv.slice(2) : argv;
+}
+
+function runsTailscaleCert(argv: readonly string[]): boolean {
+  const program = withoutTimeout(argv);
+  return basename(program[0] ?? '').toLowerCase() === 'tailscale' && program[1] === 'cert';
+}
+
+function extractSafetyNetExplainPathTargets(
+  executable: string,
+  command: string,
+  tokens: readonly string[],
+): string[] | null {
+  const prefixLength = safetyNetSubcommandIndex(command, tokens);
+  if (prefixLength === null || tokens[prefixLength] !== 'explain') return null;
+
+  const targets = [executable, ...tokens.slice(0, prefixLength)];
+  const args = tokens.slice(prefixLength + 1);
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index];
+    if (arg === '--json' || arg === '--help' || arg === '-h') continue;
+    if (arg === '--cwd') {
+      const cwd = args[index + 1];
+      if (cwd && !cwd.startsWith('--')) targets.push(cwd);
+      index++;
+      continue;
+    }
+    return targets;
+  }
+  return targets;
+}
+
+function extractPipeCarrierPathTargets(
+  producer: readonly string[],
+  consumer: readonly string[],
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+): SecretCandidate[] {
+  const stripped = effectiveArgv(producer, environment);
+  if (xargsReadsPipeInputAsPath(consumer, store, options, environment, cwd, budget)) {
+    const producerCommand = basename(stripped[0] ?? '').toLowerCase();
+    const producerArgs = stripped.slice(1);
+    const xargsArgv = effectiveArgv(consumer, environment);
+    const namesArriveWholeFromFind =
+      producerCommand === 'find' &&
+      producerArgs.at(-1) === '-print0' &&
+      xargsArgv[1] === '-0' &&
+      !(xargsArgv[2] ?? '').startsWith('-');
+    const excludedNames = namesArriveWholeFromFind
+      ? findExcludedNameIndexes(producerArgs.slice(0, -1))
+      : new Set<number>();
+    const namesListedByMetadataProducer = isMetadataOnlyArgv(producerCommand, producerArgs)
+      ? producerArgs.flatMap((token, index) =>
+          token.startsWith('-') ? [] : [excludedNames.has(index) ? entriesUnder(token) : token],
+        )
+      : [];
+    return [...extractDisplayCommandOperands(stripped), ...namesListedByMetadataProducer].map(
+      (target) => ({ target, cwd }),
+    );
+  }
+
+  return extractStdinScriptPathTargets(
+    consumer,
+    extractDisplayCommandBodies(stripped),
+    store,
+    options,
+    environment,
+    cwd,
+    budget,
+    () => [],
+  );
+}
+
+function rewalkInterpreterHeredocAsShell(
+  consumer: readonly string[],
+  body: string,
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+): SecretCandidate[] {
+  const stripped = effectiveArgv(consumer, environment);
+  if (!isCodeInterpreter(basename(stripped[0] ?? '').toLowerCase())) return [];
+  return walkShellText(body, store, options, environment, cwd, budget) ?? [{ target: body, cwd }];
+}
+
+function extractStdinScriptPathTargets(
+  consumer: readonly string[],
+  bodies: readonly string[],
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+  rewalkNonScriptHeredocBody: (body: string) => SecretCandidate[],
+): SecretCandidate[] {
+  const interpreter = getStdinScriptInterpreter(consumer, environment);
+  if (interpreter === null) return bodies.flatMap(rewalkNonScriptHeredocBody);
+
+  return bodies.flatMap((body) =>
+    SHELL_STDIN_INTERPRETERS.has(interpreter)
+      ? extractCommandPathTargets(
+          store.getShellSyntax(body),
+          store,
+          options,
+          environment,
+          cwd,
+          budget,
+        )
+      : extractInlineCodePathTargets(interpreter, body, store, options, environment, cwd, budget),
+  );
+}
+
+function extractDisplayCommandOperands(stripped: readonly string[]): string[] {
+  const command = basename(stripped[0] ?? '').toLowerCase();
+  if (!NON_PATH_OPERAND_COMMANDS.has(command)) return [];
+
+  const format = stripped[stripped[1] === '--' ? 2 : 1];
+  if (
+    command === 'printf' &&
+    format !== undefined &&
+    !format.startsWith('-') &&
+    !format.replaceAll('%%', '').includes('%')
+  ) {
+    return [decodePrintfEscapes(format.replaceAll('%%', '%'))];
+  }
+  return stripped.slice(1);
+}
+
+function extractDisplayCommandBodies(stripped: readonly string[]): string[] {
+  const command = basename(stripped[0] ?? '').toLowerCase();
+  const args = stripped.slice(1);
+  if (command === 'echo') {
+    const optionEnd = args.findIndex((token) => !/^-[neE]+$/.test(token));
+    return [(optionEnd === -1 ? [] : args.slice(optionEnd)).join(' ')];
+  }
+  if (command === 'printf') {
+    return extractPrintfDisplayBodies(args);
+  }
+  return [];
+}
+
+function extractPrintfDisplayBodies(tokens: readonly string[]): string[] {
+  const format = tokens[0];
+  if (format === undefined) {
+    return [];
+  }
+
+  const valuesPerFormat = (format.match(/%%|%[bqs]/g) ?? []).filter(
+    (specifier) => specifier !== '%%',
+  ).length;
+  if (valuesPerFormat === 0 || tokens.length === 1) {
+    return [decodePrintfEscapes(format)];
+  }
+
+  const values = tokens.slice(1);
+  return Array.from({ length: Math.ceil(values.length / valuesPerFormat) }, (_, index) =>
+    applyPrintfStringArguments(
+      format,
+      values.slice(index * valuesPerFormat, (index + 1) * valuesPerFormat),
+    ),
+  );
+}
+
+function applyPrintfStringArguments(format: string, values: readonly string[]): string {
+  let valueIndex = 0;
+  return decodePrintfEscapes(
+    format.replace(/%%|%[bqs]/g, (specifier) => {
+      if (specifier === '%%') {
+        return '%';
+      }
+      const value = values[valueIndex] ?? '';
+      valueIndex++;
+      return value;
+    }),
+  );
+}
+
+function decodePrintfEscapes(value: string): string {
+  return value.replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\r/g, '\r');
+}
+
+function xargsReadsPipeInputAsPath(
+  tokens: readonly string[],
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+): boolean {
+  const stripped = effectiveArgv(tokens, environment);
+  if (stripped.length === 0 || basename(stripped[0] ?? '').toLowerCase() !== 'xargs') {
+    return false;
+  }
+
+  const xargs = extractXargsChildCommandWithInfo(stripped);
+  const xargsChildTokens = stripped.slice(xargs.childStart);
+  if (xargsChildTokens.length === 0) {
+    return false;
+  }
+  if (xargs.replacementToken === '') {
+    return false;
+  }
+
+  const replacementToken = xargs.replacementToken;
+  const childTokens =
+    replacementToken === null
+      ? [...xargsChildTokens, PIPE_INPUT_PATH_MARKER]
+      : xargsChildTokens.map((token) => token.split(replacementToken).join(PIPE_INPUT_PATH_MARKER));
+  return extractSegmentPathTargets(childTokens, store, options, environment, cwd, budget).some(
+    (candidate) => candidate.target.includes(PIPE_INPUT_PATH_MARKER),
+  );
+}
+
+function getStdinScriptInterpreter(
+  tokens: readonly string[],
+  environment: EnvironmentContext,
+): string | null {
+  const stripped = effectiveArgv(tokens, environment);
+  if (stripped.length === 0) return null;
+
+  const command = basename(stripped[0] ?? '').toLowerCase();
+  if (!isCodeInterpreter(command)) return null;
+  return interpreterReadsStdinScript(command, stripped.slice(1)) ? command : null;
+}
+
+function interpreterReadsStdinScript(command: string, tokens: readonly string[]): boolean {
+  const normalizedCommand = normalizeInterpreterName(command);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token === undefined) break;
+    if (
+      CODE_EVAL_FLAGS.has(token) ||
+      isClusteredCodeEvalFlag(command, token) ||
+      /^--(?:eval|exec)=/.test(token)
+    ) {
+      return false;
+    }
+    if (token === '-') {
+      return true;
+    }
+    if (token.startsWith('-')) {
+      if (normalizedCommand === 'python' && token === '-m') return false;
+      if (VALUE_CONSUMING_INTERPRETER_FLAGS.get(normalizedCommand)?.has(token)) i++;
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
+function normalizeInterpreterName(command: string): string {
+  return /^python\d/.test(command) ? 'python' : command;
+}
+
+const POWERSHELL_HOME_PREFIX = /^(?:\$\{home\}|\$\{env:(?:userprofile|home)\}|~)(?=[\\/])/i;
+
+function rewritePowerShellHomePrefix(token: string, powershell: boolean): string {
+  if (!powershell || !POWERSHELL_HOME_PREFIX.test(token)) return token;
+  return `~${token.replace(POWERSHELL_HOME_PREFIX, '').replace(/\\/g, '/')}`;
+}
+
+function extractOperandPathCandidates(command: string, token: string): string[] {
+  if (token === '--') return [];
+  const candidates: string[] = [];
+  const equals = token.indexOf('=');
+  if (equals > 0 && equals < token.length - 1 && !token.slice(0, equals).includes('?')) {
+    candidates.push(token.slice(equals + 1));
+  }
+  if (token.startsWith('-')) return candidates;
+  if (command === 'tar' && /\.(?:tar|tgz|tar\.gz|zip)$/i.test(token)) return candidates;
+  if (command === 'zip' && /\.zip$/i.test(token)) return candidates;
+  candidates.push(token);
+  return candidates;
+}
+
+function extractJqPathTargets(tokens: readonly string[]): string[] {
+  let programIndex = -1;
+  let afterDashDash = false;
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index] ?? '';
+    if (!afterDashDash && token === '--') {
+      afterDashDash = true;
+      continue;
+    }
+    if (afterDashDash || !/^-(?:[A-Za-z]|-)/.test(token)) {
+      if (programIndex === -1) programIndex = index;
+      continue;
+    }
+    if (/^--(?:arg|argjson|argfile|rawfile|slurpfile)$/.test(token)) {
+      index += 2;
+      continue;
+    }
+    if (token === '--indent' || token === '-L') {
+      index++;
+      continue;
+    }
+    if (token.startsWith('-L')) continue;
+    if (
+      /^-[srjcCMaSRnbehV]+$/.test(token) ||
+      /^--(?:slurp|raw-output0?|join-output|compact-output|color-output|monochrome-output|ascii-output|unbuffered|sort-keys|raw-input|null-input|binary|tab|seq|stream|stream-errors|exit-status|args|jsonargs|help|version|build-configuration)$/.test(
+        token,
+      )
+    ) {
+      continue;
+    }
+    return tokens.flatMap((arg) => extractOperandPathCandidates('jq', arg));
+  }
+  return tokens.flatMap((token, index) =>
+    index === programIndex ? [] : extractOperandPathCandidates('jq', token),
+  );
+}
+
+function extractGitOperandPathTargets(
+  tokens: readonly string[],
+  cwd: string,
+  environment: EnvironmentContext,
+  budget: Budget,
+): SecretCandidate[] {
+  const targets: { target: string; cwd?: string }[] = [];
+  const inFinalCwd = (target: string) => ({ target });
+  let gitCwd: string | null = cwd;
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index] ?? '';
+    if (token === '--' || !token.startsWith('-')) {
+      targets.push(
+        ...(GIT_MESSAGE_SUBCOMMANDS.has(token)
+          ? extractTextFlagOperandCandidates(
+              'git',
+              // `-am` is `-a -m`; only letters that take no value may precede the `m`.
+              tokens.slice(index).map((arg) => (/^-[aeinopqsv]+m$/.test(arg) ? '-m' : arg)),
+              GIT_MESSAGE_FLAGS,
+            )
+          : extractTextFlagOperandCandidates('git', tokens.slice(index), GIT_GREP_FLAGS)
+        ).map(inFinalCwd),
+      );
+      break;
+    }
+    targets.push(...extractOperandPathCandidates('git', token).map(inFinalCwd));
+    if (!GIT_GLOBAL_OPTS_WITH_VALUE.has(token)) continue;
+    const value = tokens[index + 1];
+    if (value === undefined) break;
+
+    const cwdBeforeChdir = gitCwd ?? cwd;
+    targets.push(
+      ...(token === '-c' && value.includes('=')
+        ? [value.slice(value.indexOf('=') + 1)]
+        : extractOperandPathCandidates('git', value)
+      ).map((target) => (token === '-C' ? { target, cwd: cwdBeforeChdir } : { target })),
+    );
+    if (token === '-C' && gitCwd !== null) {
+      gitCwd = /[$`]/.test(value)
+        ? null
+        : candidateAbsolutePath(value, gitCwd, environment, budget) || gitCwd;
+    }
+    index++;
+  }
+  return targets.map((candidate) => ({
+    target: candidate.target,
+    cwd: candidate.cwd ?? gitCwd ?? cwd,
+  }));
+}
+
+function extractTextFlagOperandCandidates(
+  command: string,
+  tokens: readonly string[],
+  textFlags: ReadonlySet<string>,
+): string[] {
+  const candidates: string[] = [];
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index] ?? '';
+    if (token === '--') {
+      return [
+        ...candidates,
+        ...tokens.slice(index).flatMap((arg) => extractOperandPathCandidates(command, arg)),
+      ];
+    }
+    if (textFlags.has(token)) {
+      index++;
+      continue;
+    }
+    if (token.includes('=') && textFlags.has(token.slice(0, token.indexOf('=')))) continue;
+    candidates.push(...extractOperandPathCandidates(command, token));
+  }
+  return candidates;
+}
+
+function extractCurlUploadPathTargets(tokens: readonly string[]): string[] {
+  return tokens.flatMap((token, index) => {
+    const attached = attachedCurlUploadOperand(token);
+    if (attached !== null) return curlUploadOperandPaths(attached.flag, attached.value);
+    const flag = curlOperandUploadFlag(tokens[index - 1]);
+    return flag === null ? [] : curlUploadOperandPaths(flag, token);
+  });
+}
+
+function curlUploadOperandPaths(flag: string, value: string): string[] {
+  if (flag === '-F' || flag === '--form') {
+    const equals = value.indexOf('=');
+    const part = equals === -1 ? value : value.slice(equals + 1);
+    if (!part.startsWith('@') && !part.startsWith('<')) return [];
+    return curlUploadPath(part.slice(1).split(';')[0] ?? '');
+  }
+  if (flag === '--data-urlencode') {
+    const at = value.indexOf('@');
+    const equals = value.indexOf('=');
+    if (at === -1 || (equals !== -1 && equals < at)) return [];
+    return curlUploadPath(value.slice(at + 1));
+  }
+  return value.startsWith('@') ? curlUploadPath(value.slice(1)) : [];
+}
+
+function curlOperandUploadFlag(token: string | undefined): string | null {
+  if (token === undefined) return null;
+  if (CURL_UPLOAD_FLAGS.has(token)) return token;
+  return /^-[A-Za-z]+[dF]$/.test(token) ? `-${token.slice(-1)}` : null;
+}
+
+function attachedCurlUploadOperand(token: string) {
+  const short = token.slice(0, 2);
+  if (token.length > 2 && (short === '-d' || short === '-F')) {
+    return { flag: short, value: token.slice(2) };
+  }
+  const equals = token.indexOf('=');
+  if (equals === -1) return null;
+  const flag = token.slice(0, equals);
+  return CURL_UPLOAD_FLAGS.has(flag) ? { flag, value: token.slice(equals + 1) } : null;
+}
+
+function curlUploadPath(path: string): string[] {
+  return path === '' || path === '-' ? [] : [path];
+}
+
+function findExcludedNameIndexes(testsBeforeTheAction: readonly string[]): Set<number> {
+  const excluded = new Set<number>();
+  if (testsBeforeTheAction.some((token) => FIND_COMPOUND_EXPRESSION_TOKENS.has(token)))
+    return excluded;
+  let negations = 0;
+  let index = 0;
+  let selectsOnlyRegularFiles = false;
+  while (index < testsBeforeTheAction.length) {
+    const token = testsBeforeTheAction[index] ?? '';
+    if (token === '!' || token === '-not') {
+      negations++;
+      index++;
+      continue;
+    }
+    const onlyNarrowsTheMatch =
+      FIND_MATCH_PATH_PRIMARIES.has(token) ||
+      FIND_PRIMARIES_THAT_NEVER_WIDEN.has(token) ||
+      FIND_TOKENS_THAT_NEVER_WIDEN_A_NAME_EXCLUSION.has(token);
+    if (token.startsWith('-') && !onlyNarrowsTheMatch) return new Set();
+    const value = testsBeforeTheAction[index + 1] ?? '';
+    const negated = negations % 2 === 1;
+    if (token === '-type' && value === 'f' && !negated) selectsOnlyRegularFiles = true;
+    const matchesTheNameItExcludes = /^[a-z0-9._*-]+$/.test(value);
+    if (FIND_NAME_PRIMARIES.has(token) && negated && matchesTheNameItExcludes) {
+      excluded.add(index + 1);
+    }
+    negations = 0;
+    index += 1 + getFindPrimaryArity(token);
+  }
+  return selectsOnlyRegularFiles ? excluded : new Set();
+}
+
+function entriesUnder(excludedName: string): string {
+  return `${excludedName}/*`;
+}
+
+function extractFindCommandTargets(
+  tokens: readonly string[],
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+): string[] {
+  const expressionIndex = tokens.findIndex(
+    (token) =>
+      (token.startsWith('-') && !FIND_SYMLINK_OPTIONS.has(token)) ||
+      token === '(' ||
+      token === '!' ||
+      token === ';',
+  );
+  const targets = [
+    ...tokens.slice(0, expressionIndex === -1 ? tokens.length : expressionIndex),
+    // `-files0-from FILE` reads FILE, which may sit before the start points.
+    ...tokens.flatMap((token, index) =>
+      token === '-files0-from' && tokens[index + 1] !== undefined ? [tokens[index + 1] ?? ''] : [],
+    ),
+  ];
+  for (let i = 0; i < tokens.length; i++) {
+    if (!FIND_EXEC_PRIMARIES.has(tokens[i] ?? '')) continue;
+    const execTokens = tokens.slice(i + 1);
+    const terminatorIndex = execTokens.findIndex((token) => FIND_EXEC_TERMINATORS.has(token));
+    const execCommand = terminatorIndex === -1 ? execTokens : execTokens.slice(0, terminatorIndex);
+    const execTargets = extractSegmentPathTargets(
+      execCommand,
+      store,
+      options,
+      environment,
+      cwd,
+      budget,
+    ).map((candidate) => candidate.target);
+    targets.push(...execTargets.filter((target) => target !== '{}'));
+    if (!execTargets.includes('{}')) continue;
+    const excludedNames = findExcludedNameIndexes(tokens.slice(0, i));
+    targets.push(
+      ...tokens.slice(0, i).flatMap((token, index, expression) => {
+        if (!FIND_MATCH_PATH_PRIMARIES.has(token)) return [];
+        const value = expression[index + 1];
+        if (value === undefined) return [];
+        const named = [
+          value,
+          value
+            .replace(/^\*+\//, '')
+            .replace(/\/\*+$/g, '')
+            .replace(/^\*+/, '')
+            .replace(/\*+$/g, ''),
+        ];
+        return excludedNames.has(index + 1) ? named.map(entriesUnder) : named;
+      }),
+    );
+  }
+  return targets;
+}
+
+function extractInterpreterPathTargets(
+  command: string,
+  tokens: readonly string[],
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+): SecretCandidate[] {
+  const candidates: SecretCandidate[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token === undefined) break;
+
+    if (CODE_EVAL_FLAGS.has(token) || isClusteredCodeEvalFlag(command, token)) {
+      const code = tokens[i + 1];
+      if (code !== undefined) {
+        candidates.push(
+          ...extractInlineCodePathTargets(command, code, store, options, environment, cwd, budget),
+        );
+        i++;
+      }
+      continue;
+    }
+
+    const inlineEval = /^--(?:eval|exec)=(.*)$/.exec(token);
+    if (inlineEval !== null && inlineEval[1] !== undefined) {
+      candidates.push(
+        ...extractInlineCodePathTargets(
+          command,
+          inlineEval[1],
+          store,
+          options,
+          environment,
+          cwd,
+          budget,
+        ),
+      );
+      continue;
+    }
+
+    if (!token.startsWith('-')) {
+      candidates.push({ target: token, cwd });
+    }
+  }
+  return candidates;
+}
+
+function isClusteredCodeEvalFlag(command: string, token: string): boolean {
+  if (!token.startsWith('-') || token.startsWith('--') || token.length <= 2) return false;
+  return (
+    INTERPRETERS_BY_CLUSTERED_CODE_EVAL_FLAG.get(token[token.length - 1] ?? '')?.has(
+      normalizeInterpreterName(command),
+    ) ?? false
+  );
+}
+
+function extractAwkSystemCommandTargets(
+  code: string,
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+): SecretCandidate[] {
+  if (!code.includes('system')) return [];
+  return (
+    extractAwkSystemCommands(code)?.commands.flatMap((command) =>
+      extractCommandPathTargets(
+        store.getShellSyntax(command),
+        store,
+        options,
+        environment,
+        cwd,
+        budget,
+      ),
+    ) ?? []
+  );
+}
+
+function extractAwkGetlineRedirectTargets(code: string): string[] {
+  return Array.from(
+    code.matchAll(/\bgetline(?:\s+[A-Za-z_][A-Za-z0-9_]*)?\s*<\s*"((?:\\.|[^"\\])*)"/g),
+  )
+    .map((match) => match[1])
+    .filter((value): value is string => value !== undefined && value !== '');
+}
+
+function extractAllPathCandidatesUnmasked(code: string): string[] {
+  const quoted = Array.from(code.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g))
+    .map((match) => match[2])
+    .filter((value): value is string => value !== undefined && value !== '');
+  return [
+    ...quoted,
+    ...quoted.flatMap(decodeBase64PathCandidate),
+    ...(code.match(BARE_PATH_PATTERN) ?? []),
+  ];
+}
+
+function extractInlineCodePathTargets(
+  command: string,
+  code: string,
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+): SecretCandidate[] {
+  const here = (target: string) => ({ target, cwd });
+  const family = literalFamily(command);
+  const masked = maskStringLiterals(code, family);
+  if (masked.kind === 'unmaskable') return extractAllPathCandidatesUnmasked(code).map(here);
+
+  const shellExec =
+    masked.masked.match(SHELL_EXEC_CALL) !== null ||
+    masked.literals.some((literal) =>
+      SHELL_EXEC_PREFIX.test(masked.masked.slice(0, literal.start)),
+    );
+  const languageEval =
+    masked.masked.match(LANGUAGE_EVAL_CALL) !== null ||
+    masked.literals.some((literal) =>
+      LANGUAGE_EVAL_PREFIX.test(masked.masked.slice(0, literal.start)),
+    );
+  const literalsPresumedData =
+    options.inlineLiteralsPresumedData === true && !SHELL_STDIN_INTERPRETERS.has(command);
+  const codeRolesReadable =
+    literalsPresumedData && (family === 'python' || family === 'javascript');
+  const literals =
+    literalsPresumedData &&
+    !(containsRecognizableInlineAccess(masked.masked) || shellExec || languageEval)
+      ? []
+      : masked.literals;
+  const execCalls = literalsPresumedData
+    ? Array.from(masked.masked.matchAll(SHELL_EXEC_CALL), (call) => {
+        const start = call.index + call[0].length;
+        return {
+          start,
+          end: closingParenthesis(masked.masked, start),
+          heldList: heldArgvList(masked, start, family),
+        };
+      })
+    : [];
+  const literalsExecCallsReceive =
+    !literalsPresumedData ||
+    execCalls.some(
+      (call) =>
+        firstArgumentHasName(masked.masked, call.start) &&
+        !runsArgvWithoutCodeFlag(masked, call.start) &&
+        call.heldList === undefined,
+    )
+      ? masked.literals
+      : masked.literals.filter(
+          (literal) =>
+            SHELL_EXEC_PREFIX.test(masked.masked.slice(0, literal.start)) ||
+            execCalls.some((call) =>
+              [call, call.heldList].some(
+                (range) =>
+                  range !== undefined && literal.start >= range.start && literal.start < range.end,
+              ),
+            ),
+        );
+  const literalsWalkedAsShell = new Set(shellExec ? literalsExecCallsReceive : []);
+  const literalRolesReadable =
+    codeRolesReadable &&
+    literals.length > 0 &&
+    !holdsUnreadableLiteralRoles(masked.masked, family === 'python' ? '#' : '//');
+  const openers = literalRolesReadable ? innermostOpeners(masked.masked) : [];
+  const identifiers = literalRolesReadable
+    ? Array.from(masked.masked.matchAll(/[A-Za-z_$][\w$]*/g), (match) => ({
+        name: match[0],
+        index: match.index,
+      }))
+    : [];
+  const sequencesMayHoldArguments = namesCommandExecution(identifiers);
+  const displayCallsAreData = !rebindsDisplayCall(masked.masked, identifiers);
+  const nonDataUses = identifiers
+    .filter(
+      (identifier) =>
+        !inDataPosition(
+          masked.masked,
+          {
+            start: identifier.index,
+            text: identifier.name,
+            tokenStart: identifier.index,
+            tokenEnd: identifier.index + identifier.name.length,
+          },
+          openers,
+          sequencesMayHoldArguments,
+          displayCallsAreData,
+        ),
+    )
+    .reduce((uses, identifier) => {
+      const indices = uses.get(identifier.name) ?? [];
+      indices.push(identifier.index);
+      return uses.set(identifier.name, indices);
+    }, new Map<string, number[]>());
+  return [
+    ...literals
+      .filter((literal) => literal.text !== '')
+      .map((literal) => {
+        if (!literalRolesReadable || literalsWalkedAsShell.has(literal)) return here(literal.text);
+        if (
+          inDataPosition(
+            masked.masked,
+            literal,
+            openers,
+            sequencesMayHoldArguments,
+            displayCallsAreData,
+          ) ||
+          assignedOnlyToData(masked.masked, literal, openers, nonDataUses)
+        ) {
+          return { ...here(literal.text), literalRole: 'data' as const };
+        }
+        return feedsOnlyWrite(masked, literal, openers)
+          ? { ...here(literal.text), literalRole: 'write' as const }
+          : here(literal.text);
+      }),
+    ...literals.flatMap((literal) => decodeBase64PathCandidate(literal.text)).map(here),
+    ...(literalsPresumedData
+      ? []
+      : masked.literals
+          .flatMap((literal) => literal.text.match(BARE_PATH_PATTERN) ?? [])
+          .map(here)),
+    ...(shellExec
+      ? literalsExecCallsReceive.flatMap(
+          (literal) =>
+            walkShellText(
+              literal.text,
+              store,
+              { ...options, commandHoldsPipe: true },
+              environment,
+              cwd,
+              budget,
+            ) ?? [here(literal.text)],
+        )
+      : []),
+    ...(languageEval
+      ? masked.literals.flatMap((literal) =>
+          extractInlineCodePathTargets(
+            command,
+            literal.text.replace(/\\(.)/g, (_, escaped: string) =>
+              escaped === 'n' ? '\n' : escaped,
+            ),
+            store,
+            options,
+            environment,
+            cwd,
+            budget,
+          ),
+        )
+      : []),
+    ...(codeRolesReadable
+      ? []
+      : [masked.masked, ...masked.comments]
+          .flatMap((text) => text.match(BARE_PATH_PATTERN) ?? [])
+          .map((target) => ({ ...here(target), isBareCodeWord: true as const }))),
+    ...(literalsPresumedData ? (code.match(/\$\{[^}]*\}|\$[A-Za-z_]\w*/g) ?? []).map(here) : []),
+  ];
+}
+
+const BRACKET_CLOSERS: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}' };
+const GROUPING_KEYWORDS = 'and|elif|else|if|in|is|not|of|or|return|while|yield';
+const GROUPING_KEYWORD = new RegExp(`(?:^|[^\\w$])(?:${GROUPING_KEYWORDS})$`);
+const UNREADABLE_LITERAL_ROLE_SHAPE = new RegExp(
+  `(?:\\*|\\.\\.\\.)\\s*[([{]|\\.\\s*(?:${GROUPING_KEYWORDS})\\s*\\(|/\\*`,
+);
+const COMMAND_EXECUTION_IDENTIFIER_PART = /^(?:exec|spawn)|^(?:popen|system|subprocess)$/;
+
+function holdsUnreadableLiteralRoles(masked: string, commentOpener: string): boolean {
+  return (
+    UNREADABLE_LITERAL_ROLE_SHAPE.test(masked) ||
+    masked.split('\n').some((line) => {
+      const comment = line.indexOf(commentOpener);
+      return comment >= 0 && /[()[\]{}]/.test(line.slice(comment));
+    })
+  );
+}
+
+function rebindsDisplayCall(masked: string, identifiers: readonly Identifier[]): boolean {
+  return (
+    DISPLAY_NAME_BINDING.test(masked) ||
+    identifiers.some((identifier) => {
+      const call = DISPLAY_CALL_SHAPE.get(identifier.name);
+      const end = identifier.index + identifier.name.length;
+      return call !== undefined && !call.test(masked.slice(end, end + 40));
+    })
+  );
+}
+
+function namesCommandExecution(identifiers: readonly Identifier[]): boolean {
+  return identifiers.some((identifier) =>
+    identifierParts(identifier.name).some((part) => COMMAND_EXECUTION_IDENTIFIER_PART.test(part)),
+  );
+}
+
+const WINDOWS_SHELLS = new Set(['cmd', 'powershell', 'pwsh']);
+
+function heldArgvList(
+  masked: Extract<MaskedCode, { kind: 'masked' }>,
+  start: number,
+  family: LiteralFamily,
+) {
+  const loneName = /\s*([A-Za-z_$][\w$]*)\s*[,)]/y;
+  loneName.lastIndex = start;
+  const name = loneName.exec(masked.masked)?.[1]?.replaceAll('$', '\\$');
+  if (
+    name === undefined ||
+    masked.masked.match(new RegExp(`(?<![\\w$])${name}(?![\\w$])`, 'g'))?.length !== 2
+  ) {
+    return undefined;
+  }
+  const assignment = new RegExp(
+    `(?:^|[;\\n{])[ \\t]*(?:(?:const|let|var)\\s+)?${name}\\s*=\\s*(?=${family === 'python' ? '[[(]' : '\\['})`,
+  ).exec(masked.masked);
+  if (assignment === null) return undefined;
+  const opener = assignment.index + assignment[0].length;
+  const end = masked.masked.indexOf(masked.masked[opener] === '[' ? ']' : ')', opener + 1);
+  const statementEnd = /[ \t]*(?:[;\r\n]|$)/y;
+  statementEnd.lastIndex = end + 1;
+  return end !== -1 &&
+    statementEnd.test(masked.masked) &&
+    !/[[\](){}]/.test(masked.masked.slice(opener + 1, end)) &&
+    (!/[A-Za-z_$]/.test(masked.masked.slice(opener + 1, end)) ||
+      argvElementsRunNoCode(masked, opener, end))
+    ? { start: opener + 1, end }
+    : undefined;
+}
+
+function runsArgvWithoutCodeFlag(
+  masked: Extract<MaskedCode, { kind: 'masked' }>,
+  start: number,
+): boolean {
+  const opener = nextNonWhitespaceIndex(masked.masked, start);
+  const closer = BRACKET_CLOSERS[masked.masked[opener] ?? ''];
+  if (closer === undefined || closer === '}') return false;
+  const end = masked.masked.indexOf(closer, opener + 1);
+  return (
+    end !== -1 &&
+    /^[,)]/.test(masked.masked.slice(nextNonWhitespaceIndex(masked.masked, end + 1))) &&
+    argvElementsRunNoCode(masked, opener, end)
+  );
+}
+
+function argvElementsRunNoCode(
+  masked: Extract<MaskedCode, { kind: 'masked' }>,
+  opener: number,
+  end: number,
+): boolean {
+  return (
+    /^\s*,[\w\s,]*$/.test(masked.masked.slice(opener + 1, end)) &&
+    !masked.literals.some(
+      (literal) =>
+        literal.tokenStart > opener &&
+        literal.tokenStart < end &&
+        (CODE_EVAL_FLAGS.has(literal.text) ||
+          isCodeInterpreter(basename(literal.text).toLowerCase()) ||
+          WINDOWS_SHELLS.has(
+            basename(literal.text)
+              .toLowerCase()
+              .replace(/\.exe$/, ''),
+          )),
+    )
+  );
+}
+
+function innermostOpeners(masked: string): number[] {
+  const open: number[] = [];
+  return masked.split('').map((char, index) => {
+    const innermost = open.at(-1) ?? -1;
+    if (char in BRACKET_CLOSERS) open.push(index);
+    if (char === ')' || char === ']' || char === '}') open.pop();
+    return innermost;
+  });
+}
+
+function inDataPosition(
+  masked: string,
+  literal: CodeLiteral,
+  openers: readonly number[],
+  sequencesMayHoldArguments: boolean,
+  displayCallsAreData: boolean,
+): boolean {
+  const opener = openers[literal.tokenStart] ?? -1;
+  const bracket = masked[opener] ?? '';
+  const before = previousNonWhitespaceIndex(masked, literal.tokenStart);
+  const after = nextNonWhitespaceIndex(masked, literal.tokenEnd);
+  if (/(?:^|[^\w$])in$|[=!]=$/.test(masked.slice(Math.max(0, before - 3), before + 1))) {
+    return true;
+  }
+  if (/^(?:(?:not\s+)?in(?![\w$])|[=!]=)/.test(masked.slice(after, after + 8))) return true;
+  const previous = masked[before];
+  const next = masked[after];
+  if (
+    bracket === '(' &&
+    before === opener &&
+    next === ')' &&
+    STRING_PREDICATE_CALL.test(masked.slice(Math.max(0, opener - 20), opener))
+  ) {
+    return true;
+  }
+  if (sequencesMayHoldArguments && (bracket === '[' || bracket === '(')) return false;
+  if (bracket === '{' && previous === ':') return startsObjectEntry(masked, before);
+  const element =
+    (previous === bracket || previous === ',') &&
+    (next === ',' || next === BRACKET_CLOSERS[bracket] || (bracket === '{' && next === ':'));
+  if (bracket !== '(') return element && bracket !== '';
+  return (
+    element &&
+    ((displayCallsAreData && DISPLAY_CALL.test(masked.slice(Math.max(0, opener - 20), opener))) ||
+      ((previous === ',' || next === ',') && isGroupingParenthesis(masked, opener)))
+  );
+}
+
+function assignedOnlyToData(
+  masked: string,
+  literal: CodeLiteral,
+  openers: readonly number[],
+  nonDataUses: ReadonlyMap<string, readonly number[]>,
+): boolean {
+  const from = Math.max(0, literal.tokenStart - 80);
+  const prefix = `${from === 0 ? '\n' : ''}${masked.slice(from, literal.tokenStart)}`;
+  const name = STATEMENT_ASSIGNMENT_TARGET.exec(prefix)?.[1];
+  const bracket = masked[openers[literal.tokenStart] ?? -1];
+  if (name === undefined || bracket === '(' || bracket === '[') return false;
+  const statementEnd = nextNonWhitespaceIndex(masked, literal.tokenEnd) + 1;
+  if (!/^\s*(?:[;\n]|$)/.test(masked.slice(literal.tokenEnd, statementEnd))) return false;
+  const target = literal.tokenStart - prefix.length + prefix.lastIndexOf(name);
+  return (nonDataUses.get(name) ?? []).every((index) => index === target);
+}
+
+const DISPLAY_CALL = /(?:^|[^\w$.])(?:print|console\s*\.\s*log)\s*$/;
+const STRING_PREDICATE_CALL = /\.\s*(?:startswith|endswith|startsWith|endsWith)\s*$/;
+const DISPLAY_CALL_SHAPE = new Map([
+  ['print', /^\s*\(/],
+  ['console', /^\s*\.\s*[\w$]+\s*\(/],
+]);
+const DISPLAY_NAME_BINDING =
+  /(?:^|[^\w$])(?:as|class|const|def|function|import|let|var)\s+(?:print|console)(?![\w$])/;
+const STATEMENT_ASSIGNMENT_TARGET = /[;\n{]\s*(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)\s*=\s*$/;
+const PATH_CONSTRUCTOR_CALL = /(?:^|[^\w$.])(?:pathlib\s*\.\s*)?Path\s*$/;
+const PATH_WRITE_METHOD = /^\s*\.\s*write_(?:text|bytes)\s*\(/;
+const BARE_OPEN_CALL = /(?:^|[^\w$.])open\s*$/;
+const WRITE_ONLY_OPEN_MODE = /^[bt]*[awx][abtwx]*$/;
+const WRITE_FIRST_ARGUMENT_CALL =
+  /(?:^|[^\w$])(?:writeFile|writeFileSync|appendFile|appendFileSync|Bun\s*\.\s*write)\s*$/;
+
+function feedsOnlyWrite(
+  masked: Extract<MaskedCode, { kind: 'masked' }>,
+  literal: CodeLiteral,
+  openers: readonly number[],
+): boolean {
+  const opener = openers[literal.tokenStart] ?? -1;
+  if (masked.masked[opener] !== '(') return false;
+  const previous = previousNonWhitespaceIndex(masked.masked, literal.tokenStart);
+  const after = nextNonWhitespaceIndex(masked.masked, literal.tokenEnd);
+  const next = masked.masked[after];
+  const callee = masked.masked.slice(Math.max(0, opener - 40), opener);
+  if (PATH_CONSTRUCTOR_CALL.test(callee)) {
+    return (
+      (previous === opener || masked.masked[previous] === ',') &&
+      (next === ',' || next === ')') &&
+      !masked.literals.some(
+        (other) => other.tokenStart > opener && other.tokenStart < literal.tokenStart,
+      ) &&
+      PATH_WRITE_METHOD.test(masked.masked.slice(closingParenthesis(masked.masked, opener + 1) + 1))
+    );
+  }
+  if (previous !== opener || next !== ',') return false;
+  if (WRITE_FIRST_ARGUMENT_CALL.test(callee)) return true;
+  if (!BARE_OPEN_CALL.test(callee)) return false;
+  const mode = masked.literals.find((candidate) =>
+    /^,\s*(?:mode\s*=\s*)?$/.test(masked.masked.slice(after, candidate.tokenStart)),
+  );
+  return (
+    mode !== undefined &&
+    WRITE_ONLY_OPEN_MODE.test(mode.text) &&
+    /^[,)]/.test(masked.masked.slice(nextNonWhitespaceIndex(masked.masked, mode.tokenEnd)))
+  );
+}
+
+function startsObjectEntry(masked: string, colon: number): boolean {
+  const keyEnd = previousNonWhitespaceIndex(masked, colon);
+  const key = /[\w$]*$/.exec(masked.slice(Math.max(0, keyEnd - 63), keyEnd + 1))?.[0] ?? '';
+  const entryStart = masked[previousNonWhitespaceIndex(masked, keyEnd + 1 - key.length)];
+  return entryStart === '{' || entryStart === ',';
+}
+
+function isGroupingParenthesis(masked: string, opener: number): boolean {
+  const before = previousNonWhitespaceIndex(masked, opener);
+  const preceding = masked.slice(Math.max(0, before - 7), before + 1);
+  return !/[\w$)\]]$/.test(preceding) || GROUPING_KEYWORD.test(preceding);
+}
+
+function literalFamily(command: string): LiteralFamily {
+  const normalized = normalizeInterpreterName(command);
+  if (normalized === 'python') return 'python';
+  if (normalized === 'osascript') return 'opaque';
+  return normalized === 'node' || normalized === 'bun' || normalized === 'deno'
+    ? 'javascript'
+    : 'simple';
+}
+
+const HOLE_UNREADABLE_CHARACTER: Partial<Record<LiteralFamily, string>> = {
+  python: '#',
+  javascript: '/',
+};
+
+function maskStringLiterals(code: string, family: LiteralFamily): MaskedCode {
+  if (family === 'opaque') return { kind: 'unmaskable' };
+  const scan: LiteralScan = { masked: code.split(''), literals: [], comments: [] };
+  return maskCode(code, 0, family, scan, false) === null
+    ? { kind: 'unmaskable' }
+    : {
+        kind: 'masked',
+        masked: scan.masked.join(''),
+        literals: scan.literals,
+        comments: scan.comments,
+      };
+}
+
+function maskCode(
+  code: string,
+  from: number,
+  family: LiteralFamily,
+  scan: LiteralScan,
+  insideHole: boolean,
+): number | null {
+  let openBraces = 0;
+  for (let index = from; index < code.length; index++) {
+    const char = code[index] ?? '';
+    if (insideHole && char === '}' && openBraces === 0) return index;
+    if (insideHole && char === HOLE_UNREADABLE_CHARACTER[family]) return null;
+    if (family === 'python' && char === '#') {
+      const lineEnd = code.slice(index).search(/[\r\n]/);
+      const end = lineEnd === -1 ? code.length : index + lineEnd;
+      scan.comments.push(code.slice(index, end));
+      scan.masked.fill(' ', index, end);
+      index = end - 1;
+      continue;
+    }
+    if (char === '{') openBraces++;
+    if (char === '}') openBraces--;
+    if (family === 'simple' && (char === '`' || char === '%' || char === '<')) {
+      if (UNMASKABLE_SIMPLE_CODE.test(code.slice(index))) return null;
+    }
+    const quote =
+      char === "'" || char === '"' || (family === 'javascript' && char === '`') ? char : null;
+    if (quote === null) continue;
+    if (quote === '`' && isTaggedTemplate(code, index)) return null;
+
+    const prefix = family === 'python' ? pythonStringPrefix(code, index) : '';
+    const delimiter =
+      family === 'python' && code.startsWith(quote.repeat(3), index) ? quote.repeat(3) : quote;
+    const start = index + delimiter.length;
+    const interpolated = quote === '`' || /[fF]/.test(prefix);
+    const tokenStart = index - prefix.length;
+    const end = interpolated
+      ? maskInterpolatedLiteral(code, tokenStart, start, delimiter, family, scan)
+      : findLiteralEnd(code, start, delimiter);
+    if (end === null) return null;
+    if (!interpolated) {
+      const text = code.slice(start, end);
+      if (family === 'simple' && quote === '"' && SIMPLE_INTERPOLATION.test(text)) return null;
+      scan.literals.push({ start, text, tokenStart, tokenEnd: end + delimiter.length });
+      scan.masked.fill(' ', start, end);
+    }
+    scan.masked.fill(' ', index, start);
+    scan.masked.fill(' ', end, end + delimiter.length);
+    index = end + delimiter.length - 1;
+  }
+  return insideHole ? null : code.length;
+}
+
+function maskInterpolatedLiteral(
+  code: string,
+  tokenStart: number,
+  start: number,
+  delimiter: string,
+  family: LiteralFamily,
+  scan: LiteralScan,
+): number | null {
+  const holeOpener = family === 'python' ? '{' : '${';
+  const multiline = delimiter === '`' || delimiter.length === 3;
+  let text = '';
+  for (let cursor = start; cursor < code.length; cursor++) {
+    const char = code[cursor] ?? '';
+    if (code.startsWith(delimiter, cursor)) {
+      scan.literals.push({ start, text, tokenStart, tokenEnd: cursor + delimiter.length });
+      return cursor;
+    }
+    if (!multiline && (char === '\n' || char === '\r')) return null;
+    const pythonDoubledBrace =
+      family === 'python' && (char === '{' || char === '}') && code[cursor + 1] === char;
+    if (!pythonDoubledBrace && code.startsWith(holeOpener, cursor)) {
+      const holeEnd = maskCode(code, cursor + holeOpener.length, family, scan, true);
+      if (holeEnd === null) return null;
+      text += `${holeOpener}}`;
+      scan.masked.fill(' ', cursor, cursor + holeOpener.length);
+      scan.masked[holeEnd] = ' ';
+      cursor = holeEnd;
+      continue;
+    }
+    const escapesNext = char === '\\' && !(family === 'python' && code[cursor + 1] === '{');
+    const width = escapesNext || pythonDoubledBrace ? 2 : 1;
+    text += code.slice(cursor, cursor + width);
+    scan.masked.fill(' ', cursor, cursor + width);
+    cursor += width - 1;
+  }
+  return null;
+}
+
+function pythonStringPrefix(code: string, index: number): string {
+  return PYTHON_STRING_PREFIX.exec(code.slice(Math.max(0, index - 3), index))?.[1] ?? '';
+}
+
+function findLiteralEnd(code: string, start: number, delimiter: string): number | null {
+  const multiline = delimiter.length === 3;
+  for (let cursor = start; cursor < code.length; cursor++) {
+    const char = code[cursor];
+    if (char === '\\') {
+      cursor++;
+      continue;
+    }
+    if (!multiline && (char === '\n' || char === '\r')) return null;
+    if (code.startsWith(delimiter, cursor)) return cursor;
+  }
+  return null;
+}
+
+function isTaggedTemplate(code: string, index: number): boolean {
+  for (let cursor = index - 1; cursor >= 0; cursor--) {
+    const char = code[cursor];
+    if (!char || /\s/.test(char)) continue;
+    return /[\w$\])]/.test(char);
+  }
+  return false;
+}
+
+function containsRecognizableInlineAccess(code: string): boolean {
+  for (const match of code.matchAll(/[A-Za-z_$][A-Za-z0-9_$]*/g)) {
+    const identifier = match[0];
+    const start = match.index;
+    if (INLINE_ACCESS_NAMESPACES.has(identifier.toLowerCase())) return true;
+    const parts = identifierParts(identifier);
+    if (!parts.some((part) => INLINE_ACCESS_IDENTIFIER_PARTS.has(part))) continue;
+    if (parts.length > 1) return true;
+    if (code[previousNonWhitespaceIndex(code, start)] === '.') return true;
+    if (code[nextNonWhitespaceIndex(code, start + identifier.length)] === '(') return true;
+  }
+  return false;
+}
+
+function identifierParts(identifier: string): string[] {
+  return identifier
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .split(/[_$\s]+/)
+    .map((part) => part.toLowerCase());
+}
+
+function previousNonWhitespaceIndex(value: string, start: number): number {
+  for (let index = start - 1; index >= 0; index--) {
+    if (!/\s/.test(value[index] ?? '')) return index;
+  }
+  return -1;
+}
+
+function nextNonWhitespaceIndex(value: string, start: number): number {
+  for (let index = start; index < value.length; index++) {
+    if (!/\s/.test(value[index] ?? '')) return index;
+  }
+  return value.length;
+}
+
+function extractCommandSubstitutionPathTargets(
+  command: string,
+  store: SemanticFactStore,
+  options: PathExtractionOptions,
+  environment: EnvironmentContext,
+  cwd: string,
+  budget: Budget,
+): SecretCandidate[] {
+  return extractCommandSubstitutionBodies(command).flatMap((body) => {
+    const syntax = store.getShellSyntax(body);
+
+    if (syntax.status === 'invalid') return [];
+    return [
+      ...extractCommandPathTargets(
+        syntax,
+        store,
+        { ...options, displayOperandsAreCapturedOutput: true },
+        environment,
+        cwd,
+        budget,
+      ),
+      ...(commandSubstitutionDecodesBase64(syntax, environment)
+        ? extractBase64DecodedPathCandidates(syntax, environment).map((target) => ({ target, cwd }))
+        : []),
+    ];
+  });
+}
+
+function commandSubstitutionDecodesBase64(
+  syntax: GuardSyntax,
+  environment: EnvironmentContext,
+): boolean {
+  const tokens = readGuardTokens(syntax);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (
+      token?.kind !== 'word' ||
+      basename(projectSensitiveShellText(token.text, environment)).toLowerCase() !== 'base64'
+    ) {
+      continue;
+    }
+    for (let j = i + 1; j < tokens.length; j++) {
+      const candidate = tokens[j];
+      if (candidate?.kind === 'operator') break;
+      if (candidate?.kind !== 'word') continue;
+      const flag = projectSensitiveShellText(candidate.text, environment);
+      if (
+        flag === '--decode' ||
+        (!flag.startsWith('--') && flag.startsWith('-') && /[dD]/.test(flag))
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function extractBase64DecodedPathCandidates(
+  syntax: GuardSyntax,
+  environment: EnvironmentContext,
+): string[] {
+  return readGuardTokens(syntax)
+    .flatMap((token) =>
+      token.kind === 'word'
+        ? [projectSensitiveShellText(token.text, environment)]
+        : token.kind === 'redirection' && token.target
+          ? [projectSensitiveShellText(token.target, environment)]
+          : [],
+    )
+    .flatMap(decodeBase64PathCandidate);
+}
+
+function decodeBase64PathCandidate(token: string): string[] {
+  const normalized = normalizeBase64Token(token);
+  if (normalized === null) return [];
+  const decoded = Buffer.from(normalized, 'base64').toString('utf8');
+  if (decoded === '' || hasControlCharacter(decoded)) return [];
+  const canonical = Buffer.from(decoded, 'utf8').toString('base64').replace(/=+$/g, '');
+  return canonical === normalized.replace(/=+$/g, '') ? [decoded] : [];
+}
+
+function hasControlCharacter(value: string): boolean {
+  return Array.from(value).some((char) => {
+    const code = char.charCodeAt(0);
+    return code < 32 || code === 127;
+  });
+}
+
+function normalizeBase64Token(token: string): string | null {
+  if (token.length < 8 || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(token)) return null;
+  if (/=/.test(token.replace(/=+$/g, ''))) return null;
+  const unpadded = token.replace(/=+$/g, '');
+  if (unpadded.length % 4 === 1) return null;
+  return `${unpadded.replace(/-/g, '+').replace(/_/g, '/')}${'='.repeat(
+    (4 - (unpadded.length % 4)) % 4,
+  )}`;
+}
+
+function extractCommandSubstitutionBodies(command: string): string[] {
+  const bodies: string[] = [];
+  const quoteState = { inSingle: false, inDouble: false, escaped: false };
+  for (let i = 0; i < command.length; i++) {
+    const char = command[i];
+    if (!char) break;
+    if (advanceQuoteScanState(char, quoteState)) continue;
+    const substitution = startsCommandSubstitution(command, i, quoteState)
+      ? readCommandSubstitutionBody(command, i + 1)
+      : !quoteState.inSingle && char === '`'
+        ? readBacktickCommandSubstitutionBody(command, i)
+        : null;
+    if (substitution !== null) {
+      bodies.push(substitution.body);
+      i = substitution.endIndex;
+    }
+  }
+  return bodies;
+}
+
+function readCommandSubstitutionBody(
+  command: string,
+  startIndex: number,
+): { body: string; endIndex: number } | null {
+  const quoteState = { inSingle: false, inDouble: false, escaped: false };
+  let depth = 1;
+  for (let i = startIndex + 1; i < command.length; i++) {
+    const char = command[i];
+    if (!char) break;
+    if (advanceQuoteScanState(char, quoteState)) continue;
+    if (startsCommandSubstitution(command, i, quoteState)) {
+      depth++;
+      i++;
+      continue;
+    }
+    if (!quoteState.inSingle && !quoteState.inDouble && char === ')') {
+      depth--;
+      if (depth === 0) {
+        return { body: command.slice(startIndex + 1, i), endIndex: i };
+      }
+    }
+  }
+  return null;
+}
+
+function readBacktickCommandSubstitutionBody(
+  command: string,
+  startIndex: number,
+): { body: string; endIndex: number } | null {
+  let escaped = false;
+  for (let i = startIndex + 1; i < command.length; i++) {
+    const char = command[i];
+    if (!char) break;
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (char === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (char === '`') {
+      return { body: command.slice(startIndex + 1, i), endIndex: i };
+    }
+  }
+  return null;
+}
+
+function startsCommandSubstitution(
+  command: string,
+  index: number,
+  state: { inSingle: boolean },
+): boolean {
+  return (
+    !state.inSingle &&
+    command[index] === '$' &&
+    command[index + 1] === '(' &&
+    command[index + 2] !== '('
+  );
+}
+
+function composeConfigEnvFile(command: string, args: readonly string[]): string | null {
+  const composeStart =
+    command === 'docker-compose' ? 0 : command === 'docker' ? dockerComposeIndex(args) : -1;
+  if (composeStart === -1) return null;
+  let projectDirectory: string | undefined;
+  let firstFile: string | undefined;
+  for (let index = composeStart; index < args.length; index++) {
+    const arg = args[index] ?? '';
+    if (!arg.startsWith('-')) {
+      const configArgs = args.slice(index + 1);
+      if (!COMPOSE_CONFIG_SUBCOMMANDS.has(arg)) return null;
+      if (configArgs.some((option) => COMPOSE_CONFIG_NAMES_ONLY.test(option))) return null;
+      return posix.join(
+        projectDirectory ??
+          (firstFile === undefined ? '.' : posix.dirname(firstFile.replaceAll('\\', '/'))),
+        '.env',
+      );
+    }
+    const equals = arg.indexOf('=');
+    const attachedShort = /^(-[fp])=?(.+)$/.exec(arg);
+    const name =
+      attachedShort?.[1] ?? (arg.startsWith('--') && equals !== -1 ? arg.slice(0, equals) : arg);
+    if (name === '--env-file') return null;
+    if (!COMPOSE_VALUE_OPTIONS.has(name)) continue;
+    const value = attachedShort
+      ? attachedShort[2]
+      : name === arg
+        ? args[++index]
+        : arg.slice(equals + 1);
+    if (name === '--project-directory') projectDirectory = value;
+    if (name === '-f' || name === '--file') firstFile ??= value;
+  }
+  return null;
+}
+
+function dockerComposeIndex(args: readonly string[]): number {
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index] ?? '';
+    if (arg === 'compose') return index + 1;
+    if (!arg.startsWith('-')) return -1;
+    if (DOCKER_VALUE_OPTIONS.has(arg)) index++;
+  }
+  return -1;
+}
+
+function extractSelectStringTargets(tokens: readonly string[]): string[] {
+  const unknownParameter = tokens.some((token) => {
+    const name = /^-([a-z]+)/i.exec(token)?.[1]?.toLowerCase();
+    return name !== undefined && !SELECT_STRING_PARAMETERS.some((known) => known.startsWith(name));
+  });
+  if (unknownParameter) {
+    return tokens.flatMap((token) => extractOperandPathCandidates('select-string', token));
+  }
+  const candidates: string[] = [];
+  const positionals: string[] = [];
+  let patternNamed = false;
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index] ?? '';
+    if (token === '--') {
+      positionals.push(...tokens.slice(index + 1));
+      break;
+    }
+    const parameter = /^-([a-z]+)(:?)/i.exec(token);
+    if (parameter === null) {
+      positionals.push(token);
+      continue;
+    }
+    const name = (parameter[1] ?? '').toLowerCase();
+    const attached = parameter[2] === ':';
+    if (name.length >= 4 && 'pattern'.startsWith(name)) {
+      patternNamed = true;
+      if (!attached) index++;
+      continue;
+    }
+    if (attached || !SELECT_STRING_VALUE_PARAMETERS.some((value) => value.startsWith(name))) {
+      continue;
+    }
+    const value = tokens[index + 1];
+    if (value !== undefined) candidates.push(value);
+    index++;
+  }
+  return [...candidates, ...(patternNamed ? positionals : positionals.slice(1))];
+}
+
+function sedScriptIndexes(args: readonly string[]): Set<number> {
+  const scripts = new Set<number>();
+  const operands: number[] = [];
+  let scriptFromOption = false;
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index] ?? '';
+    if (arg === '--') {
+      operands.push(...args.slice(index + 1).map((_, offset) => index + 1 + offset));
+      break;
+    }
+    if (arg.startsWith('--')) {
+      const prefix = arg.slice(2).split('=')[0] ?? '';
+      const matches = SED_LONG_OPTIONS.filter((option) => option.startsWith(prefix));
+      const name = matches.length === 1 ? (matches[0] ?? prefix) : prefix;
+      if (name === 'expression' || name === 'file') scriptFromOption = true;
+      if (arg.includes('=')) {
+        if (name === 'expression') scripts.add(index);
+        continue;
+      }
+      if (!SED_LONG_VALUE_OPTIONS.has(name)) continue;
+      if (name === 'expression') scripts.add(index + 1);
+      index++;
+      continue;
+    }
+    if (!arg.startsWith('-') || arg === '-') {
+      operands.push(index);
+      continue;
+    }
+    const valueFlag = arg.slice(1).search(/[efi]/);
+    const flag = arg[valueFlag + 1];
+    if (flag === 'e' || flag === 'f') scriptFromOption = true;
+    if (valueFlag === -1 || flag === 'i' || valueFlag < arg.length - 2) continue;
+    if (flag === 'e') scripts.add(index + 1);
+    index++;
+  }
+  const firstOperand = operands[0];
+  if (!scriptFromOption && firstOperand !== undefined) scripts.add(firstOperand);
+  return scripts;
+}
+
+function extractPatternCommandTargets(tokens: readonly string[]): string[] {
+  const optionFileTargets: string[] = [];
+  const positionals: string[] = [];
+  let patternFromOption = false;
+  let patternlessMode = false;
+  let afterDashDash = false;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token === undefined) break;
+
+    if (!afterDashDash && token === '--') {
+      afterDashDash = true;
+      continue;
+    }
+    if (afterDashDash) {
+      positionals.push(token);
+      continue;
+    }
+
+    const longOption = /^--([^=]+)(?:=(.*))?$/.exec(token);
+    if (longOption !== null) {
+      const name = longOption[1] ?? '';
+      const inlineValue = longOption[2];
+      if (name === PATTERNLESS_FILES_LONG) patternlessMode = true;
+      if (PATTERN_SUPPLY_LONG.has(name)) patternFromOption = true;
+      if (inlineValue !== undefined) {
+        if (name === PATTERN_FILE_LONG) optionFileTargets.push(inlineValue);
+        continue;
+      }
+      if (PATTERN_ARG_LONG.has(name)) {
+        const next = tokens[i + 1];
+        if (name === PATTERN_FILE_LONG && next !== undefined) optionFileTargets.push(next);
+        i++;
+      }
+      continue;
+    }
+
+    if (token.startsWith('-') && token.length > 1) {
+      const flags = token.slice(1);
+      let consumerChar = '';
+      let consumerInline = '';
+      for (let j = 0; j < flags.length; j++) {
+        const flag = flags[j] ?? '';
+        if (PATTERN_SUPPLY_SHORT.has(flag)) patternFromOption = true;
+        if (PATTERN_ARG_SHORT.has(flag)) {
+          consumerChar = flag;
+          consumerInline = flags.slice(j + 1);
+          break;
+        }
+      }
+      if (consumerChar === '') continue;
+      if (consumerInline.length > 0) {
+        if (consumerChar === PATTERN_FILE_SHORT) optionFileTargets.push(consumerInline);
+        continue;
+      }
+      const next = tokens[i + 1];
+      if (consumerChar === PATTERN_FILE_SHORT && next !== undefined) {
+        optionFileTargets.push(next);
+      }
+      i++;
+      continue;
+    }
+
+    positionals.push(token);
+  }
+
+  const dropFirstPositional = !patternFromOption && !patternlessMode;
+  const positionalFiles = dropFirstPositional ? positionals.slice(1) : positionals;
+  return [...optionFileTargets, ...positionalFiles];
+}
+
+function isWrapperToken(token: string): boolean {
+  return token === 'env' || token === 'command' || token === 'builtin' || token === 'sudo';
+}
+
+const PUBLIC_KEY_BASENAMES = new Set(['id_rsa.pub', 'id_ed25519.pub', 'id_ecdsa.pub']);
+
+const ENV_PREFIX = '.env.';
+
+const ENV_TEMPLATE_SUFFIXES = ['.example', '.sample', '.template', '.tpl'];
+
+const ENV_EXEMPTION_PREFIXES = ['.env.example.', '.env.sample.'];
+
+function isRemoteUrl(target: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(target.trim());
+  } catch {
+    return false;
+  }
+  return url.protocol !== 'file:' && url.host !== '';
+}
+
+function isFilenameShaped(name: string): boolean {
+  return name.length > 0 && !/\s/.test(name);
+}
+
+function candidateExistsOnDisk(
+  target: string,
+  cwd: string,
+  environment: EnvironmentContext,
+  budget: Budget,
+): boolean {
+  const absolute = candidateAbsolutePath(target, cwd, environment, budget);
+  return absolute !== '' && environment.paths.entryKind(absolute) !== 'missing';
+}
+
+function candidateAbsolutePath(
+  target: string,
+  cwd: string,
+  environment: EnvironmentContext,
+  budget: Budget,
+): string {
+  try {
+    return normalizeAbsoluteCandidatePath(target, cwd, environment, budget);
+  } catch (error) {
+    if (error instanceof AnalysisLimit) throw error;
+    return '';
+  }
+}
+
+const QUERY_PARAMETER = /[?&][^?&=/]+=/;
+
+const SKIPPABLE_PATH_SEGMENTS = new Set(['node_modules', '__pycache__']);
+
+const SKIPPABLE_PATH_SEGMENT_PAIRS = [
+  ['vendor', 'bundle'],
+  ['vendor', 'cache'],
+];
+
+function isSensitivePath(
+  target: string,
+  cwd: string,
+  config: SecretProtectionPolicy | undefined,
+  environment: EnvironmentContext,
+  budget: Budget,
+): string | null {
+  if (isRemoteUrl(target)) {
+    return null;
+  }
+
+  const normalized = normalizeCandidatePath(target, cwd, environment, budget);
+  if (!normalized) {
+    return null;
+  }
+
+  const comparableName = comparable(normalized.split('/').pop() ?? '');
+  const comparablePath = comparable(normalized);
+
+  const isFilenameShapedName = () =>
+    isFilenameShaped(comparableName) || candidateExistsOnDisk(target, cwd, environment, budget);
+
+  const comparableUnresolvedPath = comparable(
+    normalizeUnresolvedHomePath(target, cwd, environment, budget),
+  );
+  for (const rule of SECRET_HOME_PATH_RULES) {
+    const prefix = `~/${rule.suffixParts.join('/')}`;
+    if (
+      (isSameOrChildHomePath(comparablePath, prefix) ||
+        isSameOrChildHomePath(comparableUnresolvedPath, prefix)) &&
+      isSecretRuleEnabled(rule.id, config)
+    ) {
+      return rule.id;
+    }
+  }
+
+  if (
+    comparableName === '.env.defaults' ||
+    (comparableName.startsWith(ENV_PREFIX) &&
+      ENV_TEMPLATE_SUFFIXES.some((suffix) => comparableName.endsWith(suffix))) ||
+    ENV_EXEMPTION_PREFIXES.some((prefix) => comparableName.startsWith(prefix))
+  ) {
+    return null;
+  }
+
+  const codingCliRuleId = matchesCodingCliPath(normalized, cwd, config, environment, budget);
+  if (codingCliRuleId) return codingCliRuleId;
+
+  if (PUBLIC_KEY_BASENAMES.has(comparableName)) return null;
+  const nameBeforeWildcard = /^([^*?]+)[*?]+$/.exec(comparableName)?.[1];
+  for (const rule of SECRET_BASENAME_RULES) {
+    if (
+      (comparableName === rule.basename || nameBeforeWildcard === rule.basename) &&
+      isSecretRuleEnabled(rule.id, config)
+    ) {
+      return rule.id;
+    }
+  }
+  if (
+    comparableName.startsWith(ENV_PREFIX) &&
+    isSecretRuleEnabled(SECRET_ENV_VARIANT_RULE.id, config) &&
+    isFilenameShapedName()
+  ) {
+    return SECRET_ENV_VARIANT_RULE.id;
+  }
+
+  for (const rule of SECRET_VARIANT_SEPARATOR_RULES) {
+    if (comparableName.length > rule.prefix.length && comparableName.startsWith(rule.prefix)) {
+      const next = comparableName.slice(rule.prefix.length)[0];
+      if (
+        (next === '-' || next === '_') &&
+        isSecretRuleEnabled(rule.id, config) &&
+        isFilenameShapedName()
+      ) {
+        return rule.id;
+      }
+    }
+  }
+  for (const rule of SECRET_VARIANT_DOT_SUFFIX_RULES) {
+    if (comparableName.length > rule.prefix.length && comparableName.startsWith(rule.prefix)) {
+      if (
+        comparableName.slice(rule.prefix.length) === rule.suffix &&
+        isSecretRuleEnabled(rule.id, config)
+      ) {
+        return rule.id;
+      }
+    }
+  }
+
+  if (isSkippablePathForBroadSignatures(comparablePath)) return null;
+  if (
+    !comparableName.includes('.') &&
+    SECRET_BROAD_SSH_KEY_BASENAME_RULE.pattern.test(comparableName) &&
+    isSecretRuleEnabled(SECRET_BROAD_SSH_KEY_BASENAME_RULE.id, config)
+  ) {
+    return SECRET_BROAD_SSH_KEY_BASENAME_RULE.id;
+  }
+  if (QUERY_PARAMETER.test(target) && !candidateExistsOnDisk(target, cwd, environment, budget)) {
+    return null;
+  }
+  const extensionRuleId = hasSensitiveExtension(comparableName, config);
+  if (extensionRuleId) return extensionRuleId;
+
+  return null;
+}
+
+function matchesCodingCliPath(
+  normalized: string,
+  cwd: string,
+  config: SecretProtectionPolicy | undefined,
+  environment: EnvironmentContext,
+  budget: Budget,
+): string | null {
+  const target = comparable(normalized);
+  const segments = target.split('/');
+  const name = segments.at(-1) ?? '';
+  const candidatePath = (path: string) => normalizeCandidatePath(path, cwd, environment, budget);
+  const cliRoot = (key: string, defaultPath: string) =>
+    codingCliRoot(environment.env.get(key), defaultPath, cwd, environment, budget);
+  const programDataRoots = (directory: string) =>
+    environment.env.get('ProgramData') ? [appendPath(cliRoot('ProgramData', ''), directory)] : [];
+  const matchesPath = (path: string) => target === comparable(candidatePath(path));
+  const matchesFileInRoot = (root: string, files: readonly string[]) =>
+    files.some((file) => target === comparable(appendPath(root, file)));
+  const matchesDirInRoot = (root: string, dirs: readonly string[]) =>
+    dirs.some((dir) => isSameOrChildPath(target, comparable(appendPath(root, dir))));
+
+  return (
+    SECRET_CODING_CLI_RULES.find((rule) => {
+      if (!isSecretRuleEnabled(rule.id, config)) return false;
+      switch (rule.id) {
+        case 'secret.cli.claude-code':
+          return matchesFileInRoot(cliRoot('CLAUDE_CONFIG_DIR', '~/.claude'), [
+            '.credentials.json',
+          ]);
+        case 'secret.cli.claude-code.config': {
+          return (
+            matchesFileInRoot(cliRoot('CLAUDE_CONFIG_DIR', '~/.claude'), [
+              'settings.json',
+              'settings.local.json',
+            ]) ||
+            matchesPath('~/.claude.json') ||
+            (segments.at(-2) === '.claude' &&
+              ['settings.json', 'settings.local.json'].includes(name)) ||
+            name === '.mcp.json'
+          );
+        }
+        case 'secret.cli.antigravity':
+          return matchesFileInRoot(candidatePath('~/.gemini/config'), [
+            'hooks.json',
+            'mcp_config.json',
+            'config.json',
+            'plugins/cc-safety-net/hooks.json',
+          ]);
+        case 'secret.cli.codex': {
+          const root = cliRoot('CODEX_HOME', '~/.codex');
+          return (
+            matchesFileInRoot(root, ['auth.json', '.credentials.json']) ||
+            matchesDirInRoot(root, ['secrets', '.sandbox-secrets'])
+          );
+        }
+        case 'secret.cli.codex.config': {
+          const root = cliRoot('CODEX_HOME', '~/.codex');
+          return (
+            matchesFileInRoot(root, ['config.toml']) ||
+            (name.endsWith('.config.toml') && matchesFileInRoot(root, [name])) ||
+            (segments.at(-2) === '.codex' && name === 'config.toml')
+          );
+        }
+        case 'secret.cli.gemini':
+          return matchesFileInRoot(appendPath(cliRoot('GEMINI_CLI_HOME', '~'), '.gemini'), [
+            'oauth_creds.json',
+            'mcp-oauth-tokens.json',
+            'a2a-oauth-tokens.json',
+            'gemini-credentials.json',
+          ]);
+        case 'secret.cli.gemini.config': {
+          const systemSettingsPath = environment.env.get('GEMINI_CLI_SYSTEM_SETTINGS_PATH');
+          const programDataConfig = programDataRoots('gemini-cli');
+          return (
+            matchesFileInRoot(appendPath(cliRoot('GEMINI_CLI_HOME', '~'), '.gemini'), [
+              'settings.json',
+              'google_accounts.json',
+            ]) ||
+            (name === 'settings.json' && segments.at(-2) === '.gemini') ||
+            (systemSettingsPath?.trim() ? matchesPath(systemSettingsPath) : false) ||
+            [
+              '/Library/Application Support/GeminiCli',
+              '/etc/gemini-cli',
+              ...programDataConfig,
+            ].some((root) => matchesFileInRoot(candidatePath(root), ['settings.json']))
+          );
+        }
+        case 'secret.cli.copilot-cli': {
+          const root = cliRoot('COPILOT_HOME', '~/.copilot');
+          return (
+            matchesFileInRoot(root, ['config.json']) ||
+            matchesDirInRoot(root, ['mcp-oauth-config', 'mcp-secrets'])
+          );
+        }
+        case 'secret.cli.copilot-cli.config':
+          return matchesFileInRoot(cliRoot('COPILOT_HOME', '~/.copilot'), ['mcp-config.json']);
+        case 'secret.cli.kimi-code': {
+          const currentRoot = cliRoot('KIMI_CODE_HOME', '~/.kimi-code');
+          const legacyRoot = cliRoot('KIMI_SHARE_DIR', '~/.kimi');
+          return (
+            matchesFileInRoot(currentRoot, ['server.token']) ||
+            matchesDirInRoot(currentRoot, ['credentials']) ||
+            matchesDirInRoot(legacyRoot, ['credentials', 'mcp-oauth'])
+          );
+        }
+        case 'secret.cli.kimi-code.config': {
+          const configFiles = ['config.toml', 'mcp.json'];
+          return (
+            (name === 'mcp.json' && segments.at(-2) === '.kimi-code') ||
+            matchesFileInRoot(cliRoot('KIMI_CODE_HOME', '~/.kimi-code'), configFiles) ||
+            matchesFileInRoot(cliRoot('KIMI_SHARE_DIR', '~/.kimi'), [
+              ...configFiles,
+              'config.json',
+              'config.json.bak',
+            ])
+          );
+        }
+        case 'secret.cli.opencode': {
+          const dataRoot = appendPath(cliRoot('XDG_DATA_HOME', '~/.local/share'), 'opencode');
+
+          const databaseEnv = environment.env.get('OPENCODE_DB')?.trim();
+          const databaseEnvPaths =
+            databaseEnv && databaseEnv !== ':memory:'
+              ? [databaseEnv, `${databaseEnv}-wal`, `${databaseEnv}-shm`]
+              : [];
+          return (
+            matchesFileInRoot(dataRoot, ['auth.json', 'mcp-auth.json']) ||
+            (/^opencode(-.+)?\.db(-wal|-shm)?$/.test(name) &&
+              matchesFileInRoot(dataRoot, [name])) ||
+            databaseEnvPaths.some(matchesPath)
+          );
+        }
+        case 'secret.cli.opencode.config': {
+          const xdgConfigRoot = appendPath(cliRoot('XDG_CONFIG_HOME', '~/.config'), 'opencode');
+          const programDataConfig = programDataRoots('opencode');
+
+          const configNames = ['opencode.json', 'opencode.jsonc'];
+          const opencodeConfig = environment.env.get('OPENCODE_CONFIG');
+          return (
+            configNames.includes(name) ||
+            matchesFileInRoot(xdgConfigRoot, ['config.json']) ||
+            (opencodeConfig?.trim() ? matchesPath(opencodeConfig) : false) ||
+            ['/Library/Application Support/opencode', '/etc/opencode', ...programDataConfig].some(
+              (root) => matchesFileInRoot(candidatePath(root), configNames),
+            )
+          );
+        }
+        case 'secret.cli.pi':
+          return matchesFileInRoot(cliRoot('PI_CODING_AGENT_DIR', '~/.pi/agent'), ['auth.json']);
+        case 'secret.cli.pi.config':
+          return matchesFileInRoot(cliRoot('PI_CODING_AGENT_DIR', '~/.pi/agent'), ['models.json']);
+        case 'secret.cli.amp': {
+          const home = candidatePath('~');
+          const dataRoots = [
+            appendPath(cliRoot('XDG_DATA_HOME', '~/.local/share'), 'amp'),
+            appendPath(home, '.local', 'share', 'amp'),
+          ];
+          return (
+            dataRoots.some((root) => matchesFileInRoot(root, ['secrets.json'])) ||
+            matchesDirInRoot(appendPath(home, '.amp'), ['oauth'])
+          );
+        }
+        case 'secret.cli.amp.config': {
+          const settingsNames = ['settings.json', 'settings.jsonc'];
+          const configRoots = [
+            appendPath(cliRoot('XDG_CONFIG_HOME', '~/.config'), 'amp'),
+            appendPath(candidatePath('~'), '.config', 'amp'),
+          ];
+          const ampSettingsFile = environment.env.get('AMP_SETTINGS_FILE');
+          return (
+            configRoots.some((root) => matchesFileInRoot(root, settingsNames)) ||
+            (segments.at(-2) === '.amp' && settingsNames.includes(name)) ||
+            (ampSettingsFile?.trim() ? matchesPath(ampSettingsFile) : false)
+          );
+        }
+        case 'secret.cli.cursor': {
+          const configRoot = appendPath(cliRoot('XDG_CONFIG_HOME', '~/.config'), 'cursor');
+          const projectsRoot = appendPath(cliRoot('CURSOR_DATA_DIR', '~/.cursor'), 'projects');
+          return (
+            matchesFileInRoot(candidatePath('~/.cursor'), ['auth.json']) ||
+            matchesFileInRoot(configRoot, ['auth.json']) ||
+            (name === 'mcp-auth.json' && isSameOrChildPath(target, comparable(projectsRoot)))
+          );
+        }
+        case 'secret.cli.cursor.config': {
+          return name === 'mcp.json' && segments.at(-2) === '.cursor';
+        }
+        case 'secret.cli.grok-build':
+          return matchesFileInRoot(cliRoot('GROK_HOME', '~/.grok'), [
+            'auth.json',
+            'mcp_credentials.json',
+          ]);
+        case 'secret.cli.grok-build.config': {
+          return (
+            (name === 'config.toml' && segments.at(-2) === '.grok') ||
+            matchesFileInRoot(cliRoot('GROK_HOME', '~/.grok'), [
+              'config.toml',
+              'managed_config.toml',
+              'requirements.toml',
+            ]) ||
+            matchesFileInRoot(candidatePath('/etc/grok'), [
+              'managed_config.toml',
+              'requirements.toml',
+            ])
+          );
+        }
+        case 'secret.cli.droid':
+          return matchesFileInRoot(candidatePath('~/.factory'), [
+            'auth.encrypted',
+            'auth.v2.file',
+            'auth.v2.key',
+            'auth.v2.loginkeychain',
+          ]);
+        case 'secret.cli.droid.config': {
+          return (
+            (name === 'mcp.json' && segments.at(-2) === '.factory') ||
+            matchesFileInRoot(candidatePath('~/.factory'), ['settings.json', 'hooks.json'])
+          );
+        }
+        case 'secret.cli.devin':
+          return [cliRoot('XDG_DATA_HOME', '~/.local/share'), candidatePath('~/.local/share')].some(
+            (dataHome) =>
+              matchesFileInRoot(appendPath(dataHome, 'devin'), ['credentials.toml']) ||
+              matchesDirInRoot(appendPath(dataHome, 'devin', 'mcp'), ['oauth']),
+          );
+        case 'secret.cli.devin.config':
+          return [cliRoot('XDG_CONFIG_HOME', '~/.config'), candidatePath('~/.config')].some(
+            (configHome) => matchesFileInRoot(appendPath(configHome, 'devin'), ['config.json']),
+          );
+        default:
+          return false;
+      }
+    })?.id ?? null
+  );
+}
+
+const codingCliRoots = new WeakMap<Budget, Map<string, string>>();
+
+function codingCliRoot(
+  envValue: string | undefined,
+  fallback: string,
+  cwd: string,
+  environment: EnvironmentContext,
+  budget: Budget,
+): string {
+  const roots = codingCliRoots.get(budget) ?? new Map<string, string>();
+  codingCliRoots.set(budget, roots);
+  const key = `${cwd}\0${envValue ?? ''}\0${fallback}`;
+  const cached = roots.get(key);
+  if (cached !== undefined) return cached;
+  const root = normalizeCandidatePath(
+    envValue?.trim() ? envValue : fallback,
+    cwd,
+    environment,
+    budget,
+  );
+  roots.set(key, root);
+  return root;
+}
+
+function appendPath(root: string, ...parts: readonly string[]): string {
+  return normalizePathText([root, ...parts].filter(Boolean).join('/'));
+}
+
+function matchesPolicyPath(
+  target: string,
+  cwd: string,
+  paths: readonly string[],
+  configCwd: string,
+  environment: EnvironmentContext,
+  budget: Budget,
+): boolean {
+  if (paths.length === 0) return false;
+  const normalized = comparable(normalizeAbsoluteCandidatePath(target, cwd, environment, budget));
+  return paths.some((path) =>
+    isSameOrChildPath(
+      normalized,
+      comparable(normalizeAbsoluteCandidatePath(path, configCwd, environment, budget)),
+    ),
+  );
+}
+
+function matchesAllowedPath(
+  target: string,
+  cwd: string,
+  allowPaths: readonly string[],
+  configCwd: string,
+  environment: EnvironmentContext,
+  budget: Budget,
+): boolean {
+  if (allowPaths.length === 0) return false;
+  const normalized = comparable(normalizeAbsoluteCandidatePath(target, cwd, environment, budget));
+  if (!normalized) return false;
+  const homeValue = environment.env.get('HOME') ?? environment.home;
+  const resolvedHome = homeValue
+    ? normalizePathText(
+        resolveExistingPath(normalizeMsysDrivePath(homeValue), environment.paths, budget),
+      )
+    : '';
+  const home = comparable(resolvedHome);
+  const guardHomeValue = environment.env.get('CC_SAFETY_NET_HOME');
+
+  const guardRoot = comparable(
+    guardHomeValue
+      ? normalizePathText(
+          resolveExistingPath(
+            resolve(normalizeMsysDrivePath(guardHomeValue)),
+            environment.paths,
+            budget,
+          ),
+        )
+      : resolvedHome &&
+          normalizePathText(
+            resolveExistingPath(`${resolvedHome}/.cc-safety-net`, environment.paths, budget),
+          ),
+  );
+
+  if (guardRoot && isSameOrChildPath(normalized, guardRoot)) return false;
+  return allowPaths.some((entry) => {
+    const recursive = parseRecursiveSecretAllowPath(entry);
+    if (recursive && posix.basename(normalized) !== comparable(recursive.name)) return false;
+    const root = comparable(
+      normalizeAbsoluteCandidatePath(recursive?.root ?? entry, configCwd, environment, budget),
+    );
+    if (!root) return false;
+
+    if (home && (home === root || home.startsWith(root.endsWith('/') ? root : `${root}/`))) {
+      return false;
+    }
+    return isSameOrChildPath(normalized, root) && !(recursive && normalized === root);
+  });
+}
+
+function isSkippablePathForBroadSignatures(comparablePath: string): boolean {
+  const parts = comparablePath.split('/');
+  return (
+    parts.some((part) => SKIPPABLE_PATH_SEGMENTS.has(part)) ||
+    SKIPPABLE_PATH_SEGMENT_PAIRS.some(([parent, child]) =>
+      parts.some((part, index) => part === parent && parts[index + 1] === child),
+    )
+  );
+}
+
+function hasSensitiveExtension(
+  comparableName: string,
+  config: SecretProtectionPolicy | undefined,
+): string | null {
+  const index = comparableName.lastIndexOf('.');
+  const extension =
+    index > 0 && index < comparableName.length - 1 ? comparableName.slice(index + 1) : '';
+  if (extension === '') return null;
+  for (const rule of SECRET_EXTENSION_RULES) {
+    if (extension === rule.extension && isSecretRuleEnabled(rule.id, config)) return rule.id;
+  }
+  for (const rule of SECRET_EXTENSION_PATTERN_RULES) {
+    if (rule.pattern.test(extension) && isSecretRuleEnabled(rule.id, config)) return rule.id;
+  }
+  return null;
+}
+
+function comparable(value: string): string {
+  return value.toLowerCase();
+}
+
+function isSecretRuleEnabled(id: string, config: SecretProtectionPolicy | undefined): boolean {
+  return !config?.disabledRules?.includes(id);
+}
+
+function normalizeCandidatePath(
+  target: string,
+  cwd: string,
+  environment: EnvironmentContext,
+  budget: Budget,
+): string {
+  const { home, normalized } = prepareCandidatePath(target, environment, budget);
+  if (!normalized) {
+    return '';
+  }
+  if (!home) {
+    return normalized;
+  }
+
+  const expanded = expandHomePath(normalized, home);
+  const absolute = isAbsolute(expanded) ? expanded : normalizePathText(resolve(cwd, expanded));
+  const canonicalAbsolute = normalizePathText(
+    resolveExistingPath(absolute, environment.paths, budget),
+  );
+  if (!isSameOrChildPath(canonicalAbsolute, home)) {
+    if (isAbsolute(expanded)) return canonicalAbsolute;
+    return canonicalAbsolute === absolute ? normalized : canonicalAbsolute;
+  }
+
+  const relativeHomePath = canonicalAbsolute.slice(home.length);
+  return relativeHomePath ? `~${relativeHomePath}` : '~';
+}
+
+function isSameOrChildHomePath(path: string, prefix: string): boolean {
+  return path === prefix || path.startsWith(`${prefix}/`);
+}
+
+function normalizeUnresolvedHomePath(
+  target: string,
+  cwd: string,
+  environment: EnvironmentContext,
+  budget: Budget,
+): string {
+  const { home, normalized } = prepareCandidatePath(target, environment, budget);
+  if (!normalized || !home) return '';
+  const expanded = expandHomePath(normalized, home);
+
+  const absolute = posix.normalize(
+    isAbsolute(expanded) ? expanded : normalizePathText(resolve(cwd, expanded)),
+  );
+
+  const literalHome = normalizePathText(
+    normalizeMsysDrivePath(environment.env.get('HOME') ?? environment.home),
+  );
+
+  const fold = (value: string) => (process.platform === 'win32' ? value.toLowerCase() : value);
+  const root = [home, literalHome].find(
+    (candidate) => candidate !== '' && isSameOrChildPath(fold(absolute), fold(candidate)),
+  );
+  if (root === undefined) return '';
+  const relativeHomePath = absolute.slice(root.length);
+  return relativeHomePath ? `~${relativeHomePath}` : '~';
+}
+
+function normalizeAbsoluteCandidatePath(
+  target: string,
+  cwd: string,
+  environment: EnvironmentContext,
+  budget: Budget,
+): string {
+  const { home, normalized } = prepareCandidatePath(target, environment, budget);
+  if (!normalized) return '';
+  const expanded = home ? expandHomePath(normalized, home) : normalized;
+  return normalizePathText(
+    resolveExistingPath(
+      isAbsolute(expanded) ? expanded : resolve(cwd, expanded),
+      environment.paths,
+      budget,
+    ),
+  );
+}
+
+function prepareCandidatePath(target: string, environment: EnvironmentContext, budget: Budget) {
+  const homeValue = environment.env.get('HOME') ?? environment.home;
+  const home = homeValue
+    ? normalizePathText(
+        resolveExistingPath(normalizeMsysDrivePath(homeValue), environment.paths, budget),
+      )
+    : '';
+  const normalized = normalizePathText(
+    normalizeMsysDrivePath(normalizeFileUriPath(projectSensitiveShellText(target, environment))),
+  );
+  return { home, normalized };
+}
+
+function normalizeFileUriPath(value: string): string {
+  if (!value.trim().toLowerCase().startsWith('file:')) return value;
+  try {
+    return fileURLToPath(value);
+  } catch {
+    return value;
+  }
+}
+
+function expandHomePath(path: string, home: string): string {
+  if (path === '~') return home;
+  if (path.startsWith('~/')) return appendPath(home, path.slice(2));
+  return path;
+}
+
+function usesBackslashSeparators(value: string): boolean {
+  if (process.platform === 'win32') return true;
+  return win32.parse(value).root.length > 1;
+}
+
+function normalizePathText(value: string): string {
+  const trimmed = value.trim();
+
+  const normalized = (
+    trimmed.includes('\\') && usesBackslashSeparators(trimmed)
+      ? trimmed.replace(/\\/g, '/')
+      : trimmed
+  )
+    .replace(/\/{2,}/g, '/')
+    .replace(/^\.\//, '');
+  if (normalized === '/') {
+    return normalized;
+  }
+  return normalized.replace(/\/+$/g, '');
+}
+
+function isSameOrChildPath(path: string, parent: string): boolean {
+  return path === parent || path.startsWith(parent.endsWith('/') ? parent : `${parent}/`);
+}
+
+function basename(token: string): string {
+  return (
+    token
+      .split(/[\\/]/)
+      .pop()
+      ?.replace(/\.exe$/i, '') ?? token
+  );
+}

@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -105,6 +104,7 @@ func (m *Model) transferEnded(j transfer.Job) {
 		}
 	}
 	m.hintEnded(j, here)
+	m.tellCopyOutdated(j)
 }
 
 // hintEnded says it in a few words. here is whether the machine shows that the files went to.
@@ -320,10 +320,11 @@ func (m *Model) transfer(from, to transfer.Place, paths []string) bool {
 }
 
 func (m *Model) order(o transfer.Order) bool {
-	why := cmp.Or(m.reach(&o.From), m.reach(&o.To))
-	if why != "" {
-		m.informOver(m.pop, notDone(o), why+".")
-		return false
+	for _, p := range []*transfer.Place{&o.From, &o.To} {
+		if why := m.reach(p); why != "" {
+			m.cannotReach(m.pop, notDone(o), *p, why)
+			return false
+		}
 	}
 	for _, j := range m.transfers.jobs {
 		if j.State == transfer.Done && j.Trouble == 0 { // there is nothing more to see

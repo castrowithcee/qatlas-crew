@@ -79,10 +79,10 @@ func (f *fixture) lines() string {
 func TestWorktreeMenus(t *testing.T) {
 	f, app, group := repoFixture(t)
 	f.rightClick("space:" + string(app))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New worktree...", "Open worktree...", "Collapse", "Close group")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New agent", "New worktree...", "Open worktree...", "Collapse", "Close group")
 	f.press("esc")
 	f.rightClick("space:" + string(group))
-	f.wantEntries("Open", "Copy path", "Insert path into shell", "Close", "Delete worktree checkout...")
+	f.wantEntries("Open", "New agent", "Copy path", "Insert path into shell", "Close", "Delete worktree checkout...")
 	f.pick("Close")
 	if f.title() != "Close worktree group?" {
 		t.Fatalf("dialog %q", f.title())
@@ -93,7 +93,7 @@ func TestWorktreeMenus(t *testing.T) {
 
 	plain := start(t, wide, 24, spacesNamed("api"))
 	plain.rightClick("space:" + string(plain.space("api").ID))
-	plain.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
+	plain.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New agent", "Close")
 }
 
 func TestWorktreeCreateWithKeys(t *testing.T) {

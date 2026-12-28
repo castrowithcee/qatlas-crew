@@ -68,7 +68,7 @@ func TestSpaceMenu(t *testing.T) {
 	f := start(t, wide, 24, spacesNamed("api", "web"))
 	web := f.space("web").ID
 	f.rightClick("space:" + string(web))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Open beside", "Close")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Open beside", "New agent", "Close")
 	f.choose("Rename")
 	f.typeText("2")
 	f.press("enter")
@@ -92,17 +92,17 @@ func TestSpaceMenuWithWorktrees(t *testing.T) {
 	f := start(t, wide, 24, grouped)
 	app := f.space("app").ID
 	f.rightClick("space:" + string(app))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New worktree...", "Open worktree...", "Collapse", "Close group")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New agent", "New worktree...", "Open worktree...", "Collapse", "Close group")
 	f.choose("Collapse")
 	if !f.model.collapsed(f.space("app")) {
 		t.Error("not collapsed")
 	}
 	f.rightClick("space:" + string(app))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New worktree...", "Open worktree...", "Expand", "Close group")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New agent", "New worktree...", "Open worktree...", "Expand", "Close group")
 	f.choose("Expand")
 	f.settle()
 	f.rightClick("space:" + string(f.space("app").Groups[0].ID))
-	f.wantEntries("Open", "Copy path", "Insert path into shell", "Close", "Delete worktree checkout...")
+	f.wantEntries("Open", "New agent", "Copy path", "Insert path into shell", "Close", "Delete worktree checkout...")
 }
 
 func TestTabMenu(t *testing.T) {
@@ -241,7 +241,7 @@ func TestLongPressMenus(t *testing.T) {
 		"Clear screen", "Send right-clicks to pane", "Close pane")
 	f.press("esc")
 	hold("space:" + string(f.space("api").ID))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New agent", "Close")
 	f.press("esc")
 
 	screen := clienttest.Screen(80, 23, "vim")

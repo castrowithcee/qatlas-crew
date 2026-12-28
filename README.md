@@ -117,6 +117,10 @@ programs keep running, and `qcrew` shows them and your tabs again as you left th
 - `ctrl+b` opens the same list, as does `Actions` in the top row, in the `Menu` and in the switcher of the
   [narrow view](#narrow-view), and in Files, Git and Overview also `:`. Some systems keep `ctrl+space` for themselves:
   macOS can switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
+- `New agent` starts one of the agents found on the machine of the space: a click on it opens a terminal in the folder of
+  the space or worktree and starts the agent there, in a new tab or with `new group beside` next to the active group.
+  The one you started last comes first, and when the agent ends its shell stays. You find it in the list, in the menu of
+  a space, in the window that asks for the name of a new tab, and with a right-click or a long press on `+`.
 - All other keys go to the program in the focused pane. `ctrl+space` or `ctrl+b` pressed twice sends the second one
   there too.
 - `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
@@ -205,8 +209,8 @@ keys:
 
 The actions are those of herdr where it has them: `help`, `settings`, `new_workspace`, `rename_workspace`,
 `close_workspace`, `workspace_picker`, `goto`, `snippets`, `session`, `detach`, `reload_config`, `open_notification_target`,
-`previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
-`previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
+`previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `new_agent`,
+`rename_tab`, `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
@@ -1209,6 +1213,12 @@ last picture stays and takes no input.
   fields, an IPv6 address as `user@address` without a port. If `qcrew` is missing or older there, a dialog names the
   version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved
   machine whose `qcrew` does not fit.
+- **Different versions:** they only block what the older side lacks, and the message names both versions and the older
+  side. Where `qcrew` can help, it has a button: `Update qcrew there` asks before it installs, or only connects anew if
+  a newer program is installed there already. `Update qcrew here` asks before it updates this one, and the text and
+  cursor of open prompts come back afterwards. Nothing is sent by itself. If connecting anew could not replace a
+  server, `Restart it there` asks before it restarts it, and `Open Doctor` checks and repairs the one here. Where no
+  button can help, such as with `--remote`, the message says what to do.
 - **Signing in:** `ssh` asks for the password in a tab of its own on this machine, and `qcrew` never sees it. The
   login stays after the tab has closed, also through `ProxyJump` or `ProxyCommand`. On Windows
   and with `ssh_options: false` a login cannot be shared, so there `ssh` has to log in without asking, for example with a
@@ -1233,7 +1243,8 @@ neither has to be the one you sit at. On your own machine, `Send to` picks anoth
   there, a `.qcrew-copy-*.tmp` file, goes with a later copy of files into that folder, once it is a day old.
 - The files go through the `qcrew` you use, on a connection of their own that ends with the last transfer. Detaching,
   switching off a machine or closing the last space asks first while files are being copied.
-- Both machines need a version of `qcrew` that can copy files. If one is too old, `qcrew` names it.
+- Both machines need a version of `qcrew` that can copy files. If one is too old, `qcrew` names it and offers the update,
+  see [In the user interface](#in-the-user-interface).
 - With `--remote`, files can be copied within the target, uploaded to it and downloaded from it.
 
 #### Upload and download

@@ -12,6 +12,7 @@
 |  · ❯ 1                                 |
 |  · ❯ 2                                 |
 |  + new tab                             |
+|  + new agent                           |
 | menu ──────────────────────────────────|
 |  Files                                 |
 |  Actions                               |
@@ -35,7 +36,6 @@
 |  Detach                                |
 |                                        |
 |                                        |
-|                                        |
 | × Close   home · ❯ 1                   |
 | 0 waiting · 1 working                  |
 
@@ -53,8 +53,8 @@
 |ffffffffffffffffffffffffffffffffffffffff|
 |..c.....................................|
 |........................................|
-|eeeeeccccccccccccccccccccccccccccccccccc|
 |........................................|
+|eeeeeccccccccccccccccccccccccccccccccccc|
 |........................................|
 |........................................|
 |........................................|

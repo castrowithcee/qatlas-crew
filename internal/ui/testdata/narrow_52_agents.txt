@@ -4,14 +4,14 @@
 |   claude                                          ▐|
 | tabs in one ──────────────────────────────────────▐|
 |  · ❯ 1                                            ▐|
-|  · ❯ 2                                            ▐|
+|  · ❯ 2                                            ▕|
 |  · ❯ 3                                            ▕|
 |  + new tab                                        ▕|
+|  + new agent                                      ▕|
 | menu ─────────────────────────────────────────────▕|
 |  Files                                            ▕|
 |  Edit prompt                                      ▕|
 |  Actions                                          ▕|
-|  Settings                                         ▕|
 | × Close   one · ❯ 1                                |
 | 1 waiting · 0 working                              |
 
@@ -21,11 +21,11 @@
 |ddddddddddddddddddddddddddddddddddddddddddddddddddd.|
 |ggggggggggggccccccccccccccccccccccccccccccccccccccc.|
 |ddddddddddddddddddddddddddddddddddddddddddddddddddd.|
-|..c.................................................|
+|..c................................................c|
 |..c................................................c|
 |...................................................c|
-|gggggccccccccccccccccccccccccccccccccccccccccccccccc|
 |...................................................c|
+|gggggccccccccccccccccccccccccccccccccccccccccccccccc|
 |...................................................c|
 |...................................................c|
 |...................................................c|
