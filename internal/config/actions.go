@@ -55,6 +55,7 @@ var Actions = []Action{
 	{Name: "rename_pane", Group: Panes, Help: "Rename the pane", Desc: "Give the pane a name"},
 	{Name: "close_pane", Group: Panes, Help: "Close the pane", Desc: "Ends the program in it"},
 	{Name: "new_tab", Group: SpacesAndTabs, Help: "New tab", Desc: "In this space"},
+	{Name: "new_agent", Group: SpacesAndTabs, Help: "New agent", Desc: "One of those on this machine, in this space"},
 	{Name: "next_tab", Group: SpacesAndTabs, Help: "Next tab", Desc: "Of this space"},
 	{Name: "previous_tab", Group: SpacesAndTabs, Help: "Previous tab", Desc: "Of this space"},
 	{Name: "switch_tab", Group: SpacesAndTabs, Help: "Tab by number", Desc: "Show that tab", Indexed: true},
@@ -92,6 +93,7 @@ var Actions = []Action{
 	{Name: "open_notification_target", Group: Everywhere, Help: "Go to the pane of the notification", Desc: "Where the last notice came from"},
 	{Name: "reload_config", Group: Everywhere, Help: "Read the settings file again", Desc: "After you have changed it"},
 	{Name: "doctor", Group: Everywhere, Help: "Doctor", Desc: "Check the setup and repair it"},
+	{Name: "session", Group: Everywhere, Help: "Session", Desc: "Switch, start, restart, stop or delete"},
 	{Name: "update", Group: Everywhere, Help: "Update qcrew", Desc: "Get the newest version"},
 	{Name: "detach", Group: Everywhere, Help: "Detach, programs go on", Desc: "Programs go on"},
 }

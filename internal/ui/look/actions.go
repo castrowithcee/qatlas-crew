@@ -19,7 +19,7 @@ var actionIcons = map[string]tui.IconName{
 	"Split right": IconSplit, "Split left": IconSplit, "Split up": IconStack, "Split down": IconStack,
 	// the sidebar
 	"Menu": IconMenu, "New space": icons.Plus, "Spaces": icons.Stack, "Agents": IconAgent,
-	"Sort": icons.SortDescending, "Settings": icons.Settings, "New tab": icons.Plus, "New worktree": IconGit,
+	"Sort": icons.SortDescending, "Settings": icons.Settings, "New tab": icons.Plus, "New agent": icons.Plus, "New worktree": IconGit,
 	// files
 	"New": icons.Plus, "New file": icons.Plus, "New folder": icons.Plus, "Edit": icons.Edit, "Rename": icons.Edit,
 	"Find": icons.Search, "Find name": icons.Search, "Find text": icons.Search, "New search": icons.Search,
@@ -76,7 +76,7 @@ var actionIcons = map[string]tui.IconName{
 	"Previous agent": icons.Location, "Agent by number": icons.Location, "Go to a space or pane": icons.Location,
 	"Go to the pane of the notification": icons.Location, "Next area": icons.Location,
 	"Open a worktree": IconGit, "Delete the worktree checkout": icons.Trash,
-	"All keys": icons.Key, "Snippets": IconSnippet, "Save as snippet": IconSnippet, "Transfers": icons.Exchange, "Doctor": icons.Tool,
+	"All keys": icons.Key, "Snippets": IconSnippet, "Save as snippet": IconSnippet, "Transfers": icons.Exchange, "Doctor": icons.Tool, "Session": icons.Server, "Restart": IconRefresh,
 	"Show or hide the sidebar": icons.LayoutSidebar, "Read the settings file again": IconRefresh,
 	"Update qcrew": icons.Sparkles, "What's new": icons.Sparkles, "Detach, programs go on": IconDetach,
 	// menus

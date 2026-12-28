@@ -7,7 +7,7 @@
 | Only on this device. Connect a         |
 | private repository to have them on     |
 | all of yours.                          |
-|   \U0010e01d Connect repository        |
+|   + Connect repository                 |
 |                                        |
 | More snippets                          |
 | From other repositories. What changes  |
@@ -19,7 +19,7 @@
 | Off.                                   |
 |   ○ off                                |
 |                                        |
-|   \U0010e01d Add repository            |
+|   + Add repository                     |
 |                                        |
 | ────────────────────────────────────── |
 | Run button                             |
@@ -38,7 +38,7 @@
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.........|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 |.bbbbbbbbbbbbb..........................|
-|.ccccccccccccccccccccccccccccccccc......|
+|.cccccccccccccccccccccccc...............|
 |........................................|
 |.aaaaaaaaaaaaa..........................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
@@ -50,7 +50,7 @@
 |........................................|
 |.ccccccccc..............................|
 |........................................|
-|.ccccccccccccccccccccccccccccc..........|
+|.cccccccccccccccccccc...................|
 |........................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaaaaaa.............................|

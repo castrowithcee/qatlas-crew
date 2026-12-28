@@ -1,4 +1,4 @@
-|     􎀚 Spaces 2          􎂱 Agents 0     |
+|     ❖ Spaces 2          ⚇ Agents 0     |
 |────────────────────────────────────────|
 | ▾ this machine                         |
 | · home                                 |
@@ -7,6 +7,7 @@
 |  · ❯ 1                                 |
 |  · ❯ 2                                 |
 |  + new tab                             |
+|  + new agent                           |
 | menu ──────────────────────────────────|
 |  Files                                 |
 |  Actions                               |
@@ -35,7 +36,6 @@
 |                                        |
 |                                        |
 |                                        |
-|                                        |
 | × Close   home · ❯ 1                   |
 | 0 waiting · 0 working                  |
 
@@ -48,8 +48,8 @@
 |ffffffffffffffffffffffffffffffffffffffff|
 |..c.....................................|
 |........................................|
-|eeeeeccccccccccccccccccccccccccccccccccc|
 |........................................|
+|eeeeeccccccccccccccccccccccccccccccccccc|
 |........................................|
 |........................................|
 |........................................|

@@ -39,7 +39,7 @@ const (
 )
 
 // ControlCommands are the first arguments that RunControl handles.
-var ControlCommands = []string{"agent", "space", "stack", "tab", "pane", "worktree", "notification", "integration", "events", "layout", "terminal", "api", "status",
+var ControlCommands = []string{"agent", "space", "stack", "tab", "pane", "worktree", "notification", "integration", "events", "leftover", "layout", "terminal", "api", "status",
 	"doctor", "config", "skill", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
 
 const controlLong = `Control the spaces, stacks, tabs and panes of a running session.

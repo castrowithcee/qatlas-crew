@@ -104,6 +104,7 @@ type Model struct {
 	previews  previewState
 	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState
+	sessions  sessionsState
 
 	// snippetList is the list of snippets that was opened last, watched the one that follows the folder.
 	snippetList, watched *snippetWindow
@@ -227,6 +228,7 @@ func (m *Model) finish() tea.Cmd {
 	m.followSetup()
 	m.followSources()
 	m.followSnippetList()
+	m.followSessions()
 	m.followKeyboard()
 	m.switchPixels()
 	m.noteTitle()
@@ -277,7 +279,7 @@ func (m *Model) sync() {
 	}
 	if _, tab := m.client.Tab(); tab != nil {
 		m.started = true
-	} else if m.started && len(m.client.Spaces()) == 0 {
+	} else if m.started && len(m.client.Spaces()) == 0 && !m.sessions.ends() {
 		m.lastSpaceClosed()
 	}
 	if m.unwanted != m.client.Notice() {
@@ -446,6 +448,9 @@ func (m *Model) View() tea.View {
 	v.Images = m.tip.Pictures(append(m.frameImages(c), icons...))
 	v.WindowTitle = m.title.set
 	m.view = v
+	if look.Shown != nil {
+		look.Shown(v.Content)
+	}
 	return v
 }
 

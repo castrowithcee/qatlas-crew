@@ -166,6 +166,9 @@ func (m *Model) syncMachines() error {
 	if m.machine.all == nil {
 		err := m.client.Sync()
 		m.noteHandover(m.client.Client)
+		if err != nil && m.sessions.ends() {
+			return nil
+		}
 		if err != nil && m.handing.from != nil {
 			return ErrHandover
 		}
@@ -181,7 +184,7 @@ func (m *Model) syncMachines() error {
 // followMachine takes in how the selected machine stands now.
 func (m *Model) followMachine() error {
 	before, sel := m.machine.now, m.machine.all.Selected()
-	alone := sel.ID == machines.Own && len(m.machines()) == 1 && !m.handing.pending(sel.Client)
+	alone := sel.ID == machines.Own && len(m.machines()) == 1 && !m.handing.pending(sel.Client) && !m.sessions.ends()
 	switch {
 	case alone && sel.State != machines.Connected && sel.State != machines.Connecting:
 		return sel.Err
@@ -360,7 +363,7 @@ func (m *Model) dropModal() {
 
 // offline are the actions that need no connection.
 var offline = map[string]bool{actDetach: true, "settings": true, "help": true, "toggle_sidebar": true,
-	"fullscreen": true, "update": true, "open_notification_target": true, "transfers": true, "doctor": true}
+	"fullscreen": true, "update": true, "open_notification_target": true, "transfers": true, "doctor": true, actSession: true}
 
 // awayKey takes every key while the machine is away: what needs no
 // connection works, and nothing is kept for later.

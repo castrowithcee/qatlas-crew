@@ -117,6 +117,10 @@ programs keep running, and `qcrew` shows them and your tabs again as you left th
 - `ctrl+b` opens the same list, as does `Actions` in the top row, in the `Menu` and in the switcher of the
   [narrow view](#narrow-view), and in Files, Git and Overview also `:`. Some systems keep `ctrl+space` for themselves:
   macOS can switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
+- `New agent` starts one of the agents found on the machine of the space: a click on it opens a terminal in the folder of
+  the space or worktree and starts the agent there, in a new tab or with `new group beside` next to the active group.
+  The one you started last comes first, and when the agent ends its shell stays. You find it in the list, in the menu of
+  a space, in the window that asks for the name of a new tab, and with a right-click or a long press on `+`.
 - All other keys go to the program in the focused pane. `ctrl+space` or `ctrl+b` pressed twice sends the second one
   there too.
 - `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
@@ -204,9 +208,9 @@ keys:
 ```
 
 The actions are those of herdr where it has them: `help`, `settings`, `new_workspace`, `rename_workspace`,
-`close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
-`previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
-`previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
+`close_workspace`, `workspace_picker`, `goto`, `snippets`, `session`, `detach`, `reload_config`, `open_notification_target`,
+`previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `new_agent`,
+`rename_tab`, `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
@@ -960,6 +964,18 @@ qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
 ```
 
+**Session** in the menu, in the search of the actions and in the switcher of the narrow view does the same without a
+terminal: it lists the sessions of this machine with their state, marks the current one and offers `Switch`, `New`,
+`Restart`, `Stop` and `Delete`. It is missing with `--remote`.
+
+- `Switch` and `New` leave the current session, which keeps running, and open the other one. Unsaved work holds this up
+  as it does `Detach`.
+- `Restart` replaces the server, the programs go on.
+- `Stop` first names the programs of the panes that end, agents among them, and `Cancel` is chosen. If something has
+  started meanwhile it asks again, and if the programs cannot be read it says so. A popup or a command in the
+  background ends too. After stopping the current session you choose another one, start it again or leave Crew.
+- `Delete` is there for sessions that do not run, and asks first.
+
 - **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
   must answer within 15 seconds. Otherwise the error names the log file.
 - **Environment:** new panes get `DISPLAY` and `WAYLAND_DISPLAY` as the client that attached last has them. On Linux
@@ -1029,6 +1045,11 @@ pane behind another one, with `--direction` into a new group beside it, or with 
 keeps its ID and name. `qcrew stack` works on the groups themselves. `qcrew pane neighbor`, `edges` and `processes` tell
 which pane is in the group beside, on which sides the group reaches the edge of the space and which programs run in a
 pane. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
+`qcrew leftover list` shows the processes that detached from their terminal and those that closed terminals left behind,
+with their command line, age, processor time and memory; `qcrew doctor` counts them and what they use. Both only read and
+end nothing. Missing are processes that cleared their environment, programs that macOS protects, programs that cannot be
+read on Linux, such as `ssh-agent`, and on Windows those started through WMI. On Windows closing a terminal ends its
+processes, so only detached ones of open terminals show there.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
 `qcrew space get`, `tab get`, `pane get` and `pane current` show one of what the `list` commands show, and
 `qcrew space move-block w3 w4 --before w1` moves several spaces together. `qcrew pane input --right-click pane` hands the
