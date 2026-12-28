@@ -1,0 +1,1844 @@
+import { consumeHeredocBodies, type PendingHeredoc, readHeredocDelimiter } from './heredoc';
+import {
+  appendAccumulatedCommand,
+  type CommandFunction,
+  type CommandGroup,
+  type CommandIssue,
+  type CommandNode,
+  type CommandParserLimits,
+  type CommandParseStatus,
+  type CommandProgram,
+  type CommandRedirection,
+  type CommandSpan,
+  type CommandView,
+  type CommandWord,
+  type CommandWordPart,
+  createCommandAccumulator,
+  createCommandWordParts,
+  createParsedCommandWord,
+  inputLimitProgram,
+  type WordProvenance,
+} from './model';
+
+type ScanResult = {
+  nodes: CommandNode[];
+  issues: CommandIssue[];
+  next: number;
+  closed: boolean;
+  limited: boolean;
+  pendingHeredocs: PendingHeredoc[];
+};
+
+type WordResult = {
+  word: CommandWord;
+  nested: CommandProgram[];
+  issues: CommandIssue[];
+  next: number;
+  limited: boolean;
+};
+
+type ParseState = {
+  wordsUsed: number;
+  readonly maxWords: number;
+  quotedExpansionEnd: number;
+};
+
+type AnsiEscapeResult = {
+  text: string;
+  next: number;
+  invalidCodePoint?: number;
+};
+
+type FunctionOpening = {
+  readonly name: string;
+  readonly braceIndex: number;
+};
+
+type LexicalScanState = {
+  single: boolean;
+  double: boolean;
+};
+
+const CONTINUATION_CONNECTORS = new Set(['&&', '||', '|', '|&']);
+const RESERVED_COMMAND_PREFIXES = new Set([
+  '!',
+  'do',
+  'elif',
+  'else',
+  'if',
+  'then',
+  'until',
+  'while',
+]);
+
+export function parsePosixCommand(source: string, limits: CommandParserLimits): CommandProgram {
+  if (source.length > limits.maxInputLength) {
+    return inputLimitProgram(source, 'posix', limits.maxInputLength);
+  }
+
+  const parseState = { wordsUsed: 0, maxWords: limits.maxWords, quotedExpansionEnd: Infinity };
+  const result = scanSequence(source, 0, source.length, limits, parseState, 0);
+  if (substitutionFollowsQuotedExpansion(source, parseState.quotedExpansionEnd, result.nodes)) {
+    result.issues.push(QUOTED_PARAMETER_EXPANSION_ISSUE);
+  }
+  if (CONTROL_BLANK.test(source)) result.issues.push(UNSUPPORTED_BLANK_ISSUE);
+  return buildProgram(source, { start: 0, end: source.length }, result);
+}
+
+function scanSequence(
+  source: string,
+  start: number,
+  end: number,
+  limits: CommandParserLimits,
+  parseState: ParseState,
+  depth: number,
+  closing?: ')' | '}',
+): ScanResult {
+  const nodes: CommandNode[] = [];
+  const issues: CommandIssue[] = [];
+  const accumulator = createCommandAccumulator();
+  const pendingHeredocs: PendingHeredoc[] = [];
+
+  const flushCommand = () => {
+    if (accumulator.words.length === 0 && accumulator.redirections.length === 0) return;
+    const arrayIndex = accumulator.words.findIndex((word) => ARRAY_ASSIGNMENT.test(word.raw));
+    if (
+      arrayIndex !== -1 &&
+      accumulator.words
+        .slice(arrayIndex + 1)
+        .some((word) => !ASSIGNMENT.test(word.raw) && BRACE_OPENER.test(word.raw))
+    ) {
+      issues.push(BRACE_AFTER_ARRAY_ASSIGNMENT_ISSUE);
+    }
+    const span = { start: accumulator.start, end: accumulator.end };
+    const tokens = accumulator.words.map((word) => word.text);
+    appendAccumulatedCommand(nodes, accumulator, {
+      kind: 'command',
+      dialect: 'posix',
+      source: source.slice(span.start, span.end),
+      span,
+      words: accumulator.words,
+      redirections: accumulator.redirections,
+      nested: accumulator.nested,
+      displayText:
+        issues.length > 0 && nodes.length === 0 ? source.slice(start, end) : tokens.join(' '),
+    } satisfies CommandView);
+  };
+
+  let i = start;
+  while (i < end) {
+    const char = source[i];
+    if (!char) break;
+
+    if (closing && char === closing) {
+      flushCommand();
+      appendMissingCommandIssue(nodes, issues);
+      return {
+        nodes,
+        issues,
+        next: i + 1,
+        closed: true,
+        limited: false,
+        pendingHeredocs,
+      };
+    }
+
+    if (isShellWhitespace(char)) {
+      if (char.charCodeAt(0) > 127) issues.push(UNSUPPORTED_BLANK_ISSUE);
+      if (char === '\n' || char === '\r') {
+        flushCommand();
+        const connectorEnd = char === '\r' && source[i + 1] === '\n' ? i + 2 : i + 1;
+        const previous = nodes.at(-1);
+        if (previous?.kind !== 'connector' || !CONTINUATION_CONNECTORS.has(previous.operator)) {
+          nodes.push({
+            kind: 'connector',
+            operator: source.slice(i, connectorEnd),
+            span: { start: i, end: connectorEnd },
+          });
+        }
+        if (pendingHeredocs.length > 0) {
+          const bodies = consumeHeredocBodies(source, connectorEnd, end, pendingHeredocs.splice(0));
+          issues.push(...bodies.issues);
+          i = bodies.next;
+          continue;
+        }
+        i = connectorEnd;
+        continue;
+      }
+      i++;
+      continue;
+    }
+
+    if (char === '\\' && source[i + 1] === '\n') {
+      i += 2;
+      continue;
+    }
+
+    if (char === '#') {
+      while (i < end && source[i] !== '\n' && source[i] !== '\r') i++;
+      continue;
+    }
+
+    const functionOpening =
+      accumulator.start === -1 ? readFunctionOpening(source, i, end) : undefined;
+    if (functionOpening) {
+      appendMissingConnectorIssue(nodes, issues);
+      if (depth >= limits.maxDepth) {
+        return limitedResult(nodes, issues, i, 'depth-limit', limits.maxDepth);
+      }
+      if (!consumeWord(parseState)) {
+        return limitedResult(nodes, issues, i, 'word-limit', limits.maxWords);
+      }
+      const bodyStart = functionOpening.braceIndex + 1;
+      const inner = scanSequence(source, bodyStart, end, limits, parseState, depth + 1, '}');
+      const bodyEnd = inner.closed ? inner.next - 1 : inner.next;
+      nodes.push({
+        kind: 'function',
+        name: functionOpening.name,
+        span: { start: i, end: inner.next },
+        body: buildProgram(source, { start: bodyStart, end: bodyEnd }, inner),
+      } satisfies CommandFunction);
+      issues.push(...inner.issues);
+      if (inner.pendingHeredocs.length > 0 || containsHeredoc(inner.nodes)) {
+        issues.push({
+          code: 'unsupported-heredoc-context',
+          message: 'heredocs attached inside function bodies are not supported safely',
+        });
+      }
+      pendingHeredocs.push(...inner.pendingHeredocs);
+      if (inner.limited) return propagatedLimitResult(nodes, issues, inner.next);
+      if (!inner.closed) {
+        issues.push({
+          code: 'unclosed-function-body',
+          message: 'function body is not closed',
+        });
+      }
+      i = inner.next;
+      continue;
+    }
+
+    if (
+      accumulator.start === -1 &&
+      (char === '(' || (char === '{' && isBraceGroupOpening(source, i, end)))
+    ) {
+      appendMissingConnectorIssue(nodes, issues);
+      if (depth >= limits.maxDepth) {
+        return limitedResult(nodes, issues, i, 'depth-limit', limits.maxDepth);
+      }
+      const bodyStart = i + 1;
+      const inner = scanSequence(
+        source,
+        bodyStart,
+        end,
+        limits,
+        parseState,
+        depth + 1,
+        char === '(' ? ')' : '}',
+      );
+      const bodyEnd = inner.closed ? inner.next - 1 : inner.next;
+      nodes.push({
+        kind: 'group',
+        style: char === '(' ? 'subshell' : 'brace',
+        span: { start: i, end: inner.next },
+        body: buildProgram(source, { start: bodyStart, end: bodyEnd }, inner),
+      } satisfies CommandGroup);
+      issues.push(...inner.issues);
+      if (inner.pendingHeredocs.length > 0 || containsHeredoc(inner.nodes)) {
+        issues.push({
+          code: 'unsupported-heredoc-context',
+          message: 'heredocs attached inside command groups are not supported safely',
+        });
+      }
+      pendingHeredocs.push(...inner.pendingHeredocs);
+      if (inner.limited) return propagatedLimitResult(nodes, issues, inner.next);
+      if (!inner.closed) {
+        issues.push({
+          code: char === '(' ? 'unclosed-subshell' : 'unclosed-brace-group',
+          message: `${char} group is not closed`,
+        });
+      }
+      i = inner.next;
+      continue;
+    }
+
+    const connector = readConnector(source, i);
+    if (connector) {
+      flushCommand();
+      if (!isExecutableNode(nodes.at(-1))) {
+        issues.push({
+          code: 'unexpected-connector',
+          message: `connector ${connector} has no preceding command`,
+        });
+      }
+      nodes.push({
+        kind: 'connector',
+        operator: connector,
+        span: { start: i, end: i + connector.length },
+      });
+      i += connector.length;
+      continue;
+    }
+
+    if (char === ')') {
+      flushCommand();
+      issues.push({
+        code: 'unexpected-closing-delimiter',
+        message: 'closing parenthesis has no matching opening parenthesis',
+      });
+      nodes.push({ kind: 'unknown', source: char, span: { start: i, end: i + 1 } });
+      i++;
+      continue;
+    }
+
+    const redirect =
+      (char === '<' || char === '>') && source[i + 1] !== '(' ? readRedirect(source, i) : null;
+    if (redirect) {
+      const prior = accumulator.words.at(-1);
+      const attachedFd =
+        prior && prior.span.end === i && /^[0-9]+$/.test(prior.raw) ? Number(prior.raw) : undefined;
+      if (attachedFd !== undefined) accumulator.words.pop();
+      const redirectStart = attachedFd === undefined ? i : (prior?.span.start ?? i);
+      accumulator.start = accumulator.start === -1 ? i : accumulator.start;
+      let targetStart = i + redirect.length;
+      while (targetStart < end && /[ \t]/.test(source[targetStart] ?? '')) targetStart++;
+      const targetChar = source[targetStart];
+      const targetStartsComment = targetStart > i + redirect.length && targetChar === '#';
+      const targetIsBoundary =
+        !targetChar ||
+        isShellWhitespace(targetChar) ||
+        !!readConnector(source, targetStart) ||
+        targetChar === closing ||
+        targetChar === ')' ||
+        targetStartsComment ||
+        ((targetChar === '<' || targetChar === '>') && source[targetStart + 1] !== '(');
+      const heredocRedirect = redirect === '<<' || redirect === '<<-';
+      const delimiter = heredocRedirect
+        ? readHeredocDelimiter(source, targetStart, end)
+        : undefined;
+      const targetResult = delimiter
+        ? {
+            word: createParsedCommandWord(
+              source,
+              targetStart,
+              delimiter.next,
+              delimiter.delimiter,
+              'literal',
+              delimiter.quoted,
+            ),
+            nested: [],
+            issues: [],
+            next: delimiter.next,
+            limited: false,
+          }
+        : !targetIsBoundary
+          ? readWord(source, targetStart, end, limits, parseState, depth)
+          : undefined;
+      if (targetResult) {
+        issues.push(...targetResult.issues);
+        if (targetResult.limited) {
+          return propagatedLimitResult(nodes, issues, targetResult.next);
+        }
+        if (!consumeWord(parseState)) {
+          return limitedResult(nodes, issues, targetResult.next, 'word-limit', limits.maxWords);
+        }
+      }
+      const redirectEnd = targetResult?.next ?? i + redirect.length;
+      const redirection: {
+        kind: 'redirection';
+        operator: string;
+        span: { start: number; end: number };
+        fd?: number;
+        target?: CommandWord;
+        heredoc?: CommandRedirection['heredoc'];
+      } = {
+        kind: 'redirection',
+        operator: redirect,
+        span: { start: redirectStart, end: redirectEnd },
+        ...(attachedFd === undefined ? {} : { fd: attachedFd }),
+        ...(targetResult ? { target: targetResult.word } : {}),
+      };
+      accumulator.redirections.push(redirection);
+      if (heredocRedirect && !delimiter) {
+        issues.push({
+          code: 'missing-heredoc-delimiter',
+          message: 'heredoc redirection requires a delimiter word',
+        });
+      }
+      if (delimiter) {
+        if (delimiter.ambiguous || delimiter.delimiter.length === 0) {
+          issues.push({
+            code: 'ambiguous-heredoc-delimiter',
+            message: 'heredoc delimiter cannot be determined safely',
+          });
+        }
+        const nested = accumulator.nested;
+        pendingHeredocs.push({
+          delimiter: delimiter.delimiter,
+          quotedDelimiter: delimiter.quoted,
+          stripTabs: redirect === '<<-',
+          attach: (heredoc) => {
+            redirection.heredoc = heredoc;
+            if (heredoc.quotedDelimiter) return;
+            const body = readHeredocBodySubstitutions(
+              source,
+              heredoc.bodySpan.start,
+              heredoc.bodySpan.end,
+              limits,
+              parseState,
+              depth + 1,
+            );
+            nested.push(...body.programs);
+            issues.push(...body.issues);
+          },
+        });
+      }
+      if (!heredocRedirect && !targetResult) {
+        issues.push({
+          code: 'missing-redirection-target',
+          message: `redirection ${redirect} requires a target word`,
+        });
+      }
+      if (targetResult) {
+        accumulator.nested.push(...targetResult.nested);
+      }
+      accumulator.end = redirectEnd;
+      i = redirectEnd;
+      continue;
+    }
+
+    const commandStart = accumulator.start === -1;
+    if (commandStart) appendMissingConnectorIssue(nodes, issues);
+    const wordResult = readWord(source, i, end, limits, parseState, depth);
+    issues.push(...wordResult.issues);
+    if (wordResult.limited) {
+      return propagatedLimitResult(nodes, issues, wordResult.next);
+    }
+    const expanded = isCommandWordPosition(accumulator.words)
+      ? expandLiteralCommandWord(
+          source,
+          wordResult.word,
+          parseState.maxWords - parseState.wordsUsed,
+          limits.maxDepth,
+          limits.maxInputLength,
+        )
+      : undefined;
+    if (expanded?.limitCode) {
+      return limitedResult(
+        nodes,
+        issues,
+        wordResult.next,
+        expanded.limitCode,
+        expanded.limitCode === 'word-limit'
+          ? limits.maxWords
+          : expanded.limitCode === 'depth-limit'
+            ? limits.maxDepth
+            : limits.maxInputLength,
+      );
+    }
+    const words = expanded?.words ?? [wordResult.word];
+    for (const word of words) {
+      if (!consumeWord(parseState)) {
+        return limitedResult(nodes, issues, wordResult.next, 'word-limit', limits.maxWords);
+      }
+      accumulator.words.push(word);
+    }
+    accumulator.start = accumulator.start === -1 ? i : accumulator.start;
+    accumulator.end = wordResult.next;
+    accumulator.nested.push(...wordResult.nested);
+    if (commandStart && isReservedCommandPrefix(wordResult.word)) flushCommand();
+    i = wordResult.next > i ? wordResult.next : i + 1;
+  }
+
+  flushCommand();
+  appendMissingCommandIssue(nodes, issues);
+  issues.push(...unterminatedHeredocIssues(pendingHeredocs));
+  return {
+    nodes,
+    issues,
+    next: i,
+    closed: closing === undefined,
+    limited: false,
+    pendingHeredocs: [],
+  };
+}
+
+function buildProgram(
+  source: string,
+  span: CommandSpan,
+  result: Pick<ScanResult, 'nodes' | 'issues' | 'limited'>,
+): CommandProgram {
+  return {
+    kind: 'program',
+    dialect: 'posix',
+    source: source.slice(span.start, span.end),
+    span,
+    status: getParseStatus(result.issues, result.limited),
+    issues: result.issues,
+    nodes: result.nodes,
+  };
+}
+
+function readWord(
+  source: string,
+  start: number,
+  end: number,
+  limits: CommandParserLimits,
+  parseState: ParseState,
+  depth: number,
+): WordResult {
+  let text = '';
+  let i = start;
+  let quoted = false;
+  let provenance: WordProvenance = 'literal';
+  const nested: CommandProgram[] = [];
+  const issues: CommandIssue[] = [];
+  let limited = false;
+
+  ARRAY_ASSIGNMENT_OPENING.lastIndex = start;
+  const arrayOpening = ARRAY_ASSIGNMENT_OPENING.exec(source)?.[0];
+  if (arrayOpening && start + arrayOpening.length <= end && depth < limits.maxDepth) {
+    return readArrayAssignment(
+      source,
+      start,
+      start + arrayOpening.length,
+      end,
+      limits,
+      parseState,
+      depth + 1,
+    );
+  }
+
+  while (i < end) {
+    const char = source[i];
+    const processSubstitution = (char === '<' || char === '>') && source[i + 1] === '(';
+    if (
+      !char ||
+      isShellWhitespace(char) ||
+      ((char === ';' || char === '|' || char === '&') && readConnector(source, i)) ||
+      ((char === '<' || char === '>') && !processSubstitution)
+    ) {
+      break;
+    }
+    if (char === ')') break;
+
+    if (char === "'") {
+      quoted = true;
+      const close = source.indexOf("'", i + 1);
+      if (close === -1 || close >= end) {
+        text += source.slice(i + 1, end);
+        issues.push({
+          code: 'unclosed-single-quote',
+          message: 'single-quoted word is not closed',
+        });
+        i = end;
+        break;
+      }
+      text += source.slice(i + 1, close);
+      i = close + 1;
+      continue;
+    }
+
+    if (char === '"') {
+      quoted = true;
+      const result = readDoubleQuoted(source, i, end, limits, parseState, depth);
+      text += result.text;
+      nested.push(...result.nested);
+      issues.push(...result.issues);
+      limited ||= result.limited;
+      provenance = mergeProvenance(provenance, result.provenance);
+      i = result.next;
+      if (limited) break;
+      continue;
+    }
+
+    if (source.startsWith("$'", i)) {
+      quoted = true;
+      const ansi = readAnsiCString(source, i + 2, end);
+      text += ansi.text;
+      issues.push(...ansi.issues);
+      if (!ansi.closed) {
+        issues.push({
+          code: 'unclosed-ansi-c-quote',
+          message: 'ANSI-C quoted word is not closed',
+        });
+      }
+      i = ansi.next;
+      continue;
+    }
+
+    if (char === '\\') {
+      const next = source[i + 1];
+      if (!next) {
+        issues.push({
+          code: 'trailing-escape',
+          message: 'escape has no following character',
+        });
+        i++;
+        break;
+      }
+      if (next === '\n') {
+        i += 2;
+        continue;
+      }
+      text += next;
+      i += 2;
+      continue;
+    }
+
+    if (opensFunctionSubstitution(source, i)) issues.push(FUNCTION_SUBSTITUTION_ISSUE);
+    const substitution =
+      char === '$' || char === '<' || char === '>' || char === '`'
+        ? readSubstitution(source, i, end, limits, parseState, depth)
+        : null;
+    const collected = substitution
+      ? collectSubstitution(substitution, nested, issues)
+      : readParameterExpansion(source, i, end, limits, parseState, depth, nested, issues);
+    if (collected) {
+      if (collected.provenance === 'variable') text += source.slice(i, collected.next);
+      limited ||= collected.limited;
+      provenance = mergeProvenance(provenance, collected.provenance);
+      i = collected.next;
+      if (limited) break;
+      continue;
+    }
+
+    if (char === '*' || char === '?' || char === '[') {
+      provenance = mergeProvenance(provenance, 'glob');
+    }
+    text += char;
+    i++;
+  }
+
+  return {
+    word: createParsedCommandWord(
+      source,
+      start,
+      i,
+      text,
+      provenance,
+      quoted,
+      provenance === 'literal' ? undefined : derivePosixWordParts(source, start, i),
+    ),
+    nested,
+    issues,
+    next: i,
+    limited,
+  };
+}
+
+const ARRAY_ASSIGNMENT_OPENING = /[A-Za-z_][A-Za-z0-9_]*\+?=\(/y;
+const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=/;
+const ARRAY_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=\(/;
+const BRACE_OPENER = /(?<!\$)\{/;
+
+const BRACE_AFTER_ARRAY_ASSIGNMENT_ISSUE: CommandIssue = Object.freeze({
+  code: 'unsupported-brace-after-array-assignment',
+  message: 'a brace word after an array assignment in the same command cannot be analyzed',
+});
+
+function readArrayAssignment(
+  source: string,
+  start: number,
+  elementsStart: number,
+  end: number,
+  limits: CommandParserLimits,
+  parseState: ParseState,
+  depth: number,
+): WordResult {
+  const elements: CommandWord[] = [];
+  const nested: CommandProgram[] = [];
+  const issues: CommandIssue[] = [];
+  let limited = false;
+  let closed = false;
+  let i = elementsStart;
+  while (i < end && !limited && !closed) {
+    const char = source[i] ?? '';
+    if (char === ')') {
+      closed = true;
+      i++;
+      continue;
+    }
+    if (isShellWhitespace(char)) {
+      if (char.charCodeAt(0) > 127) issues.push(UNSUPPORTED_BLANK_ISSUE);
+      i++;
+      continue;
+    }
+    if (char === '#') {
+      while (i < end && source[i] !== '\n' && source[i] !== '\r') i++;
+      continue;
+    }
+    if (!consumeWord(parseState)) {
+      issues.push({
+        code: 'word-limit',
+        message: `command structure exceeds parser limit ${limits.maxWords}`,
+      });
+      limited = true;
+      continue;
+    }
+    const element = readWord(source, i, end, limits, parseState, depth);
+    if (element.next === i) break;
+    elements.push(element.word);
+    nested.push(...element.nested);
+    issues.push(...element.issues);
+    limited = element.limited;
+    i = element.next;
+  }
+  if (!closed && !limited) {
+    issues.push({ code: 'unclosed-array-assignment', message: 'array assignment is not closed' });
+  }
+  const collector = createCommandWordParts(source);
+  collector.push(start, elementsStart, 'literal');
+  collector.parts.push(...elements.flatMap((element) => element.parts));
+  if (closed) collector.push(i - 1, i, 'literal');
+  return {
+    word: createParsedCommandWord(
+      source,
+      start,
+      i,
+      `${source.slice(start, elementsStart)}${elements.map((element) => element.text).join(' ')}${closed ? ')' : ''}`,
+      elements.reduce<WordProvenance>(
+        (provenance, element) => mergeProvenance(provenance, element.provenance),
+        'literal',
+      ),
+      false,
+      collector.parts,
+    ),
+    nested,
+    issues,
+    next: i,
+    limited,
+  };
+}
+
+function readDoubleQuoted(
+  source: string,
+  start: number,
+  end: number,
+  limits: CommandParserLimits,
+  parseState: ParseState,
+  depth: number,
+): Omit<WordResult, 'word'> & { text: string; provenance: WordProvenance } {
+  let text = '';
+  let provenance: WordProvenance = 'literal';
+  const nested: CommandProgram[] = [];
+  const issues: CommandIssue[] = [];
+  let limited = false;
+  let i = start + 1;
+  while (i < end) {
+    const char = source[i];
+    if (char === '"') {
+      return { text, provenance, nested, issues, next: i + 1, limited };
+    }
+    if (char === '\\' && source[i + 1]) {
+      const escaped = source[i + 1] ?? '';
+      if (escaped === '\n') {
+        i += 2;
+        continue;
+      }
+      if (escaped === '\r' && source[i + 2] === '\n') {
+        i += 3;
+        continue;
+      }
+      text += ['$', '`', '"', '\\'].includes(escaped) ? escaped : `\\${escaped}`;
+      i += 2;
+      continue;
+    }
+    if (opensFunctionSubstitution(source, i)) issues.push(FUNCTION_SUBSTITUTION_ISSUE);
+    const substitution = readSubstitution(source, i, end, limits, parseState, depth);
+    const collected = substitution
+      ? collectSubstitution(substitution, nested, issues)
+      : readParameterExpansion(source, i, end, limits, parseState, depth, nested, issues);
+    if (collected) {
+      if (collected.provenance !== 'command-substitution') text += source.slice(i, collected.next);
+      i = collected.next;
+      limited ||= collected.limited;
+      provenance = mergeProvenance(provenance, collected.provenance);
+      if (limited) return { text, provenance, nested, issues, next: i, limited };
+      continue;
+    }
+    text += char ?? '';
+    i++;
+  }
+  issues.push({
+    code: 'unclosed-double-quote',
+    message: 'double-quoted word is not closed',
+  });
+  return { text, provenance, nested, issues, next: end, limited };
+}
+
+function readSubstitution(
+  source: string,
+  start: number,
+  end: number,
+  limits: CommandParserLimits,
+  parseState: ParseState,
+  depth: number,
+): { program: CommandProgram; next: number; provenance: WordProvenance } | null {
+  const opening = readSubstitutionOpening(source, start);
+  if (!opening) return null;
+  const openLength = opening.length;
+  const closing = opening.closing;
+  const arithmetic = closing === '))';
+  const backtick = closing === '`';
+  const process = source[start] === '<' || source[start] === '>';
+  const close = findSubstitutionEnd(source, start + openLength, end, closing);
+  const innerEnd = close === -1 ? end : close;
+  const next = close === -1 ? end : close + closing.length;
+  const span = { start: start + openLength, end: innerEnd };
+  if (depth >= limits.maxDepth) {
+    return {
+      program: buildProgram(source, span, {
+        nodes: [],
+        issues: [{ code: 'depth-limit', message: 'command structure exceeds parser limit' }],
+        limited: true,
+      }),
+      next,
+      provenance: arithmetic ? 'arithmetic' : 'command-substitution',
+    };
+  }
+  if (arithmetic) {
+    const arithmeticNodes: CommandNode[] = [];
+    const arithmeticIssues: CommandIssue[] = [];
+    let arithmeticLimited = false;
+    let cursor = start + openLength;
+    while (cursor < innerEnd) {
+      const nestedSubstitution = readSubstitution(
+        source,
+        cursor,
+        innerEnd,
+        limits,
+        parseState,
+        depth + 1,
+      );
+      if (!nestedSubstitution) {
+        if (opensFunctionSubstitution(source, cursor))
+          arithmeticIssues.push(FUNCTION_SUBSTITUTION_ISSUE);
+        cursor++;
+        continue;
+      }
+      arithmeticNodes.push(...nestedSubstitution.program.nodes);
+      arithmeticIssues.push(...nestedSubstitution.program.issues);
+      arithmeticLimited ||= nestedSubstitution.program.status === 'limited';
+      cursor = nestedSubstitution.next;
+      if (arithmeticLimited) break;
+    }
+    if (close === -1) {
+      arithmeticIssues.push({
+        code: 'unclosed-arithmetic',
+        message: '$(( substitution is not closed',
+      });
+    }
+    return {
+      program: buildProgram(source, span, {
+        nodes: arithmeticNodes,
+        issues: arithmeticIssues,
+        limited: arithmeticLimited,
+      }),
+      next,
+      provenance: 'arithmetic',
+    };
+  }
+  const inner = scanSequence(source, span.start, span.end, limits, parseState, depth + 1);
+  if (close === -1) {
+    inner.issues.push({
+      code: 'unclosed-command-substitution',
+      message: `${source.slice(start, span.start)} substitution is not closed`,
+    });
+  }
+  if ((backtick || process) && containsHeredoc(inner.nodes)) {
+    inner.issues.push({
+      code: 'unsupported-heredoc-context',
+      message: 'heredocs are supported only in ordinary commands and $(...) substitutions',
+    });
+  }
+  if (backtick && /\\[\\$`\n]/.test(source.slice(span.start, span.end))) {
+    inner.issues.push(BACKTICK_ESCAPE_ISSUE);
+  }
+  return {
+    program: buildProgram(source, span, inner),
+    next,
+    provenance: 'command-substitution',
+  };
+}
+
+function readHeredocBodySubstitutions(
+  source: string,
+  start: number,
+  end: number,
+  limits: CommandParserLimits,
+  parseState: ParseState,
+  depth: number,
+) {
+  const programs: CommandProgram[] = [];
+  const issues: CommandIssue[] = [];
+  let i = start;
+  while (i < end) {
+    const char = source[i];
+    if (char === '\\') {
+      i += 2;
+      continue;
+    }
+    const substitution =
+      char === '$' || char === '`'
+        ? readSubstitution(source, i, end, limits, parseState, depth)
+        : null;
+    if (!substitution) {
+      if (opensFunctionSubstitution(source, i)) issues.push(FUNCTION_SUBSTITUTION_ISSUE);
+      i++;
+      continue;
+    }
+    programs.push(substitution.program);
+    if (
+      containsFunctionSubstitutionOpener(source, i, substitution.next) &&
+      mayRunFunctionSubstitution(substitution.program)
+    ) {
+      issues.push(FUNCTION_SUBSTITUTION_ISSUE);
+    }
+    i = substitution.next;
+  }
+  return { programs, issues };
+}
+
+function collectSubstitution(
+  substitution: NonNullable<ReturnType<typeof readSubstitution>>,
+  nested: CommandProgram[],
+  issues: CommandIssue[],
+) {
+  nested.push(substitution.program);
+  issues.push(...substitution.program.issues);
+  return {
+    provenance: substitution.provenance,
+    next: substitution.next,
+    limited: substitution.program.status === 'limited',
+  };
+}
+
+function findSubstitutionEnd(
+  source: string,
+  start: number,
+  end: number,
+  closing: '))' | ')' | '`',
+): number {
+  if (closing === '`') {
+    for (let i = start; i < end; i++) {
+      if (source[i] === '\\') {
+        i++;
+        continue;
+      }
+      if (source[i] === '`') return i;
+    }
+    return -1;
+  }
+  let lexicalState: LexicalScanState = { single: false, double: false };
+  const enclosing: LexicalScanState[] = [];
+  const pendingHeredocs: PendingHeredoc[] = [];
+  for (let i = start; i < end; i++) {
+    const char = source[i];
+    if ((char === '\n' || char === '\r') && pendingHeredocs.length > 0) {
+      const lineEnd = char === '\r' && source[i + 1] === '\n' ? i + 2 : i + 1;
+      const bodies = consumeHeredocBodies(source, lineEnd, end, pendingHeredocs.splice(0));
+      if (!bodies.terminated) return -1;
+      i = bodies.next - 1;
+      continue;
+    }
+    const lexicalEnd = scanLexicalQuoteOrComment(source, i, start, end, lexicalState);
+    if (lexicalEnd !== null) {
+      i = lexicalEnd;
+      continue;
+    }
+    if (!lexicalState.double && source.startsWith('$((', i)) {
+      const arithmeticClose = findArithmeticEnd(source, i + 3, end);
+      if (arithmeticClose === -1) return -1;
+      i = arithmeticClose + 1;
+      continue;
+    }
+    if (
+      closing === ')' &&
+      !lexicalState.double &&
+      char === '<' &&
+      source[i + 1] === '<' &&
+      source[i + 2] !== '<'
+    ) {
+      const stripTabs = source[i + 2] === '-';
+      let targetStart = i + (stripTabs ? 3 : 2);
+      while (targetStart < end && /[ \t]/.test(source[targetStart] ?? '')) targetStart++;
+      const delimiter = readHeredocDelimiter(source, targetStart, end);
+      if (delimiter) {
+        pendingHeredocs.push({
+          delimiter: delimiter.delimiter,
+          quotedDelimiter: delimiter.quoted,
+          stripTabs,
+          attach: () => undefined,
+        });
+        i = delimiter.next - 1;
+        continue;
+      }
+    }
+    if (source.startsWith('$(', i) && !source.startsWith('$((', i)) {
+      enclosing.push(lexicalState);
+      lexicalState = { single: false, double: false };
+      i++;
+      continue;
+    }
+    if (char === '(' && !lexicalState.double) {
+      enclosing.push(lexicalState);
+      lexicalState = { single: false, double: false };
+      continue;
+    }
+    if (char !== ')' || lexicalState.double) continue;
+    const parent = enclosing.pop();
+    if (parent) {
+      lexicalState = parent;
+      continue;
+    }
+    return closing === '))' && source[i + 1] !== ')' ? -1 : i;
+  }
+  return -1;
+}
+
+function findArithmeticEnd(source: string, start: number, end: number): number {
+  let depth = 1;
+  const lexicalState = { single: false, double: false };
+  for (let i = start; i < end; i++) {
+    const char = source[i];
+    const lexicalEnd = scanLexicalQuoteOrComment(source, i, start, end, lexicalState);
+    if (lexicalEnd !== null) {
+      i = lexicalEnd;
+      continue;
+    }
+    if (source.startsWith('$(', i) && !source.startsWith('$((', i)) {
+      depth++;
+      i++;
+      continue;
+    }
+    if (char === '(' && !lexicalState.double) depth++;
+    if (char !== ')' || lexicalState.double) continue;
+    depth--;
+    if (depth === 0) return source[i + 1] === ')' ? i : -1;
+  }
+  return -1;
+}
+
+function scanLexicalQuoteOrComment(
+  source: string,
+  index: number,
+  start: number,
+  end: number,
+  state: LexicalScanState,
+): number | null {
+  const char = source[index];
+  if (char === '\\' && !state.single) return index + 1;
+  if (!state.double && char === "'") state.single = !state.single;
+  if (!state.single && char === '"') state.double = !state.double;
+  if (state.single) return index;
+  if (state.double || char !== '#' || !isCommentStart(source, index, start)) return null;
+
+  let commentEnd = index;
+  while (
+    commentEnd + 1 < end &&
+    source[commentEnd + 1] !== '\n' &&
+    source[commentEnd + 1] !== '\r'
+  ) {
+    commentEnd++;
+  }
+  return commentEnd;
+}
+
+function readConnector(source: string, index: number): string | null {
+  const char = source[index];
+  if (char === ';') return ';';
+  if (char === '&') return source[index + 1] === '&' ? '&&' : '&';
+  if (char === '|')
+    return source[index + 1] === '|' ? '||' : source[index + 1] === '&' ? '|&' : '|';
+  return null;
+}
+
+function readRedirect(source: string, index: number): string | null {
+  const char = source[index];
+  if (char === '>') {
+    if (source[index + 1] === '>') return '>>';
+    if (source[index + 1] === '&') return '>&';
+    return source[index + 1] === '|' ? '>|' : '>';
+  }
+  if (char !== '<') return null;
+  if (source.startsWith('<<<', index)) return '<<<';
+  if (source.startsWith('<<-', index)) return '<<-';
+  if (source[index + 1] === '<') return '<<';
+  if (source[index + 1] === '&') return '<&';
+  if (source[index + 1] === '>') return '<>';
+  return '<';
+}
+
+function isShellWhitespace(char: string): boolean {
+  const code = char.charCodeAt(0);
+  if (code === 32 || (code >= 9 && code <= 13)) return true;
+  if (code < 128) return false;
+  return /\s/u.test(char);
+}
+
+const FUNCTION_SUBSTITUTION_ISSUE: CommandIssue = Object.freeze({
+  code: 'unsupported-function-substitution',
+  message: '${ list; } function substitutions run in the current shell and cannot be analyzed',
+});
+
+function opensFunctionSubstitution(source: string, start: number): boolean {
+  if (source[start] !== '$') return false;
+  const brace = skipLineContinuations(source, start + 1);
+  if (source[brace] !== '{') return false;
+  const next = source[skipLineContinuations(source, brace + 1)] ?? '';
+  return next === '|' || isShellWhitespace(next);
+}
+
+function containsFunctionSubstitutionOpener(source: string, start: number, end: number): boolean {
+  for (let k = source.indexOf('$', start); k !== -1 && k < end; k = source.indexOf('$', k + 1)) {
+    if (opensFunctionSubstitution(source, k)) return true;
+  }
+  return false;
+}
+
+function mayRunFunctionSubstitution(program: CommandProgram | undefined): boolean {
+  return (
+    program?.status === 'limited' ||
+    (program?.issues ?? []).some((issue) => issue.code === FUNCTION_SUBSTITUTION_ISSUE.code)
+  );
+}
+
+function skipLineContinuations(source: string, start: number): number {
+  let index = start;
+  while (source.startsWith('\\\n', index) || source.startsWith('\\\r\n', index)) {
+    index += source[index + 1] === '\r' ? 3 : 2;
+  }
+  return index;
+}
+
+function readSubstitutionOpening(source: string, start: number) {
+  if (source.startsWith('$((', start)) return { length: 3, closing: '))' } as const;
+  if (
+    source.startsWith('$(', start) ||
+    source.startsWith('<(', start) ||
+    source.startsWith('>(', start)
+  ) {
+    return { length: 2, closing: ')' } as const;
+  }
+  return source[start] === '`' ? ({ length: 1, closing: '`' } as const) : null;
+}
+
+const UNCLOSED_PARAMETER_EXPANSION_ISSUE: CommandIssue = Object.freeze({
+  code: 'unclosed-parameter-expansion',
+  message: '${ parameter expansion is not closed',
+});
+
+const CONTROL_BLANK = /[\v\f\r]/;
+
+const UNSUPPORTED_BLANK_ISSUE: CommandIssue = Object.freeze({
+  code: 'unsupported-blank',
+  message:
+    'a vertical tab, form feed, carriage return or Unicode space is part of a word in bash and zsh, not a separator',
+});
+
+const QUOTED_PARAMETER_EXPANSION_ISSUE: CommandIssue = Object.freeze({
+  code: 'unsupported-parameter-expansion',
+  message:
+    'a line continuation inside ${ }, or a quote or backslash inside ${ } with a substitution in or after it, cannot be analyzed',
+});
+
+const SUBSTITUTION_OPENER = /\$\(|`|[<>]\(/g;
+
+function substitutionFollowsQuotedExpansion(
+  source: string,
+  quotedExpansionEnd: number,
+  nodes: readonly CommandNode[],
+): boolean {
+  const heredocBodies = heredocBodySpans(nodes);
+  return [...source.slice(quotedExpansionEnd).matchAll(SUBSTITUTION_OPENER)].some((match) => {
+    const index = quotedExpansionEnd + match.index;
+    return !heredocBodies.some((body) => index >= body.start && index < body.end);
+  });
+}
+
+function heredocBodySpans(nodes: readonly CommandNode[]): CommandSpan[] {
+  return nodes.flatMap((node) => {
+    if (node.kind === 'command') {
+      return [
+        ...node.redirections.flatMap((redirection) =>
+          redirection.heredoc ? [redirection.heredoc.bodySpan] : [],
+        ),
+        ...node.nested.flatMap((program) => heredocBodySpans(program.nodes)),
+      ];
+    }
+    return node.kind === 'group' || node.kind === 'function'
+      ? heredocBodySpans(node.body.nodes)
+      : [];
+  });
+}
+
+const BACKTICK_ESCAPE_ISSUE: CommandIssue = Object.freeze({
+  code: 'unsupported-backtick-escape',
+  message:
+    'a backslash escape inside backticks changes the command the shell runs and cannot be analyzed',
+});
+
+function readParameterExpansion(
+  source: string,
+  start: number,
+  end: number,
+  limits: CommandParserLimits,
+  parseState: ParseState,
+  depth: number,
+  nested: CommandProgram[],
+  issues: CommandIssue[],
+) {
+  if (source[start] !== '$') return null;
+  if (source[start + 1] !== '{') {
+    return {
+      provenance: 'variable' as const,
+      next: readVariableEnd(source, start, end),
+      limited: false,
+    };
+  }
+  const expansion = scanParameterExpansion(source, start + 2, end);
+  const next = expansion.close === -1 ? end : expansion.close + 1;
+  if (expansion.close === -1) issues.push(UNCLOSED_PARAMETER_EXPANSION_ISSUE);
+  if ((expansion.quoted && expansion.substitutions.length > 0) || expansion.continued) {
+    issues.push(QUOTED_PARAMETER_EXPANSION_ISSUE);
+  }
+  if (expansion.quoted)
+    parseState.quotedExpansionEnd = Math.min(parseState.quotedExpansionEnd, next);
+  const limited = expansion.substitutions.some((index) => {
+    if (opensFunctionSubstitution(source, index)) {
+      issues.push(FUNCTION_SUBSTITUTION_ISSUE);
+      return false;
+    }
+    const substitution = readSubstitution(source, index, next, limits, parseState, depth);
+    return substitution !== null && collectSubstitution(substitution, nested, issues).limited;
+  });
+  return { provenance: 'variable' as const, next, limited };
+}
+
+export function scanParameterExpansion(source: string, start: number, end: number) {
+  const substitutions: number[] = [];
+  let quoted = false;
+  let continued = false;
+  let nesting = 1;
+  let i = start;
+  while (i < end) {
+    const char = source[i];
+    if (char === '$' && opensFunctionSubstitution(source, i)) substitutions.push(i);
+    if (char === '\\' || char === "'" || char === '"') {
+      quoted = true;
+      continued ||= char === '\\' && source[i + 1] === '\n';
+      i += char === '\\' ? 2 : 1;
+      continue;
+    }
+    const opening = readSubstitutionOpening(source, i);
+    if (opening) {
+      substitutions.push(i);
+      const close = findSubstitutionEnd(source, i + opening.length, end, opening.closing);
+      if (close === -1) break;
+      i = close + opening.closing.length;
+      continue;
+    }
+    if (char === '$' && source[i + 1] === '{') {
+      nesting++;
+      i += 2;
+      continue;
+    }
+    if (char === '}' && --nesting === 0) return { close: i, substitutions, quoted, continued };
+    i++;
+  }
+  return { close: -1, substitutions, quoted, continued };
+}
+
+function readVariableEnd(source: string, start: number, end: number): number {
+  if (source[start + 1] === '{') {
+    const close = scanParameterExpansion(source, start + 2, end).close;
+    return close === -1 ? end : close + 1;
+  }
+  if (source[start + 1] === '$') return start + 2;
+  let i = start + 1;
+  while (i < end && /[A-Za-z0-9_?@#!*-]/.test(source[i] ?? '')) i++;
+  return i;
+}
+
+function readAnsiCString(source: string, start: number, end: number) {
+  let text = '';
+  const issues: CommandIssue[] = [];
+  let i = start;
+  while (i < end) {
+    const char = source[i];
+    if (char === "'") return { text, next: i + 1, closed: true, issues };
+    if (char !== '\\') {
+      text += char ?? '';
+      i++;
+      continue;
+    }
+    const decoded = readAnsiEscape(source, i + 1, end);
+    text += decoded.text;
+    if (decoded.invalidCodePoint !== undefined) {
+      issues.push({
+        code: 'invalid-ansi-c-code-point',
+        message: `ANSI-C escape is not a valid Unicode scalar value: ${decoded.invalidCodePoint}`,
+      });
+    }
+    i = decoded.next;
+  }
+  return { text, next: end, closed: false, issues };
+}
+
+function readAnsiEscape(source: string, start: number, end: number): AnsiEscapeResult {
+  const char = source[start];
+  if (!char || start >= end) return { text: '\\', next: start };
+  const simple = new Map([
+    ['a', '\x07'],
+    ['b', '\b'],
+    ['e', '\x1b'],
+    ['E', '\x1b'],
+    ['f', '\f'],
+    ['n', '\n'],
+    ['r', '\r'],
+    ['t', '\t'],
+    ['v', '\v'],
+    ['\\', '\\'],
+    ["'", "'"],
+    ['"', '"'],
+  ]);
+  if (simple.has(char)) return { text: simple.get(char) ?? char, next: start + 1 };
+  if (char === 'x') return readFixedBaseEscape(source, start + 1, end, 16, 2, start + 1);
+  if (char === 'u') return readFixedBaseEscape(source, start + 1, end, 16, 4, start + 1);
+  if (char === 'U') return readFixedBaseEscape(source, start + 1, end, 16, 8, start + 1);
+  if (/[0-7]/.test(char)) return readFixedBaseEscape(source, start, end, 8, 3, start + 1);
+  return { text: char, next: start + 1 };
+}
+
+function readFixedBaseEscape(
+  source: string,
+  start: number,
+  end: number,
+  base: 8 | 16,
+  maxLength: number,
+  fallbackNext: number,
+): AnsiEscapeResult {
+  const digitPattern = base === 16 ? /[0-9a-fA-F]/ : /[0-7]/;
+  let digits = '';
+  let i = start;
+  while (i < end && digits.length < maxLength && digitPattern.test(source[i] ?? '')) {
+    digits += source[i];
+    i++;
+  }
+  if (!digits) return { text: source[fallbackNext - 1] ?? '', next: fallbackNext };
+  const codePoint = Number.parseInt(digits, base);
+  return codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)
+    ? { text: '\ufffd', next: i, invalidCodePoint: codePoint }
+    : { text: String.fromCodePoint(codePoint), next: i };
+}
+
+function getParseStatus(issues: readonly CommandIssue[], limited = false): CommandParseStatus {
+  if (limited) return 'limited';
+  if (
+    issues.some(
+      (issue) =>
+        issue.code === 'invalid-ansi-c-code-point' ||
+        issue.code === 'missing-heredoc-delimiter' ||
+        issue.code === 'ambiguous-heredoc-delimiter' ||
+        issue.code === 'unterminated-heredoc' ||
+        issue.code === 'unsupported-heredoc-context' ||
+        issue.code === 'unsupported-function-substitution' ||
+        issue.code === 'unsupported-backtick-escape' ||
+        issue.code === 'unclosed-parameter-expansion' ||
+        issue.code === 'unsupported-parameter-expansion' ||
+        issue.code === 'unsupported-brace-after-array-assignment' ||
+        issue.code === 'unsupported-blank',
+    )
+  ) {
+    return 'invalid';
+  }
+  return issues.length > 0 ? 'partial' : 'complete';
+}
+
+function derivePosixWordParts(source: string, start: number, end: number): CommandWordPart[] {
+  const collector = createCommandWordParts(source);
+  let literalStart = start;
+  let single = false;
+  let double = false;
+
+  let i = start;
+  while (i < end) {
+    const char = source[i];
+    if (char === '\\' && !single) {
+      i += 2;
+      continue;
+    }
+    if (!double && char === "'") {
+      single = !single;
+      i++;
+      continue;
+    }
+    if (!single && char === '"') {
+      double = !double;
+      i++;
+      continue;
+    }
+    if (single) {
+      i++;
+      continue;
+    }
+
+    const arithmetic = source.startsWith('$((', i);
+    const command = source.startsWith('$(', i) && !arithmetic;
+    const process = !double && (source.startsWith('<(', i) || source.startsWith('>(', i));
+    const backtick = char === '`';
+    if (arithmetic || command || process || backtick) {
+      const openLength = arithmetic ? 3 : backtick ? 1 : 2;
+      const closing = arithmetic ? '))' : backtick ? '`' : ')';
+      const close = findSubstitutionEnd(source, i + openLength, end, closing);
+      const next = close === -1 ? end : close + closing.length;
+      collector.push(literalStart, i, 'literal');
+      collector.push(i, next, arithmetic ? 'arithmetic' : 'command-substitution');
+      i = next;
+      literalStart = next;
+      continue;
+    }
+    if (char === '$') {
+      const next = readVariableEnd(source, i, end);
+      if (next > i + 1) {
+        collector.push(literalStart, i, 'literal');
+        collector.push(i, next, 'variable');
+        i = next;
+        literalStart = next;
+        continue;
+      }
+    }
+    if (!double && (char === '*' || char === '?' || char === '[')) {
+      collector.push(literalStart, i, 'literal');
+      collector.push(i, i + 1, 'glob');
+      i++;
+      literalStart = i;
+      continue;
+    }
+    i++;
+  }
+  collector.push(literalStart, end, 'literal');
+  return collector.parts;
+}
+
+function mergeProvenance(current: WordProvenance, next: WordProvenance): WordProvenance {
+  if (next === 'command-substitution' || current === 'command-substitution') {
+    return 'command-substitution';
+  }
+  if (next === 'arithmetic' || current === 'arithmetic') return 'arithmetic';
+  if (next === 'variable' || current === 'variable') return 'variable';
+  if (next === 'glob' || current === 'glob') return 'glob';
+  return current;
+}
+
+function isBraceGroupOpening(source: string, start: number, end: number): boolean {
+  return (
+    start + 1 >= end ||
+    isShellWhitespace(source[start + 1] ?? '') ||
+    readConnector(source, start + 1) !== null
+  );
+}
+
+const ENV_WRAPPER_OPTIONS_WITH_VALUE = new Set([
+  '-u',
+  '--unset',
+  '-C',
+  '--chdir',
+  '-S',
+  '--split-string',
+  '-P',
+]);
+const SUDO_WRAPPER_OPTIONS_WITH_VALUE = new Set([
+  '-u',
+  '-g',
+  '-C',
+  '-D',
+  '-h',
+  '-p',
+  '-r',
+  '-t',
+  '-T',
+  '-U',
+]);
+
+function isCommandWordPosition(words: readonly CommandWord[]): boolean {
+  let index = 0;
+
+  while (index <= words.length) {
+    while (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[index]?.text ?? '')) index++;
+    if (index === words.length) return true;
+
+    const next = getStandardWrapperPrefixEnd(words, index);
+    if (next === undefined || next === null) return false;
+    index = next;
+  }
+
+  return false;
+}
+
+function getStandardWrapperPrefixEnd(
+  words: readonly CommandWord[],
+  start: number,
+): number | null | undefined {
+  const wrapper = words[start]?.text.toLowerCase();
+  if (wrapper === 'command') return getCommandPrefixEnd(words, start);
+  if (wrapper === 'env') return getEnvPrefixEnd(words, start);
+  if (wrapper === 'sudo') return getSudoPrefixEnd(words, start);
+  return undefined;
+}
+
+function getCommandPrefixEnd(words: readonly CommandWord[], start: number): number | null {
+  if (words[start + 1]?.text === '-v') return null;
+
+  for (let index = start + 1; index < words.length; index++) {
+    const token = words[index]?.text ?? '';
+    if (token === '--') return index + 1;
+    if (token === '-p' || token === '-v' || token === '-V' || /^-[pvV]+$/.test(token)) continue;
+    return index;
+  }
+
+  return words.length;
+}
+
+function getEnvPrefixEnd(words: readonly CommandWord[], start: number): number | null {
+  for (let index = start + 1; index < words.length; index++) {
+    const token = words[index]?.text ?? '';
+    if (token === '--') return index + 1;
+    if (ENV_WRAPPER_OPTIONS_WITH_VALUE.has(token)) {
+      if (words[index + 1] === undefined) return null;
+      index++;
+      continue;
+    }
+    if (
+      token.startsWith('-u=') ||
+      token.startsWith('--unset=') ||
+      (token.startsWith('-C') && token.length > 2) ||
+      token.startsWith('--chdir=') ||
+      (token.startsWith('-S') && token.length > 2) ||
+      token.startsWith('--split-string=') ||
+      token.startsWith('-P')
+    ) {
+      continue;
+    }
+    if (token.startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/.test(token)) continue;
+    return index;
+  }
+
+  return words.length;
+}
+
+function getSudoPrefixEnd(words: readonly CommandWord[], start: number): number | null {
+  for (let index = start + 1; index < words.length; index++) {
+    const token = words[index]?.text ?? '';
+    if (token === '--') return index + 1;
+    if (SUDO_WRAPPER_OPTIONS_WITH_VALUE.has(token)) {
+      if (words[index + 1] === undefined) return null;
+      index++;
+      continue;
+    }
+    if (token.startsWith('-')) continue;
+    return index;
+  }
+
+  return words.length;
+}
+
+export function expandPosixLiteralBraceWord(
+  word: CommandWord,
+  maxWords: number,
+  maxExpansions: number,
+  maxExpandedLength: number,
+) {
+  if (word.provenance !== 'literal' || !word.raw.includes('{')) return undefined;
+
+  const expanded = expandBraceValues(word.raw, maxWords, maxExpansions, maxExpandedLength, true);
+  if (!expanded) return undefined;
+  if ('limited' in expanded) return { limited: true as const };
+
+  const words = expanded.values.map((value) => decodePosixLiteralWord(value, maxExpansions));
+  if (words.some((value) => value === null)) return { limited: true as const };
+  return {
+    words: [...new Set(words.filter((value): value is string => value !== null && value !== ''))],
+  };
+}
+
+function expandLiteralCommandWord(
+  source: string,
+  word: CommandWord,
+  maxWords: number,
+  maxDepth: number,
+  maxExpandedLength: number,
+):
+  | {
+      words?: CommandWord[];
+      limitCode?: 'word-limit' | 'depth-limit' | 'brace-expansion-limit';
+    }
+  | undefined {
+  if (word.provenance !== 'literal' || !word.raw.includes('{')) return undefined;
+
+  const expanded = expandBraceValues(word.raw, maxWords, maxDepth, maxExpandedLength, false);
+  if (!expanded) return undefined;
+  if ('limited' in expanded) {
+    if (expanded.limited === 'expansions') return { limitCode: 'depth-limit' };
+    return { limitCode: expanded.limited === 'length' ? 'brace-expansion-limit' : 'word-limit' };
+  }
+
+  const texts = expanded.values.map((value) => decodePosixLiteralWord(value, maxDepth));
+  if (texts.some((text) => text === null)) return undefined;
+  return {
+    words: texts
+      .filter((text): text is string => text !== null && text !== '')
+      .map((text) =>
+        createParsedCommandWord(source, word.span.start, word.span.end, text, 'literal', false),
+      ),
+  };
+}
+
+function expandBraceValues(
+  raw: string,
+  maxWords: number,
+  maxExpansions: number,
+  maxExpandedLength: number,
+  ranges: boolean,
+): { values: string[] } | { limited: 'expansions' | 'length' | 'words' } | undefined {
+  const values = [raw];
+  let totalLength = raw.length;
+  let expansions = 0;
+  while (true) {
+    const valueIndex = values.findIndex((value) => findActiveBraceExpansion(value, ranges));
+    if (valueIndex === -1) break;
+    if (++expansions > maxExpansions) return { limited: 'expansions' };
+    const value = values[valueIndex] ?? '';
+    const expansion = findActiveBraceExpansion(value, ranges);
+    if (!expansion || expansion.kind === 'range') return { limited: 'expansions' };
+    const fixedLength = expansion.start + value.length - expansion.end;
+    const replacementsLength = expansion.alternatives.reduce(
+      (total, alternative) => total + fixedLength + alternative.length,
+      0,
+    );
+    if (totalLength - value.length + replacementsLength > maxExpandedLength) {
+      return { limited: 'length' };
+    }
+    if (values.length - 1 + expansion.alternatives.length > maxWords) {
+      return { limited: 'words' };
+    }
+    values.splice(valueIndex, 1, ...buildBraceReplacements(value, expansion));
+    totalLength += replacementsLength - value.length;
+  }
+
+  return expansions === 0 ? undefined : { values };
+}
+
+function findActiveBraceExpansion(value: string, ranges: boolean) {
+  const stack: { start: number; commas: number[] }[] = [];
+  let selected:
+    | { kind: 'alternatives'; start: number; end: number; commas: number[] }
+    | { kind: 'range'; start: number; end: number }
+    | undefined;
+  let quote: "'" | '"' | null = null;
+  let escaped = false;
+  for (let index = 0; index < value.length; index++) {
+    const char = value[index];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (char === '\\' && quote !== "'") {
+      escaped = true;
+      continue;
+    }
+    if (char === quote) {
+      quote = null;
+      continue;
+    }
+    if (quote === null && (char === "'" || char === '"')) {
+      quote = char;
+      continue;
+    }
+    if (quote !== null) continue;
+    if (char === '{') {
+      stack.push({ start: index, commas: [] });
+      continue;
+    }
+    if (char === ',' && stack.length > 0) {
+      stack.at(-1)?.commas.push(index);
+      continue;
+    }
+    if (char !== '}' || stack.length === 0) continue;
+    const frame = stack.pop();
+    if (!frame) continue;
+    const candidate =
+      frame.commas.length > 0
+        ? ({
+            kind: 'alternatives',
+            start: frame.start,
+            end: index + 1,
+            commas: frame.commas,
+          } as const)
+        : ranges && isActiveBraceRange(value.slice(frame.start + 1, index))
+          ? ({ kind: 'range', start: frame.start, end: index + 1 } as const)
+          : undefined;
+    if (candidate && (!selected || candidate.start < selected.start)) selected = candidate;
+  }
+
+  if (!selected || selected.kind === 'range') return selected;
+  return {
+    kind: selected.kind,
+    start: selected.start,
+    end: selected.end,
+    alternatives: sliceBraceAlternatives(value, selected),
+  };
+}
+
+function buildBraceReplacements(
+  value: string,
+  expansion: { start: number; end: number; alternatives: readonly string[] },
+) {
+  return expansion.alternatives.map(
+    (alternative) =>
+      `${value.slice(0, expansion.start)}${alternative}${value.slice(expansion.end)}`,
+  );
+}
+
+function sliceBraceAlternatives(
+  value: string,
+  expansion: { start: number; end: number; commas: readonly number[] },
+) {
+  const boundaries = [expansion.start, ...expansion.commas, expansion.end - 1];
+  return boundaries
+    .slice(0, -1)
+    .map((start, index) => value.slice(start + 1, boundaries[index + 1]));
+}
+
+function isActiveBraceRange(value: string): boolean {
+  return (
+    /^-?\d+\.\.-?\d+(?:\.\.-?\d+)?$/.test(value) ||
+    /^[A-Za-z]\.\.[A-Za-z](?:\.\.-?\d+)?$/.test(value)
+  );
+}
+
+function decodePosixLiteralWord(value: string, maxDepth: number): string | null {
+  const source = `x${value}`;
+  const result = readWord(
+    source,
+    0,
+    source.length,
+    { maxInputLength: source.length, maxWords: 1, maxDepth },
+    { wordsUsed: 0, maxWords: 1, quotedExpansionEnd: Infinity },
+    0,
+  );
+  if (
+    result.limited ||
+    result.issues.length > 0 ||
+    result.next !== source.length ||
+    result.word.provenance !== 'literal'
+  ) {
+    return null;
+  }
+  return result.word.text.slice(1);
+}
+
+function limitedResult(
+  nodes: CommandNode[],
+  issues: CommandIssue[],
+  next: number,
+  code: string,
+  limit: number,
+): ScanResult {
+  return {
+    nodes,
+    issues: [
+      ...issues,
+      {
+        code,
+        message: `command structure exceeds parser limit ${limit}`,
+      },
+    ],
+    next,
+    closed: false,
+    limited: true,
+    pendingHeredocs: [],
+  };
+}
+
+function propagatedLimitResult(
+  nodes: CommandNode[],
+  issues: CommandIssue[],
+  next: number,
+): ScanResult {
+  return { nodes, issues, next, closed: false, limited: true, pendingHeredocs: [] };
+}
+
+function consumeWord(parseState: ParseState): boolean {
+  parseState.wordsUsed++;
+  return parseState.wordsUsed <= parseState.maxWords;
+}
+
+function readFunctionOpening(
+  source: string,
+  start: number,
+  end: number,
+): FunctionOpening | undefined {
+  const slice = source.slice(start, end);
+  const match =
+    /^(?:function[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*\([ \t]*\)[ \t]*\{/.exec(slice) ??
+    /^function[ \t]+([A-Za-z_][A-Za-z0-9_]*)[ \t]+\{/.exec(slice);
+  const name = match?.[1];
+  if (!match || !name) return undefined;
+  return { name, braceIndex: start + match[0].lastIndexOf('{') };
+}
+
+function containsHeredoc(nodes: readonly CommandNode[]): boolean {
+  return nodes.some((node) => {
+    if (node.kind === 'command') {
+      return (
+        node.redirections.some((redirection) => redirection.heredoc) ||
+        node.nested.some((program) => containsHeredoc(program.nodes))
+      );
+    }
+    return (node.kind === 'group' || node.kind === 'function') && containsHeredoc(node.body.nodes);
+  });
+}
+
+function unterminatedHeredocIssues(pending: readonly PendingHeredoc[]): CommandIssue[] {
+  return pending.map((declaration) => ({
+    code: 'unterminated-heredoc',
+    message: `heredoc delimiter ${declaration.delimiter} was not found`,
+  }));
+}
+
+function isExecutableNode(node: CommandNode | undefined): boolean {
+  return node?.kind === 'command' || node?.kind === 'group' || node?.kind === 'function';
+}
+
+function appendMissingCommandIssue(nodes: readonly CommandNode[], issues: CommandIssue[]): void {
+  const trailing = nodes.at(-1);
+  if (trailing?.kind !== 'connector' || !CONTINUATION_CONNECTORS.has(trailing.operator)) return;
+  issues.push({
+    code: 'missing-command-after-connector',
+    message: `connector ${trailing.operator} requires a following command`,
+  });
+}
+
+function isReservedCommandPrefix(word: CommandWord | undefined): boolean {
+  return (
+    word?.provenance === 'literal' &&
+    !word.quoted &&
+    word.raw === word.text &&
+    RESERVED_COMMAND_PREFIXES.has(word.text)
+  );
+}
+
+function appendMissingConnectorIssue(nodes: readonly CommandNode[], issues: CommandIssue[]): void {
+  const previous = nodes.at(-1);
+  if (!isExecutableNode(previous)) return;
+  if (previous?.kind === 'command' && isReservedCommandPrefix(previous.words[0])) return;
+  issues.push({
+    code: 'missing-command-connector',
+    message: 'adjacent commands require a connector',
+  });
+}
+
+function isCommentStart(source: string, index: number, start: number): boolean {
+  return index === start || /[\s;&|()]/u.test(source[index - 1] ?? '');
+}
