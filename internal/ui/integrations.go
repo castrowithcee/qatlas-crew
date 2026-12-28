@@ -6,8 +6,15 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 )
 
-const integrationsIntro = "With an integration an agent reports its session, so that Crew knows which conversation " +
-	"runs in which pane."
+const (
+	integrationsIntro = "Connected to Crew, an agent reports which conversation runs in which pane. Some agents also " +
+		"report when they wait for you."
+	integrationBenefit = "Connected, it continues after a restart."
+
+	integrationConnect    = "Connect to Crew"
+	integrationUpdate     = "Update connection"
+	integrationDisconnect = "Disconnect"
+)
 
 // integrationItems is the content of the section Integrations. Everything about the agents comes from the server, whose
 // machine they are on.
@@ -17,20 +24,25 @@ func integrationItems(_ *Model, p *settingsPage) []settingsItem {
 		return append(out, settingsItem{hint: "Looking for agents..."})
 	}
 	for _, a := range p.agents {
-		it := settingsItem{label: clean(a.Name, false), state: clean(api.IntegrationStateText(a.State), false),
+		name := clean(a.Name, false)
+		it := settingsItem{label: name, state: clean(a.StateText(), false),
 			hint: clean(a.Problem, false)}
-		button := func(label string, main, remove bool) {
-			it.controls = append(it.controls, settingsControl{label: label, on: main,
-				run: func(m *Model, p *settingsPage) { m.askIntegration(p, a, label, remove) }})
+		if it.hint == "" && a.Found() {
+			it.hint = integrationBenefit
 		}
+		button := func(label, question string, main, remove bool) {
+			it.controls = append(it.controls, settingsControl{label: label, on: main,
+				run: func(m *Model, p *settingsPage) { m.askIntegration(p, a, label, question, remove) }})
+		}
+		disconnect := func() { button(integrationDisconnect, "Disconnect "+name+" from Crew?", false, true) }
 		switch a.State {
 		case api.IntegrationAvailable:
-			button("Install", false, false)
+			button(integrationConnect, "Connect "+name+" to Crew?", false, false)
 		case api.IntegrationOutdated:
-			button("Update", true, false)
-			button("Remove", false, true)
+			button(integrationUpdate, "Update the connection of "+name+" to Crew?", true, false)
+			disconnect()
 		case api.IntegrationInstalled:
-			button("Remove", false, true)
+			disconnect()
 		}
 		out = append(out, it)
 	}
@@ -42,14 +54,14 @@ func (m *Model) loadIntegrations(p *settingsPage) {
 		if err != nil {
 			p.note = clean(why(err), false)
 		} else {
-			p.agents = res.Integrations
+			p.agents = res.FoundFirst()
 		}
 		m.relayout()
 	})
 }
 
 // askIntegration asks the server which files the change touches, and shows them before anything is written.
-func (m *Model) askIntegration(p *settingsPage, a api.Integration, verb string, remove bool) {
+func (m *Model) askIntegration(p *settingsPage, a api.Integration, verb, question string, remove bool) {
 	p.note = ""
 	section := p.section
 	request(m, api.MethodIntegrationPreview, api.IntegrationPlan{ID: a.ID, Remove: remove},
@@ -65,7 +77,7 @@ func (m *Model) askIntegration(p *settingsPage, a api.Integration, verb string, 
 				m.loadIntegrations(p)
 			default:
 				m.show(&dialog{
-					title: verb + " the integration for " + clean(a.Name, false) + "?", lines: integrationLines(res.Files),
+					title: question, lines: integrationLines(res.Files),
 					buttons: []string{verb, "Cancel"}, under: p,
 					accept: func(m *Model) { m.changeIntegration(p, a.ID, remove) },
 				})

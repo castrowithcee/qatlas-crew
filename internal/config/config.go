@@ -26,6 +26,9 @@ type Config struct {
 	AgentRulesURL    string `yaml:"agent_rules_url"`
 	// UpdateCheck says whether a client looks for a new version of qcrew.
 	UpdateCheck bool `yaml:"update_check"`
+	// UpdateChannel is ChannelStable or ChannelPreview, and UpdateAuto installs a new version at the start.
+	UpdateChannel string `yaml:"update_channel"`
+	UpdateAuto    bool   `yaml:"update_auto"`
 	// AllowNested lets a client open a session inside a pane of qcrew.
 	AllowNested bool `yaml:"allow_nested"`
 	// SSHOptions lets qcrew add its own options to ssh for other machines: a shared connection, keepalives and
@@ -89,6 +92,8 @@ type Config struct {
 	Sudo SudoSettings `yaml:",inline"`
 	// Preview says how files are shown in the browser.
 	Preview PreviewSettings `yaml:",inline"`
+	// Files says which entries Files shows.
+	Files FileSwitches `yaml:",inline"`
 }
 
 // Keymap returns the keys in effect.
@@ -131,7 +136,7 @@ const (
 // Default returns the settings used when nothing else is set.
 func Default() Config {
 	return Config{
-		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, UpdateChannel: ChannelStable, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptLayout: PromptLine, PromptKey: defaultPromptKey, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Icons: IconsAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
@@ -316,7 +321,7 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return setOneOf(name, v, &c.PromptLayout, knownPromptLayout, `"below", "beside", "free" or "large"`)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
-		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set, c.Preview.set} {
+		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set, c.Preview.set, c.Files.set, c.setUpdate} {
 		if msg := set(name, v); msg != unknownSetting {
 			return msg
 		}
@@ -406,6 +411,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")
+		}
+		if !knownChannel(c.UpdateChannel) {
+			return fmt.Errorf("update_channel unknown")
 		}
 		if !knownPromptLayout(c.PromptLayout) {
 			return fmt.Errorf("prompt_layout unknown")

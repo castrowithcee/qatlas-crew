@@ -215,7 +215,7 @@ func (p *place) noteOpen(loads []tui.FileLoad) {
 // give answers the browser with what is known of a folder.
 func (p *place) give(l *listing) {
 	l.names = names{}
-	entries := l.names.convert(l.entries, l.marks)
+	entries := l.names.convert(l.entries, l.marks, p.git)
 	switch {
 	case l.failed != "":
 		p.browser.SetError(l.load, errors.New(l.reason))

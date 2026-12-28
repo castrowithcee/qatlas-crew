@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
@@ -95,6 +96,12 @@ func fakeSSH(mode, command string) int {
 	}
 	// A login shell that talks before the command runs.
 	fmt.Printf("Welcome to example.com\n\x1b[2J%s not quite\nno newline at the end", readyMarker)
+	switch mode {
+	case "renewed":
+		_ = tellRenewal(os.Stdout, session.Renewal{Version: "v1.0.0", Kept: "a command\n\x1b[2Jruns"})
+	case "renewed-otherwise": // by a version that tells it in another form
+		fmt.Printf("\n%s[1]\n", renewalLine)
+	}
 	fmt.Printf("\n%s\r\n", readyMarker)
 	switch mode {
 	case "run":

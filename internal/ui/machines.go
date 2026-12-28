@@ -21,6 +21,7 @@ type machineState struct {
 	now     machines.Machine  // the one that shows, as the model knows it
 	heading *destination      // where to go there, nil for nowhere
 	closed  map[string]string // the notices the user has closed, by machine
+	kept    map[string]string // what was said last about older servers that stay, by machine
 	setup   setupState
 }
 

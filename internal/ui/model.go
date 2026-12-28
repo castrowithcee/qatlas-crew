@@ -291,6 +291,7 @@ func (m *Model) sync() {
 	m.takeBehind()
 	m.noteAgents()
 	m.watchAlerts()
+	m.sayRenewed()
 	m.relayout()
 	m.askHover()
 	for _, a := range slices.Clone(m.areas.tabs) {

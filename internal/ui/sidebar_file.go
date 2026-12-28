@@ -43,6 +43,8 @@ type Sidebar struct {
 	// Renewed says that opening the session has replaced an older server, and shows for a moment. NotRenewed says why
 	// it has not, and shows until the user closes it.
 	Renewed, NotRenewed string `json:"-"`
+	// Renewals are the same about other machines, nil if there are none.
+	Renewals *Renewals `json:"-"`
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`
@@ -82,6 +84,8 @@ type Sidebar struct {
 	SudoKeep func() string `json:"-"`
 	// PreviewPort is the preview_port setting, nil for its default.
 	PreviewPort func() int `json:"-"`
+	// FileSwitches say which entries Files shows, nil if each list keeps its own choice.
+	FileSwitches func() config.FileSwitches `json:"-"`
 	// Host names the machine of the server if it is not this one.
 	Host string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.
