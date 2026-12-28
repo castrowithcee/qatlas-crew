@@ -13,13 +13,13 @@
 |   │  Terminal         │                                                      │   terminal         ▐│ │   |
 |   │  Machines         │ Widest narrow view                                   │   catppuccin mocha ▐│ │   |
 |   │  Integrations     │ Columns. This terminal is 106 columns wide           │   catppuccin latte ▐│ │   |
-|   │  Prompt editor    │                                                      │   nord             ▐│ │   |
-|   │  Keys             │ Tooltips                                             │   atom one dark    ▕│ │   |
-|   │  Snippets         │ What a button does, when the pointer rests on it     │   atom one light   ▕│ │   |
-|   │  Files            │                                                      │   rose pine        ▕│ │   |
-|   │  Notifications    │ Redraw on focus                                      │   rose pine dawn   ▕│ │   |
-|   │  Updates          │ When the terminal gets the focus back                │   selenized dark   ▕│ │   |
-|   │  Input methods    │                                                      │   selenized light  ▕│ │   |
+|   │  Sentinel         │                                                      │   nord             ▐│ │   |
+|   │  Prompt editor    │ Tooltips                                             │   atom one dark    ▕│ │   |
+|   │  Keys             │ What a button does, when the pointer rests on it     │   atom one light   ▕│ │   |
+|   │  Snippets         │                                                      │   rose pine        ▕│ │   |
+|   │  Files            │ Redraw on focus                                      │   rose pine dawn   ▕│ │   |
+|   │  Notifications    │ When the terminal gets the focus back                │   selenized dark   ▕│ │   |
+|   │  Updates          │                                                      │   selenized light  ▕│ │   |
 |   │                   │                                                      ╰─────────────────────╯ │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 

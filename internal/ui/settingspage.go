@@ -47,6 +47,9 @@ type settingsPage struct {
 
 	keys   keysSection
 	agents []api.Integration // of the section Integrations, nil until the server has answered
+	// of the section Sentinel: nil until the server has answered, noSentinel if it does not know it.
+	sentinel   *api.Sentinel
+	noSentinel bool
 }
 
 // settingsLine is a line of the content with what can be clicked in it.

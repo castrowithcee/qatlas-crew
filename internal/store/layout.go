@@ -56,6 +56,10 @@ func (l Layout) Logs() string { return filepath.Join(l.Root, "logs") }
 // Plugins holds installed plugins.
 func (l Layout) Plugins() string { return filepath.Join(l.Root, "plugins") }
 
+// Sentinel holds the switch, the program, the rules and the logs of the protection against dangerous commands.
+// It is not created on its own.
+func (l Layout) Sentinel() string { return filepath.Join(l.Root, "sentinel") }
+
 // AgentRules holds the user's own rules for the detection of agents. It is not
 // created on its own.
 func (l Layout) AgentRules() string { return filepath.Join(l.Root, "agent-detection") }

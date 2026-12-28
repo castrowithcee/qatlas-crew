@@ -13,13 +13,13 @@
 |   │  Terminal         │                                                                             ▐│   |
 |   │  Machines         │ Widest narrow view                                                          ▐│   |
 |   │  Integrations     │ Columns. This terminal is 106 columns wide                                  ▐│   |
-|   │  Prompt editor    │  9                                                                          ▐│   |
-|   │  Keys             │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▕│   |
-|   │  Snippets         │ │ ▲ narrow_width must be a whole number from 20 to 200                      ▕│   |
-|   │  Files            │                                                                             ▕│   |
-|   │  Notifications    │ Tooltips                                                               ● on ▕│   |
-|   │  Updates          │ What a button does, when the pointer rests on it                            ▕│   |
-|   │  Input methods    │                                                                             ▕│   |
+|   │  Sentinel         │  9                                                                          ▐│   |
+|   │  Prompt editor    │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▕│   |
+|   │  Keys             │ │ ▲ narrow_width must be a whole number from 20 to 200                      ▕│   |
+|   │  Snippets         │                                                                             ▕│   |
+|   │  Files            │ Tooltips                                                               ● on ▕│   |
+|   │  Notifications    │ What a button does, when the pointer rests on it                            ▕│   |
+|   │  Updates          │                                                                             ▕│   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 

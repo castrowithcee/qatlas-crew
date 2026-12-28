@@ -13,13 +13,13 @@
 |   │  Terminal         │ Pick one from your ssh config or enter it once. qcrew asks before it         │   |
 |   │  Machines         │ installs itself there.                                                       │   |
 |   │  Integrations     │  + Add machine                                                               │   |
+|   │  Sentinel         │                                                                              │   |
 |   │  Prompt editor    │                                                                              │   |
 |   │  Keys             │                                                                              │   |
 |   │  Snippets         │                                                                              │   |
 |   │  Files            │                                                                              │   |
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
-|   │  Input methods    │                                                                              │   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 

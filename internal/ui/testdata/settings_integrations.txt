@@ -13,13 +13,13 @@
 |   │  Terminal         │ Connected, it continues after a                                             ▐│   |
 |   │  Machines         │ restart.                                                                    ▐│   |
 |   │  Integrations     │                                                                             ▐│   |
-|   │  Prompt editor    │ Codex  found, not connected                               + Connect to Crew ▐│   |
-|   │  Keys             │ Connected, it continues after a restart.                                    ▐│   |
-|   │  Snippets         │                                                                             ▐│   |
-|   │  Files            │ Cursor  found, connected                                       ✕ Disconnect ▐│   |
-|   │  Notifications    │ Connected, it continues after a restart.                                    ▐│   |
-|   │  Updates          │                                                                             ▐│   |
-|   │  Input methods    │ OpenCode  not found                                                         ▕│   |
+|   │  Sentinel         │ Codex  found, not connected                               + Connect to Crew ▐│   |
+|   │  Prompt editor    │ Connected, it continues after a restart.                                    ▐│   |
+|   │  Keys             │                                                                             ▐│   |
+|   │  Snippets         │ Cursor  found, connected                                       ✕ Disconnect ▐│   |
+|   │  Files            │ Connected, it continues after a restart.                                    ▐│   |
+|   │  Notifications    │                                                                             ▐│   |
+|   │  Updates          │ OpenCode  not found                                                         ▕│   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 

@@ -112,6 +112,7 @@ func fixture(t *testing.T) (dir string, o origins, server *httptest.Server) {
 	dir = t.TempDir()
 	save(t, dir, o)
 	write(t, filepath.Join(dir, "README.md"), "")
+	write(t, filepath.Join(dir, embedFile), "")
 	write(t, filepath.Join(dir, "patches", "lib", "0001.patch"), patch)
 	write(t, filepath.Join(dir, "lib", "a.txt"), "two\n")
 	write(t, filepath.Join(dir, "net", "dist", "c.js"), "c\n")
