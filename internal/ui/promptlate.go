@@ -95,6 +95,9 @@ func (m *Model) unreadField(w *promptWindow, send bool, err error) {
 		failed, does = "Not sent: ", "Your text is pasted at the cursor of the agent, and what its field already holds is sent along."
 	}
 	w.note = failed + clean(reason(err), false)
+	if unknownMethod(err) {
+		m.tellOutdated(w.home.id, "Editing a prompt")
+	}
 	var e *proto.Error
 	if !errors.As(err, &e) || e.Code != api.CodePromptRefused || m.machineOf(w).Pane(w.pane).AgentStatus == api.AgentBlocked {
 		return

@@ -1,7 +1,7 @@
-|This tab shows overview, which needs a  |
+|􎀭 This tab shows overview, which needs a|
 |newer version of qcrew here.            |
 |                                        |
-|                                        |
+|[ How to update ]                       |
 | ‹ Terminal                             |
 | ≡ Switch   one · ⊞ Overview            |
 | 1 waiting · 0 working · feature/a-ra… 3|

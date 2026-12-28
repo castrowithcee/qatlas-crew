@@ -111,6 +111,9 @@ func Run(m *Model) error {
 func (m *Model) quit(err error) {
 	if !m.done {
 		m.done, m.err = true, err
+		if u := m.side.Updates; u != nil && u.Chosen != "" {
+			m.holdPrompts()
+		}
 		m.keepPrompts(m.prompts)
 	}
 }

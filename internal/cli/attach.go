@@ -100,7 +100,7 @@ func showSession(s *session.Session, f *far, note string, stdout io.Writer) (str
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
 	settings := readSettings(s, side, stdout)
-	side.ConfigFile, side.NotRenewed = s.ConfigFile(), note // a server that stays old says so instead
+	side.ConfigFile, side.NotRenewed, side.Session = s.ConfigFile(), note, shownSession(s, f) // a server that stays old says so instead
 	// Without a home folder the window says that there is no folder.
 	side.SnippetsDir, _ = store.SnippetsDir()
 	layout, err := store.Home()
@@ -145,6 +145,14 @@ func showSession(s *session.Session, f *far, note string, stdout io.Writer) (str
 	}
 	sayKept(side.Prompts, stdout)
 	return version, heldBack(err, f, side.Prompts, stdout)
+}
+
+// shownSession is the name of the session that shows, here or with f elsewhere.
+func shownSession(s *session.Session, f *far) string {
+	if f != nil {
+		return f.session
+	}
+	return s.Name()
 }
 
 // here is this machine as far as the user interface takes files from it. The user sits at another one if they came

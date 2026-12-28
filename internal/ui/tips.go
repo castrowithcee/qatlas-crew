@@ -45,7 +45,8 @@ var buttonTips = map[string]string{
 	"Overwrite":  "Replace the file with your text", "Load file": "Replace your text with the file",
 	"Compare": "Show your text beside the file", "Create again": "Write the file anew with your text",
 	"Edit here": "Use the editor of Crew", "Drop": "Throw the stash away", "Amend": "Change the last commit",
-	setUpLabel: "Copy qcrew to this machine",
+	setUpLabel: "Copy qcrew to this machine", updateThere: "Bring that machine up to date", updateHere: "Bring this qcrew up to date",
+	restartThere: "Restart the server on that machine", openDoctor: "Check and repair the setup here",
 }
 
 // sourceTips say what the buttons of the snippet sources do, by the ID the panel gives them up to its colon.

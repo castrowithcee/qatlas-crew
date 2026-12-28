@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -48,6 +49,7 @@ type dialog struct {
 	at      int               // the chosen button
 	// stays is for a window that shows something: its buttons leave it open, and its main one is that which closes it.
 	stays bool
+	warns bool // the first line is a warning
 	// whole is for content that has to be read: its scrolling is marked, and the
 	// first button goes on to its end before it accepts.
 	whole bool
@@ -377,6 +379,8 @@ func (d *dialog) drawLines(c *canvas, l dialogLayout) {
 		}
 		switch y := l.text.Y + i - d.first; {
 		case i < d.first:
+		case i == 0 && d.warns:
+			drawStyled(c, Rect{l.text.X, y, l.text.Width, 1}, look.Styles().Render(tui.StyleWarn, line))
 		case line == ruleMark:
 			c.rule(Rect{l.text.X, y, l.text.Width, 1}, look.Current().Frame)
 		default:

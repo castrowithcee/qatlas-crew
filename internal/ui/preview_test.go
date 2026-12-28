@@ -303,15 +303,19 @@ func TestWhyThereIsNoPreview(t *testing.T) {
 	says("no hidden files")
 	o := preview.Order{From: transfer.Place{Name: "one"}, Port: 80}
 	for want, err := range map[string]error{
-		"never uses sudo":                     &fs.PathError{Op: "open", Path: "x", Err: fs.ErrPermission},
-		"This file is gone":                   fs.ErrNotExist,
-		"no connection to one":                fmt.Errorf("%w (%w)", transfer.ErrLost, fs.ErrNotExist),
-		"qcrew on one needs a newer version.": transfer.ErrOutdated,
-		"(preview_port)":                      fmt.Errorf("%w: %w", preview.ErrPort, fs.ErrPermission),
+		"never uses sudo":      &fs.PathError{Op: "open", Path: "x", Err: fs.ErrPermission},
+		"This file is gone":    fs.ErrNotExist,
+		"no connection to one": fmt.Errorf("%w (%w)", transfer.ErrLost, fs.ErrNotExist),
+		"(preview_port)":       fmt.Errorf("%w: %w", preview.ErrPort, fs.ErrPermission),
 	} {
 		f.send(previewMsg{preview.Result{Err: err}, o})
 		says(want)
 	}
+	f.send(previewMsg{preview.Result{Err: transfer.ErrOutdated}, o})
+	if d := f.window(); d.title != outdatedTitle || !strings.Contains(d.lines[0], "A preview needs a newer version") {
+		t.Errorf("an older server: %q %q", d.title, d.lines)
+	}
+	f.send(keys("esc")...)
 	f.send(does((*Model).showKeys))
 	f.send(previewMsg{preview.Result{Err: fs.ErrNotExist}, o})
 	if !f.model.hint.bad || !strings.HasPrefix(f.model.hint.text, "No preview: This file is gone") {

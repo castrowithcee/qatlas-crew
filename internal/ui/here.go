@@ -122,7 +122,7 @@ func (m *Model) choose(c choice) {
 func (m *Model) upload(in api.FilesAt, folder bool) {
 	to := transfer.Place{Machine: m.machine.now.ID, At: in}
 	if why := m.reach(&to); why != "" { // before the user has chosen in vain
-		m.informOver(m.pop, "Not copied", why+".")
+		m.cannotReach(m.pop, "Not copied", to, why)
 		return
 	}
 	title := "Upload from " + m.here().name() + " to " + to.Name
@@ -152,7 +152,7 @@ func (m *Model) uploadChosen(to transfer.Place, paths []string) {
 func (m *Model) download(at []api.FilesAt, done func(*Model)) {
 	from := transfer.Place{Machine: m.machine.now.ID, At: api.FilesAt{Root: at[0].Root}}
 	if why := m.reach(&from); why != "" {
-		m.informOver(m.pop, "Not copied", why+".")
+		m.cannotReach(m.pop, "Not copied", from, why)
 		return
 	}
 	var paths []string
