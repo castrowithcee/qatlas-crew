@@ -349,7 +349,7 @@ func TestSwitchingOffAMachineDuringATransfer(t *testing.T) {
 		f, release := under(t, "one")
 		defer release()
 		f.goTo("")
-		f.heading("host:")
+		f.machinesPage()
 		f.control("one", "● on")
 		f.says(`Switch off "one"?`, "Files are still being copied")
 		f.presses("Switch off")

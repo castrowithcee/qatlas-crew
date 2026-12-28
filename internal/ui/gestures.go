@@ -55,7 +55,7 @@ const (
 	onListHead // of stacked lists
 	onSpaces   // the list
 	onHost     // the heading of a machine
-	onHostFold
+	onPinned   // the heading of the pinned spaces
 	onSpace
 	onGroups // folds the groups of a space
 	onSpaceBar

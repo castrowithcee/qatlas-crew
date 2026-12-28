@@ -2,7 +2,7 @@
 |────────────────────────────────────────|
 | ▾ this machine                         |
 | · home                                 |
-| ▾ one                        ! sign in |
+|   one                        ! sign in |
 | · on one                               |
 | ▾ two                        ○ offline |
 | · on two                               |
