@@ -157,6 +157,14 @@ func (f *fleet) heading(id string) {
 	f.settle()
 }
 
+// machinesPage opens the settings of the machines from a heading.
+func (f *fleet) machinesPage() {
+	f.t.Helper()
+	f.rightClick("host:")
+	f.choose("Machines")
+	f.settle()
+}
+
 func (f *fleet) presses(button string) {
 	f.t.Helper()
 	i := slices.Index(f.dialog().buttons, button)
@@ -180,7 +188,7 @@ func (f *fleet) saved() []remote.Machine {
 // add adds a machine as far as the first answer.
 func (f *fleet) add(target string) {
 	f.t.Helper()
-	f.heading("host:")
+	f.machinesPage()
 	f.clickText("+ Add machine")
 	user, address, found := strings.Cut(target, "@")
 	if !found {
@@ -581,7 +589,7 @@ func TestSetupStaysWithItsTarget(t *testing.T) {
 		f, h := among(t, "one")
 		h.in.State, h.in.Version = remote.Managed, "v1"
 		f.lose("one", &remote.Error{Target: "one", Kind: remote.ErrNotInstalled})
-		f.heading("host:")
+		f.machinesPage()
 		f.clickText(setUpLabel)
 		delete(f.refuse, "one")
 		f.presses("Update")
@@ -627,7 +635,7 @@ func TestMachinesInTheSettings(t *testing.T) {
 		f, _ := among(t, "one", "two", "three")
 		f.lose("one", auth("one"))
 		f.lose("two", errors.New("no route"))
-		f.heading("host:")
+		f.machinesPage()
 		f.snapshot("settings_machines")
 		f.more("three")
 		if got := f.labels(); !slices.Equal(got, []string{"Reconnect", "Rename", "Remove"}) {
@@ -660,7 +668,7 @@ func TestLeaveAMachineOutOfAutomaticUpdates(t *testing.T) {
 		f, _ := among(t, "one")
 		auto := true
 		f.model.side.Setup.AutoUpdates = func() bool { return auto }
-		f.heading("host:")
+		f.machinesPage()
 		toggle := func(label string, left bool) {
 			t.Helper()
 			f.more("one")
@@ -709,7 +717,7 @@ func TestSwitchMachinesOffAndOn(t *testing.T) {
 		f, _ := among(t, "one", "two")
 		id := f.id("one")
 		f.quiet()
-		f.heading("host:")
+		f.machinesPage()
 		f.control("one", "● on")
 		f.pass(2 * time.Second)
 		listed := func(id string) bool { _, ok := f.model.viewOf(id); return ok } // in the sidebar
@@ -754,7 +762,7 @@ func TestSwitchOffTheMachineThatShows(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f, _ := among(t, "one")
 		f.goTo("one")
-		f.heading("host:")
+		f.machinesPage()
 		f.control("one", "● on")
 		f.pass(2 * time.Second)
 		if f.model.machine.now.ID != machines.Own || f.page().section != machinesSection {
@@ -765,7 +773,7 @@ func TestSwitchOffTheMachineThatShows(t *testing.T) {
 		f, _ := among(t, "one")
 		f.goTo("one")
 		f.opened().work = WorkAtRisk
-		f.heading("host:")
+		f.machinesPage()
 		f.control("one", "● on")
 		f.says(`Switch off "one"?`, "Unsaved changes there are lost.")
 		f.presses("Cancel")
@@ -786,7 +794,7 @@ func TestMachinesPageStaysWhenAMachineGoes(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f, _ := among(t, "one", "two")
 		f.goTo("two")
-		f.heading("host:")
+		f.machinesPage()
 		f.more("one")
 		if _, err := remote.Remove(f.layout, "one"); err != nil {
 			t.Fatal(err)
@@ -807,7 +815,7 @@ func TestMachinesPageStaysWhenAMachineGoes(t *testing.T) {
 func TestMenuOfAMachineOutOfSight(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f, _ := among(t, "one", "two", "three", "four", "five", "six", "seven")
-		f.heading("host:")
+		f.machinesPage()
 		f.more("one")
 		f.send(keys("esc")...)
 		f.send(does(func(m *Model) { f.page().scroll(m, 12) }))

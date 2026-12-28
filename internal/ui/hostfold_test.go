@@ -17,7 +17,7 @@ func TestCollapseAMachine(t *testing.T) {
 		one := f.id("one")
 		f.servers["one"].SetAgents(spaceID, api.AgentBlocked)
 		f.agent("one", api.AgentBlocked)
-		f.on("fold:" + one)
+		f.on("host:" + one)
 		f.settle()
 		if f.surface("space:"+f.key("one", spaceID)) || !f.surface("space:"+f.key("two", spaceID)) || !f.surface("space:"+spaceID) {
 			t.Error("the wrong spaces show")
@@ -70,7 +70,7 @@ func TestCollapseInTheNarrowView(t *testing.T) {
 		one := f.id("one")
 		f.send(tea.WindowSizeMsg{Width: 40, Height: 40})
 		f.on("switch")
-		f.on("fold:host:" + one)
+		f.on("sw:host:" + one)
 		f.settle()
 		if f.surface("sw:space:"+f.key("one", spaceID)) || !f.surface("sw:space:"+spaceID) {
 			t.Error("the wrong spaces show")
@@ -82,7 +82,8 @@ func TestCollapseInTheNarrowView(t *testing.T) {
 		if !f.surface("sw:space:" + f.key("one", spaceID)) {
 			t.Error("it did not expand")
 		}
-		f.heading("sw:host:" + one)
+		f.rightClick("sw:host:" + one)
+		f.choose("Machines")
 		if f.page().section != machinesSection {
 			t.Error("the heading does not lead to the machines")
 		}
@@ -94,7 +95,7 @@ func TestCollapseInTheNarrowView(t *testing.T) {
 func TestCollapsedMachineAlone(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f := newFleet(t)
-		f.send(does(func(m *Model) { m.foldHost("") }))
+		f.send(does(func(m *Model) { m.fold(hostFoldKey("")) }))
 		if !f.surface("space:" + spaceID) {
 			t.Error("the spaces are gone")
 		}
