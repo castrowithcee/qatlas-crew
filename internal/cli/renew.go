@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -29,7 +30,8 @@ func openHere(s *session.Session, side *ui.Sidebar, stdout io.Writer) (*proto.Co
 	if err != nil {
 		return nil, errors.Join(failed, err)
 	}
-	side.Renewed, side.NotRenewed = ui.RenewalText("", session.Renewed(conn.Agreed().Peer, failed))
+	renewed, kept := ui.RenewalText("", session.Renewed(conn.Agreed().Peer, failed))
+	side.Renewed, side.NotRenewed = renewed, cmp.Or(kept, side.NotRenewed)
 	return conn, nil
 }
 

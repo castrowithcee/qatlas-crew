@@ -345,6 +345,11 @@ func TestUpdateKeepsPrograms(t *testing.T) {
 	m.wantServer(newVersion, server)
 	m.wantProgramGoesOn("third")
 
+	server, _, _ = m.serverNow()
+	m.updateWhenItStarts(after)
+	m.wantServer(newVersion, server)
+	m.wantProgramGoesOn("fourth")
+
 	m.wantNothingLeft()
 }
 
@@ -440,6 +445,45 @@ func (m *machine) updateFromInterface(after []byte) {
 	// A server that restores the pane later would have the client typed in it.
 	m.qcrew(0, "pane", "close", pane)
 	m.qcrew(0, "session", "stop", "ui")
+}
+
+// updateWhenItStarts opens a session with automatic updates, first without and then with success.
+func (m *machine) updateWhenItStarts(after []byte) {
+	m.t.Helper()
+	settings, err := os.ReadFile(filepath.Join(m.root, "crew", "config.yaml"))
+	if err != nil {
+		m.t.Fatal(err)
+	}
+	m.write("crew/config.yaml", append(slices.Clone(settings), "update_auto: true\n"...))
+	defer m.write("crew/config.yaml", settings)
+	server, _, _ := m.serverNow()
+	for i, step := range []struct {
+		version string
+		program []byte
+		shows   string
+	}{{"v0.0.6", []byte("nothing that runs"), `Updating to v0\.0\.6 failed`}, {"v0.0.7", after, `(Menu ↑|↑ switch)`}} {
+		m.server.Publish(step.version, step.program)
+		if err := os.Remove(filepath.Join(m.root, "crew", "cache", "update.json")); err != nil { // else it is not asked again yet
+			m.t.Fatal(err)
+		}
+		done := filepath.Join(m.root, fmt.Sprintf("started%d", i))
+		pane := m.openPane("test-run", done, m.program(), "session", "attach", "auto")
+		if i > 0 { // the server that is replaced takes the wait below with it
+			testutil.WaitFor(m.t, deadline, "the new server", func() bool { pid, _, _ := m.serverNow(); return pid != server })
+		}
+		m.qcrew(0, "pane", "wait", pane, "--regex", step.shows, "--timeout", deadline.String())
+		if pid, _, _ := m.serverNow(); i == 0 && pid != server {
+			m.t.Error("a failed update replaced the server")
+		}
+		m.qcrew(0, "pane", "keys", pane, "ctrl+b", "q")
+		testutil.WaitFor(m.t, deadline, "the end of the client", func() bool {
+			b, _ := os.ReadFile(done)
+			return strings.TrimSpace(string(b)) == "0"
+		})
+		m.qcrew(0, "pane", "close", pane)
+	}
+	m.servers("auto")
+	m.qcrew(0, "session", "stop", "auto")
 }
 
 // servers returns how many servers the session has had, and notes their processes and those of its holders.
