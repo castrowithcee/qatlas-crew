@@ -10,15 +10,15 @@
 |           │ Kind                                                                           ┃ │           |
 |           │  ● Command   ○ Text   ○ Script                                                 ┃ │           |
 |           │                                                                                ┃ │           |
+|           │ Offered on                                                                     ┃ │           |
+|           │  ● All   ○ Linux   ○ macOS   ○ Windows                                         ┃ │           |
+|           │                                                                                ┃ │           |
 |           │ Command                                                            Large editor┃ │           |
 |           │                                                                                ┃ │           |
-|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ │           |
-|           │ {{name}} asks for a value when you use it                                      ┃ │           |
+|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  │           |
+|           │ {{name}} asks for a value when you use it                                        │           |
 |           │                                                                                  │           |
 |           │ Tags                                                                             │           |
-|           │  Type a tag, enter adds it                                                       │           |
-|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  │           |
-|           │ + ops                                                                            │           |
 |           │                                                                                  │           |
 |      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
 |           └──────────────────────────────────────────────────────────────────────────────────┘         § |
@@ -35,15 +35,15 @@
 |dddddddddddbdffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbdhhhhhhhhhhhdaaaaaaaadaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbdffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbdhhhhhhhdaaaaaaaaadaaaaaaaaadaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbdfffffffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddjjjjjjjjjjjjfdbddddddddddd|
 |dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
-|dddddddddddbdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdbddddddddddd|
-|dddddddddddbdfffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbdfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffddbddddddddddd|
+|dddddddddddbdfffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddddbddddddddddd|
 |dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
 |dddddddddddbdffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
-|dddddddddddbdakkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddbddddddddddd|
-|dddddddddddbdfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffddbddddddddddd|
-|dddddddddddbdfffffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
 |dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
 |aaaaaaaaaaabdffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddaaaaaaaadccccccdbddddddddddd|
 |aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|
@@ -58,5 +58,4 @@ g "\x1b[38;2;205;214;244;48;2;65;67;86m"
 h "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
 i "\x1b[38;2;79;82;101;48;2;30;30;46m"
 j "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
-k "\x1b[38;2;135;140;165;48;2;51;52;70m"
 cursor 14,4 shape 0 blink true

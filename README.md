@@ -433,8 +433,8 @@ you pick.
   drops a filter too.
 - Snippets for another system than that of the terminal, which is that of the server, are left out. A button such as
   `Linux ×` says so: click it to show all, and `○ Linux only` to filter again. Nothing is left out while `ssh` runs in
-  the terminal or if the server does not name its system. `powershell` snippets are listed in PowerShell, other commands
-  elsewhere.
+  the terminal or if the server does not name its system. The shell does not matter here, except for a file that names
+  one with `shell:`: with `powershell` it is listed in PowerShell only, with `sh` everywhere else.
 - `Insert` or `enter` puts the snippet into the pane that was focused when the window opened, and sends nothing.
   `Run` or `ctrl+enter` also presses enter there. While you [edit a prompt](#editing-the-prompt-of-an-agent), the list of
   actions puts it into that text at the cursor. A terminal that cannot tell `ctrl+enter` from `enter` inserts, so click
@@ -447,9 +447,10 @@ you pick.
   `pagedown`. Each name has its comment, a field that starts with its default, and its choices to click, and any other
   value can be typed. `enter` goes to the next field and from the last one does what you opened the page with, `Insert` or
   `Run`. `ctrl+enter` runs. An empty value goes in as it is, in a command as an empty argument. What you type is not saved.
-- In a command the values are quoted for the shell in front. `cmd.exe` cannot take a value apart from the command, so
-  such snippets are refused there, and `fish` refuses a value with a backslash. Snippets with `{}`, which stands for
-  chosen files, cannot be used here.
+- In a command the values are quoted for the shell in front. Where `qcrew` cannot tell it, such as with `ssh` or an
+  agent in front, a snippet offered on Windows alone is quoted for PowerShell and every other for `sh`. `cmd.exe` cannot
+  take a value apart from the command, so such snippets are refused there, and `fish` refuses a value with a backslash.
+  Snippets with `{}`, which stands for chosen files, cannot be used here.
 - Every file in `scripts/` of a source, such as `mine/scripts/backup/db.sh`, is listed as a script, also without
   metadata. `Insert` and `Run` put in its call with the path of the file and its quoted arguments. The first line with
   `#!`, or else the ending, names the program that runs it.
@@ -486,6 +487,7 @@ The window of `New` and `Edit` has these fields, each for the mouse and for `tab
 - `Name`, then `Source`, which is where the snippet is saved. Where you can write to several, choose one.
 - `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a command or
   text later, nor the other way round.
+- `Offered on`: `All`, or one or more of Linux, macOS and Windows. A new snippet starts with `All`.
 - For a script, `File in your scripts folder`, such as `backup/db.sh`, its text, and `Arguments`, such as
   `{{database}} {{days}}`, whose names get rows like those of a command. A new file name in `qcrew` also changes the
   references to the script in the snippets of its source. A file renamed outside of it has to be chosen again. An
@@ -497,9 +499,6 @@ The window of `New` and `Edit` has these fields, each for the mouse and for `tab
   What you wrote there stays until you save, even while the name is missing from the text.
 - `Tags`: `enter` or a comma makes a chip, `×` or `backspace` in the empty field removes it, and the tags you already
   use are offered below. What is still typed counts when you save.
-- `Offered on`: Linux, macOS and Windows. With none chosen it is offered on all of them.
-- `Written for`, for commands: `sh, bash, zsh` or PowerShell. A new snippet starts with the shell of the terminal in
-  front.
 
 `ctrl+s` or `Save` saves, `esc` or `Cancel` closes and asks first if you have changed something. If the text looks like
 it holds a password or token, `Save` warns once and then offers `Save anyway`.

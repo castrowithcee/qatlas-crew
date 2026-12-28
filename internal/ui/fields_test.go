@@ -29,7 +29,12 @@ var testFields = map[string]struct {
 		text: func(m *Model) string { return m.pop.(*snippetForm).name.String() }},
 	"snippet text": {open: func(f *fixture) { testWindows["snippet"].open(f.model) }, surface: "form:text",
 		text: func(m *Model) string { return m.pop.(*snippetForm).body() }},
-	"snippet tags": {open: func(f *fixture) { testWindows["snippet"].open(f.model) }, surface: "form:tag", at: 1,
+	"snippet tags": {open: func(f *fixture) {
+		testWindows["snippet"].open(f.model)
+		form := f.model.pop.(*snippetForm)
+		form.focus, form.follow = partTag, true // below the first screen of the form
+		f.model.relayout()
+	}, surface: "form:tag", at: 1,
 		text: func(m *Model) string { return m.pop.(*snippetForm).tag.String() }},
 	"worktree branch": {open: func(f *fixture) { testWindows["worktree"].open(f.model) }, surface: "form:2", at: 1,
 		text: func(m *Model) string { return m.pop.(*createForm).name.String() }},
