@@ -17,6 +17,9 @@ import (
 type dockState struct {
 	keys state.Kind
 	over state.ID
+	// large says that the view with the keyboard shows in full width, and beside that the sidebar stood beside the groups
+	// before. The groups keep the room they had then, so that no program wraps its text anew behind the view.
+	large, beside bool
 }
 
 // parkedViews are the views of a machine that does not show, with the client they know.
@@ -195,11 +198,15 @@ func (m *Model) openView(kind state.Kind, ask func(Area)) {
 	}
 	m.leaveMode()
 	m.full = false
+	large, beside := m.dock.large, m.dock.beside
+	if !m.large() {
+		large, beside = m.opensLarge(kind), len(m.side.Dock.Columns) > 0
+	}
 	if !m.narrow() {
 		m.side.Dock.open(kind)
 		m.side.save()
 	}
-	m.dock = dockState{kind, tab.ID}
+	m.dock = dockState{kind, tab.ID, large, beside}
 	if a := m.areaView(kind); a != nil && ask != nil {
 		ask(a.Area)
 		a.told = false // so that AreaShown comes again
@@ -217,10 +224,16 @@ func (m *Model) closeView(kind state.Kind) {
 		return
 	}
 	had := m.viewWithKeys() == kind
+	if sp := m.space(); sp != nil && m.fitsBoth() {
+		m.side.Dock.setLarge(m.foldID(sp.ID), kind, m.large())
+	}
 	next := m.side.Dock.close(kind)
 	m.side.save()
 	if had {
 		m.dock.keys = next
+	}
+	if m.dock.keys == "" {
+		m.dock = dockState{}
 	}
 	m.relayout()
 }

@@ -41,7 +41,11 @@ func (m *Model) followAlways() {
 
 // standLines gives the agents on the screen the lines they do not have yet.
 func (m *Model) standLines() {
-	for _, g := range m.layout().groups {
+	l := m.layout()
+	if l.covered { // what does not show keeps its size
+		return
+	}
+	for _, g := range l.groups {
 		if g.tab == nil || g.tab.Terminal() == "" {
 			continue
 		}

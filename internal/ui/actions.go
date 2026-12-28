@@ -23,6 +23,7 @@ const (
 	actDetach     = "detach"
 	actNewSpace   = "new_workspace"
 	actSession    = "session"
+	actFullWidth  = "full_width"
 
 	actSaveSnippet = "save_snippet"
 )
@@ -61,7 +62,8 @@ func makeActions() map[string]func(*Model) {
 		actNextTab: stepTab(1), actPrevTab: stepTab(-1),
 		"move_tab_previous": shiftTab(-1), "move_tab_next": shiftTab(1),
 		"rename_tab": (*Model).renameCurrent, "fullscreen": (*Model).toggleFull,
-		"cycle_area": (*Model).cycleArea, "toggle_sidebar": (*Model).toggleSide, actNewSpace: (*Model).newSpace,
+		actFullWidth: (*Model).toggleFullWidth, "cycle_area": (*Model).cycleArea,
+		"toggle_sidebar": (*Model).toggleSide, actNewSpace: (*Model).newSpace,
 		"workspace_picker": (*Model).startNavigate, "previous_workspace": stepSpace(-1), "next_workspace": stepSpace(1),
 		"previous_agent": stepAgent(-1), "next_agent": stepAgent(1),
 		"open_notification_target": (*Model).openToast,
