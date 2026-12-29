@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -156,6 +157,116 @@ func TestAViewOpensInTheSizeItHadInTheSpace(t *testing.T) {
 	opens(g, state.KindGit, false)
 	if got := savedSidebar(t, file).Dock.Large; len(got) != 0 {
 		t.Errorf("left are %v", got)
+	}
+}
+
+// showsLarge checks the size of what has the keyboard, and what that is.
+func (f *fixture) showsLarge(large bool, kind state.Kind) {
+	f.t.Helper()
+	f.isLarge(large)
+	if f.shownKind() != kind {
+		f.t.Errorf("%s has the keyboard, want %s", f.shownKind(), kind)
+	}
+}
+
+func TestASpaceComesBackInFullWidth(t *testing.T) {
+	f := startSide(t, 160, 14, savedSidebar(t, filepath.Join(t.TempDir(), "client.json")), spacesNamed("api", "web"))
+	f.offer(&testArea{title: "Files"}, &testArea{title: "Git"})
+	terminal := state.KindTerminal
+	pane := f.goToSpace("api")
+	f.on("area:git")
+	f.on("viewsize")
+	f.settle()
+	f.server.Requests()
+
+	f.goToSpace("web")
+	f.showsLarge(false, terminal)
+	f.on("area:files") // now in front of the other one
+	f.goToSpace("api")
+	f.showsLarge(true, state.KindGit)
+	f.goToSpace("web") // was left with the view small
+	f.showsLarge(false, terminal)
+	f.model.do("next_workspace")
+	f.showsLarge(true, state.KindGit)
+	for _, r := range f.server.Requests() {
+		if r.Method == api.MethodClientResize {
+			t.Error("the programs got another size")
+		}
+	}
+
+	// An agent or tab of the space is what the user wants to see.
+	f.goToSpace("web")
+	f.model.goToPane(pane)
+	f.showsLarge(false, terminal)
+	f.goToSpace("web")
+	f.goToSpace("api")
+	f.showsLarge(false, terminal)
+
+	// It was left by way of an agent of another space.
+	web := f.goToSpace("web")
+	f.goToSpace("api")
+	f.opens(state.KindGit)
+	f.on("viewsize")
+	f.model.goToPane(web)
+	f.showsLarge(false, terminal)
+	f.goToSpace("api")
+	f.showsLarge(true, state.KindGit)
+	f.model.selectTab(f.space("web").Tabs[0].ID) // or of a tab
+	f.showsLarge(false, terminal)
+	f.goToSpace("api")
+	f.showsLarge(true, state.KindGit)
+}
+
+func TestASpaceComesBackSmallWithoutItsView(t *testing.T) {
+	f := startSide(t, 160, 14, savedSidebar(t, filepath.Join(t.TempDir(), "client.json")), spacesNamed("api", "web"))
+	f.offer(&testArea{title: "Files"}, &testArea{title: "Git"})
+	terminal := state.KindTerminal
+	f.goToSpace("api")
+	f.on("area:git")
+	f.on("viewsize")
+	f.goToSpace("web")
+	f.model.closeView(state.KindGit)
+	f.goToSpace("api")
+	f.showsLarge(false, terminal)
+	f.on("area:git")
+	if !f.model.large() {
+		f.on("viewsize")
+	}
+	f.goToSpace("web")
+	f.model.do("fullscreen")
+	f.model.openSpace(f.model.machine.now.ID, f.space("api").ID)
+	f.settle()
+	f.model.do("fullscreen")
+	f.showsLarge(false, terminal)
+}
+
+func TestAWorktreeComesBackInFullWidth(t *testing.T) {
+	f := startSide(t, 160, 30, savedSidebar(t, filepath.Join(t.TempDir(), "client.json")), grouped)
+	f.offer(&testArea{title: "Files"}, &testArea{title: "Git"})
+	groups := f.space("app").Groups
+	login, search := groups[0].ID, groups[1].ID
+	var pane, tab state.ID
+	for _, t := range f.space("app").Tabs {
+		if t.Group == search {
+			pane, tab = t.Terminal(), t.ID
+		}
+	}
+	f.model.openEntry(login)
+	f.settle()
+	f.opens(state.KindGit)
+	f.on("viewsize")
+	for name, leave := range map[string]func(){
+		"entry": func() { f.model.openEntry(search) },
+		"agent": func() { f.model.goToPane(pane) },
+		"tab":   func() { f.model.selectTab(tab) },
+	} {
+		leave()
+		f.showsLarge(false, state.KindTerminal)
+		f.model.openEntry(login)
+		f.showsLarge(true, state.KindGit)
+		if t.Failed() {
+			t.Fatalf("left by way of its %s", name)
+		}
 	}
 }
 
@@ -319,6 +430,65 @@ func TestSizesAreKeptForEachMachine(t *testing.T) {
 		f.lose("devbox", errors.New("no way"))
 		if got := f.model.side.Dock.Large; len(got) != 2 || got[state.ID(f.key("devbox", spaceID))] == nil {
 			t.Errorf("of the machines there are, one out of reach, it knows %v", got)
+		}
+	})
+}
+
+func TestASpaceOfAnotherMachineComesBackInFullWidth(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f := newFleet(t, "devbox")
+		f.send(tea.WindowSizeMsg{Width: 160, Height: 24})
+		f.settle()
+		here, pane := f.model.space().ID, f.model.client.Focused()
+		large := func(want bool) {
+			t.Helper()
+			f.settle()
+			if f.model.large() != want {
+				t.Errorf("full width: %t, want %t", !want, want)
+			}
+		}
+		f.opened()
+		f.on("viewsize")
+		large(true)
+		f.goTo("devbox")
+		large(false)
+		f.send(does(func(m *Model) { m.openSpace(machines.Own, here) }))
+		large(true)
+		f.goTo("devbox")
+		f.send(does(func(m *Model) { m.openAgent(machines.Own, pane) }))
+		large(false)
+	})
+}
+
+func TestTheFirstSpaceOfAnotherMachineComesBackInFullWidth(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f := newFleet(t, "devbox")
+		f.send(tea.WindowSizeMsg{Width: 160, Height: 24})
+		there := f.servers["devbox"]
+		there.Change(func(s *state.Session) {
+			for _, sp := range slices.Clone(s.Spaces) {
+				_ = s.CloseSpace(sp.ID)
+			}
+		})
+		f.settle()
+		f.goTo("devbox")
+		there.Change(spacesNamed("one", "two"))
+		f.settle()
+		here := f.model.space().ID
+		var other state.ID
+		for _, sp := range f.model.client.Spaces() {
+			if sp.ID != here {
+				other = sp.ID
+			}
+		}
+		f.opened()
+		f.on("viewsize")
+		for _, id := range []state.ID{other, here} {
+			f.send(does(func(m *Model) { m.openEntry(id) }))
+			f.settle()
+			if want := id == here; f.model.large() != want {
+				t.Errorf("full width: %t, want %t", !want, want)
+			}
 		}
 	})
 }

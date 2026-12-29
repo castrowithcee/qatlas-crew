@@ -184,7 +184,7 @@ func stepTab(by int) func(*Model) {
 }
 
 func (m *Model) selectTab(id state.ID) {
-	m.leaveView()
+	m.leaveViewFor(tabIn(m.client.Client, id))
 	if _, tab := m.client.Tab(); tab == nil || tab.ID != id {
 		m.client.Act(api.MethodTabSelect, api.Target{ID: id})
 	}

@@ -338,12 +338,13 @@ func moveSpace(c *client.Client, id, before state.ID) {
 // openEntry shows a space or one of its groups on the tab looked at there
 // last.
 func (m *Model) openEntry(id state.ID) {
-	m.leaveView()
 	entries := m.spaceEntries()
 	i := slices.IndexFunc(entries, func(e sideEntry) bool { return e.view.ID == m.machine.now.ID && e.id() == id })
 	if i < 0 || id == m.currentEntry() {
+		m.leaveView()
 		return
 	}
+	m.larges.back = m.foldID(id)
 	e := entries[i]
 	var tab state.ID
 	if len(e.space.Groups) > 0 && !m.flat() {

@@ -177,6 +177,7 @@ func (m *Model) viewShows(kind state.Kind) bool {
 // once there is more room.
 func (m *Model) checkViews() {
 	_, tab := m.client.Tab()
+	m.followLarge()
 	if m.dock.keys == "" || tab == nil {
 		return
 	}
