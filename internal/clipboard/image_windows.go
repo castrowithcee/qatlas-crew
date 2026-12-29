@@ -7,6 +7,7 @@ package clipboard
 import (
 	"runtime"
 	"time"
+	"unicode/utf16"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -17,6 +18,7 @@ import (
 const (
 	formatDIB, formatDIBV5 = 8, 17
 	formatText             = 13 // CF_UNICODETEXT
+	moveable               = 2  // GMEM_MOVEABLE, which the clipboard needs
 	openTries              = 10
 	openPause              = 5 * time.Millisecond // another program has it open
 	// maxGlobal bounds what is copied from the clipboard, where pixels are not
@@ -29,15 +31,19 @@ var (
 	kernel32       = windows.NewLazySystemDLL("kernel32.dll")
 	openClipboard  = user32.NewProc("OpenClipboard")
 	closeClipboard = user32.NewProc("CloseClipboard")
+	emptyClipboard = user32.NewProc("EmptyClipboard")
 	clipboardData  = user32.NewProc("GetClipboardData")
+	setClipboard   = user32.NewProc("SetClipboardData")
 	registerFormat = user32.NewProc("RegisterClipboardFormatW")
+	globalAlloc    = kernel32.NewProc("GlobalAlloc")
+	globalFree     = kernel32.NewProc("GlobalFree")
 	globalLock     = kernel32.NewProc("GlobalLock")
 	globalUnlock   = kernel32.NewProc("GlobalUnlock")
 	globalSize     = kernel32.NewProc("GlobalSize")
 )
 
-// opened runs read while the clipboard is open, and reports whether it did.
-func opened(read func()) bool {
+// opened runs do while the clipboard is open, and reports whether it did.
+func opened(do func()) bool {
 	runtime.LockOSThread() // the clipboard belongs to the thread that opened it
 	defer runtime.UnlockOSThread()
 	for try := 1; ; try++ {
@@ -49,7 +55,7 @@ func opened(read func()) bool {
 		}
 		time.Sleep(openPause)
 	}
-	read()
+	do()
 	_, _, _ = closeClipboard.Call()
 	return true
 }
@@ -61,6 +67,28 @@ func readWindowsText() (text string) {
 		}
 	})
 	return text
+}
+
+func writeWindowsText(text string) {
+	units := append(utf16.Encode([]rune(text)), 0)
+	handle, _, _ := globalAlloc.Call(moveable, uintptr(len(units)*2))
+	if handle == 0 {
+		return
+	}
+	set := false
+	if at, _, _ := globalLock.Call(handle); at != 0 {
+		// The memory is not Go's, so the address may be turned into a pointer.
+		copy(unsafe.Slice((*uint16)(*(*unsafe.Pointer)(unsafe.Pointer(&at))), len(units)), units)
+		_, _, _ = globalUnlock.Call(handle)
+		opened(func() {
+			_, _, _ = emptyClipboard.Call()
+			ok, _, _ := setClipboard.Call(formatText, handle)
+			set = ok != 0
+		})
+	}
+	if !set { // else it belongs to the clipboard
+		_, _, _ = globalFree.Call(handle)
+	}
 }
 
 func readWindows() ([]byte, error) {

@@ -13,7 +13,7 @@ import (
 func Read(wsl bool) string {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	away := os.Getenv("SSH_CONNECTION") != "" || os.Getenv("SSH_TTY") != ""
+	away := away(os.Getenv)
 	if runtime.GOOS == "windows" {
 		if away {
 			return ""
