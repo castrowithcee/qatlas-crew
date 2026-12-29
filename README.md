@@ -1382,6 +1382,11 @@ system as well. Relative paths in `Include` still start in `~/.ssh`. If the file
 the reason shown, and no other file takes its place. Once such a machine is saved, older versions of `qcrew` refuse
 `state/machines.json`.
 
+**Another ssh:** `qcrew` starts the `ssh` in your `PATH`. `ssh program` in the settings under `Terminal` picks
+another one for every connection to other machines, without changing your system: choose one of the programs found, with
+its version, or type a path. It is saved as `ssh_program`. If that program is missing, `qcrew` says so and takes no
+other one. On Windows, the `ssh` of Git for Windows cannot use the SSH agent service of Windows.
+
 **Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
 missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
 without a terminal nothing on the target changes. The target needs its own `qcrew`, so that spaces and agents go on
@@ -1669,7 +1674,7 @@ menu. `scrollback_lines` applies to panes opened after that, the two `agent_rule
 `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
 `confirm_close`, `close_ends_leftovers`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
 `show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`, `prompt_key`, `prompt_layout`,
-`prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
+`prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `ssh_program`, `host_cursor`,
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
@@ -1737,6 +1742,7 @@ update_channel: stable    # stable, or preview with release candidates too
 update_auto: false        # install a new version when qcrew starts
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 ssh_options: true         # whether qcrew adds its own options to ssh for other machines
+ssh_program: ""           # absolute path of the ssh for other machines; "" takes the one in PATH
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
 notify_delay_seconds: 1   # how long a status has to last before it is told; 0 to 3600
