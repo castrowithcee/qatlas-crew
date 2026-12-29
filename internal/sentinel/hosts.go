@@ -52,6 +52,17 @@ var hosts = map[string]host{
 	"gemini": {
 		flag: "--gemini-cli", deny: decisionDeny("deny"), acts: says("decision", "deny"),
 	},
+	// The plugins of these hand over the call in the shape of Codex: its "Bash" takes any shell.
+	"opencode": {flag: "--codex", deny: claudeDeny, acts: claudeDecides("deny")},
+	"pi":       {flag: "--codex", deny: claudeDeny, acts: claudeDecides("deny")},
+	"amp":      {flag: "--codex", deny: claudeDeny, acts: claudeDecides("deny")},
+	"hermes": {
+		flag: "--hermes-agent",
+		deny: answerWith(func(reason string) map[string]string {
+			return map[string]string{"action": "block", "message": reason}
+		}),
+		acts: says("action", "block"),
+	},
 }
 
 func answerWith(shape func(reason string) map[string]string) func(string) []byte {

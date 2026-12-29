@@ -1,0 +1,5 @@
+# managed by qcrew; switching Sentinel on overwrites this file.
+# QCREW_SENTINEL_ID=@AGENT@
+name: qcrew-sentinel
+version: "1.0"
+description: Refuse in Qatlas Crew what Sentinel denies

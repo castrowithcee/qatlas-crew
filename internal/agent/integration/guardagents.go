@@ -65,6 +65,15 @@ var guarded = []guardTarget{
 		note: "Gemini CLI runs the call anyway if the hook times out or ends with another exit code than 0 or 2, " +
 			"and has no switch against that.",
 	},
+	{
+		id: "opencode", plan: pluginGuard("opencode", opencodeSentinel), doubt: opencodeDoubt,
+		note: "OpenCode 2 runs plugins in one background service for all terminals, with the environment of the " +
+			"terminal that started it. Started outside of Crew, it does not check the calls in Crew; run " +
+			"'opencode service set disabled true' or 'opencode --standalone'.",
+	},
+	{id: "pi", plan: pluginGuard("pi", piSentinel)},
+	{id: "hermes", plan: hermesGuard, doubt: hermesDoubt},
+	{id: "amp", plan: pluginGuard("amp", ampSentinel), doubt: ampDoubt},
 }
 
 // guardSpec is the entry in the shape of Claude Code. It has no matcher: the
