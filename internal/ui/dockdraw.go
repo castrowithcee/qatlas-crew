@@ -151,6 +151,13 @@ func (m *Model) dockGesture(t target, g Gesture) {
 		m.dragDock(g)
 	case t.kind == onDockCut:
 		m.dragCut(t.cut, g)
+	case t.kind == onView && g.Kind == DragCancel:
+		m.endTabDrag()
+	case t.kind == onView && moves(g):
+		m.dragView(kind, g.X, g.Y)
+		if g.Kind == DragEnd {
+			m.dropView(kind)
+		}
 	case !clicked(g):
 	case t.kind == onViewClose:
 		m.closeView(kind)

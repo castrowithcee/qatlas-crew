@@ -58,7 +58,12 @@ func (m *Model) tabSlot(stack state.ID, x, y int) *tabDrop {
 	if len(tabs) == 0 {
 		return nil
 	}
-	index := dropIndex(tabs, x, prev, next, len(all))
+	return dropMark(g.row, tabs, prev, next, len(all), x, y)
+}
+
+// dropMark is the gap between count tabs of a row, of which tabs show, that is closest to x, y in it.
+func dropMark(row Rect, tabs []shownTab, prev, next, count, x, y int) *tabDrop {
+	index := dropIndex(tabs, x, prev, next, count)
 	first, last := tabs[0], tabs[len(tabs)-1]
 	col := last.to
 	switch at := slices.IndexFunc(tabs, func(t shownTab) bool { return t.index == index }); {
@@ -68,10 +73,10 @@ func (m *Model) tabSlot(stack state.ID, x, y int) *tabDrop {
 		col = first.from
 	case at > 0:
 		col = tabs[at].from - 1
-	case index >= len(all) && last.index+1 < len(all):
+	case index >= count && last.index+1 < count:
 		col = next - 1
 	}
-	return &tabDrop{index, min(col, g.row.X+g.row.Width-1), y}
+	return &tabDrop{index, min(col, row.X+row.Width-1), y}
 }
 
 // dropIndex is the gap between count tabs that x is closest to. An arrow of an
@@ -119,8 +124,10 @@ func (m *Model) moveTab(id state.ID, index int) {
 
 // tabAim is the tab being dragged and where the pointer has taken it.
 type tabAim struct {
-	tab   state.ID // for an agent its mirror, "" if it has none yet
-	agent bool     // it is an agent of the sidebar
+	tab   state.ID   // for an agent its mirror, "" if it has none yet
+	agent bool       // it is an agent of the sidebar
+	view  state.Kind // it is this view of the second sidebar and no tab of the space
+	among viewScene  // where that was taken
 	x, y  int
 	left  bool // it was clearly taken out of its row, not just nudged by a click
 }
@@ -266,16 +273,29 @@ func (m *Model) moveInto(tab, stack state.ID, index int) {
 	m.client.Ordered(func() { m.selectTab(tab) })
 }
 
-// drawTabZones draws the tiles of the group under a dragged tab and hides the cursor below them.
+// drawTabZones draws the tiles under a dragged tab and hides the cursor below them.
 func (m *Model) drawTabZones(c *canvas, cursor *tea.Cursor) *tea.Cursor {
 	if m.aim == nil {
 		return cursor
+	}
+	if m.aim.view != "" {
+		at := m.viewPlaces(m.aim.x, m.aim.y)
+		if len(at.zones) == 0 {
+			return cursor
+		}
+		c.drawDropZones(at.zones, at.hit, at.gives)
+		return uncovered(cursor, at.room)
 	}
 	g, zones := m.zonesAt(m.aim.tab, m.aim.x, m.aim.y)
 	if len(zones) == 0 {
 		return cursor
 	}
-	c.drawDropZones(g.at, zones, m.aim.x, m.aim.y)
+	var gives Rect
+	hit, ok := zoneAt(zones, m.aim.x, m.aim.y)
+	if ok {
+		gives = dropRoom(g.at, hit.side)
+	}
+	c.drawDropZones(zones, hit, gives)
 	return uncovered(cursor, g.at)
 }
 

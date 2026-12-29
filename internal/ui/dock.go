@@ -217,6 +217,26 @@ func (d *Dock) place(kind, at state.Kind, side dropSide) bool {
 	return true
 }
 
+// insert puts a view into the group that holds at, before the tab of index there. It reports whether there was something
+// to do.
+func (d *Dock) insert(kind, at state.Kind, index int) bool {
+	moved := d.group(kind) != d.group(at) && d.place(kind, at, dropIn)
+	g := d.group(kind)
+	if g == nil || !slices.Contains(g.Views, at) {
+		return false
+	}
+	was := slices.Index(g.Views, kind)
+	if index > was {
+		index-- // it leaves its place first
+	}
+	if index == was {
+		return moved
+	}
+	g.Views = slices.Insert(slices.Delete(g.Views, was, was+1), index, kind)
+	g.Front, d.last = kind, kind
+	return true
+}
+
 // shift moves a view one step to a side: out of a group of several, else past the group that is next there, else out of
 // its column. It reports whether that leads anywhere.
 func (d *Dock) shift(kind state.Kind, side dropSide) bool {
@@ -259,6 +279,13 @@ func (d *Dock) next(column, row int, side dropSide) state.Kind {
 // joinTabs makes all views the tabs of one group.
 func (d *Dock) joinTabs(front state.Kind) {
 	d.Columns, d.Widths, d.last = [][]DockGroup{{d.together(front)}}, nil, front
+}
+
+// sameViews reports that both have the same views at the same places.
+func (d *Dock) sameViews(o *Dock) bool {
+	return slices.EqualFunc(d.Columns, o.Columns, func(a, b []DockGroup) bool {
+		return slices.EqualFunc(a, b, func(a, b DockGroup) bool { return slices.Equal(a.Views, b.Views) })
+	})
 }
 
 // clone is a sidebar whose groups can be changed on their own.

@@ -113,6 +113,7 @@ func (m *Model) relayout() {
 	m.followAlways()
 	look.Narrow = m.narrow()
 	l := m.layout()
+	m.checkViewDrag(l)
 	m.followAreas(l)
 	room := l.room
 	room.Cell, room.OneTab = m.cell.size, m.narrow()

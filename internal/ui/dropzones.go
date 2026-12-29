@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"slices"
+
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -50,6 +52,40 @@ func dropZones(room Rect, offered func(dropSide) bool) (zones []dropZone) {
 	return zones
 }
 
+// edgeZones are the tiles at the edges of a room for what can be put at a side of all that is in it.
+func edgeZones(room Rect, offered func(dropSide) bool) (zones []dropZone) {
+	side, edge := max(room.Width/5, 1), max(room.Height/5, 1)
+	x, w := room.X+side, room.Width-2*side
+	y, h := room.Y+edge, room.Height-2*edge
+	for _, z := range []dropZone{
+		{dropLeft, Rect{room.X, y, side, h}},
+		{dropRight, Rect{room.X + room.Width - side, y, side, h}},
+		{dropUp, Rect{x, room.Y, w, edge}},
+		{dropDown, Rect{x, room.Y + room.Height - edge, w, edge}},
+	} {
+		if z.at.Width > 0 && z.at.Height > 0 && offered(z.side) {
+			zones = append(zones, z)
+		}
+	}
+	return zones
+}
+
+// edgeAt is the tile of the edge of room that is closest to x, y in it, none if that has no tile.
+func edgeAt(zones []dropZone, room Rect, x, y int) (dropZone, bool) {
+	across, down := (float64(x-room.X)+0.5)/float64(room.Width), (float64(y-room.Y)+0.5)/float64(room.Height)
+	near, least := dropIn, 1.0
+	for i, far := range []float64{across, 1 - across, down, 1 - down} {
+		if far < least {
+			near, least = dropLeft+dropSide(i), far
+		}
+	}
+	i := slices.IndexFunc(zones, func(z dropZone) bool { return z.side == near })
+	if i < 0 {
+		return dropZone{}, false
+	}
+	return zones[i], true
+}
+
 func zoneAt(zones []dropZone, x, y int) (dropZone, bool) {
 	for _, z := range zones {
 		if z.at.contains(x, y) {
@@ -75,16 +111,13 @@ func dropRoom(room Rect, side dropSide) Rect {
 	return room
 }
 
-// drawDropZones draws the tiles over a group. That at x, y stands out, and so does the room it would give.
-func (c *canvas) drawDropZones(room Rect, zones []dropZone, x, y int) {
+// drawDropZones draws the tiles. That under the pointer, if any, stands out, and so does the room it would give.
+func (c *canvas) drawDropZones(zones []dropZone, hit dropZone, gives Rect) {
 	t := look.Current()
-	hit, ok := zoneAt(zones, x, y)
-	if ok {
-		c.restyle(dropRoom(room, hit.side), t.Selected)
-	}
+	c.restyle(gives, t.Selected)
 	for _, z := range zones {
 		frame, label := t.Frame, t.Button
-		if ok && z == hit {
+		if z == hit {
 			frame, label = t.Focus, t.ButtonAccent
 		}
 		c.drawDropZone(z, frame, label)

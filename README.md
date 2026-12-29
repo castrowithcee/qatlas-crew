@@ -414,6 +414,12 @@ whole height.
   - `Sidebar right`, `left`, `top` and `bottom` put the whole sidebar on that side of the terminals. The buttons at the
     upper right and the list of spaces and agents stay where they are. At the left the sidebar takes room from the top
     row, so names of buttons may give way to their signs there.
+- Drag a tab of the sidebar for the same: over a group of views, let go on `←`, `→`, `↑` or `↓` for a group of its own
+  on that side, on `Add as tab` to put it into the group, or in a row of tabs for that place in the row. Over the
+  terminals, the tile at the closest edge puts the whole sidebar on that side. The room it would get is filled, and
+  places that would change nothing or do not fit do not show. `esc` or letting go anywhere else leaves everything as it
+  was, and so does a change of the window, the space or the open views meanwhile. A view in full width stays where it
+  is. Views never go among the tabs of the space, nor those among the views.
 - The views are about the folder of the active tab: the space, the worktree, or the folder of an agent shown beside. Each
   folder keeps its own selection and search.
 - `□` beside `⋯` shows the view in full width: over the whole space, with the tabs of all its groups in the top row. A

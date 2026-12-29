@@ -55,8 +55,7 @@ func (m *Model) viewEntries(kind state.Kind) (entries []entry) {
 		entries = append(entries, sep)
 	}
 	for _, to := range dockSides {
-		d := m.side.Dock
-		if d.Side = to.side; to.side != m.side.Dock.Side && d.size(m.mainRoom()) > 0 {
+		if m.dockAt(to.side).Width > 0 {
 			entries = append(entries, entry{label: to.label, run: func(m *Model) { m.putDock(to.side, kind) }})
 		}
 	}
@@ -67,7 +66,7 @@ func (m *Model) viewEntries(kind state.Kind) (entries []entry) {
 // shows reports that change would do something to the arrangement of the views, and that there is room to show that.
 func (m *Model) shows(change func(*Dock) bool) bool {
 	d := m.side.Dock.clone()
-	if !change(&d) {
+	if !change(&d) || d.sameViews(&m.side.Dock) {
 		return false
 	}
 	main := m.mainRoom()
@@ -75,9 +74,18 @@ func (m *Model) shows(change func(*Dock) bool) bool {
 	return size > 0 && d.fits(d.inside(main, size))
 }
 
-// placeView puts a view into the group that holds at, or into a group of its own on that side of it.
-func (m *Model) placeView(kind, at state.Kind, side dropSide) {
-	m.changeDock(kind, func(d *Dock) bool { return d.place(kind, at, side) })
+// dockAt is the room the second sidebar would have at another side, empty where it has none or is already.
+func (m *Model) dockAt(side DockSide) Rect {
+	d, main := m.side.Dock, m.mainRoom()
+	if d.Side == side {
+		return Rect{}
+	}
+	d.Side = side
+	size := d.size(main)
+	if size == 0 {
+		return Rect{}
+	}
+	return d.inside(main, size)
 }
 
 // shiftView moves a view one step to a side in the second sidebar.
