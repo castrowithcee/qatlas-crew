@@ -2,6 +2,7 @@ package promptedit
 
 import (
 	"iter"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf16"
@@ -191,16 +192,12 @@ func follows(rows []row, text string, columns int, goesOn func(r, next row, blan
 		for len(rest) > 0 && (rest[0] == ' ' || rest[0] == '\t') {
 			rest, blanks = rest[1:], blanks+1
 		}
-		if len(rest) == 0 || rest[0] == '\n' {
-			for range spareRows(r, blanks, columns) {
-				if i++; i == len(rows) || rows[i].text != "" {
-					return false
-				}
-			}
+		if i, ok = skipSpare(rows, i, rest, blanks, columns); !ok {
+			return false
 		}
 		switch {
 		case i == len(rows)-1:
-		case len(rest) > 0 && (rest[0] == '\n' || rest[0] == blankOrBreak || rest[0] == anyJoint):
+		case len(rest) > 0 && mayBreak(rest[0]):
 			rest = rest[1:]
 		case len(rest) == 0 || !goesOn(r, rows[i+1], blanks > 0):
 			return false
@@ -208,6 +205,25 @@ func follows(rows []row, text string, columns int, goesOn func(r, next row, blan
 	}
 	return len(rest) == 0
 }
+
+// skipSpare returns the last of the empty rows that belong to row i if its line
+// ends there. rest is the text after it and so many blanks.
+func skipSpare(rows []row, i int, rest []rune, blanks, columns int) (last int, ok bool) {
+	spare := spareRows(rows[i], blanks, columns)
+	switch {
+	case spare == 0:
+		return i, true
+	case len(rest) == 0 || rest[0] == '\n':
+	case mayBreak(rest[0]) && i+1 < len(rows) && rows[i+1].text == "": // only a line break looks so
+	default:
+		return i, true
+	}
+	last = i + spare
+	return last, last < len(rows) && !slices.ContainsFunc(rows[i+1:last+1], func(r row) bool { return r.text != "" })
+}
+
+// mayBreak reports whether r in a text or pattern can be a line break.
+func mayBreak(r rune) bool { return r == '\n' || r == blankOrBreak || r == anyJoint }
 
 // consume removes a row from the start of text. The agent may show a tab as
 // any number of blanks, and a letter with separate accents as one character.
