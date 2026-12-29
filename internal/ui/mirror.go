@@ -27,7 +27,7 @@ func (m *Model) focusPane(id state.ID) {
 
 // goToPane goes to the own tab of a pane, also from a mirror of it.
 func (m *Model) goToPane(id state.ID) {
-	m.leaveView()
+	m.leaveViewFor(m.client.Home(id))
 	if id != m.client.Focused() || m.mirror() != "" {
 		m.client.Act(api.MethodPaneFocus, api.Target{ID: id})
 	}

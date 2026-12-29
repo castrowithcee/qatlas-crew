@@ -425,7 +425,8 @@ whole height.
 - `□` beside `⋯` shows the view in full width: over the whole space, with the tabs of all its groups in the top row. A
   click on one of them leads to it, with the view beside it again, as does anything else that brings up a tab, and
   `With terminal`. The other open views stay as tabs. The terminals behind the view keep their size. In a space a view
-  opens again in the size in which it was closed there.
+  opens again in the size in which it was closed there, and a space left with a view in full width shows it like that
+  when you come back to the space. An agent or tab you go to there comes into sight instead.
 - Drag the line between the sidebar and the terminals to change its size, double-click it for the default: about a third
   of the width, more with groups side by side, or two fifths of the height. It is at least 30 columns wide and leaves the
   terminals at least 40, or 6 rows high and leaves them 8. Above or below the terminals, and between groups one above the

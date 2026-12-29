@@ -309,7 +309,11 @@ func groupStatus(c *client.Client, sp *state.Space, group state.ID) (status stri
 
 // currentEntry is the space or group the client looks at.
 func (m *Model) currentEntry() state.ID {
-	sp, tab := m.client.Tab()
+	return m.entryOf(m.client.Tab())
+}
+
+// entryOf is the space or group a tab is in, "" without one.
+func (m *Model) entryOf(sp *state.Space, tab *state.Tab) state.ID {
 	switch {
 	case tab == nil:
 		return ""

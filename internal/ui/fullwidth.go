@@ -28,6 +28,58 @@ func (m *Model) opensLarge(kind state.Kind) bool {
 	return sp != nil && !m.side.Dock.holds(kind) && slices.Contains(m.side.Dock.Large[m.foldID(sp.ID)], kind)
 }
 
+// largeViews are the views that showed in full width when their space or worktree group was left. at is the one that
+// shows, and back the one the user is on the way to as a whole, not to a tab or pane of it.
+type largeViews struct {
+	left     map[state.ID]state.Kind
+	at, back state.ID
+}
+
+// noteLarge takes down for the space that is left whether a view shows there in full width.
+func (m *Model) noteLarge() {
+	switch at := m.larges.at; {
+	case at == "":
+	case m.dock.large && m.dock.keys != "":
+		if m.larges.left == nil {
+			m.larges.left = map[state.ID]state.Kind{}
+		}
+		m.larges.left[at] = m.dock.keys
+	default:
+		delete(m.larges.left, at)
+	}
+	m.larges.at = ""
+}
+
+// followLarge brings a view back to full width when the user returns to the space they left like that.
+func (m *Model) followLarge() {
+	_, tab := m.client.Tab()
+	key, back := m.foldID(m.currentEntry()), m.larges.back
+	if key == m.larges.at && key == back {
+		m.larges.back = "" // it never left
+	}
+	if tab == nil || m.machine.heading != nil || key == m.larges.at || back != "" && back != key {
+		return // not there yet, or still there
+	}
+	m.noteLarge()
+	m.larges.at, m.larges.back = key, ""
+	kind := m.larges.left[key]
+	if back == "" || m.full || !m.side.Dock.holds(kind) || !m.fitsBoth() {
+		return
+	}
+	m.side.Dock.open(kind, "")
+	m.side.save()
+	m.dock = dockState{keys: kind, over: tab.ID, large: true, beside: true}
+}
+
+// leaveViewFor gives the keyboard to a tab. On the way to another space or group the view goes with the active tab, once
+// its size is noted.
+func (m *Model) leaveViewFor(sp *state.Space, tab *state.Tab) {
+	m.larges.back = ""
+	if tab == nil || m.entryOf(sp, tab) == m.currentEntry() {
+		m.leaveView()
+	}
+}
+
 // toggleFullWidth shows the view with the keyboard over the whole space or beside the groups again. From a terminal it
 // takes the view that is open.
 func (m *Model) toggleFullWidth() {

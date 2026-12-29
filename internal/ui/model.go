@@ -57,6 +57,7 @@ type Model struct {
 	targets    map[string]target // what the surfaces of the router stand for
 	areas      areaState
 	dock       dockState
+	larges     largeViews
 	side       sideState
 	alerts     alertState
 	picker     *picker         // nil unless the user picks a folder

@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"encoding/json"
 	"os"
 	"slices"
@@ -246,6 +247,7 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 
 	parked, back := m.parkViews(before)
 	m.areas = areaState{make: m.areas.make, tabs: back, parked: parked}
+	m.noteLarge()
 	m.dock = dockState{}
 	m.side.tabs = map[state.ID]state.ID{}
 	m.side.firstSpace, m.side.firstAgent, m.side.seenSpace, m.side.seenAgent = 0, 0, sideSeen{}, sideSeen{}
@@ -324,7 +326,10 @@ func (m *Model) goOn() {
 	}
 	m.machine.heading = nil
 	m.client.Ordered(func() {
-		if !m.focusKey(to.pane) && to.pane == "" && to.space != "" {
+		if entry := cmp.Or(to.space, m.currentEntry()); to.pane == "" && entry != "" {
+			m.larges.back = m.foldID(entry)
+		}
+		if !m.focusKey(to.pane) && to.pane == "" && to.space != "" && to.space != m.currentEntry() {
 			m.openEntry(to.space) // which looks for it
 		}
 		if to.then != nil {
