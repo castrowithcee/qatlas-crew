@@ -2,6 +2,7 @@ package integration
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
@@ -140,10 +141,17 @@ func TestGuardWithoutTheAgent(t *testing.T) {
 // The entry is run as an agent runs it: with sh, or as it stands on Windows.
 func TestGuardCommandRuns(t *testing.T) {
 	e := Env{GOOS: runtime.GOOS}
-	for id, command := range map[string]string{
+	commands := map[string]string{
 		"claude": guardCommand(runtime.GOOS, "sentinel-hook", "claude"),
 		"codex":  codexSpec(e, testGuard).command,
-	} {
+	}
+	for _, id := range []string{"cursor", "grok", "devin"} {
+		commands[id] = shGuardCommand(runtime.GOOS, "sentinel-hook", id)
+	}
+	for _, id := range []string{"copilot", "agy", "gemini"} {
+		commands[id] = guardCommand(runtime.GOOS, "sentinel-hook", id)
+	}
+	for id, command := range commands {
 		t.Run(id, func(t *testing.T) { runGuardCommand(t, id, command) })
 	}
 }
@@ -189,14 +197,25 @@ func runGuardCommand(t *testing.T, id, command string) {
 		}
 		return out.String(), errOut.String(), cmd.ProcessState.ExitCode()
 	}
-	if out, errOut, code := run("", gone, "{}"); code != 0 || out != "" {
-		t.Errorf("outside of Crew without qcrew: %d %q %q", code, out, errOut)
-	}
-	if _, errOut, code := run("p", gone, "{}"); code != 2 || !strings.Contains(errOut, "qcrew sentinel off") {
-		t.Errorf("in Crew without qcrew: %d %q", code, errOut)
-	}
+	checkWithoutQcrew(t, guardDenials[id], gone, run)
 	out, errOut, code := run("p", fake, `{"tool_name":"Bash"}`+"\n")
 	if code != 0 || !strings.Contains(out, "sentinel-hook "+id) || !strings.Contains(out, `{"tool_name":"Bash"}`) {
 		t.Errorf("in Crew: %d %q %q", code, out, errOut)
+	}
+}
+
+// checkWithoutQcrew runs a guard command where qcrew cannot be found.
+func checkWithoutQcrew(t *testing.T, deny, gone string, run func(pane, bin, input string) (string, string, int)) {
+	t.Helper()
+	if out, errOut, code := run("", gone, "{}"); code != 0 || out != "" {
+		t.Errorf("outside of Crew without qcrew: %d %q %q", code, out, errOut)
+	}
+	out, errOut, code := run("p", gone, "{}")
+	if deny != "" {
+		if code != 0 || strings.TrimSpace(out) != deny || !json.Valid([]byte(out)) {
+			t.Errorf("in Crew without qcrew: %d %q %q", code, out, errOut)
+		}
+	} else if code != 2 || !strings.Contains(errOut, "qcrew sentinel off") {
+		t.Errorf("in Crew without qcrew: %d %q", code, errOut)
 	}
 }

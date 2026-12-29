@@ -240,15 +240,21 @@ func (t target) asset(goos string) ([]byte, error) {
 	return []byte(text), nil
 }
 
-func ownScript(data []byte, id string) bool {
+func ownScript(data []byte, id string) bool { return marked(data, "QCREW_INTEGRATION_ID="+id) }
+
+// marked reports whether a comment line of data is mark.
+func marked(data []byte, mark string) bool {
 	for _, comment := range []string{"# ", "// "} {
-		line := comment + "QCREW_INTEGRATION_ID=" + id
+		line := comment + mark
 		if bytes.Contains(data, []byte(line+"\n")) || bytes.Contains(data, []byte(line+"\r\n")) {
 			return true
 		}
 	}
 	return false
 }
+
+// FindProgram returns the program name on the search path of e, "" for none.
+func FindProgram(e Env, name string) string { return findOnPath(e, name) }
 
 func onPath(e Env, name string) bool { return findOnPath(e, name) != "" }
 

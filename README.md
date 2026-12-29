@@ -734,12 +734,33 @@ file that cannot be changed without changing other settings is refused. The line
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.
 
+### Installing agents
+
+`Settings`, `Integrations` lists the agents that are missing on the machine of the server below those that were found.
+`Install agent` shows the whole command, where it comes from and the machine, and runs it in a new tab only after you
+agree. On another machine Cancel is chosen at first. The commands are the official ones of the vendors and are built
+into `qcrew`; where a vendor names none for your system, the address of its guide is shown instead. Once the command
+has ended, `qcrew` says whether the agent is there and offers to connect it. The command does the same:
+
+```sh
+qcrew agent installable
+qcrew agent install claude   # shows the command and asks; --yes without a terminal
+```
+
+`qcrew` never installs or updates an agent by itself; updates are the agent's own job. A way that needs root says so,
+and you type the password in the tab yourself. An agent that needs Node.js takes the one in `PATH` if it is new
+enough, else the one that `qcrew` downloads after you agree; its programs then go into `~/.qatlas/crew/tools/npm/`.
+That folder, that Node.js and the folders of the vendor installers are added to the end of `PATH` in the terminals of
+`qcrew`, so that they never hide a program of the system. A shell whose start files set `PATH` anew gets them back only
+if it is bash.
+
 ### Sentinel
 
 Sentinel checks what an agent is about to run in Crew and refuses what would destroy work or read secrets, with a
-reason that the agent reads. It can protect Claude Code, Codex, Qwen Code, Droid and Kimi Code; the other agents are not
-protected yet. It is off until you switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or
-newer.
+reason that the agent reads. It can protect Claude Code, Codex, Qwen Code, Droid, Kimi Code, GitHub Copilot CLI, Cursor
+Agent, Grok CLI, Devin CLI, Antigravity CLI, Gemini CLI, OpenCode, Pi, Hermes Agent and Amp. Kilo, OMP, Letta, MastraCode
+and Qoder CLI are not protected, because the check does not support them. It is off until you switch it on in `Settings`,
+`Sentinel` or with the command, and it needs Node 22 or newer.
 
 ```sh
 qcrew sentinel status
@@ -757,9 +778,11 @@ registry. On Linux it needs glibc, so it does not run on Alpine, where you insta
 background while Sentinel is on, and keeps the old one until the new one runs.
 
 Switching on adds one hook to each of these agents that is on the machine, beside your own hooks and that of the
-integration, and keeps a copy of each file it changes. Switching off removes it. An agent that has not made its settings
-folder yet gets no hook; start it once, then add it with `Renew hook` in `Settings`, `Sentinel` or `qcrew sentinel on`.
-The switch and the files are those of the machine of the server.
+integration, and keeps a copy of each settings file it changes. OpenCode, Pi, Hermes Agent and Amp get a small plugin of
+Sentinel instead, a file of its own beside that of the integration; restart an agent that is running so that it loads
+it. Switching off removes them. An agent that has not made its settings folder yet gets no hook; start it once, then add
+it with `Renew hook` in `Settings`, `Sentinel` or `qcrew sentinel on`. The switch and the files are those of the machine
+of the server.
 
 | Agent | File | What to know |
 |---|---|---|
@@ -768,6 +791,21 @@ The switch and the files are those of the machine of the server.
 | Qwen Code | `settings.json` | |
 | Droid | `settings.json`, or `hooks.json` where your `PreToolUse` hooks are | Runs no hooks in a folder until you trust it. |
 | Kimi Code | `config.toml` | Runs the call if the hook crashes or times out. It has no switch against that. |
+| GitHub Copilot CLI | `hooks/qcrew-sentinel.json` | Runs the call if the hook times out. It has no switch against that. Shown as `not confirmed` if `settings.json` says `disableAllHooks`. |
+| Cursor Agent | `hooks.json` | Always `not confirmed`: some versions of `cursor-agent` were reported not to run the hooks of the user. Runs the call if the hook crashes or times out. |
+| Grok CLI | `hooks/qcrew-sentinel.json` | `not confirmed` on Windows. Grok also runs the hooks of Claude Code and Cursor; those of Sentinel stay quiet there. |
+| Devin CLI | `config.json` | Runs the call if the hook crashes or times out. It has no switch against that. |
+| Antigravity CLI | `hooks.json` | Runs the call if the hook crashes or times out. It has no switch against that. |
+| Gemini CLI | `settings.json` | Runs the call if the hook times out or ends with another exit code than 0 or 2. It has no switch against that. Has no [integration](#integrations), only this hook. |
+| OpenCode | `plugins/qcrew-sentinel.js` | Always `not confirmed`: OpenCode 2 runs plugins in a background service, see below. OpenCode 1 needs 1.18.29 or newer. A refused call is reported as an error. |
+| Pi | `extensions/qcrew-sentinel.ts` | |
+| Hermes Agent | `plugins/qcrew-sentinel/`, switched on in `config.yaml` | |
+| Amp | `~/.config/amp/plugins/qcrew-sentinel.ts` | Always `not confirmed`: it is not established that Amp shows its plugins the environment of the pane or holds a call when a plugin fails. It has no [integration](#integrations). On Windows, Amp runs in WSL only, so use `qcrew` there. |
+
+OpenCode 2 shares one background service between all terminals, and the plugin sees the environment of the terminal
+that started it. If that was outside of Crew, the calls of agents in Crew run **unchecked**. If it was in Crew, the calls
+of OpenCode in other terminals are checked too. To have the check run in the pane, run
+`opencode service set disabled true`, or start it with `opencode --standalone`.
 
 Crew never gets around the trust Codex asks for. It reads whether Codex has noted any trust for the hook, but not
 whether that still fits it, so it shows Codex as `not protected` or `not confirmed`, never as `protected`. Check `/hooks`.
@@ -783,6 +821,48 @@ Sentinel is a guard rail against mistakes, not a security boundary:
 
 The check is [cc-safety-net](THIRD_PARTY_NOTICES.md), which comes with `qcrew`. Its logs, which hold commands, are in
 `~/.qatlas/crew/sentinel/`, readable only by you.
+
+#### Tests elsewhere
+
+`Tests elsewhere` is a rule that refuses test commands such as `go test`, `cargo test`, `pytest`, `npm test`, `vitest`,
+`dotnet test`, `make test` or `just test` and tells the agent what to do instead. It is off until you switch it on, and
+works only while Sentinel is on. The hint it gives is yours to change, in up to 256 characters; an empty one brings back
+the default, which points to Qatlas Argus. `qcrew` never calls `qargus` and does not need it.
+
+```sh
+qcrew sentinel rule crew-tests-elsewhere on
+qcrew sentinel hint 'Tests run in CI: push the branch and read the checks.'
+qcrew sentinel copy        # your own version of the rule, to add or remove commands
+```
+
+A rule reads the command an agent runs. Tests that a recipe or program starts, such as those behind `just test-fast`,
+are not seen, and neither is a test program called by another path, such as `/opt/venv/bin/pytest`.
+
+Your own rulebooks lie in `~/.qatlas/crew/sentinel/rules/NAME/rulebook.json`, in the format of cc-safety-net. They can
+only refuse more. This one, `rules/rake-test/rulebook.json`, refuses `rake test`:
+
+```json
+{
+  "rulebook_version": 2,
+  "name": "rake-test",
+  "version": "1",
+  "allowed_commands": ["rake"],
+  "rules": [
+    {
+      "name": "rake-test",
+      "command": "rake",
+      "match": {"command_path": ["test"]},
+      "reason": "Run tests in CI instead.",
+      "intent": "use_alternative"
+    }
+  ]
+}
+```
+
+`Settings`, `Sentinel` and `qcrew sentinel status` list them, with the reason for one that is not valid. Switch one on
+there or with `qcrew sentinel rule rake-test on`. A rulebook that stops being valid is left out; the others and the
+built-in protection stay. `qcrew sentinel copy` writes a new folder and replaces nothing, and an update of `qcrew` does
+not change it.
 
 ### Skill for agents
 

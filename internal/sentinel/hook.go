@@ -25,6 +25,10 @@ func RunHook(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if os.Getenv("QCREW_PANE_ID") == "" || os.Getenv("QCREW_SESSION") == "" {
 		return 0
 	}
+	// Grok also runs the hooks of Claude Code and Cursor, with an input of its own. Its own entry checks the call.
+	if os.Getenv("GROK_HOOK_EVENT") != "" && len(args) == 1 && (args[0] == "claude" || args[0] == "cursor") {
+		return 0
+	}
 	answer, err := decide(args, stdin)
 	if err != nil {
 		answer = denial(args, err)
@@ -87,16 +91,23 @@ func check(l store.Layout, h host, stdin io.Reader) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if s, err := readSaved(dir); err == nil {
+		syncTests(dir, s.hint()) // an update of Crew may bring other commands
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), hookDeadline)
 	defer cancel()
-	env := nodeEnv(
-		"CC_SAFETY_NET_HOME="+dir,
-		"CC_SAFETY_NET_AUDIT_HOME="+dir,
+	return tryNodes(ctx, h, dir, lookNode(l), stdin, checkEnv(dir), filepath.Join(program, gateFile), "hook", h.flag)
+}
+
+// checkEnv keeps the rules, settings and logs of cc-safety-net below home.
+func checkEnv(home string) []string {
+	return nodeEnv(
+		"CC_SAFETY_NET_HOME="+home,
+		"CC_SAFETY_NET_AUDIT_HOME="+home,
 		"CC_SAFETY_NET_PROJECT_TIGHTEN_ONLY=1",
 		"CC_SAFETY_NET_BLOCK_ON_HOOK_FAILURE=1",
 		"CC_SAFETY_NET_NO_UPDATE_CHECK=1",
 	)
-	return tryNodes(ctx, h, dir, lookNode(l), stdin, env, filepath.Join(program, gateFile), "hook", h.flag)
 }
 
 // tryNodes runs the check with the first Node that can. One in front that could not is remembered and left out from
@@ -179,6 +190,9 @@ func understood(h host, out, errOut []byte) ([]byte, error) {
 		if bytes.Contains(errOut, []byte("CC Safety Net error:")) {
 			return nil, errors.New("the check reported an error and gave no answer")
 		}
+		return nil, nil
+	}
+	if h.passes != nil && h.passes(out) {
 		return nil, nil
 	}
 	if !h.acts(out) {

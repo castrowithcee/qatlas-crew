@@ -11400,6 +11400,300 @@
     }
   },
   {
+    "name": "agent.install.list",
+    "summary": "List the known agents and how to install them",
+    "command": "qcrew agent installable",
+    "result": {
+      "properties": {
+        "agents": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "blocked": {
+                    "description": "what stands in the way of an installation, untrusted",
+                    "type": "string"
+                  },
+                  "command": {
+                    "description": "exactly what would run, untrusted",
+                    "type": "string"
+                  },
+                  "found": {
+                    "description": "the agent is on the machine",
+                    "type": "boolean"
+                  },
+                  "guide": {
+                    "description": "address of the installation guide of the vendor",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "agent, such as claude",
+                    "type": "string"
+                  },
+                  "min_version": {
+                    "description": "least version of the runtime",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "name of the agent",
+                    "type": "string"
+                  },
+                  "needs_node": {
+                    "description": "downloading Node.js would unblock it",
+                    "type": "boolean"
+                  },
+                  "root": {
+                    "description": "needs root or administrator rights",
+                    "type": "boolean"
+                  },
+                  "run": {
+                    "description": "installation that runs or ran last",
+                    "properties": {
+                      "exit_code": {
+                        "description": "exit code of the command",
+                        "type": "integer"
+                      },
+                      "found": {
+                        "description": "the program was found after the command",
+                        "type": "boolean"
+                      },
+                      "id": {
+                        "description": "agent",
+                        "type": "string"
+                      },
+                      "integration": {
+                        "description": "the integration of the agent can be installed",
+                        "type": "boolean"
+                      },
+                      "pane": {
+                        "description": "its terminal",
+                        "type": "string"
+                      },
+                      "problem": {
+                        "description": "why it failed, untrusted",
+                        "type": "string"
+                      },
+                      "running": {
+                        "description": "the command goes on",
+                        "type": "boolean"
+                      },
+                      "space": {
+                        "description": "space of the tab",
+                        "type": "string"
+                      },
+                      "tab": {
+                        "description": "tab the command runs in",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "type": "object"
+                  },
+                  "runtime": {
+                    "description": "what has to be there first: node or winget",
+                    "type": "string"
+                  },
+                  "shell": {
+                    "description": "sh or powershell",
+                    "type": "string"
+                  },
+                  "source": {
+                    "description": "page the command comes from",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "found"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "all known agents"
+        },
+        "machine": {
+          "description": "name of the server's machine",
+          "type": "string"
+        },
+        "node": {
+          "description": "Node.js that Crew can download",
+          "properties": {
+            "dir": {
+              "description": "folder it goes into, untrusted",
+              "type": "string"
+            },
+            "size": {
+              "description": "size of the download in bytes",
+              "type": "integer"
+            },
+            "url": {
+              "description": "address of the archive",
+              "type": "string"
+            },
+            "version": {
+              "description": "version",
+              "type": "string"
+            }
+          },
+          "required": [
+            "version",
+            "url",
+            "size",
+            "dir"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "machine",
+        "agents"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "agent.install.run",
+    "summary": "Install an agent with the official command of its vendor",
+    "command": "qcrew agent install",
+    "args": {
+      "properties": {
+        "command": {
+          "description": "command the user agreed to, as agent.install.list gave it",
+          "type": "string"
+        },
+        "focus": {
+          "description": "show the new tab",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "agent to install",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the new tab",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "command"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "exit_code": {
+          "description": "exit code of the command",
+          "type": "integer"
+        },
+        "found": {
+          "description": "the program was found after the command",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "agent",
+          "type": "string"
+        },
+        "integration": {
+          "description": "the integration of the agent can be installed",
+          "type": "boolean"
+        },
+        "pane": {
+          "description": "its terminal",
+          "type": "string"
+        },
+        "problem": {
+          "description": "why it failed, untrusted",
+          "type": "string"
+        },
+        "running": {
+          "description": "the command goes on",
+          "type": "boolean"
+        },
+        "space": {
+          "description": "space of the tab",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab the command runs in",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "agent.install.read",
+    "summary": "Read how the installation of an agent stands",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "agent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "exit_code": {
+          "description": "exit code of the command",
+          "type": "integer"
+        },
+        "found": {
+          "description": "the program was found after the command",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "agent",
+          "type": "string"
+        },
+        "integration": {
+          "description": "the integration of the agent can be installed",
+          "type": "boolean"
+        },
+        "pane": {
+          "description": "its terminal",
+          "type": "string"
+        },
+        "problem": {
+          "description": "why it failed, untrusted",
+          "type": "string"
+        },
+        "running": {
+          "description": "the command goes on",
+          "type": "boolean"
+        },
+        "space": {
+          "description": "space of the tab",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab the command runs in",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "integration.list",
     "summary": "List the integrations of agents and how they stand",
     "command": "qcrew integration list",
@@ -11792,12 +12086,94 @@
         "problem": {
           "description": "why the switch cannot be read, untrusted",
           "type": "string"
+        },
+        "rules": {
+          "description": "rulebooks on top of the built-in protection",
+          "properties": {
+            "hint": {
+              "description": "what an agent reads when a test run is refused, untrusted",
+              "type": "string"
+            },
+            "own": {
+              "description": "rulebooks of the user",
+              "items": {
+                "properties": {
+                  "name": {
+                    "description": "id of the rulebook, untrusted",
+                    "type": "string"
+                  },
+                  "note": {
+                    "description": "what to know about a valid one",
+                    "type": "string"
+                  },
+                  "on": {
+                    "description": "whether it is switched on",
+                    "type": "boolean"
+                  },
+                  "path": {
+                    "description": "file of the rulebook, untrusted",
+                    "type": "string"
+                  },
+                  "problem": {
+                    "description": "why it is not taken or cannot be checked, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "path"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "problem": {
+              "description": "why no rulebook is active, untrusted",
+              "type": "string"
+            },
+            "tests": {
+              "description": "the rulebook of Crew that refuses test runs",
+              "properties": {
+                "name": {
+                  "description": "id of the rulebook, untrusted",
+                  "type": "string"
+                },
+                "note": {
+                  "description": "what to know about a valid one",
+                  "type": "string"
+                },
+                "on": {
+                  "description": "whether it is switched on",
+                  "type": "boolean"
+                },
+                "path": {
+                  "description": "file of the rulebook, untrusted",
+                  "type": "string"
+                },
+                "problem": {
+                  "description": "why it is not taken or cannot be checked, untrusted",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "hint",
+            "tests"
+          ],
+          "type": "object"
         }
       },
       "required": [
         "enabled",
         "node",
-        "agents"
+        "agents",
+        "rules"
       ],
       "type": "object"
     }
@@ -12020,6 +12396,113 @@
           "type": "integer"
         }
       },
+      "type": "object"
+    }
+  },
+  {
+    "name": "sentinel.rule",
+    "summary": "Switch a rulebook of Sentinel on or off",
+    "command": "qcrew sentinel rule",
+    "args": {
+      "properties": {
+        "name": {
+          "description": "id that sentinel.status shows",
+          "type": "string"
+        },
+        "on": {
+          "description": "switch on, else off",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "name": {
+          "description": "id of the rulebook, untrusted",
+          "type": "string"
+        },
+        "note": {
+          "description": "what to know about a valid one",
+          "type": "string"
+        },
+        "on": {
+          "description": "whether it is switched on",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "file of the rulebook, untrusted",
+          "type": "string"
+        },
+        "problem": {
+          "description": "why it is not taken or cannot be checked, untrusted",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "sentinel.hint",
+    "summary": "Change what an agent reads when a test run is refused",
+    "command": "qcrew sentinel hint",
+    "args": {
+      "properties": {
+        "hint": {
+          "description": "at most 256 characters, empty for the default",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "hint": {
+          "description": "at most 256 characters, empty for the default",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "sentinel.copy",
+    "summary": "Copy the rulebook for tests as your own version",
+    "command": "qcrew sentinel copy",
+    "result": {
+      "properties": {
+        "name": {
+          "description": "id of the rulebook, untrusted",
+          "type": "string"
+        },
+        "note": {
+          "description": "what to know about a valid one",
+          "type": "string"
+        },
+        "on": {
+          "description": "whether it is switched on",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "file of the rulebook, untrusted",
+          "type": "string"
+        },
+        "problem": {
+          "description": "why it is not taken or cannot be checked, untrusted",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "path"
+      ],
       "type": "object"
     }
   },

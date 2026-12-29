@@ -31,8 +31,8 @@ func (c *client) onAgentFiles(fn func(integration.Env) (any, error)) (any, error
 	}), nil
 }
 
-// agentEnv is where the server finds the agents and their files.
-func (s *Server) agentEnv() integration.Env {
+// serverEnv is the environment of the server itself, see agentEnv.
+func (s *Server) serverEnv() integration.Env {
 	environ := s.opts.Environ
 	if environ == nil {
 		environ = os.Environ()

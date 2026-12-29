@@ -103,7 +103,7 @@ func (c *client) options(at invocation) pty.Options {
 	}
 	return pty.Options{
 		Command: at.launch.Command, Dir: dir, Version: c.s.opts.Version,
-		Env: append(c.s.paneEnv(at.space, at.tab, at.Pane), at.active...),
+		Env: c.s.withToolPath(append(c.s.paneEnv(at.space, at.tab, at.Pane), at.active...)),
 	}
 }
 

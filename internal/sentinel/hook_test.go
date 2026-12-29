@@ -33,7 +33,7 @@ func crew(t *testing.T, on bool) (l store.Layout, home string) {
 		if _, err := ownDir(l); err != nil {
 			t.Fatal(err)
 		}
-		if err := store.WriteState(filepath.Join(l.Sentinel(), stateFile), stateFormat, saved{true}); err != nil {
+		if err := store.WriteState(filepath.Join(l.Sentinel(), stateFile), stateFormat, saved{Enabled: true}); err != nil {
 			t.Fatal(err)
 		}
 	}

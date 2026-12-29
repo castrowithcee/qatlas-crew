@@ -458,6 +458,27 @@ and a
 .BR reason :
 .BR shown ", " disabled ", " rate_limited ", " busy " or " no_foreground_client .
 .TP
+.BR "agent installable"
+List the known agents, whether each was found on the machine of the server, and the command of its vendor that
+installs it, with its source and what stands in the way. Where a vendor names no official way, only the address of its
+guide is shown.
+.TP
+.BI "agent install " AGENT
+Install an agent with the command that
+.B agent installable
+shows. The command, its source and the machine are shown first, and without a terminal to ask in,
+.B \-\-yes
+is needed. The command runs visibly in a new tab of the space used last, where it can be followed and answered, and
+the tab stays. An agent that needs Node.js uses the one in
+.B PATH
+if it is recent enough, else the one of
+.BR "sentinel download" ,
+and then npm installs into
+.IR ~/.qatlas/crew/tools/npm .
+That folder, the Node.js of Crew and the folders into which installers of vendors put programs are added to the end of
+.B PATH
+in every terminal of Qatlas Crew, so that they never hide a program of the system.
+.TP
 .BR "integration list"
 Show for each agent whether it was found on the machine of the server, and whether its integration connects it to Crew:
 connected, connection out of date or not connected. Agents that were found come first.
@@ -476,20 +497,45 @@ Show the switch of Sentinel, the Node.js that runs its check and which agents ar
 dangerous commands of agents in Crew. It is a guard rail, not a security boundary.
 .TP
 .BR "sentinel on" ", " "sentinel off"
-Switch Sentinel on the machine of the server and add or remove its hook for Claude Code, Codex, Qwen Code, Droid and
-Kimi Code. It needs Node 22 or newer and never downloads it.
+Switch Sentinel on the machine of the server and add or remove its hook for Claude Code, Codex, Qwen Code, Droid,
+Kimi Code, GitHub Copilot CLI, Cursor Agent, Grok CLI, Devin CLI, Antigravity CLI and Gemini CLI, and its plugin for
+OpenCode, Pi, Hermes Agent and Amp. Kilo, OMP, Letta, MastraCode and Qoder CLI are not protected. It needs Node 22 or
+newer and never downloads it.
 Codex runs the hook only after you trust it with
 .B /hooks
 in Codex, and Droid only in a trusted folder.
-While it is on, a command that cannot be checked is refused; Kimi Code runs it anyway if the hook crashes or times
-out. The files that change are shown first and a settings file
-is copied before it is changed. Without a terminal to ask in,
+While it is on, a command that cannot be checked is refused. Kimi Code, Cursor Agent, Devin CLI and Antigravity CLI run
+it anyway if the hook crashes or times out, GitHub Copilot CLI if it times out, and Gemini CLI if it times out or ends
+with another exit code than 0 or 2. Cursor Agent, OpenCode, Amp, and Grok CLI on Windows, are shown as not confirmed.
+OpenCode\ 2 runs plugins in a background service with the environment of the terminal that started it: started outside
+of Crew, it does not check the calls of agents in Crew, unless you run
+.B opencode service set disabled true
+or start
+.BR "opencode \-\-standalone" .
+The files that change are shown first and a settings file is copied before it is changed. Without a terminal to ask in,
 .B \-\-yes
 is needed. The switch, rules and logs, which hold commands, are in
 .I ~/.qatlas/crew/sentinel/
 (below
 .B QCREW_HOME
 if that is set).
+.TP
+.BI "sentinel rule " "NAME " on|off
+Switch a rulebook of Sentinel that
+.B "sentinel status"
+lists. A rulebook refuses commands only while Sentinel is on, and only a valid one is switched on.
+.B crew\-tests\-elsewhere
+refuses test commands and is off at first. It does not see tests that a recipe or program starts. Your own rulebooks, in
+the format of cc\-safety\-net, lie in
+.IR ~/.qatlas/crew/sentinel/rules/ NAME /rulebook.json .
+.TP
+.BR "sentinel hint" " [\fITEXT\fR]"
+Show or change what an agent reads when a test run is refused, in up to 256 characters. An empty
+.I TEXT
+brings back the default.
+.TP
+.B "sentinel copy"
+Copy the rulebook for tests as your own version, switched off, to add or remove commands. No file is replaced.
 .TP
 .B "sentinel download"
 Download a fixed version of Node.js from nodejs.org for the check of Sentinel, where there is no Node 22 or newer in

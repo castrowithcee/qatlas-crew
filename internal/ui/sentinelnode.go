@@ -70,28 +70,34 @@ func downloading(d *api.SentinelDownload, r *api.SentinelRelease) string {
 	return fmt.Sprintf("Downloading, %d of %d MB", api.Megabytes(d.Done), api.Megabytes(total))
 }
 
-// askDownload asks for the consent to download Node; protect goes on to switching Sentinel on. On another machine
-// Cancel is chosen at first.
+// askDownload asks for the consent to download Node; protect goes on to switching Sentinel on.
 func (m *Model) askDownload(p *settingsPage, protect bool) {
-	p.note = ""
 	r := p.sentinel.Node.Release
+	m.askNodeDownload(p, r, "Sentinel needs Node 22 or newer", func(m *Model) { m.startDownload(p, r.Version, protect) })
+}
+
+// askNodeDownload says who needs Node and what downloading it does. On another machine Cancel is chosen at first.
+func (m *Model) askNodeDownload(p *settingsPage, r *api.SentinelRelease, need string, accept func(*Model)) {
+	p.note = ""
 	host := r.URL
 	if u, err := url.Parse(r.URL); err == nil {
 		host = u.Host
 	}
-	text := fmt.Sprintf("Sentinel needs Node 22 or newer, which this machine does not have. Crew downloads %d MB from %s, "+
-		"checks it and puts it into %s. It needs no administrator, and nothing else on the system changes.",
-		api.Megabytes(r.Size), clean(host, false), clean(r.Dir, false))
+	text := fmt.Sprintf("%s, which this machine does not have. Crew downloads %d MB from %s, checks it and puts it "+
+		"into %s. It needs no administrator, and nothing else on the system changes.",
+		need, api.Megabytes(r.Size), clean(host, false), clean(r.Dir, false))
 	d := &dialog{
 		title: "Download Node " + clean(r.Version, false) + "?", lines: []string{text},
-		buttons: []string{"Download", "Cancel"}, under: p,
-		accept: func(m *Model) { m.startDownload(p, r.Version, protect) },
+		buttons: []string{"Download", "Cancel"}, under: p, accept: accept,
 	}
-	if m.machine.now.ID != machines.Own || m.side.Host != "" {
+	if m.elsewhere() {
 		d.at = 1
 	}
 	m.show(d)
 }
+
+// elsewhere reports that what the server does happens on another machine.
+func (m *Model) elsewhere() bool { return m.machine.now.ID != machines.Own || m.side.Host != "" }
 
 func (m *Model) startDownload(p *settingsPage, version string, protect bool) {
 	p.thenProtect = protect
@@ -114,9 +120,10 @@ func (m *Model) followDownload(p *settingsPage) {
 func (m *Model) downloaded(p *settingsPage, d api.SentinelDownload, err error) {
 	switch {
 	case err != nil:
-		p.thenProtect = false
+		p.thenProtect, p.install.then = false, ""
 		p.say(look.LevelCritical, "", clean(why(err), false))
 	case d.Running:
+		p.install.download = &d
 		if p.sentinel != nil {
 			p.sentinel.Node.Download = &d
 		}
@@ -124,6 +131,11 @@ func (m *Model) downloaded(p *settingsPage, d api.SentinelDownload, err error) {
 	default: // ended, the state says how
 		if d.Problem != "" {
 			p.thenProtect = false
+		}
+		if id := p.install.then; id != "" {
+			p.install.then = ""
+			m.installAfterNode(p, id, d.Problem)
+			break
 		}
 		m.readSentinel(p, func() {
 			// Another section chosen meanwhile has cleared it.

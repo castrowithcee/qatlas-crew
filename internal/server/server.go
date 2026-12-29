@@ -161,7 +161,8 @@ type Server struct {
 
 	syncs    gitSyncs
 	archives archiveJobs
-	node     nodeDownload  // of Sentinel
+	node     nodeDownload // of Sentinel
+	installs agentInstalls
 	notices  notices       // guarded by mu
 	counting chan struct{} // capacity 1: held while a repository is counted
 	onlySudo sync.Map      // see noteSudo

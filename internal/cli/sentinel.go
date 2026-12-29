@@ -70,6 +70,7 @@ func sentinelRows(s api.Sentinel) output.Collection {
 		}
 		row(a.ID, a.Name, state, detail+a.Note)
 	}
+	ruleRows(s.Rules, row)
 	return out
 }
 

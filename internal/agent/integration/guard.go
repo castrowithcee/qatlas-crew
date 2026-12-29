@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -50,17 +51,33 @@ const guardMark = "qcrew-sentinel-hook"
 const guardFailed = "Qatlas Crew Sentinel blocked this call because qcrew did not run. Tell the user, " +
 	"who can turn Sentinel off in Settings, Sentinel, or with qcrew sentinel off."
 
+// guardDenials are the answers that refuse a call with exit 0, for agents that
+// run it after every other exit code. They may not hold a single quote.
+var guardDenials = map[string]string{
+	"agy": `{"decision":"deny","reason":"` + guardFailed + `"}`,
+}
+
 // guardCommand lets everything through outside of Crew, without looking for
-// qcrew. Inside, a qcrew that cannot run ends with 2, which denies.
+// qcrew. Inside, a qcrew that cannot run denies.
 func guardCommand(goos, argument, id string) string {
+	denial := guardDenials[id]
 	if goos != "windows" {
+		echo := func(text string) string { return `echo "` + strings.ReplaceAll(text, `"`, `\"`) + `"` }
+		failed := echo(guardFailed) + " >&2; exit 2"
+		if denial != "" {
+			failed = echo(denial) + "; exit 0"
+		}
 		return `[ -n "$QCREW_PANE_ID" ] && [ -n "$QCREW_SESSION" ] || exit 0; ` +
 			`bin=$QCREW_BIN_PATH; [ -x "$bin" ] || bin=qcrew; ` +
-			`"$bin" ` + argument + " " + id + ` || { echo "` + guardFailed + `" >&2; exit 2; } # ` + guardMark
+			`"$bin" ` + argument + " " + id + ` || { ` + failed + `; } # ` + guardMark
+	}
+	failed := []string{"[Console]::Error.WriteLine('" + guardFailed + "')", "exit 2"}
+	if denial != "" {
+		failed = []string{"[Console]::Out.WriteLine('" + denial + "')", "exit 0"}
 	}
 	// Encoded, so that Git Bash and PowerShell read the same. The streams are
 	// copied as bytes, and input that qcrew does not read is no failure.
-	return encodePowershell(strings.Join([]string{
+	return encodePowershell(strings.Join(append([]string{
 		"# " + guardMark,
 		"if (-not $env:QCREW_PANE_ID -or -not $env:QCREW_SESSION) { exit 0 }",
 		"$ProgressPreference = 'SilentlyContinue'",
@@ -84,9 +101,7 @@ func guardCommand(goos, argument, id string) string {
 		"  $err.Wait()",
 		"  if ($process.ExitCode -eq 0) { exit 0 }",
 		"} catch {}",
-		"[Console]::Error.WriteLine('" + guardFailed + "')",
-		"exit 2",
-	}, "\n"))
+	}, failed...), "\n"))
 }
 
 // ownGuard reports whether command was written for a Guard, on any system.
@@ -105,8 +120,29 @@ func ownGuard(command string) bool {
 	return strings.Contains(command, guardMark)
 }
 
+// agent is the one with id, also one that has a hook of Sentinel only.
 func agent(id string) target {
+	switch id {
+	case geminiCLI.id:
+		return geminiCLI
+	case ampCLI.id:
+		return ampCLI
+	}
 	return targets[slices.IndexFunc(targets, func(t target) bool { return t.id == id })]
+}
+
+// present reports whether dir is the settings folder of the agent. A folder
+// that other programs make too counts only with the program or its settings.
+func (a guardTarget) present(e Env, t target, dir string) bool {
+	info, err := os.Stat(dir)
+	if err != nil || !info.IsDir() {
+		return false
+	}
+	if a.shared == "" || t.found(e, dir) {
+		return true
+	}
+	_, err = os.Stat(filepath.Join(dir, a.shared))
+	return err == nil
 }
 
 // GuardStatuses returns every agent that can have the entry.
@@ -114,6 +150,9 @@ func GuardStatuses(e Env, g Guard) []GuardStatus {
 	var out []GuardStatus
 	for _, a := range guarded {
 		t := agent(a.id)
+		if !t.supported(e.GOOS) {
+			continue
+		}
 		s := GuardStatus{ID: t.id, Name: t.name, State: GuardMissing}
 		dir, err := t.dir(e)
 		if err != nil {
@@ -121,8 +160,7 @@ func GuardStatuses(e Env, g Guard) []GuardStatus {
 			out = append(out, s)
 			continue
 		}
-		info, err := os.Stat(dir)
-		s.Dir, s.Found, s.HasDir = dir, t.found(e, dir), err == nil && info.IsDir()
+		s.Dir, s.Found, s.HasDir = dir, t.found(e, dir), a.present(e, t, dir)
 		if s.Found || s.HasDir {
 			s.Note = a.note
 		}
@@ -170,7 +208,7 @@ func (g Guard) plan(e Env, remove bool) ([]*edit, error) {
 			errs = append(errs, err)
 			continue
 		}
-		if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+		if !t.supported(e.GOOS) || !a.present(e, t, dir) {
 			continue
 		}
 		planned, err := a.plan(e, g, dir, remove)
