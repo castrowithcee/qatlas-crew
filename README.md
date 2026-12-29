@@ -1321,7 +1321,8 @@ qcrew doctor --output json   # the findings for scripts
 
 `qcrew doctor` checks the versions of `qcrew` and of the servers of your sessions, `config.yaml`, the rights and free
 space of the [data folder](#settings-and-data), what your terminal can do, `git`, `ssh`, the installed
-[integrations](#integrations), [Sentinel](#sentinel) and the saved [machines](#other-machines). Each finding says what
+[integrations](#integrations), [Sentinel](#sentinel) and the saved [machines](#other-machines), with their
+[key exchange](#other-machines). Each finding says what
 is wrong and what to do next, and what cannot be determined is shown as `unknown`, in the other formats as `unchecked`.
 The report names the ID of everything there is to mend, and `qcrew doctor ID` limits the run to it.
 
@@ -1381,6 +1382,17 @@ machine keeps the absolute path, and every connection to it runs `ssh -F PATH`, 
 system as well. Relative paths in `Include` still start in `~/.ssh`. If the file is missing or cannot be read, that is
 the reason shown, and no other file takes its place. Once such a machine is saved, older versions of `qcrew` refuse
 `state/machines.json`.
+
+**Another ssh:** `qcrew` starts the `ssh` in your `PATH`. `ssh program` in the settings under `Terminal` picks
+another one for every connection to other machines, without changing your system: choose one of the programs found, with
+its version, or type a path. It is saved as `ssh_program`. If that program is missing, `qcrew` says so and takes no
+other one. On Windows, the `ssh` of Git for Windows cannot use the SSH agent service of Windows.
+
+**Post-quantum key exchange:** `qcrew doctor` names the key exchange of each saved machine that is on, and whether it is
+post-quantum, so that traffic recorded today cannot be read with a quantum computer later. If it is not, it says which
+side offers no such method: choose a newer `ssh` here, or update OpenSSH there. This is a hint, the connection works as
+before. It is about the key exchange only, not the signatures used to log in. For this, `ssh` connects once more and
+stops before any login.
 
 **Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
 missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
@@ -1669,7 +1681,7 @@ menu. `scrollback_lines` applies to panes opened after that, the two `agent_rule
 `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
 `confirm_close`, `close_ends_leftovers`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
 `show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`, `prompt_key`, `prompt_layout`,
-`prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
+`prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `ssh_program`, `host_cursor`,
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
@@ -1737,6 +1749,7 @@ update_channel: stable    # stable, or preview with release candidates too
 update_auto: false        # install a new version when qcrew starts
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 ssh_options: true         # whether qcrew adds its own options to ssh for other machines
+ssh_program: ""           # absolute path of the ssh for other machines; "" takes the one in PATH
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
 notify_delay_seconds: 1   # how long a status has to last before it is told; 0 to 3600
