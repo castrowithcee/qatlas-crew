@@ -32,8 +32,10 @@ func (p *pane) program() (command, env []string) {
 		set := p.s.terminalSettings()
 		shell, more := pty.ConfiguredShell(set.DefaultShell, set.ShellMode)
 		command, env = shell, append(env, more...)
+	} else {
+		command = p.s.resolveProgram(command)
 	}
-	return command, env
+	return command, p.s.withToolPath(env)
 }
 
 // newDir is the folder of a new pane that names none. followed is the folder of

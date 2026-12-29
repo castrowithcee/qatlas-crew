@@ -458,6 +458,27 @@ and a
 .BR reason :
 .BR shown ", " disabled ", " rate_limited ", " busy " or " no_foreground_client .
 .TP
+.BR "agent installable"
+List the known agents, whether each was found on the machine of the server, and the command of its vendor that
+installs it, with its source and what stands in the way. Where a vendor names no official way, only the address of its
+guide is shown.
+.TP
+.BI "agent install " AGENT
+Install an agent with the command that
+.B agent installable
+shows. The command, its source and the machine are shown first, and without a terminal to ask in,
+.B \-\-yes
+is needed. The command runs visibly in a new tab of the space used last, where it can be followed and answered, and
+the tab stays. An agent that needs Node.js uses the one in
+.B PATH
+if it is recent enough, else the one of
+.BR "sentinel download" ,
+and then npm installs into
+.IR ~/.qatlas/crew/tools/npm .
+That folder, the Node.js of Crew and the folders into which installers of vendors put programs are added to the end of
+.B PATH
+in every terminal of Qatlas Crew, so that they never hide a program of the system.
+.TP
 .BR "integration list"
 Show for each agent whether it was found on the machine of the server, and whether its integration connects it to Crew:
 connected, connection out of date or not connected. Agents that were found come first.

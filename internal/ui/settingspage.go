@@ -45,8 +45,9 @@ type settingsPage struct {
 	listRows  int    // that showed last
 	reveal    bool   // the list scrolls to the value in effect
 
-	keys   keysSection
-	agents []api.Integration // of the section Integrations, nil until the server has answered
+	keys    keysSection
+	agents  []api.Integration // of the section Integrations, nil until the server has answered
+	install installView       // of the section Integrations
 	// of the section Sentinel: nil until the server has answered, noSentinel if it does not know it.
 	sentinel   *api.Sentinel
 	noSentinel bool
@@ -150,6 +151,7 @@ func (p *settingsPage) show(m *Model, section int) {
 	p.section, p.picking = (section+n)%n, false
 	p.at, p.first, p.editing, p.note, p.list, p.inSources = 0, 0, "", "", "", false
 	p.query, p.inSearch, p.hits, p.keys, p.thenProtect = renaming{}, false, nil, keysSection{}, false
+	p.install.then = ""
 	if load := settingsSections[p.section].load; load != nil {
 		load(m, p)
 	}

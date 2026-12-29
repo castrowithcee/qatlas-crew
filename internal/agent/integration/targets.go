@@ -250,6 +250,9 @@ func ownScript(data []byte, id string) bool {
 	return false
 }
 
+// FindProgram returns the program name on the search path of e, "" for none.
+func FindProgram(e Env, name string) string { return findOnPath(e, name) }
+
 func onPath(e Env, name string) bool { return findOnPath(e, name) != "" }
 
 // findOnPath returns the program name on the search path of e, "" for none.

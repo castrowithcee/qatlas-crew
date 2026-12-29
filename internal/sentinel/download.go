@@ -152,3 +152,11 @@ func downloadError(dir string, err error) error {
 	}
 	return fmt.Errorf("%s: %w", cause, err)
 }
+
+// DownloadedNode is the program of the Node.js that Crew downloaded, "" for none. It starts and writes nothing.
+func DownloadedNode(l store.Layout) string {
+	if paths := downloadedNodes(l); len(paths) > 0 {
+		return paths[0]
+	}
+	return ""
+}
