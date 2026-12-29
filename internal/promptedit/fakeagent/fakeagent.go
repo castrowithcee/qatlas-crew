@@ -226,8 +226,19 @@ func (a *Agent) vertical(dir int) {
 		}
 		return
 	}
-	to := rows[y+dir]
-	a.at = min(to.start+a.at-rows[y].start, to.end)
+	a.at = below(rows, y, y+dir, a.at)
+}
+
+// below is where the cursor goes from at in row y to row to: into its column,
+// or to the end of a shorter row. If a word goes on in the next row, that is
+// before the last character, because the place behind belongs to the next row.
+func below(rows []wrapped, y, to, at int) int {
+	r := rows[to]
+	end := r.end
+	if to+1 < len(rows) && rows[to+1].start == end && end > r.start {
+		end--
+	}
+	return min(r.start+at-rows[y].start, end)
 }
 
 // wrapped is a row of characters from start to end.
@@ -259,8 +270,14 @@ func (a *Agent) wrap() (rows []wrapped) {
 				from++
 			}
 			if from == end {
-				break
+				if !a.Codex {
+					break
+				}
+				from = to // it shows blanks at the end of a line
 			}
+		}
+		if last := rows[len(rows)-1]; a.Codex && width(a.text[last.start:last.end]) == room {
+			rows = append(rows, wrapped{end, end}) // for the cursor
 		}
 		start = end + 1
 	}

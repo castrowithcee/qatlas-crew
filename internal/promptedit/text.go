@@ -106,6 +106,7 @@ const (
 // pattern returns the text of the rows with a mark at every place that unwrap
 // has to guess.
 func pattern(rows []row, columns int) string {
+	rows, _ = withoutSpare(rows, columns)
 	var b strings.Builder
 	for i, r := range rows {
 		switch {
@@ -125,6 +126,7 @@ func pattern(rows []row, columns int) string {
 // unwrap returns the text of the rows, and in how many places a line break of
 // the user could have been taken for one of the agent.
 func unwrap(rows []row, columns int) (text string, unsure int) {
+	rows, unsure = withoutSpare(rows, columns)
 	var b strings.Builder
 	for i, r := range rows {
 		if i > 0 {
@@ -144,40 +146,63 @@ func unwrap(rows []row, columns int) (text string, unsure int) {
 
 // shows reports whether rows can be what the agent shows for text. Every
 // character and line break must be there. Blanks at the end of a row and
-// characters without a width cannot be seen and are not compared. With
-// columns, a line may only go on in the next row where it had to.
+// characters without a width cannot be seen and are not compared. A line may
+// only go on in the next row where it had to.
 func shows(rows []row, text string, columns int) bool {
-	return follows(rows, text, func(r, next row, _ bool) bool {
-		return columns == 0 || between(r, next, columns) != lineBreak
+	return follows(rows, text, columns, func(r, next row, _ bool) bool {
+		return between(r, next, columns) != lineBreak
 	})
+}
+
+// arrived is shows for text just written: a line may go on in the next row
+// anywhere, and an empty last row below a full one also stands for a line
+// break at the end.
+func arrived(rows []row, text string, columns int) bool {
+	anywhere := func(row, row, bool) bool { return true }
+	if follows(rows, text, columns, anywhere) {
+		return true
+	}
+	n := len(rows)
+	rest, ok := strings.CutSuffix(text, "\n")
+	return ok && n > 1 && rows[n-1].text == "" && spareRows(rows[n-2], 0, columns) > 0 &&
+		follows(rows, rest, columns, anywhere)
 }
 
 // matches is shows for a pattern, and stricter: the text must have a blank
 // where the agent would not have divided a word.
 func matches(rows []row, pattern string, columns int) bool {
-	return follows(rows, pattern, func(r, next row, blank bool) bool {
+	return follows(rows, pattern, columns, func(r, next row, blank bool) bool {
 		return between(r, next, columns) != lineBreak && (blank || mayContinue(r, next, columns))
 	})
 }
 
 // follows compares rows with a text or pattern. goesOn tells whether a line
-// may go on in the next row, after a blank or without one.
-func follows(rows []row, text string, goesOn func(r, next row, blank bool) bool) bool {
+// may go on in the next row, after a blank or without one. With columns, the
+// empty rows that Codex adds below a full one must be there and are no text.
+func follows(rows []row, text string, columns int, goesOn func(r, next row, blank bool) bool) bool {
 	rest := visible(text)
-	for i, r := range rows {
+	for i := 0; i < len(rows); i++ {
+		r := rows[i]
 		var ok bool
 		if rest, ok = consume(rest, visible(r.text)); !ok {
 			return false
 		}
-		blank := false
+		blanks := 0
 		for len(rest) > 0 && (rest[0] == ' ' || rest[0] == '\t') {
-			rest, blank = rest[1:], true
+			rest, blanks = rest[1:], blanks+1
+		}
+		if len(rest) == 0 || rest[0] == '\n' {
+			for range spareRows(r, blanks, columns) {
+				if i++; i == len(rows) || rows[i].text != "" {
+					return false
+				}
+			}
 		}
 		switch {
 		case i == len(rows)-1:
 		case len(rest) > 0 && (rest[0] == '\n' || rest[0] == blankOrBreak || rest[0] == anyJoint):
 			rest = rest[1:]
-		case len(rest) == 0 || !goesOn(r, rows[i+1], blank):
+		case len(rest) == 0 || !goesOn(r, rows[i+1], blanks > 0):
 			return false
 		}
 	}

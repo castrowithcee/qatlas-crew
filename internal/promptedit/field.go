@@ -51,6 +51,7 @@ type row struct {
 	// part that can end the row before.
 	codex, open bool
 	fragment    int
+	ended       bool // the line certainly ends here, see withoutSpare
 }
 
 // field is the part of the input field that the screen shows.

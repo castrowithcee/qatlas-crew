@@ -114,7 +114,7 @@ func Read(p Pane, kind Kind, last string) (Prompt, error) {
 		}
 		return out, nil
 	}
-	if last != "" && f.shows(last, f.columns) {
+	if last != "" && f.shows(last) {
 		out.Text, out.pattern = last, last
 		return out, nil
 	}
@@ -152,8 +152,8 @@ func Write(p Pane, now Prompt, text string) error {
 }
 
 // shows is the function of that name for a complete field.
-func (f field) shows(text string, columns int) bool {
-	return f.compare(text, func(text string) bool { return shows(f.rows, text, columns) })
+func (f field) shows(text string) bool {
+	return f.compare(text, func(text string) bool { return shows(f.rows, text, f.columns) })
 }
 
 // compare calls fn with text as the rows have it, without the shell mark.
@@ -400,7 +400,8 @@ func compare(p Pane, f field, text string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if all.shows(text, 0) || all.blank() && strings.TrimSpace(text) == "" {
+	written := all.compare(text, func(text string) bool { return arrived(all.rows, text, all.columns) })
+	if written || all.blank() && strings.TrimSpace(text) == "" {
 		if moved {
 			err = p.Keys(keyEnd)
 		}
