@@ -15,12 +15,49 @@ const (
 	MethodSentinelNodeRead     = "sentinel.node.read"     // -, SentinelDownload
 )
 
+// The rules on top of the built-in protection.
+const (
+	MethodSentinelRule = "sentinel.rule" // SentinelRuleSwitch, SentinelRulebook
+	MethodSentinelHint = "sentinel.hint" // SentinelHint, SentinelHint
+	MethodSentinelCopy = "sentinel.copy" // -, SentinelRulebook
+)
+
+// SentinelRules are the rulebooks of Sentinel.
+type SentinelRules struct {
+	Hint  string             `json:"hint"`  // what an agent reads when a test run is refused
+	Tests SentinelRulebook   `json:"tests"` // the rulebook of Crew that refuses test runs
+	Own   []SentinelRulebook `json:"own,omitempty"`
+	// Problem says why none of the rulebooks is active.
+	Problem string `json:"problem,omitempty"`
+}
+
+// SentinelRulebook is one rulebook. Problem says why it is not taken, or why that is unknown.
+type SentinelRulebook struct {
+	Name    string `json:"name"`
+	Path    string `json:"path"`
+	On      bool   `json:"on,omitempty"`
+	Problem string `json:"problem,omitempty"`
+	Note    string `json:"note,omitempty"` // what to know about a valid one
+}
+
+// SentinelRuleSwitch switches one rulebook on or off.
+type SentinelRuleSwitch struct {
+	Name string `json:"name"`
+	On   bool   `json:"on,omitempty"`
+}
+
+// SentinelHint is what an agent reads when a test run is refused; empty asks for the default.
+type SentinelHint struct {
+	Hint string `json:"hint,omitempty"`
+}
+
 // Sentinel is how the protection against dangerous commands stands.
 type Sentinel struct {
 	Enabled bool            `json:"enabled"`
 	Problem string          `json:"problem,omitempty"` // the switch cannot be read
 	Node    SentinelNode    `json:"node"`
 	Agents  []SentinelAgent `json:"agents"`
+	Rules   SentinelRules   `json:"rules"`
 }
 
 // SentinelNode is the Node.js that runs the check.

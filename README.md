@@ -793,6 +793,48 @@ Sentinel is a guard rail against mistakes, not a security boundary:
 The check is [cc-safety-net](THIRD_PARTY_NOTICES.md), which comes with `qcrew`. Its logs, which hold commands, are in
 `~/.qatlas/crew/sentinel/`, readable only by you.
 
+#### Tests elsewhere
+
+`Tests elsewhere` is a rule that refuses test commands such as `go test`, `cargo test`, `pytest`, `npm test`, `vitest`,
+`dotnet test`, `make test` or `just test` and tells the agent what to do instead. It is off until you switch it on, and
+works only while Sentinel is on. The hint it gives is yours to change, in up to 256 characters; an empty one brings back
+the default, which points to Qatlas Argus. `qcrew` never calls `qargus` and does not need it.
+
+```sh
+qcrew sentinel rule crew-tests-elsewhere on
+qcrew sentinel hint 'Tests run in CI: push the branch and read the checks.'
+qcrew sentinel copy        # your own version of the rule, to add or remove commands
+```
+
+A rule reads the command an agent runs. Tests that a recipe or program starts, such as those behind `just test-fast`,
+are not seen, and neither is a test program called by another path, such as `/opt/venv/bin/pytest`.
+
+Your own rulebooks lie in `~/.qatlas/crew/sentinel/rules/NAME/rulebook.json`, in the format of cc-safety-net. They can
+only refuse more. This one, `rules/rake-test/rulebook.json`, refuses `rake test`:
+
+```json
+{
+  "rulebook_version": 2,
+  "name": "rake-test",
+  "version": "1",
+  "allowed_commands": ["rake"],
+  "rules": [
+    {
+      "name": "rake-test",
+      "command": "rake",
+      "match": {"command_path": ["test"]},
+      "reason": "Run tests in CI instead.",
+      "intent": "use_alternative"
+    }
+  ]
+}
+```
+
+`Settings`, `Sentinel` and `qcrew sentinel status` list them, with the reason for one that is not valid. Switch one on
+there or with `qcrew sentinel rule rake-test on`. A rulebook that stops being valid is left out; the others and the
+built-in protection stay. `qcrew sentinel copy` writes a new folder and replaces nothing, and an update of `qcrew` does
+not change it.
+
 ### Skill for agents
 
 With the skill of `qcrew` an agent in a pane can open panes, run commands there, start other agents, give them work and

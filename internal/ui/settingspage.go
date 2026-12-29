@@ -252,6 +252,11 @@ func (p *settingsPage) commit(m *Model) {
 		p.editing = ""
 		return
 	}
+	if p.editing == keySentinelHint {
+		p.editing = ""
+		m.changeRules(p, api.MethodSentinelHint, api.SentinelHint{Hint: p.input.String()})
+		return
+	}
 	now := p.file.Value(p.editing)
 	value := settingValue(now, p.input.String())
 	if value == now || m.saveSetting(p, p.editing, value) {

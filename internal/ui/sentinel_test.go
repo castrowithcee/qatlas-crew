@@ -203,3 +203,24 @@ func TestSentinelShowsTheDownload(t *testing.T) {
 	f := sentinelPage(t, wide, 30, state)
 	f.snapshot("settings_sentinel_download_failed")
 }
+
+func TestSentinelRules(t *testing.T) {
+	state := sentinelState(true)
+	state.Rules = api.SentinelRules{Hint: "Run tests in CI.",
+		Tests: api.SentinelRulebook{Name: "crew-tests-elsewhere", Path: "/home/you/rules/crew-tests-elsewhere/rulebook.json"},
+		Own: []api.SentinelRulebook{
+			{Name: "rake", Path: "/home/you/rules/rake/rulebook.json", On: true},
+			{Name: "broken", Path: "/home/you/rules/broken/rulebook.json", Problem: "Invalid JSON"},
+		}}
+	f := sentinelPage(t, wide, 56, state)
+	f.server.Answer(api.MethodSentinelRule, answer(api.SentinelRulebook{}))
+	f.server.Answer(api.MethodSentinelCopy, answer(api.SentinelRulebook{Path: "/home/you/rules/tests-elsewhere/rulebook.json"}))
+	f.requests()
+
+	f.press("down", "enter") // the switch of the tests follows that of Sentinel
+	if got := f.called(api.MethodSentinelStatus); got != 1 {
+		t.Errorf("read again %d times", got)
+	}
+	f.press("down", "down", "down", "down") // to the last rulebook, which scrolls the rows into view
+	f.snapshot("settings_sentinel_rules")
+}

@@ -448,6 +448,9 @@
             "sentinel.disable",
             "sentinel.node.download",
             "sentinel.node.read",
+            "sentinel.rule",
+            "sentinel.hint",
+            "sentinel.copy",
             "prompt.open",
             "prompt.write",
             "prompt.insert",
@@ -12787,12 +12790,94 @@
           "problem": {
             "description": "why the switch cannot be read, untrusted",
             "type": "string"
+          },
+          "rules": {
+            "description": "rulebooks on top of the built-in protection",
+            "properties": {
+              "hint": {
+                "description": "what an agent reads when a test run is refused, untrusted",
+                "type": "string"
+              },
+              "own": {
+                "description": "rulebooks of the user",
+                "items": {
+                  "properties": {
+                    "name": {
+                      "description": "id of the rulebook, untrusted",
+                      "type": "string"
+                    },
+                    "note": {
+                      "description": "what to know about a valid one",
+                      "type": "string"
+                    },
+                    "on": {
+                      "description": "whether it is switched on",
+                      "type": "boolean"
+                    },
+                    "path": {
+                      "description": "file of the rulebook, untrusted",
+                      "type": "string"
+                    },
+                    "problem": {
+                      "description": "why it is not taken or cannot be checked, untrusted",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "path"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "problem": {
+                "description": "why no rulebook is active, untrusted",
+                "type": "string"
+              },
+              "tests": {
+                "description": "the rulebook of Crew that refuses test runs",
+                "properties": {
+                  "name": {
+                    "description": "id of the rulebook, untrusted",
+                    "type": "string"
+                  },
+                  "note": {
+                    "description": "what to know about a valid one",
+                    "type": "string"
+                  },
+                  "on": {
+                    "description": "whether it is switched on",
+                    "type": "boolean"
+                  },
+                  "path": {
+                    "description": "file of the rulebook, untrusted",
+                    "type": "string"
+                  },
+                  "problem": {
+                    "description": "why it is not taken or cannot be checked, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "path"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "hint",
+              "tests"
+            ],
+            "type": "object"
           }
         },
         "required": [
           "enabled",
           "node",
-          "agents"
+          "agents",
+          "rules"
         ],
         "type": "object"
       }
@@ -13017,6 +13102,113 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "sentinel.rule",
+      "summary": "Switch a rulebook of Sentinel on or off",
+      "command": "qcrew sentinel rule",
+      "args": {
+        "properties": {
+          "name": {
+            "description": "id that sentinel.status shows",
+            "type": "string"
+          },
+          "on": {
+            "description": "switch on, else off",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "name": {
+            "description": "id of the rulebook, untrusted",
+            "type": "string"
+          },
+          "note": {
+            "description": "what to know about a valid one",
+            "type": "string"
+          },
+          "on": {
+            "description": "whether it is switched on",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "file of the rulebook, untrusted",
+            "type": "string"
+          },
+          "problem": {
+            "description": "why it is not taken or cannot be checked, untrusted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "sentinel.hint",
+      "summary": "Change what an agent reads when a test run is refused",
+      "command": "qcrew sentinel hint",
+      "args": {
+        "properties": {
+          "hint": {
+            "description": "at most 256 characters, empty for the default",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "hint": {
+            "description": "at most 256 characters, empty for the default",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "sentinel.copy",
+      "summary": "Copy the rulebook for tests as your own version",
+      "command": "qcrew sentinel copy",
+      "result": {
+        "properties": {
+          "name": {
+            "description": "id of the rulebook, untrusted",
+            "type": "string"
+          },
+          "note": {
+            "description": "what to know about a valid one",
+            "type": "string"
+          },
+          "on": {
+            "description": "whether it is switched on",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "file of the rulebook, untrusted",
+            "type": "string"
+          },
+          "problem": {
+            "description": "why it is not taken or cannot be checked, untrusted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "path"
+        ],
         "type": "object"
       }
     },

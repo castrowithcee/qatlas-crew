@@ -514,6 +514,23 @@ is needed. The switch, rules and logs, which hold commands, are in
 .B QCREW_HOME
 if that is set).
 .TP
+.BI "sentinel rule " "NAME " on|off
+Switch a rulebook of Sentinel that
+.B "sentinel status"
+lists. A rulebook refuses commands only while Sentinel is on, and only a valid one is switched on.
+.B crew\-tests\-elsewhere
+refuses test commands and is off at first. It does not see tests that a recipe or program starts. Your own rulebooks, in
+the format of cc\-safety\-net, lie in
+.IR ~/.qatlas/crew/sentinel/rules/ NAME /rulebook.json .
+.TP
+.BR "sentinel hint" " [\fITEXT\fR]"
+Show or change what an agent reads when a test run is refused, in up to 256 characters. An empty
+.I TEXT
+brings back the default.
+.TP
+.B "sentinel copy"
+Copy the rulebook for tests as your own version, switched off, to add or remove commands. No file is replaced.
+.TP
 .B "sentinel download"
 Download a fixed version of Node.js from nodejs.org for the check of Sentinel, where there is no Node 22 or newer in
 .BR PATH ,
