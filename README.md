@@ -1148,8 +1148,8 @@ Whenever text is copied, a short hint says so for two seconds. `notify_copied` a
 [settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.
 
 `qcrew` copies with the OSC 52 sequence, which also works through SSH, and passes on what programs copy this way.
-Your terminal has to support it. Inside tmux, set `set -g set-clipboard on`. On your own machine `qcrew` also uses the
-tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
+Your terminal has to support it. Inside tmux, set `set -g set-clipboard on`. On your own machine `qcrew` also copies
+without it: directly on Windows, elsewhere with `pbcopy`, `wl-copy`, `xclip` or `xsel`.
 
 ### Images
 
