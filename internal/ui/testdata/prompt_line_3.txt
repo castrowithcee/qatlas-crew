@@ -20,7 +20,7 @@
 |                         │ word word word word word word word word word word word word word               |
 |                         │ word word word word word word word word word word word word word               |
 |                         │ word word word word                                                  ❏   ➤   ✕ |
-|      « Hide sidebar      ────────────────────────────────────────────────────────────────────────────────|
+|        « Collapse        ────────────────────────────────────────────────────────────────────────────────|
 |                                                                                            ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................................aaa.aaaaaaaaaaa|

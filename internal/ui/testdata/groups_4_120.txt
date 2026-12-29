@@ -10,7 +10,7 @@
 |                         │$                                             │$                                              |
 |                         │012345678901234567890123456789012345678901234 │0123456789012345678901234567890123456789012345 |
 |                         │                                              │                                               |
-|      « Hide sidebar                                                    │                                               |
+|        « Collapse                                                      │                                               |
 |                                                                                                                        |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaaa.aaa.aaaaaaaaa..............bdddddddd.aaa.aaa....aaa.aaa.aaa.aaa.aaaaaaaaaaa|

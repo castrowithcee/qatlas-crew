@@ -12,5 +12,5 @@
                          │
                          │
                          │
-      « Hide sidebar        search      wrap lines off      line numbers on                     lines 1-1 of 1
+        « Collapse          search      wrap lines off      line numbers on                     lines 1-1 of 1
 

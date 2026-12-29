@@ -12,7 +12,7 @@
 |                         │                   │                   |
 |                         │                   │                   |
 |                         │                   │                   |
-|      « Hide sidebar                         │                   |
+|        « Collapse                           │                   |
 |                                                   ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaa.....bddddddaaaaaaaaa.aaa|

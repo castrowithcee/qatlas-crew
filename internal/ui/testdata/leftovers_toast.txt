@@ -20,7 +20,7 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                        i Processes left behind |
-|      « Hide sidebar                                                                Click to see them.    |
+|        « Collapse                                                                  Click to see them.    |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaaa.aaaaaaaaaaaaaaa.aaa.aaaaaaaaa.................aaa.aaaaaaaaaaa|

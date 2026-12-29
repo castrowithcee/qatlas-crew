@@ -36,7 +36,7 @@
 |                         │row 34                                                                                               │row 14                                                                                                |
 |                         │row 35                                                                                               │row 15                                                                                                |
 |                         │row 36                                                                                               │row 16                                                                                                |
-|      « Hide sidebar      end                                                                                                  │end                                                                                                   |
+|        « Collapse        end                                                                                                  │end                                                                                                   |
 |                                                                                                                                                                                                                        ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...............................................................................bdddddddd.aaa.aaaaaaaaa.................................................................aaa.aaaaaaaaaaa|

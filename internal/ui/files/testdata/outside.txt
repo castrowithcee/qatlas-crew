@@ -16,5 +16,5 @@
                          │
                          │
                          │
-      « Hide sidebar       ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉   ⎇   ▦
+        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉   ⎇   ▦
 

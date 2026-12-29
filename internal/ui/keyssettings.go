@@ -297,7 +297,7 @@ func keyRowMatches(r config.KeyRow, words []string, found string) bool {
 			return k == found || k == ranged
 		})
 	}
-	return holdsAll(strings.Join(append([]string{r.Name, r.Help, r.Desc}, r.Keys...), " "), words)
+	return holdsAll(strings.Join(append([]string{r.Name, r.Help, r.Desc, r.Also}, r.Keys...), " "), words)
 }
 
 // keyItem is a row: a button for each key, which removes it, then those that add and reset.

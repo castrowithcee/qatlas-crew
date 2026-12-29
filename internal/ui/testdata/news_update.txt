@@ -20,7 +20,7 @@
 |                 │                                                                      │                 |
 |                 │ Your programs keep running during the update.                        │                 |
 |                 │                                                                      │                 |
-|      « Hide side│                                                  Later   Update now  │                 |
+|        « Collaps│                                                  Later   Update now  │                 |
 |                 ╰──────────────────────────────────────────────────────────────────────╯te 1.0.0 → 1.1.0 |
 
 |aaaaaaaaba.aaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc..aaa.aaaaaaaaaaa|

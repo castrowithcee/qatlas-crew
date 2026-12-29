@@ -26,7 +26,7 @@
 |                         │                            │                            │                                     │                                      |
 |                         │                            │                            │                                     │                                      |
 |                         │                            │                            │                                     │                                      |
-|      « Hide sidebar                                  │                            │                                     │                                      |
+|        « Collapse                                    │                            │                                     │                                      |
 |                                                                                                                                                                |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccc..........aaa.aaa.aaabcccccccccccc.....aaa.aaa.aaabccccccccaaaaaaaaaaaaaaaaaaaaa........bccccccccaaaaaa.ddd.ddd.ddd.aaaaaaaaaaa|

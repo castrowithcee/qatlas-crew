@@ -34,7 +34,7 @@ const (
 	newSpaceLabel = "New space"
 	menuLabel     = "Menu"
 	newMenuLabel  = "Menu ↑" // while there is a newer version
-	hideLabel     = "« Hide sidebar"
+	collapseLabel = "« Collapse"
 	showLabel     = "» Sidebar" // in the tab row while nothing of the sidebar shows
 
 	stripToggle = 3 // the rows of the button that brings the sidebar back

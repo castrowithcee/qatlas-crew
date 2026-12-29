@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │ ‹    ❯ 12     ❯ 13     ❯ 14     ❯ 15    ❯ 16 ×   ›   +   ◫         ⊞   ▱   ⎇   ⤢   ↯ Actions |
-|      « Hide sidebar                                                                                                    |
+|        « Collapse                                                                                                      |
 |                                                                                                                        |
 
 |aaaaaaaa.aaaaaaaaaaaaa...baaa.aaaaaaaa.aaaaaaaa.aaaaaaaa.aaaaaaaa.cccccccc.aaa.aaa.aaa.......aaa.aaa.aaa.aaa.aaaaaaaaaaa|

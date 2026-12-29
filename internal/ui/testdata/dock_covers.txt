@@ -8,7 +8,7 @@
 |                         │                                                      |
 |                         │                                                      |
 |                         │                                                      |
-|      « Hide sidebar                                                            |
+|        « Collapse                                                              |
 |                                                                                |
 
 |aaaaaaaa.aaaaaaaaaaaaa...baaaaaaaa.aaa......aaaaaaaaaaaa.ccc.aaa.aaa.aaaaaaaaaaa|

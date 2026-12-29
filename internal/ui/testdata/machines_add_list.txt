@@ -20,7 +20,7 @@
 |                 │ every change to it.                                                  │                 |
 |                 │ ~/.ssh/config                                                        │                 |
 |                 │                                                          Other file  │                 |
-|      « Hide side╰──────────────────────────────────────────────────────────────────────╯                 |
+|        « Collaps╰──────────────────────────────────────────────────────────────────────╯                 |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|

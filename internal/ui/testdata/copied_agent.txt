@@ -10,7 +10,7 @@
 |                         │                                                                                |
 |                         │                            ╭─────────────────────╮                             |
 |                         │                            │● Copied to clipboard│    ▲ claude needs attention |
-|      « Hide sidebar                                  ╰─────────────────────╯      work · 2               |
+|        « Collapse                                    ╰─────────────────────╯      work · 2               |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaa.aaaaaaaaa..................................aaa.aaaaaaaaaaa|

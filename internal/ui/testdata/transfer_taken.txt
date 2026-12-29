@@ -20,7 +20,7 @@
 |                         │                                       │                                        |
 |                         │╭──────────────────────────────────────────────╮                                |
 |                         ││● 1 copied, paste in any folder on any machine│                                |
-|      « Hide sidebar      ╰──────────────────────────────────────────────╯                                |
+|        « Collapse        ╰──────────────────────────────────────────────╯                                |
 |                                                                                       Copy waits for you |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|

@@ -26,7 +26,7 @@
 |                         │                                                                          |
 |                         │                                                                          |
 |                         │                                                                          |
-|      « Hide sidebar                                                                                |
+|        « Collapse                                                                                  |
 |                                                                                      ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaaaaaaa.aaaaaaaa.aaa.aaaaaaaaa..........aaa.aaaaaaaaaaa|

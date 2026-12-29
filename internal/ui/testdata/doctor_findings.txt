@@ -36,7 +36,7 @@
 |                 │             qcrew cannot search for it, PATH is empty               ▕│                 |
 |                 │             Run 'ssh -V' in a terminal. A version number means all  ▕│                 |
 |                 │                                                                      │                 |
-|      « Hide side│                                                         Close   Fix  │                 |
+|        « Collaps│                                                         Close   Fix  │                 |
 |                 ╰──────────────────────────────────────────────────────────────────────╯                 |
 
 |aaaaaaaaa.aaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaa.aaaaaaaaaaaa|

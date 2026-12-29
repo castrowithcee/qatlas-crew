@@ -20,7 +20,7 @@
 |                 │ · A step that was skipped                                            │                 |
 |                 │                                                                      │                 |
 |                 │ All changes on GitHub ↗                                              │                 |
-|      « Hide side╰──────────────────────────────────────────────────────────────────────╯                 |
+|        « Collaps╰──────────────────────────────────────────────────────────────────────╯                 |
 |                                                                                                    1.1.0 |
 
 |aaaaaaaa.aaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..aaa.aaaaaaaaaaa|

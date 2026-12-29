@@ -8,7 +8,7 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|      « Hide sidebar       NAVIGATE  web ▾  ↑↓ enter, tab group, esc ×                                    |
+|        « Collapse         NAVIGATE  web ▾  ↑↓ enter, tab group, esc ×                                    |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaa.aaaaaaaaa..................................aaa.aaaaaaaaaaa|
