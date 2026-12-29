@@ -17,7 +17,7 @@ A tab shows exactly one terminal; terminals that shared a tab before get a tab e
 Keep them beside your terminals, drag their tabs to arrange them or move the sidebar to any side, and show one over the whole space with `□`.
 
 ### Files and diffs in tabs
-Every file you open, and every diff and commit from `Git`, shows in a tab of its own that you can put beside a terminal.
+A file you open shows in a tab of its own, and so do the diffs and commits you pick in `Git`, so that you can put them beside a terminal.
 
 ### Agents of other spaces beside your terminals
 Drag an agent from the sidebar or pick `Open beside` to work with it here, while it stays in its own space.
@@ -38,7 +38,7 @@ Switch it on in the settings to have commands of agents checked in Crew, so that
 `Edit prompt` or `ctrl+g` opens a line under the agent that grows with your text, where `enter` starts a new line and `ctrl+enter` or `Send` sends it; `Always open` in the settings keeps it there for every agent.
 
 ### Pasted text opens in full
-Text that an agent shows folded, such as a long paste, opens in full when you edit the prompt.
+In Claude Code and Codex, a long paste that the agent shows folded opens in full when you edit the prompt, if you pasted it in `qcrew`.
 
 ### Snippets in a folder, with scripts
 Snippets are single files in `~/.qatlas/snippets/` now, may have several lines, comments, defaults and choices, and can be scripts that also run on your other machines; those you have are taken over.
@@ -50,7 +50,7 @@ Connect a private repository in the settings to keep your snippets the same ever
 Select text in a terminal and pick `Save as snippet` in its menu, also where a program such as an agent does the selecting itself.
 
 ### Pack, unpack and download as ZIP
-`Files` packs entries into an archive, unpacks one, and downloads several entries or a folder as one ZIP file.
+`Files` packs entries into an archive and unpacks one, and in a space on another machine it downloads several entries or a folder as one ZIP file.
 
 ### Preview files in your browser
 Show HTML, SVG and PDF files and pictures in your browser, also from another machine, and see changes at once.
@@ -59,10 +59,13 @@ Show HTML, SVG and PDF files and pictures in your browser, also from another mac
 Closing a terminal names the processes that would go on without it and can end them, `Leftover processes` lists all of them, and each terminal has a temporary folder that goes with it.
 
 ### Updates on your terms
-Let `qcrew` install new versions when it starts, or choose `preview` to get release candidates too; saved machines are updated when you connect to them.
+Let `qcrew` install new versions when it starts, also on saved machines as you connect to them, and choose `preview` to get release candidates too.
 
 ### Pinned spaces of all machines together
 Pinned spaces stand at the top under `Pinned`, whichever machine they are on.
+
+### Sessions in the menu
+`Session` in the menu lists the sessions of this machine, where you switch to one, start a new one, or restart, stop and delete them.
 
 ### Icons, tooltips and a calmer look
 Every action has an icon, buttons explain themselves when the pointer rests on them, and windows, menus and messages share one clear style.
@@ -73,7 +76,6 @@ Every action has an icon, buttons explain themselves when the pointer rests on t
 - Lines break between words in editors and texts.
 - Full screen programs come back after a restart even if they were not recognized at first.
 - A login behind a jump host asks for the password that is missing.
-- `Menu` and `New space` stay at the top of the sidebar.
 - Splits are even until you move a line yourself.
 - `events.wait` accepts every event the catalog names.
 
