@@ -27,6 +27,7 @@ type SetupHost interface {
 	Connect(ctx context.Context, sessionName string, capabilities ...string) (*proto.Conn, error)
 	Shares() bool
 	Login(newHost bool) (command, env []string, err error)
+	CopyCommand() string
 }
 
 // Setup is what the user interface needs to change the saved machines and to set

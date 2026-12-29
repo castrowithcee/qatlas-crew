@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"unicode"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -34,6 +35,8 @@ type Config struct {
 	// SSHOptions lets qcrew add its own options to ssh for other machines: a shared connection, keepalives and
 	// compression.
 	SSHOptions bool `yaml:"ssh_options"`
+	// SSHProgram is the ssh that reaches other machines, "" for the one in PATH.
+	SSHProgram string `yaml:"ssh_program"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of an agent in a window, "" for no key.
@@ -315,6 +318,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setNarrowWidth(v)
 	case "worktree_directory":
 		return c.setWorktreeDirectory(v)
+	case "ssh_program":
+		return c.setSSHProgram(v)
 	case "prompt_key", "image_paste_key":
 		return c.setKey(name, v)
 	case "prompt_layout":
@@ -356,6 +361,19 @@ func (c *Config) setWorktreeDirectory(v *yaml.Node) string {
 	}
 	c.WorktreeDirectory = s
 	return ""
+}
+
+// setSSHProgram keeps a wrong path too: whoever starts ssh then refuses it, instead of taking another one.
+func (c *Config) setSSHProgram(v *yaml.Node) string {
+	var s string
+	err := v.Decode(&s)
+	if err == nil {
+		c.SSHProgram = s
+		if s == "" || filepath.IsAbs(s) && len(s) <= 4096 && !strings.ContainsFunc(s, unicode.IsControl) {
+			return ""
+		}
+	}
+	return "ssh_program must be the absolute path of an ssh program. Fix the value or delete the line to use the ssh in PATH."
 }
 
 // problemsError joins problems into one error, or returns nil.
