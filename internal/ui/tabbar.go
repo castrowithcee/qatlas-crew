@@ -82,7 +82,7 @@ func (m *Model) bar(g group) []barItem {
 	end := room
 	if g.last {
 		room = min(room-gap, g.tabs-left)
-	} else if g.border != nil {
+	} else if g.isLine() {
 		room -= gripWidth
 	}
 	for _, it := range m.tabItems(g, room, gap) {

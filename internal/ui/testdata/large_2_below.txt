@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │  ❯ 1      ❯ 2     ❯ build   +                                                           ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │ ▱ Files   ⎇ Git                                                                                                  ❯ With terminal   × |
+| ❖ Spaces 1  ⚇ Agents 0  │ ▱ Files   ⎇ Git                                                                                              ❯ With terminal   ⋯   × |
 | · one                   │                                                                                                                                      |
 |   1 repos               │134x21 focused true                                                                                                                   |
 |                         │bold evil                                                                                                                             |
@@ -24,7 +24,7 @@
 |                                                                                                                                                                |
 
 |aaaaaaaa.aaaaaaaaaaaaa...baaaaaaaa.aaaaaaaa.aaaaaaaaa.aaa.........................................................aaaaaaaaaaaa.aaaaaaaaa.ccccccc.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabaaaaaaaaa.ccccccc................................................................................................ddddddddddddddddd.aaa|
+|ccccccccccccaaaaaaaaaaaaabaaaaaaaaa.ccccccc............................................................................................ddddddddddddddddd.aaa.aaa|
 |eeefffeeeeeeeeeeeeeeeeeeeb......................................................................................................................................|
 |eeegggggggeeeeeeeeeeeeeeeb......................................................................................................................................|
 |.........................bhhhh..................................................................................................................................|

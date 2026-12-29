@@ -2,6 +2,7 @@ package ui
 
 import (
 	"slices"
+	"strconv"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -10,84 +11,22 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// dockBox is a group of views on the screen.
-type dockBox struct {
-	DockGroup
-	row Rect // of its tabs, empty in the narrow view
-	at  Rect // of the view in front
-}
-
-// dockWidth is that of the second sidebar beside the groups, 0 where it is not there.
-func (m *Model) dockWidth() int {
-	if m.large() {
-		return 0
-	}
-	return m.dockRoom()
-}
-
-// dockRoom is what the groups leave to the second sidebar, also while a view in full width covers both.
-func (m *Model) dockRoom() int {
-	if m.full || m.narrow() || m.areas.make == nil || m.dock.large && !m.dock.beside {
-		return 0
-	}
-	return m.side.Dock.width(m.width - m.sideWidth())
-}
-
-// giveDock leaves w columns at the right of the panes to the second sidebar. The row at the top goes on over it.
-func (l *layout) giveDock(w int) {
-	if w > 0 {
-		l.panes.Width -= w
-		l.edge = Rect{l.panes.X + l.panes.Width, l.panes.Y, 1, l.panes.Height}
-	}
-}
-
-// placeDock says where the views are: beside the groups, or the one with the keyboard in their place.
-func (m *Model) placeDock(l *layout) {
-	if l.edge.Width > 0 && !m.large() {
-		x := l.edge.X + 1
-		at := Rect{x, l.edge.Y, max(l.row.X+l.row.Width-x, 0), l.edge.Height}
-		l.dock = []dockBox{newDockBox(m.side.Dock.Columns[0][0], at)}
-		return
-	}
-	k := m.viewWithKeys()
-	if k == "" {
-		return
-	}
-	l.covered, l.lines = true, nil
-	if m.narrow() {
-		at := l.panes
-		if l.foot.Height > 0 {
-			at.Height = l.foot.Y - at.Y
-		}
-		l.groups, l.dock = nil, []dockBox{{DockGroup: DockGroup{Front: k}, at: at}}
-		return
-	}
-	l.edge = Rect{}
-	l.panes.X, l.panes.Width = l.row.X, l.row.Width
-	l.groups = []group{m.spaceRow(l)}
-	l.dock = []dockBox{newDockBox(*m.side.Dock.group(k), l.panes)}
-}
-
-func newDockBox(g DockGroup, at Rect) dockBox {
-	b := dockBox{DockGroup: g, row: at, at: at}
-	b.row.Height = min(at.Height, 1)
-	b.at.Y, b.at.Height = at.Y+b.row.Height, at.Height-b.row.Height
-	return b
-}
-
 // dockItems are the tabs of a group of views and at the right end what changes the size of the one in front and closes
 // it. In little width tabs lose their names, the last one first and that of the view in front last.
 func (m *Model) dockItems(b dockBox) (out []barItem) {
-	tools := []barItem{{id: "viewclose:" + string(b.Front), target: target{kind: onViewClose, action: string(b.Front)},
-		w: 3, text: " × ", style: look.Current().Button}}
+	tools := []barItem{m.viewOptions(b.Front), {id: "viewclose:" + string(b.Front),
+		target: target{kind: onViewClose, action: string(b.Front)}, w: 3, text: " × ", style: look.Current().Button}}
 	if m.fitsBoth() {
-		tools = slices.Insert(tools, 0, m.sizeButton())
+		tools = slices.Insert(tools, 0, m.sizeButton(b.Front))
 	}
 	taken := len(tools) - 1 // for the gaps
 	for _, it := range tools {
 		taken += it.w
 	}
 	labels, total := make([]string, len(b.Views)), taken
+	if b.isLine() {
+		total += gripWidth
+	}
 	for i, k := range b.Views {
 		labels[i] = " " + look.Labeled(m.iconStyles(), kindTitle(k)) + " "
 		total += m.method.StringWidth(labels[i]) + 1
@@ -163,47 +102,66 @@ func (m *Model) placeDockSurfaces(l layout, add func(Surface, target)) {
 	if l.edge.Width > 0 {
 		add(Surface{ID: "dockedge", Rect: l.edge}, target{kind: onDockEdge})
 	}
+	for _, line := range l.cuts {
+		add(Surface{ID: "dockcut:" + strconv.Itoa(line.cut.column), Rect: line.at}, target{kind: onDockCut, cut: line.cut})
+	}
 	for _, b := range l.dock {
 		add(Surface{ID: "areabody:" + string(b.Front), Rect: b.at}, target{kind: onAreaBody, action: string(b.Front)})
-		if b.row.Height > 0 {
-			for _, it := range m.dockItems(b) {
-				add(Surface{ID: it.id, Rect: Rect{b.row.X + it.x, b.row.Y, it.w, 1}}, it.target)
-			}
+		if b.row.Height == 0 {
+			continue
+		}
+		if b.isLine() {
+			add(Surface{ID: "dockrow:" + string(b.Front), Rect: b.row}, b.grip)
+		}
+		for _, it := range m.dockItems(b) {
+			add(Surface{ID: it.id, Rect: Rect{b.row.X + it.x, b.row.Y, it.w, 1}}, it.target)
 		}
 	}
 }
 
-// dockGesture handles the tabs and the edge of the second sidebar.
+// drawDockLines adds the lines in the rows of the views, where those have no buttons.
+func (m *Model) drawDockLines(cells borderCells, l layout) (focused Rect) {
+	for _, b := range l.dock {
+		if !b.isLine() {
+			continue
+		}
+		if b.Front == m.viewWithKeys() {
+			focused = b.row
+		}
+		from, to := 0, b.row.Width // between the tabs and the buttons
+		for _, it := range m.dockItems(b) {
+			if it.target.kind == onView {
+				from = it.x + it.w
+			} else {
+				to = min(to, it.x)
+			}
+		}
+		for x := from; x < to; x++ {
+			cells[point{b.row.X + x, b.row.Y}] = lineLeft | lineRight
+		}
+	}
+	return focused
+}
+
+// dockGesture handles the tabs and the lines of the second sidebar.
 func (m *Model) dockGesture(t target, g Gesture) {
 	kind := state.Kind(t.action)
 	switch {
 	case t.kind == onDockEdge:
 		m.dragDock(g)
+	case t.kind == onDockCut:
+		m.dragCut(t.cut, g)
 	case !clicked(g):
 	case t.kind == onViewClose:
 		m.closeView(kind)
 	case t.kind == onViewSize:
+		m.openArea(kind)
 		m.toggleFullWidth()
+	case t.kind == onViewOptions:
+		m.viewMenu(kind, g.X, g.Y)
 	default:
 		m.openArea(kind)
 	}
-}
-
-// dragDock gives the second sidebar another width, a double click that of the start.
-func (m *Model) dragDock(g Gesture) {
-	l := m.layout()
-	switch {
-	case g.Kind == DoubleClick:
-		m.side.Dock.Width = 0
-	case moves(g):
-		m.side.Dock.Width = min(max(l.row.X+l.row.Width-g.X, dockLeast), l.row.Width-dockBeside)
-	default:
-		return
-	}
-	if g.Kind == DragEnd || g.Kind == DoubleClick {
-		m.side.save()
-	}
-	m.relayout()
 }
 
 // areaAt is the area that a surface stands for, nil for one this version does not know.

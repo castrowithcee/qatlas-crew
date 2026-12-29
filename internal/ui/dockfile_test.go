@@ -65,6 +65,13 @@ func TestSecondSidebarComesBack(t *testing.T) {
 	}
 }
 
+func writeDock(t *testing.T, file, dock string) {
+	t.Helper()
+	if err := os.WriteFile(file, []byte(`{"format":1,"data":{"dock":`+dock+`}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestSavedSecondSidebarIsChecked(t *testing.T) {
 	for name, c := range map[string]struct {
 		saved string
@@ -82,9 +89,7 @@ func TestSavedSecondSidebarIsChecked(t *testing.T) {
 		"nothing left": {`{"columns":[[{"views":[""]}]],"width":50}`, Dock{Columns: [][]DockGroup{}, Width: 50}},
 	} {
 		file := filepath.Join(t.TempDir(), "client.json")
-		if err := os.WriteFile(file, []byte(`{"format":1,"data":{"dock":`+c.saved+`}}`), 0o600); err != nil {
-			t.Fatal(err)
-		}
+		writeDock(t, file, c.saved)
 		if got := savedSidebar(t, file).Dock; !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s: %+v, want %+v", name, got, c.want)
 		}

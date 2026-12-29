@@ -8,6 +8,7 @@ import (
 // layout is where the parts of the screen are. An empty Rect is a part that
 // does not show.
 type layout struct {
+	main   Rect // all beside the sidebar and above the status line, in the wide view
 	foot   Rect // of the narrow view, below the terminal
 	side   Rect // spaces and agents
 	row    Rect // the tabs of the groups at the top
@@ -15,9 +16,12 @@ type layout struct {
 	groups []group
 	lines  []groupLine // between groups side by side
 	status Rect        // the status line, under the whole width
-	edge   Rect        // the line at the left of the second sidebar
 	room   api.Size    // of the groups for the server, also while a view covers them
+	dockAt Rect        // of the second sidebar, empty where it does not stand beside the groups
+	edge   Rect        // the line between it and the groups if that is upright, else the row below is the line
+	head   Rect        // the row for the toolbar above a second sidebar at the top
 	dock   []dockBox
+	cuts   []dockLine // between its columns
 	// covered says that a view shows in place of the groups, of which only one row with all tabs is left.
 	covered bool
 }
@@ -30,6 +34,7 @@ func arrange(width, height int, full bool, side int) layout {
 	}
 	main := width - side
 	return layout{
+		main: Rect{side, 0, main, height},
 		side: Rect{0, 0, side, height}, row: Rect{side, 0, main, min(height, 1)},
 		panes: Rect{side, 1, main, max(height-1, 0)},
 	}
@@ -60,7 +65,7 @@ func (m *Model) layout() layout {
 		l = narrowArrange(m.width, m.height, m.full, m.leadsBack())
 	} else {
 		l = wideArrange(m.width, m.height, m.full, m.sideWidth(), m.side.statusLine())
-		l.giveDock(m.dockRoom())
+		l.giveDock(&m.side.Dock, m.dockRoom())
 	}
 	l.room = roomOf(l.panes)
 	m.placeGroups(&l)
@@ -86,9 +91,8 @@ func PaneRoom(width, height int, side *Sidebar) api.Size {
 		room.OneTab = true
 		return room
 	}
-	left := sideWidth(width, side)
-	l := wideArrange(width, height, false, left, side.statusLine())
-	l.giveDock(side.Dock.width(width - left))
+	l := wideArrange(width, height, false, sideWidth(width, side), side.statusLine())
+	l.giveDock(&side.Dock, side.Dock.size(l.main))
 	return roomOf(l.panes)
 }
 

@@ -127,6 +127,12 @@ func (f *fixture) ownSurface(id string) string {
 	if _, tab := f.model.client.Tab(); id == "areabody" && tab != nil {
 		return id + ":" + string(tab.ID)
 	}
+	if slices.Contains([]string{"viewsize", "viewoptions"}, id) {
+		if k := f.model.viewWithKeys(); k != "" {
+			return id + ":" + string(k)
+		}
+		return id + ":" + string(f.model.side.Dock.lead())
+	}
 	if slices.Contains([]string{"prev", "next", "new", "splitpane"}, id) {
 		return id + ":" + string(f.client.Stack())
 	}

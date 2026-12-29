@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split     │ ❯ 2  ×  +  ◫ Split            ▱ Files   ⤢   ↯ Actions |
-| ❖ Spaces 2  ⚇ Agents 0  │                        │                         │ ▱ Files               □   × |
+| ❖ Spaces 2  ⚇ Agents 0  │                        │                         │ ▱ Files           □   ⋯   × |
 | ▾ this machine          │                        │                         │                             |
 | · home                  │                        │                         │29x21 focused true           |
 | ▾ one               ╭──────────────────────────────────────────────────────────────╮l                    |
@@ -24,7 +24,7 @@
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa....bccccccccaaaaaaaaaaaa..........ddddddddd.aaa.aaaaaaaaaaa|
-|ddddddddddddaaaaaaaaaaaaab........................b.........................bddddddddd.............aaa.aaa|
+|ddddddddddddaaaaaaaaaaaaab........................b.........................bddddddddd.........aaa.aaa.aaa|
 |.eeffffffffffff..........b........................b.........................b.............................|
 |.b.......................b........................b.........................b.............................|
 |.eefff...............eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....................|

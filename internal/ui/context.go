@@ -35,6 +35,8 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 		open = func() { m.tabMenu(t.id, g.X, g.Y) }
 	case onNewTab:
 		open = func() { m.newTabMenu(cmp.Or(t.stack, m.client.Stack()), g.X, g.Y) }
+	case onView:
+		open = func() { m.viewMenu(state.Kind(t.action), g.X, g.Y) }
 	case onScreen, onFrame:
 		open = func() { m.paneMenu(t.tile.id, g.X, g.Y) }
 	case onAgent:
@@ -57,7 +59,7 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 // longPressable are the surfaces that wait for a long press. Everywhere else a
 // slow click stays a click.
 func longPressable(k targetKind) bool {
-	return k == onSpace || k == onHost || k == onTab || k == onNewTab || k == onScreen || k == onFrame || k == onAgent || k == onSwitchItem
+	return k == onSpace || k == onHost || k == onTab || k == onView || k == onNewTab || k == onScreen || k == onFrame || k == onAgent || k == onSwitchItem
 }
 
 // waitsLong reports whether a press there may become a long one.

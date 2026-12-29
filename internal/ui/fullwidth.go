@@ -19,7 +19,7 @@ func (m *Model) large() bool { return m.dock.large && m.viewWithKeys() != "" }
 // fitsBoth reports that there is room for the groups and the second sidebar beside each other. Without it a view covers
 // the groups anyway.
 func (m *Model) fitsBoth() bool {
-	return !m.narrow() && m.side.Dock.width(m.width-m.sideWidth()) > 0
+	return !m.narrow() && m.side.Dock.size(m.mainRoom()) > 0
 }
 
 // opensLarge reports that a view that is not open was last closed in full width in this space.
@@ -43,7 +43,7 @@ func (m *Model) toggleFullWidth() {
 		m.hintRefused("Open Overview, Files or Git first")
 		return
 	case k == "":
-		m.openArea(m.side.Dock.Columns[0][0].Front)
+		m.openArea(m.side.Dock.lead())
 	}
 	m.dock.large, m.dock.beside = !m.dock.large, true
 	m.relayout()
@@ -52,21 +52,26 @@ func (m *Model) toggleFullWidth() {
 // spaceRow is the row over a view that covers the groups: the tabs of all of them.
 func (m *Model) spaceRow(l *layout) group {
 	_, tab := m.client.Tab()
-	corner := group{id: tab.Stack, tab: tab, first: true, last: true, tools: l.row.Width}
+	row := l.main
+	row.Height = min(row.Height, 1)
+	corner := group{id: tab.Stack, tab: tab, first: true, last: true, tools: row.Width}
 	if i := slices.IndexFunc(l.groups, func(g group) bool { return g.last }); i >= 0 {
 		corner = l.groups[i]
+		if corner.corner != nil {
+			corner = *corner.corner
+		}
 	}
-	return group{tab: tab, row: l.row, first: true, last: true, tabs: l.row.Width, tools: l.row.Width, corner: &corner}
+	return group{tab: tab, row: row, first: true, last: true, tabs: row.Width, tools: row.Width, corner: &corner}
 }
 
 // sizeButton changes the size of a view. The way back has its name, for it is what leads to the terminals.
-func (m *Model) sizeButton() barItem {
+func (m *Model) sizeButton(kind state.Kind) barItem {
 	text, tip := cmp.Or(m.iconStyles().Icon(look.IconLarge), "□"), m.actionTip(actFullWidth)
 	if m.large() {
 		text = look.Labeled(m.iconStyles(), withTerminal)
 		tip = Tip("", "Show the terminals again, with this view beside them", m.boundKey(actFullWidth, 0), 0)
 	}
-	it := m.barButton("viewsize", text, target{kind: onViewSize, tip: tip})
+	it := m.barButton("viewsize:"+string(kind), text, target{kind: onViewSize, action: string(kind), tip: tip})
 	it.icon = true
 	return it
 }

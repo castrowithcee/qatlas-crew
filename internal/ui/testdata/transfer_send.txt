@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split     │ ❯ 2  ×  +  ◫ Split            ▱ Files   ⤢   ↯ Actions |
-| ❖ Spaces 4  ⚇ Agents 0  │                        │                         │ ▱ Files               □   × |
+| ❖ Spaces 4  ⚇ Agents 0  │                        │                         │ ▱ Files           □   ⋯   × |
 | ▾ this machine        ╭──────────────────────────────────────────────────────────╮                       |
 | · home                │ Send "a.txt"                                           × │focused true           |
 | ▾ one         ○ offlin│ ──────────────────────────────────────────────────────── │vil                    |
@@ -24,7 +24,7 @@
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa....bccccccccaaaaaaaaaaaa..........ddddddddd.aaa.aaaaaaaaaaa|
-|ddddddddddddaaaaaaaaaaaaab........................b.........................bddddddddd.............aaa.aaa|
+|ddddddddddddaaaaaaaaaaaaab........................b.........................bddddddddd.........aaa.aaa.aaa|
 |.eeffffffffffff........eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................|
 |cccggggcccccccccccccccce.hhhhhhhhhhhhb............................................e.......................|
 |.eefff.........bbbbbbbbe.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.......................|

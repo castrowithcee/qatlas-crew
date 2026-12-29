@@ -229,7 +229,7 @@ func TestFullWidthWithoutRoomForBoth(t *testing.T) {
 	f.on("viewsize")
 	f.send(tea.WindowSizeMsg{Width: 80, Height: 12})
 	f.settle()
-	f.mustHave(false, "viewsize")
+	f.mustHave(false, f.ownSurface("viewsize"))
 	f.mustHave(true, "areabody:files", "viewclose:files")
 	f.model.do(actFullWidth)
 	f.settle()
