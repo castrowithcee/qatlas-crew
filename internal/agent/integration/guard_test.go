@@ -117,6 +117,46 @@ func TestGuardStates(t *testing.T) {
 	}
 }
 
+// The entry for the shell commands of skills follows the version of Claude Code.
+func TestGuardOfSkills(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("needs a shell script as agent")
+	}
+	e := claudeOnly(t)
+	path := settingsPath(e, "claude")
+	write(t, path, foreign)
+	for _, c := range []struct {
+		output string
+		before GuardState
+		skills bool
+		note   string
+	}{
+		{"unknown", GuardMissing, false, "cannot tell"},
+		{"2.1.331 (Claude Code)", GuardPresent, false, "2.1.332 or newer, this is 2.1.331"},
+		{"2.1.332 (Claude Code)", GuardOutdated, true, ""}, // after an update
+		{"unknown", GuardPresent, true, ""},
+		{"2.1.331 (Claude Code)", GuardOutdated, false, "this is 2.1.331"},
+		{"3.0.0 (Claude Code)", GuardOutdated, true, ""},
+	} {
+		fakeAgent(t, e, "claude", c.output)
+		if got := guardState(t, e); got != c.before {
+			t.Errorf("%s: %s before", c.output, got)
+		}
+		must(t)(SetGuards(e, testGuard, false))
+		s, got := guardStatus(t, e, "claude"), read(t, path)
+		if s.State != GuardPresent || !strings.Contains(s.Note, c.note) || (s.Note == "") != (c.note == "") {
+			t.Errorf("%s: %+v", c.output, s)
+		}
+		if !strings.Contains(got, `"PreToolUse"`) || strings.Contains(got, `"PreSkillShellCommand"`) != c.skills {
+			t.Errorf("%s: %s", c.output, got)
+		}
+	}
+	must(t)(SetGuards(e, testGuard, true))
+	if got := read(t, path); got != foreign {
+		t.Errorf("removed: %s", got)
+	}
+}
+
 func TestGuardWithoutTheAgent(t *testing.T) {
 	e := claudeOnly(t)
 	if err := os.Remove(e.Vars["CLAUDE_CONFIG_DIR"]); err != nil {

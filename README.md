@@ -793,7 +793,7 @@ of the server.
 
 | Agent | File | What to know |
 |---|---|---|
-| Claude Code | `settings.json` | |
+| Claude Code | `settings.json` | From version 2.1.332 on, also the shell commands that it runs itself when it loads a skill are checked. A refused one is left out, and the skill loads without its output. After an update from an older version, renew the hook. |
 | Codex | `hooks.json` | Open `/hooks` in Codex and trust the hook, again after it changes. |
 | Qwen Code | `settings.json` | |
 | Droid | `settings.json`, or `hooks.json` where your `PreToolUse` hooks are | Runs no hooks in a folder until you trust it. |
@@ -823,7 +823,7 @@ otherwise; `qcrew sentinel off` or `Settings`, `Sentinel` switches it off, and `
 Sentinel is a guard rail against mistakes, not a security boundary:
 
 - It does not see what a program, script or recipe does inside.
-- It does not check the shell commands that Claude Code runs itself when it loads a skill.
+- Claude Code before 2.1.332 runs the shell commands of a skill without asking a hook, so they are not checked there.
 - An agent could switch it off itself.
 
 The check is [cc-safety-net](THIRD_PARTY_NOTICES.md), which comes with `qcrew`. Its logs, which hold commands, are in
