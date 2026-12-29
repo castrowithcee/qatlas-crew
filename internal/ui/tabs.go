@@ -57,7 +57,7 @@ func (m *Model) startRename(id state.ID) {
 		m.hintRefused("This tab has the name of the space of its agent")
 		return
 	}
-	m.full, m.rename = false, &renaming{tab: id, Line: line.New(TabName(m.client.Client, sp, t))}
+	m.full, m.rename = false, &renaming{tab: id, Line: line.New(m.tabName(m.client.Client, sp, t))}
 	m.relayout()
 }
 
@@ -78,7 +78,7 @@ func (m *Model) commitRename() {
 
 // renamesTab reports whether name, as typed, is news for the tab.
 func (m *Model) renamesTab(sp *state.Space, t *state.Tab, name string) bool {
-	return name != TabName(m.client.Client, sp, t) && (name != "" || t.Name != "")
+	return name != m.tabName(m.client.Client, sp, t) && (name != "" || t.Name != "")
 }
 
 func (m *Model) editRename(k tea.Key) {

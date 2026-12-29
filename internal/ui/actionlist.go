@@ -228,7 +228,7 @@ func (m *Model) numbered(action string) (out []string) {
 	case "switch_tab":
 		if sp, _ := m.client.Tab(); sp != nil {
 			for _, t := range sp.Tabs {
-				out = append(out, "Tab "+clean(TabName(m.client.Client, sp, t), false))
+				out = append(out, "Tab "+clean(m.tabName(m.client.Client, sp, t), false))
 			}
 		}
 	case "switch_workspace":

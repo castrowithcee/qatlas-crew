@@ -46,6 +46,9 @@ func (a *Area) Icons() map[tui.IconName]uv.Style {
 // headLine is the way back, the repository, the view and where the branch stands, in room cells. The name opens the
 // choice of repositories.
 func (a *Area) headLine(g *page, p *place, room int) string {
+	if a.alone {
+		return a.oneTitle(room)
+	}
 	var line string
 	add := func(style tui.TextStyle, s, click string) {
 		x := width(line)
@@ -156,7 +159,7 @@ func (a *Area) press(id string, x, y int) {
 }
 
 func (c *changes) way(width int) string {
-	if c.writing == nil && c.opened && width < wideFrom {
+	if c.writing == nil && c.opened && width < wideFrom && !c.a.alone {
 		return "Changes"
 	}
 	return ""
@@ -164,6 +167,8 @@ func (c *changes) way(width int) string {
 
 func (h *history) way(width int) string {
 	switch {
+	case h.a.alone:
+		return ""
 	case h.commit == nil:
 		return "Changes"
 	case h.commit.opened && width < wideFrom:

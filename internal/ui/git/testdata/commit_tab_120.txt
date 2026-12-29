@@ -1,0 +1,24 @@
+ ≡ Menu   + New space    │  ❯ 1     ± 0000003 ×   +   ◫ Split              ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │0000003  Commit number 3           ⇥ Next change   ❐ Copy hash │ ⎇ Git                  □   ×
+ · demo                  │───────────────────────────────────────────────────────────────│‹ Changes  demo  History  main
+   main                  │0000003 2026-01-04 Ada Example                                 │──────────────────────────────
+                         │Commit number 3                                                │  0000003 2026-01-04 Ada Exam…
+                         │                                                               │     main  Commit number 3
+                         │Why it was done,                                               │  0000002 2026-01-03 Ada Exam…
+                         │in two lines \u202e.                                           │    Commit number 2
+                         │                                                               │  0000001 2026-01-02 Ada Exam…
+                         │Only 2 of 3 files.                                             │    Commit number 1
+                         │  M main.go                                                    │
+                         │  R docs/old.md -> docs/new.md                                 │
+                         │───────────────────────────────────────────────────────────────│
+                         │main.go                                                        │
+                         │@@ -1,3 +1,3 @@                                                │
+                         │    1 + in main.go                                             │
+                         │    2 + more                                                   │
+                         │    3 + lines                                                  │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+      « Hide sidebar                                                                     │
+

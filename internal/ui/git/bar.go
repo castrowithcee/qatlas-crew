@@ -120,7 +120,11 @@ func (c *changes) actions(width int) []look.Action {
 	if c.err != "" || !c.loaded {
 		return nil
 	}
-	wide, all := width >= wideFrom, roomy(width)
+	if c.a.alone {
+		c.oneActions(&out, width)
+		return out
+	}
+	all := roomy(width)
 	c.entryActions(&out, all)
 	if c.status.Ahead > 0 {
 		out.add(actionPush, "", syncLabel("Push", "↑", c.status.Ahead))
@@ -129,7 +133,7 @@ func (c *changes) actions(width int) []look.Action {
 		if c.status.Behind > 0 {
 			out.add(actionPull, "", syncLabel("Pull", "↓", c.status.Behind))
 		}
-		if wide && c.has {
+		if c.a.besideList(width) && c.has {
 			c.splitAction(&out, width-listWidth(width)-1)
 		}
 		out.add(buttonFind, "ctrl+f", "Find")
@@ -139,6 +143,17 @@ func (c *changes) actions(width int) []look.Action {
 	}
 	out.add(buttonActions, "", "More")
 	return out
+}
+
+// oneActions are those in the tab for diffs.
+func (c *changes) oneActions(out *keyList, width int) {
+	if _, ok := c.current(); ok {
+		out.add(actionStage, "", c.verb())
+		if c.canPick() && len(c.diff.Marks()) > 0 {
+			out.add(actionLines, "s", c.verb()+" lines")
+		}
+	}
+	c.splitAction(out, width)
 }
 
 // entryActions are those about the selected entry and what is staged.
@@ -187,7 +202,7 @@ func (c *commit) actions(width int) []look.Action {
 	if wide {
 		diffWidth = width - listWidth(width) - 1
 	}
-	if wide && len(c.files) > 0 || !wide && c.opened {
+	if wide && len(c.files) > 0 || !wide && (c.opened || c.h.a.alone) {
 		c.splitAction(&out, diffWidth)
 		if !c.diff.Empty() {
 			out.add(buttonNext, "n", "Next change")

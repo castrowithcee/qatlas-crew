@@ -92,6 +92,10 @@ type Host interface {
 	OpenRepo(repo string)
 	// OpenFile opens a file, named by Root and Path, in a tab of its own.
 	OpenFile(at api.FilesAt, spot FileSpot)
+	// ShowDiff gives what is chosen in a view of the second sidebar that was told DiffsApart to the DiffShower in the tab
+	// for diffs. With open the tab comes up, a new one if there is none, else only one that is there changes. The view
+	// keeps the keyboard.
+	ShowDiff(what any, open bool)
 	// EditedElsewhere goes to another tab where the file of this one is being edited, and reports whether there is one.
 	EditedElsewhere() bool
 	// OpenFiles opens the files of the same space with a folder in it, named by its parts.

@@ -36,7 +36,7 @@ func (m *Model) tabCommands() (out []command) {
 				}
 				machine, key := v.ID, t.Key()
 				out = append(out, command{id: "tab:" + string(scopedID(machine, key)), kind: "Tab",
-					name: "Tab " + clean(TabName(v.c, sp, t), false), desc: in, icon: look.ActionIcon(kindTitle(t.Kind)),
+					name: "Tab " + clean(m.tabName(v.c, sp, t), false), desc: in, icon: look.ActionIcon(kindTitle(t.Kind)),
 					run: func(m *Model) { m.showTab(machine, key) }})
 			}
 		}

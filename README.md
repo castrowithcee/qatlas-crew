@@ -275,9 +275,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a menu
   or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and `qcrew`
   also asks if it cannot tell. `confirm_close` changes this: `never` closes tabs, panes and spaces without a question,
-  unless unsaved changes would be lost. Commands and scripts never ask. Tabs with `Overview`, `Files`, `Git` or a file
-  end no program and ask only about unsaved changes. If something else closes such a tab, `qcrew` offers to open it again with
-  changes that are kept nowhere else.
+  unless unsaved changes would be lost. Commands and scripts never ask. Tabs with `Overview`, `Files`, `Git`, a file or
+  a diff end no program and ask only about unsaved changes. If something else closes such a tab, `qcrew` offers to open
+  it again with changes that are kept nowhere else.
 - If processes detached from the terminal and would go on after closing it, the question names them with their age and
   offers `End all and close` and `Close, keep running`. Known services such as tmux are marked and never ended this way.
   `close_ends_leftovers: true` ends the others without a question. On Windows closing a terminal ends all of them, known
@@ -368,10 +368,10 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 ### Panes
 
-A space is divided into groups, each with its own tabs, and each tab shows one thing: a terminal or one file. Tabs with
-[Files](#files), [Git](#git) or the [Overview](#overview), made by `qcrew tab open` or an earlier version, keep working
-like any other. The commands call a group a `stack`. Groups that follow each other in
-one direction form a row, side by side or one above the other. They are all the same size, also after you split or close
+A space is divided into groups, each with its own tabs, and each tab shows one thing: a terminal, one file or a
+[diff](#git). Tabs with [Files](#files), [Git](#git) or the [Overview](#overview), made by `qcrew tab open` or an
+earlier version, keep working like any other. The commands call a group a `stack`. Groups that follow each other in one
+direction form a row, side by side or one above the other. They are all the same size, also after you split or close
 one. A split in the other direction counts as one group of the row. Once you have moved a line of a row, by mouse or
 keys, your sizes stay: a split halves only its neighbor, and a closed group leaves its room to a neighbor. Double-click
 a line of the row or pick `Even out the row` to make them equal again.
@@ -419,8 +419,8 @@ long-press. If you sent right-clicks to that pane, hold a modifier key to open t
   group goes into the sidebar, `focus_pane_left` and `esc` back to the terminal, unless the view uses `esc` itself.
   `full_width` shows a view in full width, and back. `close_tab` closes the view that has the keyboard. The `Here` part
   of the list of actions is about that view.
-- A file opened from a view shows in a tab of the space. Unsaved work, such as a commit message you have begun, stays
-  when its view closes.
+- A file opened from a view shows in a tab of the space, and so do [diffs and commits](#git) from `Git`. Unsaved work,
+  such as a commit message you have begun, stays when its view closes.
 - In little width the actions of a view lose their names and keep their signs.
 
 ### Narrow view
@@ -991,18 +991,27 @@ The password is not stored or logged.
 ### Git
 
 `Git` at the right of the top row opens a view with the repositories in the folder of the space and the one around it.
-Diffs show in the same view. The head
-names the repository, its branch and where it stands against the upstream; a click on the name, or `r`, picks another
-one. Above are the actions of the view; in little width they show as signs, and what has no room is under `More`. `‹ Changes` or `esc` leads back
-from the other views, which are also on the keys `1` to `4`. `m`, a right click or a long press opens the menu of a row.
+The head names the repository, its branch and where it stands against the upstream; a click on the name, or `r`, picks
+another one. Above are the actions of the view; in little width they show as signs, and what has no room is under
+`More`. `‹ Changes` or `esc` leads back from the other views, which are also on the keys `1` to `4`. `m`, a right click
+or a long press opens the menu of a row.
 
-- `Changes` lists what is not committed, with the diff beside it or, in little width, after it. `n` and `p` go to
-  the next and previous change, `v` puts the two sides beside each other or below each other. `ctrl+f` or `Find` narrows
-  the list to the paths that hold what you type, `esc` shows all again.
-  - Stage or unstage a file with `space`, everything with `a` and `u`. In the diff, click a line or drag over the line
-    numbers and signs (a click on a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows,
-    mark with `space` and press `s`; `S` stages the hunk. A drag over the text selects it for
-    [copying](#copying), side by side only within the half where it began.
+- A click on a change or commit, or `enter`, shows its diff in a tab of the space, named like the file or commit. The
+  next one uses the same tab again, wherever you have moved it; a worktree has one of its own. The keyboard stays in the
+  list, so the arrows go on through the changes or commits, and the tab follows. Click into the diff, or press `esc` in
+  the list, to go to it.
+  - After a restart, and in every client that has chosen nothing in `Git`, the tab says so. Every client sees its own
+    choice there.
+  - In full width the diff stands beside the list, without a tab. It shows in the view itself, with a way back to the
+    list, in the [narrow view](#narrow-view), where there is no room for the terminals beside the view, and with a server
+    of an earlier version. A `Git` tab made by `qcrew tab open` or an earlier version shows it beside or after its list.
+- `Changes` lists what is not committed. In a diff, `n` and `p` go to the next and previous change, `v` puts the two
+  sides beside each other or below each other. `ctrl+f` or `Find` narrows the list to the paths that hold what you type,
+  `esc` shows all again.
+  - Stage or unstage a file with `space` in the list or `Stage` above the diff, everything with `a` and `u`. In the
+    diff, click a line or drag over the line numbers and signs (a click on a `@@` head takes the whole hunk) and press
+    `Stage lines`, or move with the arrows, mark with `space` and press `s`; `S` stages the hunk. A drag over the text
+    selects it for [copying](#copying), side by side only within the half where it began.
   - `Discard` (`delete` or `d`) gives up what is not staged, after asking. The server keeps a copy in its state folder
     and removes it at a start 30 days later.
   - `Commit` (`c`) opens the message. `Commit` below it, `ctrl+enter` or `ctrl+s` commits, `Cancel` or `esc` keeps the
@@ -1010,7 +1019,7 @@ from the other views, which are also on the keys `1` to `4`. `m`, a right click 
     that is already on a remote needs a second yes, since there is no force push. Git cannot ask for input here: a
     signing key has to be unlocked. The message has the [keys of desktop apps](#text-fields).
   - `Push` and `Pull` show while there is something to move.
-- `History` lists the commits. `Enter` or a click opens one with its message, files and diffs. `History of this file` in
+- `History` lists the commits. `Enter` or a click shows one with its message, files and diffs. `History of this file` in
   the menu of a file shows only the commits that change it, `All files` (`esc`) shows all of them again.
 - `Branches` lists local and remote branches, `*` marks the current one, `↑` and `↓` count the commits ahead of and
   behind the upstream. `Enter` or `Show history` opens the history of the branch.

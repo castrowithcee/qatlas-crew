@@ -59,10 +59,10 @@ func (p *pane) clearDiff() {
 }
 
 // loadDiff asks for the diff of the selected file. While a part is under way,
-// it is asked for after that answer.
+// it is asked for after that answer, and out of sight not at all.
 func (p *pane) loadDiff() {
 	k, ok := p.want()
-	if !ok {
+	if !ok || !p.a.shown || p.a.apart {
 		return
 	}
 	if p.fetching {

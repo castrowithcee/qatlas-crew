@@ -136,6 +136,7 @@ func (c *changes) committed(m *message, run *job, res api.GitCommitted, err erro
 		c.writing = nil
 		c.say(look.LevelSuccess, "Committed: "+res.Summary)
 	}
+	c.a.tellOthers()
 	if c.a.live(place, c) {
 		c.reread()
 	}

@@ -7,11 +7,13 @@ import (
 )
 
 // drawDiff draws the diff of the selected entry into g, which starts at column
-// x of the area, under its title.
+// x of the area, under its title if that is not empty.
 func (p *pane) drawDiff(g *page, x, width int, title string) {
 	p.diff.SetStyles(p.a.styles)
 	p.diff.Arrange(width)
-	g.lines = append(g.lines, p.a.styles.Render(tui.StyleTitle, p.a.styles.TruncateLeft(tui.Escape(title), width)))
+	if title != "" {
+		g.lines = append(g.lines, p.a.styles.Render(tui.StyleTitle, p.a.styles.TruncateLeft(tui.Escape(title), width)))
+	}
 	for _, note := range p.doc.notes {
 		g.text(p.a.styles, tui.StyleWarn, note)
 	}

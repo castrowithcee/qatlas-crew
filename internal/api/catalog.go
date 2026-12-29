@@ -110,4 +110,5 @@ var Capabilities = []Entry{
 	{proto.CapScripts, "the server keeps scripts of another machine as files that its panes can run"},
 	{proto.CapTabKinds, "a tab can show an overview, files, git or a file in place of a terminal"},
 	{proto.CapTabMirrors, "a tab can show the terminal of a tab in another space"},
+	{proto.CapTabDiffs, "a tab can show the diff or commit that is chosen in git"},
 }

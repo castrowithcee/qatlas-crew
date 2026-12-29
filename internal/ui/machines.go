@@ -280,6 +280,7 @@ func (m *Model) comeBack(sel machines.Machine) {
 		at = tab.Key()
 	}
 	m.client.GiveUp()
+	m.dock.follows = false
 	m.pop = pop // a late refusal opens nothing
 	m.machine.now, m.client = sel, m.showing(sel.Client)
 	m.dropModal()

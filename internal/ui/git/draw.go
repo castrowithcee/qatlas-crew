@@ -24,7 +24,7 @@ type layout struct {
 }
 
 func (c *changes) draw(g *page, focused bool) {
-	c.layout = layout{wide: g.width >= wideFrom, top: len(g.lines)}
+	c.layout = layout{wide: c.a.besideList(g.width) && !c.a.alone, top: len(g.lines)}
 	c.diffW = 0
 	if c.writing != nil {
 		c.drawMessage(g, c.writing, focused)
@@ -37,6 +37,8 @@ func (c *changes) draw(g *page, focused bool) {
 	case c.err != "":
 		g.text(c.a.styles, tui.StyleHint, "Could not read the changes.")
 		g.text(c.a.styles, tui.StyleHint, c.err)
+	case c.a.alone:
+		c.drawFile(g, 0, g.width)
 	case !c.loaded:
 		g.text(c.a.styles, tui.StyleHint, "Loading…")
 	case len(c.status.Changes) == 0:
@@ -83,6 +85,10 @@ func (a *Area) beside(g *page, list func(left *page), detail func(right *page, x
 }
 
 func (c *changes) drawFile(g *page, x, width int) {
+	if c.a.alone {
+		c.drawDiff(g, x, width, "") // the head has it
+		return
+	}
 	title := c.sel.path
 	if c.sel.staged {
 		title += " (staged)"

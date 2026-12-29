@@ -29,6 +29,8 @@ func kindTitle(kind state.Kind) string {
 		return "Terminal"
 	case state.KindFile:
 		return "File"
+	case state.KindDiff:
+		return "Diff"
 	case state.KindMirror:
 		return "Mirror"
 	}

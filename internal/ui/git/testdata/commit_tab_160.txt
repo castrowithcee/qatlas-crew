@@ -1,0 +1,24 @@
+ ≡ Menu   + New space    │  ❯ 1     ± 0000029 ×   +   ◫ Split                                                      ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │0000029  Commit number 29                                    ⇥ Next change   ❐ Copy hash │ ⎇ Git                                □   ×
+ · demo                  │─────────────────────────────────────────────────────────────────────────────────────────│‹ Changes  demo  History  main
+   main                  │0000029 2026-01-30 Ada Example     │main.go                                              │────────────────────────────────────────────
+                         │Commit number 29                   │@@ -1,3 +1,3 @@                                      │  0000030 2026-01-31 Ada Example           ▐
+                         │                                   │    1 + in main.go                                   │     main  Commit number 30                ▐
+                         │Why it was done,                   │    2 + more                                         │  0000029 2026-01-30 Ada Example           ▐
+                         │in two lines \u202e.               │    3 + lines                                        │    Commit number 29                       ▐
+                         │                                   │                                                     │  0000028 2026-01-29 Ada Example           ▐
+                         │Only 2 of 3 files.                 │                                                     │    Commit number 28                       ▕
+                         │  M main.go                        │                                                     │  0000027 2026-01-28 Ada Example           ▕
+                         │  R docs/old.md -> docs/new.md     │                                                     │    Commit number 27                       ▕
+                         │                                   │                                                     │  0000026 2026-01-27 Ada Example           ▕
+                         │                                   │                                                     │    Commit number 26                       ▕
+                         │                                   │                                                     │  0000025 2026-01-26 Ada Example           ▕
+                         │                                   │                                                     │    Commit number 25                       ▕
+                         │                                   │                                                     │  0000024 2026-01-25 Ada Example           ▕
+                         │                                   │                                                     │    Commit number 24                       ▕
+                         │                                   │                                                     │  0000023 2026-01-24 Ada Example           ▕
+                         │                                   │                                                     │    Commit number 23                       ▕
+                         │                                   │                                                     │  0000022 2026-01-23 Ada Example           ▕
+                         │                                   │                                                     │    Commit number 22                       ▕
+      « Hide sidebar                                         │                                                     │  0000021 2026-01-22 Ada Example           ▕
+

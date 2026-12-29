@@ -114,8 +114,8 @@ func TestOlderServerHasNoMirrors(t *testing.T) {
 			t.Errorf("%+v: %v", p, got)
 		}
 	}
-	if c.Mirrors() || !c.OpensTabs() {
-		t.Errorf("mirrors %v, tabs %v", c.Mirrors(), c.OpensTabs())
+	if c.Mirrors() || !c.OpensTabs() || !c.Diffs() {
+		t.Errorf("mirrors %v, tabs %v, diffs %v", c.Mirrors(), c.OpensTabs(), c.Diffs())
 	}
 }
 

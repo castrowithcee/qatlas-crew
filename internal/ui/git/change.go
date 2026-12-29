@@ -35,6 +35,7 @@ func (c *changes) change(method string, params any) {
 	c.busy, c.note = true, ""
 	ask(c.a, method, params, func(_ struct{}, err error) {
 		c.busy = false
+		c.a.tellOthers()
 		if !c.a.live(c.at, c) {
 			return
 		}

@@ -19,12 +19,13 @@ const (
 	KindFiles    Kind = "files"
 	KindGit      Kind = "git"
 	KindFile     Kind = "file"
+	KindDiff     Kind = "diff"   // what the client has chosen in its git, which only that knows
 	KindMirror   Kind = "mirror" // see mirror.go
 )
 
 func (k Kind) known() bool {
 	switch k {
-	case KindTerminal, KindOverview, KindFiles, KindGit, KindFile, KindMirror:
+	case KindTerminal, KindOverview, KindFiles, KindGit, KindFile, KindDiff, KindMirror:
 		return true
 	}
 	return false

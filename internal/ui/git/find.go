@@ -26,7 +26,9 @@ type finder struct {
 	findAt  tui.Rect
 }
 
-func (c *changes) startFind() { c.finding, c.editing = true, true }
+func (c *changes) startFind() {
+	c.finding, c.editing = !c.a.alone, !c.a.alone // one file is nothing to look through
+}
 
 func (c *changes) stopFind() {
 	c.finder = finder{}

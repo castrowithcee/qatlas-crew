@@ -50,12 +50,17 @@ func (c *changes) take(msg tea.Msg) {
 
 // open turns to the diff of the selected entry.
 func (c *changes) open() {
-	if c.has {
+	switch {
+	case !c.has:
+	case c.a.apart:
+		c.a.hand(c.a.choice(c.repo, c.sel, api.GitCommit{}), true)
+	default:
 		c.inDiff, c.opened = true, true
 	}
 }
 
-func (c *changes) back() { c.inDiff, c.opened = false, false }
+// back goes from the diff to the list, where there is one.
+func (c *changes) back() { c.inDiff, c.opened = c.a.alone, c.a.alone }
 
 func (c *changes) key(msg tea.KeyPressMsg) (done bool) {
 	switch {
@@ -67,9 +72,11 @@ func (c *changes) key(msg tea.KeyPressMsg) (done bool) {
 		return false
 	}
 	switch s := msg.String(); {
+	case s == "esc" && c.a.alone && len(c.diff.Marks()) == 0:
+		return true
 	case s == "ctrl+f":
 		c.startFind()
-	case c.hunkKey(s):
+	case !c.a.apart && c.hunkKey(s):
 	case s == "m":
 		if !c.bring() {
 			c.a.menu(c, 1, c.layout.top+1)
@@ -291,13 +298,16 @@ func (c *changes) changeChoices(choice func(label, do string) ui.Choice) (out []
 		out = append(out, choice(lines, actionLines), choice(verb+" hunk", actionHunk))
 	}
 	out = append(out, choice(verb+" file", actionStage))
+	if c.a.alone {
+		return out
+	}
 	return append(out, choice("Stage all", actionStageAll), choice("Unstage all", actionNoneAll),
 		choice("Commit...", actionWrite), choice("Amend last commit...", actionAmend))
 }
 
 // choices are what can be done with the selected entry.
 func (c *changes) choices() []ui.Choice {
-	if !c.has {
+	if _, ok := c.current(); !ok {
 		return nil
 	}
 	return c.withDiscard(c.entryChoices())
@@ -315,6 +325,9 @@ func (c *changes) withDiscard(choices []ui.Choice) []ui.Choice {
 func (c *changes) more() (choices []ui.Choice) {
 	if c.err != "" || !c.loaded || c.writing != nil {
 		return nil
+	}
+	if c.a.alone {
+		return c.choices()
 	}
 	choice := func(label, do string) { choices = append(choices, ui.Choice{Label: label, Msg: action{c, do, ""}}) }
 	if c.has {
@@ -350,11 +363,11 @@ func (c *changes) entryChoices() []ui.Choice {
 	choices = append(choices, ui.Choice{})
 	choices = append(choices, c.changeChoices(choice)...)
 	choices = append(choices, ui.Choice{})
-	if e := c.entries[c.selected()]; e.group != groupUntracked {
+	if e := c.entries[c.selected()]; e.group != groupUntracked && !c.a.alone {
 		choices = append(choices, ui.Choice{Label: "History of this file", Msg: historyMsg{place: c.at, path: c.sel.path}})
 	}
 	choices = append(choices, choice("Copy path", actionCopy))
-	if !c.layout.wide && c.opened {
+	if !c.layout.wide && c.opened && !c.a.alone {
 		choices = append(choices, ui.Choice{Label: "Back", Msg: action{c, buttonBack, c.sel.path}, As: "Back to the list"})
 	}
 	return choices
