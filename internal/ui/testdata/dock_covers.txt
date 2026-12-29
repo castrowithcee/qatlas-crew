@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │  ❯ 1     +        ⊞ Overview   ▱   ⎇   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │ ▱ Files                                            × |
+| ❖ Spaces 1  ⚇ Agents 0  │ ▱ Files                                        ⋯   × |
 | · one                   │                                                      |
 |   1 repos               │54x9 focused true                                     |
 |                         │bold evil                                             |
@@ -12,7 +12,7 @@
 |                                                                                |
 
 |aaaaaaaa.aaaaaaaaaaaaa...baaaaaaaa.aaa......aaaaaaaaaaaa.ccc.aaa.aaa.aaaaaaaaaaa|
-|ddddddddddddaaaaaaaaaaaaabddddddddd..........................................aaa|
+|ddddddddddddaaaaaaaaaaaaabddddddddd......................................aaa.aaa|
 |eeefffeeeeeeeeeeeeeeeeeeeb......................................................|
 |eeegggggggeeeeeeeeeeeeeeeb......................................................|
 |.........................bhhhh..................................................|

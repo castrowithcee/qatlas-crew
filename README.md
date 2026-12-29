@@ -108,8 +108,8 @@ qcrew                 # open the session "default" and start it if it does not r
 
 Press `ctrl+space` to search for everything in Crew, and type what you want: `split` finds `Split right`, and so do
 its first letters `sr`. `enter` or a click does it, `esc` closes the list. A split opens a new terminal in a group of
-its own, with its own row of tabs. `Files`, `Git` and `Overview` open in a [second sidebar](#second-sidebar) at the
-right. Then pick `Detach`: the programs keep running, and `qcrew` shows them and your tabs again as you left them.
+its own, with its own row of tabs. `Files`, `Git` and `Overview` open in a [second sidebar](#second-sidebar). Then
+pick `Detach`: the programs keep running, and `qcrew` shows them and your tabs again as you left them.
 
 - Before you type, the list is short. `Here` holds what can be done with the active pane or tab, `Edit prompt` first
   in a pane with an agent, and `Always` holds `Go to`, `Snippets`, `Settings`, `Keys` and `Detach`.
@@ -331,8 +331,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   new group beside its own, if that has other tabs.
 - At the right of the top row are `Overview`, `Files`, `Git` and `Actions`. The first three open a view in the
   [second sidebar](#second-sidebar), and a click on the button of the view that shows closes it. `Overview` and `Git`
-  need a repository in the folder. The buttons do not move when the sidebar opens or closes. Where the row is narrow,
-  names give way to the signs before them, and then buttons go; `Actions` stays.
+  need a repository in the folder. The buttons do not move when the sidebar opens or closes, unless it stands at the
+  left and takes room from their row. Where the row is narrow, names give way to the signs before them, and then buttons
+  go; `Actions` stays.
 - `Split` in the row of a group puts a new terminal to its right, left, above or below. The menu of a terminal
   offers the same.
 - `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
@@ -401,22 +402,44 @@ long-press. If you sent right-clicks to that pane, hold a modifier key to open t
 
 ### Second sidebar
 
-`Overview`, `Files` and `Git` show in a second sidebar at the right, each as a tab of its own over the whole height.
+`Overview`, `Files` and `Git` show in a second sidebar, at first at the right and each as a tab of its own over the
+whole height.
 
 - A button in the top row, or a tab of the sidebar, brings its view to the front. A click on the button of the view that
   shows, or `×` at the right end of the sidebar's tabs, closes it. Without a view the sidebar is gone.
+- `⋯` beside `×` opens the options of the view, and so does a right-click or a long press on its tab. The menu only has
+  what is possible and fits in the window:
+  - `Move right`, `left`, `up` and `down` put the view into a group of its own on that side, with its own tabs, or move
+    it past the group that is there. `Show as tabs` puts all views back together.
+  - `Sidebar right`, `left`, `top` and `bottom` put the whole sidebar on that side of the terminals. The buttons at the
+    upper right and the list of spaces and agents stay where they are. At the left the sidebar takes room from the top
+    row, so names of buttons may give way to their signs there.
+- Drag a tab of the sidebar for the same: over a group of views, let go on `←`, `→`, `↑` or `↓` for a group of its own
+  on that side, on `Add as tab` to put it into the group, or in a row of tabs for that place in the row. Over the
+  terminals, the tile at the closest edge puts the whole sidebar on that side. The room it would get is filled, and
+  places that would change nothing or do not fit do not show. `esc` or letting go anywhere else leaves everything as it
+  was, and so does a change of the window, the space or the open views meanwhile. A view in full width stays where it
+  is. Views never go among the tabs of the space, nor those among the views.
 - The views are about the folder of the active tab: the space, the worktree, or the folder of an agent shown beside. Each
   folder keeps its own selection and search.
-- `□` beside `×` shows the view in full width: over the whole space, with the tabs of all its groups in the top row. A
+- `□` beside `⋯` shows the view in full width: over the whole space, with the tabs of all its groups in the top row. A
   click on one of them leads to it, with the view beside it again, as does anything else that brings up a tab, and
   `With terminal`. The other open views stay as tabs. The terminals behind the view keep their size. In a space a view
   opens again in the size in which it was closed there.
-- Drag the line at its left to change the width, double-click it for the default of about a third. It is at least 30
-  columns wide and leaves the terminals at least 40. Which views are open, their order, the one in front and their sizes
-  are remembered by the `qcrew` you sit at, for each session. Every client has its own.
-- Where there is no room for both, the view with the keyboard shows in place of the terminals, and `esc` leads back.
+- Drag the line between the sidebar and the terminals to change its size, double-click it for the default: about a third
+  of the width, more with groups side by side, or two fifths of the height. It is at least 30 columns wide and leaves the
+  terminals at least 40, or 6 rows high and leaves them 8. Above or below the terminals, and between groups one above the
+  other, the line is the free part of the row of tabs.
+- Drag a line between two groups of views to give one of them more room, double-click it to make the row or column equal
+  again.
+- Which views are open, where they are, the ones in front and all sizes are remembered by the `qcrew` you sit at, for
+  each session. Every client has its own.
+- Where the window has no room for the groups, which need 24 columns or 5 rows each, their views show as tabs of one group
+  until there is room again. Where there is none for the sidebar and the terminals, the view with the keyboard shows in
+  place of the terminals, and `esc` leads back.
 - `cycle_area` goes from the terminal through `Overview`, `Files` and `Git` and back. `focus_pane_right` in the rightmost
-  group goes into the sidebar, `focus_pane_left` and `esc` back to the terminal, unless the view uses `esc` itself.
+  group goes into a sidebar at the right, and the other `focus_pane` keys into one on their side. In the sidebar they go
+  from group to group, and from the last one back to the terminal, as does `esc`, unless the view uses that itself.
   `full_width` shows a view in full width, and back. `close_tab` closes the view that has the keyboard. The `Here` part
   of the list of actions is about that view.
 - A file opened from a view shows in a tab of the space, and so do [diffs and commits](#git) from `Git`. Unsaved work,

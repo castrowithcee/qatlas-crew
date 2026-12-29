@@ -1,5 +1,5 @@
  ≡ Menu   + New space    │  ❯ 1     +        ⊞ Overview   ▱   ⎇   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │ ⊞ Overview                                         ×
+ ❖ Spaces 1  ⚇ Agents 0  │ ⊞ Overview                                     ⋯   ×
  · demo                  │╭─────────────────────────────╮   ⊞ Cards   ↻ Refresh
    main                  ││ ⌕ filter by name, folder, … │
                          │╰─────────────────────────────╯

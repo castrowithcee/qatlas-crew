@@ -93,7 +93,7 @@ type Sidebar struct {
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 
-	// Dock is the second sidebar, at the right.
+	// Dock is the second sidebar.
 	Dock Dock `json:"dock,omitzero"`
 
 	Width  int     `json:"width,omitempty"` // as dragged, 0 for that of the settings

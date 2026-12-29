@@ -1,5 +1,5 @@
  ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                                                                                            ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │                                                                                                                   │ ⎇ Git                                              □   ×
+ ❖ Spaces 1  ⚇ Agents 0  │                                                                                                                   │ ⎇ Git                                          □   ⋯   ×
  · demo                  │                                                                                                                   │demo  main  ↑2 to push ↓1 to pull
    main                  │                                                                                                                   │ + Stage   ✓ Commit   ⇡ Push ↑2   ⇣   ⌕   ⎇   ◷   ▤   ⋯
                          │                                                                                                                   │──────────────────────────────────────────────────────────

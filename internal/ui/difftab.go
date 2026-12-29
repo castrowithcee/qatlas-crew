@@ -27,7 +27,7 @@ type Titled interface{ Title() string }
 
 // diffsApart reports that a view has the tab for diffs. A server that does not know it leaves them in the view.
 func (m *Model) diffsApart(a *areaTab) bool {
-	return a.docked() && m.dockWidth() > 0 && m.client.Diffs()
+	return a.docked() && m.dockSize() > 0 && m.client.Diffs()
 }
 
 // tellApart tells a view that shows where its diffs go, if that is new.

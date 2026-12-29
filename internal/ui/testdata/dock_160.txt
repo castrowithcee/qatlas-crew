@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                                                    ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │                                                                                         │ ⊞ Overview   ▱ Files   ⎇ Git         □   × |
+| ❖ Spaces 1  ⚇ Agents 0  │                                                                                         │ ⊞ Overview   ▱ Files   ⎇ Git     □   ⋯   × |
 | · one                   │                                                                                         │                                            |
 |   1 repos               │                                                                                         │44x17 focused true                          |
 |                         │                                                                                         │bold evil                                   |
@@ -20,7 +20,7 @@
 |                                                                                                                                                                |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa..................................................................aaaaaaaaaaaa.aaaaaaaaa.ddddddd.aaa.aaaaaaaaaaa|
-|eeeeeeeeeeeeaaaaaaaaaaaaab.........................................................................................baaaaaaaaaaaa.aaaaaaaaa.eeeeeee.......aaa.aaa|
+|eeeeeeeeeeeeaaaaaaaaaaaaab.........................................................................................baaaaaaaaaaaa.aaaaaaaaa.eeeeeee...aaa.aaa.aaa|
 |cccfffcccccccccccccccccccb.........................................................................................b............................................|
 |cccgggggggcccccccccccccccb.........................................................................................b............................................|
 |.........................b.........................................................................................bhhhh........................................|

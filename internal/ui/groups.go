@@ -28,8 +28,20 @@ type group struct {
 	// without the second sidebar, so that opening that moves no button.
 	tabs, tools int
 	border      *state.Border // that its row is, nil at the top
+	edge        bool          // its row is the line below a second sidebar at the top
 	room        Rect          // what the split of border divides
 	corner      *group        // set for the row with the tabs of all groups: the one whose toolbar it has
+}
+
+// isLine reports that the row of the group is a line to drag.
+func (g group) isLine() bool { return g.border != nil || g.edge }
+
+// toolRow is the row that ends with the toolbar.
+func (l *layout) toolRow() Rect {
+	if l.head.Height > 0 {
+		return l.head
+	}
+	return l.row
 }
 
 // groupLine is the line between groups side by side.
@@ -100,7 +112,8 @@ func (m *Model) placeGroups(l *layout) {
 	l.groups, l.lines = nil, nil
 	sp, current := m.client.Tab()
 	if sp == nil {
-		l.groups = []group{{row: l.row, at: l.panes, first: true, last: true, tabs: l.panes.Width, tools: l.row.Width}}
+		row := l.toolRow()
+		l.groups = []group{{row: row, at: l.panes, first: true, last: true, tabs: l.panes.Width, tools: row.Width}}
 		return
 	}
 	alone := sp.Alone() || m.narrow()
@@ -118,7 +131,7 @@ func (m *Model) placeGroups(l *layout) {
 		_, g.tab = m.tab(m.client.ActiveTab(st.ID))
 		if y := l.panes.Y + st.Rect.Y; st.Rect.Y == 0 {
 			g.row = Rect{g.at.X, l.row.Y, g.at.Width, l.row.Height}
-			g.first = st.Rect.X == 0
+			g.first, g.edge = st.Rect.X == 0, l.head.Height > 0
 			if g.at.Width > 0 && (corner < 0 || g.at.X > l.groups[corner].at.X) {
 				corner = len(l.groups)
 			}
@@ -128,20 +141,31 @@ func (m *Model) placeGroups(l *layout) {
 		l.groups = append(l.groups, g)
 	}
 	if corner >= 0 {
-		l.giveToolbar(sp, &l.groups[corner])
+		l.giveToolbar(sp, corner)
 	}
 	if !alone {
 		m.placeLines(l, sp)
 	}
 }
 
-// giveToolbar has the row of a group go on up to the right edge of the screen, with the toolbar at its end.
-func (l *layout) giveToolbar(sp *state.Space, g *group) {
-	g.last, g.row.Width = true, max(l.row.X+l.row.Width-g.row.X, 0)
-	g.tabs, g.tools = g.at.Width, g.row.Width
-	if l.edge.Width > 0 {
-		g.tools = l.row.Width - columnIn(sp, g.id, l.row.Width)
+// giveToolbar has the row of the group at the upper right go on up to the right edge of the screen, with the toolbar at
+// its end. Under a second sidebar at the top the toolbar stays above that, in a row without tabs.
+func (l *layout) giveToolbar(sp *state.Space, corner int) {
+	g := &l.groups[corner]
+	last := *g
+	last.last, last.row.Width = true, max(l.main.X+l.main.Width-g.row.X, 0)
+	last.tabs, last.tools = g.at.Width, last.row.Width
+	if l.head.Height > 0 {
+		for i := range l.groups {
+			l.groups[i].first = false
+		}
+		l.groups = append(l.groups, group{row: l.head, first: true, last: true, tools: l.head.Width, corner: &last})
+		return
 	}
+	if l.dockAt.Width > 0 && l.dockAt.X > g.row.X {
+		last.tools = l.main.Width - columnIn(sp, g.id, l.main.Width)
+	}
+	*g = last
 }
 
 // columnIn is where the content of a stack would begin in a space of cols columns.
@@ -194,6 +218,9 @@ func (m *Model) placeRows(l layout, add func(Surface, target)) {
 		if g.border != nil {
 			free = target{kind: onBorder, border: *g.border, room: g.room, stack: g.id}
 		}
+		if g.edge {
+			free = target{kind: onDockEdge, stack: g.id}
+		}
 		add(Surface{ID: "row:" + string(g.id), Rect: g.row}, free)
 		for _, it := range m.bar(g) {
 			add(Surface{ID: it.id, Rect: Rect{g.row.X + it.x, g.row.Y, it.w, 1}}, it.target)
@@ -213,7 +240,7 @@ func (m *Model) drawRows(c *canvas, l layout) (field *tea.Cursor) {
 		if at != nil {
 			field = at
 		}
-		if g.border == nil {
+		if !g.isLine() {
 			continue
 		}
 		if g.keys {
@@ -223,7 +250,13 @@ func (m *Model) drawRows(c *canvas, l layout) (field *tea.Cursor) {
 			cells[point{x, g.row.Y}] = lineLeft | lineRight
 		}
 	}
+	if row := m.drawDockLines(cells, l); row.Width > 0 {
+		focused = row
+	}
 	for _, line := range l.lines {
+		cells.divide(line.at)
+	}
+	for _, line := range l.cuts {
 		cells.divide(line.at)
 	}
 	if l.edge.Width > 0 {

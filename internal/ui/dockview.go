@@ -170,10 +170,7 @@ func (m *Model) viewWithKeys() state.Kind {
 
 // viewShows reports that the view is on the screen.
 func (m *Model) viewShows(kind state.Kind) bool {
-	if m.dockWidth() == 0 {
-		return m.viewWithKeys() == kind
-	}
-	return m.side.Dock.front(kind)
+	return slices.ContainsFunc(m.layout().dock, func(b dockBox) bool { return b.Front == kind })
 }
 
 // checkViews drops what is left of a keyboard that went elsewhere. A view that shows in the narrow view stays in sight
@@ -184,7 +181,7 @@ func (m *Model) checkViews() {
 		return
 	}
 	if !m.narrow() && !m.full && tab.ID == m.dock.over && !m.side.Dock.holds(m.dock.keys) {
-		m.side.Dock.open(m.dock.keys)
+		m.side.Dock.open(m.dock.keys, "")
 		m.side.save()
 	}
 	if m.viewWithKeys() == "" {
@@ -205,7 +202,7 @@ func (m *Model) openView(kind state.Kind, ask func(Area)) {
 		large, beside = m.opensLarge(kind), len(m.side.Dock.Columns) > 0
 	}
 	if !m.narrow() {
-		m.side.Dock.open(kind)
+		m.side.Dock.open(kind, m.dock.keys)
 		m.side.save()
 	}
 	m.dock = dockState{keys: kind, over: tab.ID, large: large, beside: beside}
@@ -225,19 +222,33 @@ func (m *Model) closeView(kind state.Kind) {
 		m.toTerminal()
 		return
 	}
-	had := m.viewWithKeys() == kind
+	had, next := m.viewWithKeys() == kind, m.viewAfter(kind)
 	if sp := m.space(); sp != nil && m.fitsBoth() {
 		m.side.Dock.setLarge(m.foldID(sp.ID), kind, m.large())
 	}
-	next := m.side.Dock.close(kind)
-	m.side.save()
+	m.side.Dock.close(kind)
 	if had {
 		m.dock.keys = next
 	}
-	if m.dock.keys == "" {
+	switch {
+	case m.dock.keys == "":
 		m.dock = dockState{}
+	case had: // in full width it may be of another group
+		m.side.Dock.open(next, "")
 	}
+	m.side.save()
 	m.relayout()
+}
+
+// viewAfter is the view that shows in the place of one that closes, "" for none.
+func (m *Model) viewAfter(kind state.Kind) state.Kind {
+	for _, b := range m.layout().dock {
+		if i := slices.Index(b.Views, kind); i >= 0 && len(b.Views) > 1 {
+			rest := slices.Delete(slices.Clone(b.Views), i, i+1)
+			return rest[min(i, len(rest)-1)]
+		}
+	}
+	return ""
 }
 
 func (m *Model) toggleView(kind state.Kind) {
@@ -256,13 +267,34 @@ func (m *Model) leaveView() {
 	}
 }
 
-// enterDock gives the keyboard to the second sidebar if it stands beside the groups, and reports whether it does.
-func (m *Model) enterDock() bool {
-	if m.dockWidth() == 0 {
-		return false
+// enterDock gives the keyboard to the second sidebar if it stands beside the groups in that direction.
+func (m *Model) enterDock(d state.Direction) {
+	if l := m.layout(); l.dockAt.Width > 0 && d == dockDirections[m.side.Dock.Side] {
+		if b := nextBox(l.dock, l.here(), d, m.side.Dock.last); b != nil {
+			m.openArea(b.Front)
+		}
 	}
-	m.openArea(m.side.Dock.Columns[0][0].Front)
-	return true
+}
+
+// focusFromView goes from the view with the keyboard to the next one in a direction, or back to the active tab where
+// that lies there.
+func (m *Model) focusFromView(d state.Direction) {
+	boxes := m.layout().dock
+	i := slices.IndexFunc(boxes, func(b dockBox) bool { return b.Front == m.dock.keys })
+	if i < 0 {
+		return
+	}
+	if b := nextBox(boxes, boxes[i].whole(), d, m.side.Dock.last); b != nil {
+		m.openArea(b.Front)
+		return
+	}
+	if sp, _ := m.client.Tab(); sp != nil && opposite[d] == dockDirections[m.side.Dock.Side] {
+		m.leaveView()
+	}
+}
+
+var opposite = map[state.Direction]state.Direction{
+	state.Left: state.Right, state.Right: state.Left, state.Up: state.Down, state.Down: state.Up,
 }
 
 // parkViews keeps the views of the machine that showed as before while another one does, and brings back those of the

@@ -1,5 +1,5 @@
  ≡ Menu   + New space    │  ❯ 1     +                   ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │ ▱ Files                                            ×
+ ❖ Spaces 1  ⚇ Agents 0  │ ▱ Files                                        ⋯   ×
  · demo                  │  demo
                          │ + New   ⌕ Find   ☐ Select   ⋯ More
                          │──────────────────────────────────────────────────────

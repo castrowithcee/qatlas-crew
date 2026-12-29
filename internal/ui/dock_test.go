@@ -125,7 +125,7 @@ func TestSecondSidebarByDragging(t *testing.T) {
 	width := func(want int) {
 		t.Helper()
 		f.settle()
-		if got := f.model.dockWidth(); got != want || f.model.room.Cols != 160-left-want {
+		if got := f.model.dockSize(); got != want || f.model.room.Cols != 160-left-want {
 			t.Errorf("%d columns beside %d, want %d", got, f.model.room.Cols, want)
 		}
 	}
@@ -354,8 +354,8 @@ func TestClientsHaveTheirOwnSecondSidebar(t *testing.T) {
 	b.drag(115, 5, [2]int{105, 5}, [2]int{100, 5})
 	a.isOpen(state.KindFiles)
 	b.isOpen(state.KindGit)
-	if a.model.dockWidth() == b.model.dockWidth() || len(a.model.space().Tabs) != 1 || len(b.model.space().Tabs) != 1 {
-		t.Errorf("%d and %d columns", a.model.dockWidth(), b.model.dockWidth())
+	if a.model.dockSize() == b.model.dockSize() || len(a.model.space().Tabs) != 1 || len(b.model.space().Tabs) != 1 {
+		t.Errorf("%d and %d columns", a.model.dockSize(), b.model.dockSize())
 	}
 }
 

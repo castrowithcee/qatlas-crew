@@ -1,5 +1,5 @@
  ≡ Menu   + New space    │  ❯ 1     ± 0000003 ×   +   ◫ Split              ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │0000003  Commit number 3           ⇥ Next change   ❐ Copy hash │ ⎇ Git                  □   ×
+ ❖ Spaces 1  ⚇ Agents 0  │0000003  Commit number 3           ⇥ Next change   ❐ Copy hash │ ⎇ Git              □   ⋯   ×
  · demo                  │───────────────────────────────────────────────────────────────│‹ Changes  demo  History  main
    main                  │0000003 2026-01-04 Ada Example                                 │──────────────────────────────
                          │Commit number 3                                                │  0000003 2026-01-04 Ada Exam…

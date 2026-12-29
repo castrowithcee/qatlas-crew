@@ -26,18 +26,17 @@ func (m *Model) focusStack(id state.ID) {
 
 func focusTowards(direction string) func(*Model) {
 	return func(m *Model) {
-		sp, _ := m.client.Tab()
-		id, ok := sp.Neighbor(m.client.Stack(), directions[direction])
-		switch {
-		case m.viewWithKeys() != "":
-			if direction == api.Left {
-				m.leaveView()
-			}
-		case ok:
-			m.focusStack(id)
-		case direction == api.Right:
-			m.enterDock()
+		d := directions[direction]
+		if m.viewWithKeys() != "" {
+			m.focusFromView(d)
+			return
 		}
+		sp, _ := m.client.Tab()
+		if id, ok := sp.Neighbor(m.client.Stack(), d); ok {
+			m.focusStack(id)
+			return
+		}
+		m.enterDock(d)
 	}
 }
 

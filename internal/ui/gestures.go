@@ -45,8 +45,10 @@ const (
 	onView     // a tab of the second sidebar
 	onViewClose
 	onViewSize
-	onDockEdge
-	onUnfull // the way out of full screen
+	onViewOptions
+	onDockEdge // between the groups and the second sidebar
+	onDockCut  // between the views in that
+	onUnfull   // the way out of full screen
 	onNotice
 	onToast
 	onEdge // of the sidebar, up to onAgentBar
@@ -90,6 +92,7 @@ type target struct {
 	kind   targetKind
 	tile   tile
 	border state.Border
+	cut    dockCut
 	room   Rect     // what the split of the border divides
 	stack  state.ID // the group whose row this is part of, "" for the toolbar
 	action string
@@ -324,7 +327,7 @@ func (m *Model) gesture(g Gesture) {
 		m.barGesture(t, g)
 	case onAreaBody:
 		m.areaGesture(t, g)
-	case onView, onViewClose, onViewSize, onDockEdge:
+	case onView, onViewClose, onViewSize, onViewOptions, onDockEdge, onDockCut:
 		m.dockGesture(t, g)
 	case onUnfull, onNotice, onToast, onButton, onRetry, onMode, onStatus:
 		if clicked(g) {
