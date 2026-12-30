@@ -53,14 +53,15 @@ func (h *head) String() string {
 // stream is the byte stream to a command on the target, through one ssh
 // process that ends with it.
 type stream struct {
-	target string
-	config string
-	cmd    *exec.Cmd
-	in     *os.File
-	outRaw *os.File
-	out    *bufio.Reader
-	stderr head
-	ready  bool // the marker has been read
+	target  string
+	config  string
+	program string
+	cmd     *exec.Cmd
+	in      *os.File
+	outRaw  *os.File
+	out     *bufio.Reader
+	stderr  head
+	ready   bool // the marker has been read
 	// renewal is what the bridge says about an older server before the marker.
 	renewal session.Renewal
 	done    chan struct{} // closed when ssh has ended
@@ -87,13 +88,13 @@ func (s SSH) start(command string) (*stream, error) {
 		_, _ = inR.Close(), inW.Close()
 		return nil, err
 	}
-	t := &stream{target: s.Target, config: s.Config, cmd: cmd, in: inW, outRaw: outR, out: bufio.NewReader(outR), done: make(chan struct{})}
+	t := &stream{target: s.Target, config: s.Config, program: s.Program, cmd: cmd, in: inW, outRaw: outR, out: bufio.NewReader(outR), done: make(chan struct{})}
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = inR, outW, &t.stderr
 	err = cmd.Start()
 	_, _ = inR.Close(), outW.Close()
 	if err != nil {
 		_, _ = inW.Close(), outR.Close()
-		return nil, &Error{Target: s.Target, Config: s.Config, Kind: ErrUnreachable, Status: -1, Detail: Clean(err.Error())}
+		return nil, &Error{Target: s.Target, Config: s.Config, Program: s.Program, Kind: ErrUnreachable, Status: -1, Detail: Clean(err.Error())}
 	}
 	go func() {
 		_ = cmd.Wait()
@@ -154,7 +155,7 @@ func (t *stream) skipPreamble() error {
 	}
 	t.kill()
 	<-t.done
-	return &Error{Target: t.target, Config: t.config, Kind: ErrFailed, Status: -1,
+	return &Error{Target: t.target, Config: t.config, Program: t.program, Kind: ErrFailed, Status: -1,
 		Detail: "the login shell there writes too much before qcrew answers"}
 }
 
@@ -186,7 +187,7 @@ func (t *stream) failure() error {
 			stderr, status, told = rest, own, true
 		}
 	}
-	return &Error{Target: t.target, Config: t.config, Kind: classify(status, stderr, t.ready), Status: status, Detail: Clean(stderr),
+	return &Error{Target: t.target, Config: t.config, Program: t.program, Kind: classify(status, stderr, t.ready), Status: status, Detail: Clean(stderr),
 		mute: !t.ready && !told && status >= 0 && status != exitSSH}
 }
 

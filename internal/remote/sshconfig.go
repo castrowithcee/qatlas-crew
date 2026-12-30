@@ -83,12 +83,26 @@ func configReadable(path string) error {
 	return nil
 }
 
-// Command is the ssh command people can copy to reach target the way qcrew does.
-func Command(sshConfig, target string) string {
+// Command is the ssh command people can copy to reach target the way qcrew does. program is "" for the ssh in PATH.
+func Command(program, sshConfig, target string) string {
+	cmd := programWord(program)
 	if sshConfig != "" {
-		return "ssh -F " + PathWord(sshConfig) + " -- " + Word(target)
+		cmd += " -F " + PathWord(sshConfig)
 	}
-	return "ssh -- " + Word(target)
+	return cmd + " -- " + Word(target)
+}
+
+// programWord is program as the first word of a command line. On Windows that is PowerShell, which needs & to run a
+// quoted path.
+func programWord(program string) string {
+	if program == "" {
+		return "ssh"
+	}
+	w := Word(program)
+	if w == program || runtime.GOOS != "windows" {
+		return w
+	}
+	return "& '" + strings.ReplaceAll(program, "'", "''") + "'"
 }
 
 // PathWord is Word for a local path, which on Windows takes double quotes.

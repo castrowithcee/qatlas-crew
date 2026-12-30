@@ -78,7 +78,7 @@ func joinApart(ctx context.Context, ssh remote.SSH, name string) (*proto.Conn, e
 
 // extra is what extraDialer does for the machine of --remote.
 func (f *far) extra(ctx context.Context) (*proto.Conn, error) {
-	conn, err := joinApart(ctx, f.ssh, f.session)
+	conn, err := joinApart(ctx, f.dialing(), f.session)
 	if err == nil {
 		manager.WatchExtra(conn)
 	}

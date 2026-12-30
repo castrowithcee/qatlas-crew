@@ -135,6 +135,7 @@ var settingsSections = []settingsSection{
 			[]settingChoice{{"auto", config.CursorAuto}, {"native", config.CursorNative}, {"drawn", config.CursorDrawn}}},
 		settingRow{"image_paste_key", "Key that pastes an image", "To other machines. Empty for none", nil},
 		settingRow{"ssh_options", "Own options for ssh", "Shared connection and keepalives to other machines", onOff},
+		settingRow{sshProgramKey, "ssh program", "Started for every connection to other machines", nil},
 	)},
 	{name: sectionMachines, items: machineItems, load: func(*Model, *settingsPage) {},
 		find: "ssh remote computer host server"}, // nothing of it is in the settings file
@@ -221,6 +222,9 @@ func (r settingRow) item(m *Model, now any) settingsItem {
 		it.key = r.key
 	}
 	it.controls = []settingsControl{r.control(now)}
+	if r.key == sshProgramKey {
+		it.controls = []settingsControl{sshProgramControl(now)}
+	}
 	return it
 }
 

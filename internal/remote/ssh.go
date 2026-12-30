@@ -61,7 +61,12 @@ func (s SSH) controlPath() string {
 	if runtime.GOOS == "windows" {
 		return ""
 	}
-	sum := sha256.Sum256([]byte(s.identity()))
+	// Another ssh gets a connection of its own: an open one would go on with the old program.
+	of := s.identity()
+	if s.Program != "" {
+		of = s.Target + "\x00" + s.Config + "\x00" + s.Program
+	}
+	sum := sha256.Sum256([]byte(of))
 	path, err := filepath.Abs(filepath.Join(s.Layout.Run(), "cm-"+hex.EncodeToString(sum[:8])))
 	if err != nil || len(path) > maxControlPath {
 		return ""
@@ -147,8 +152,16 @@ func (s SSH) program() (string, error) {
 			return "", err
 		}
 	}
+	if s.Program != "" {
+		if err := CheckProgram(s.Program); err != nil {
+			return "", err
+		}
+	}
 	return cmp.Or(s.Program, "ssh"), nil
 }
+
+// CopyCommand is the command people can copy to reach the target the way qcrew does.
+func (s SSH) CopyCommand() string { return Command(s.Program, s.Config, s.Target) }
 
 // Shares says whether a login also serves later calls, through Crew's shared connection.
 func (s SSH) Shares() bool { return s.Managed && s.controlPath() != "" }

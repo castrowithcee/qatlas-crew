@@ -33,9 +33,11 @@ const (
 type Error struct {
 	Target string
 	Config string // the ssh configuration file of its own, "" for none
-	Kind   error  // one of the errors above
-	Status int    // of ssh, -1 if it was ended
-	Detail string // what ssh and the target wrote, without control characters
+	// Program is the chosen ssh, "" for the one in PATH.
+	Program string
+	Kind    error  // one of the errors above
+	Status  int    // of ssh, -1 if it was ended
+	Detail  string // what ssh and the target wrote, without control characters
 
 	mute bool // the command ended before it, or a script that runs it, said anything
 }
@@ -47,7 +49,7 @@ func (e *Error) Error() string {
 	if e.Kind == ErrFailed {
 		msg += fmt.Sprintf(" (status %d)", e.Status)
 	}
-	check := Command(e.Config, e.Target)
+	check := Command(e.Program, e.Config, e.Target)
 	switch e.Kind {
 	case ErrHostKeyUnknown:
 		msg += fmt.Sprintf(". Check it yourself with '%s' and accept it only if the fingerprint is right", check)
