@@ -26,5 +26,5 @@
                          │                                                                                                                   │  12 weeks     ·▄·█▄▄·▄█▄▄▄                              ▕
                          │                                                                                                                   │  Commits      11 of 12                                  ▕
                          │                                                                                                                   │                                                         ▕
-      « Hide sidebar                                                                                                                         │  Recent commits                                         ▕
+        « Collapse                                                                                                                           │  Recent commits                                         ▕
 

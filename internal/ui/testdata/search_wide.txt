@@ -8,7 +8,7 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|      « Hide sidebar       COPY  2/10000+  y copies, q leaves ×                                           |
+|        « Collapse         COPY  2/10000+  y copies, q leaves ×                                           |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................................aaa.aaaaaaaaaaa|

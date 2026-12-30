@@ -20,7 +20,7 @@
 |           │ │ ▲ Type the command.                                                            │           |
 |           │ {{name}} asks for a value when you use it                                        │           |
 |           │                                                                                  │           |
-|      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
+|        « C│ Ctrl+S saves                                                      Cancel   Save  │           |
 |           ╰──────────────────────────────────────────────────────────────────────────────────╯         § |
 
 |aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|

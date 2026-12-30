@@ -20,7 +20,7 @@
 |                         │                                                           │                                                            |
 |                         │                                                           │                                                            |
 |                         │                                                           │                                                            |
-|      « Hide sidebar                                                                 │                                                            |
+|        « Collapse                                                                   │                                                            |
 |                                                                                                                                    ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.....................................bddddddddddddd.aaa.aaaaaaaaa..................aaa.aaaaaaaaaaa|

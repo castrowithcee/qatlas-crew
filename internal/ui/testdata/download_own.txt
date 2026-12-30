@@ -20,7 +20,7 @@
 |                 │ Type a path, tab completes it.                                       │                 |
 |                 │ Crew runs on web-1, so these are its files. For the files of the     │                 |
 |                 │ computer you sit at, run qcrew there and add this machine.           │                 |
-|      « Hide side│                                              Cancel   Download here  │                 |
+|        « Collaps│                                              Cancel   Download here  │                 |
 |                 ╰──────────────────────────────────────────────────────────────────────╯                 |
 
 |aaaaaaaa.aaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.aaa.aaaaaaaaaaa|

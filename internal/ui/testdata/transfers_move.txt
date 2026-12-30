@@ -20,7 +20,7 @@
 |                         │                        │                         │                             |
 |                         │╭───────────────────────────────────────╮         │                             |
 |                         ││● Not all could be moved, see Transfers│         │                             |
-|      « Hide sidebar      ╰───────────────────────────────────────╯         │                             |
+|        « Collapse        ╰───────────────────────────────────────╯         │                             |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa....bccccccccaaaaaaaaaaaa..........ddddddddd.aaa.aaaaaaaaaaa|

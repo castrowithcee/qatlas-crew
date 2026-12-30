@@ -20,7 +20,7 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|      « Hide sidebar                                                                                      |
+|        « Collapse                                                                                        |
 |                                                                                                        § |
 
 |aaaaaaaaaaaaaaaaaaaaabbbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaa|

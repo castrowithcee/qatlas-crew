@@ -4,7 +4,7 @@
 |   1 repos               │                                                                                                                                      |
 |                         │                                                                                                                                      |
 |                         │                                                                                                                                      |
-|      « Hide sidebar                                                                                                                                            |
+|        « Collapse                                                                                                                                              |
 | ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull  ~/repos/shop-api                                                                               ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa..................................................................aaaaaaaaaaaa.aaaaaaaaa.aaaaaaa.aaa.aaaaaaaaaaa|

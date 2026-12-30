@@ -43,8 +43,13 @@ func crew(t *testing.T, on bool) (l store.Layout, home string) {
 // hook hands the text of a command to the hook as data; nothing runs it.
 func hook(t *testing.T, cwd, command string) string {
 	t.Helper()
+	return hookOn(t, "PreToolUse", cwd, command)
+}
+
+func hookOn(t *testing.T, event, cwd, command string) string {
+	t.Helper()
 	input, err := json.Marshal(map[string]any{
-		"session_id": "s", "hook_event_name": "PreToolUse", "cwd": cwd, "tool_name": "Bash",
+		"session_id": "s", "hook_event_name": event, "cwd": cwd, "tool_name": "Bash",
 		"tool_input": map[string]string{"command": command},
 	})
 	if err != nil {
@@ -94,6 +99,31 @@ func TestCheck(t *testing.T) {
 	if logs == 0 {
 		t.Error("no log in the folder of Sentinel")
 	}
+}
+
+// The shell commands of a skill of Claude Code come with an event of their own.
+func TestSkillCommands(t *testing.T) {
+	const event = "PreSkillShellCommand"
+	t.Run("check", func(t *testing.T) {
+		needNode(t)
+		_, home := crew(t, true)
+		wantDenied(t, hookOn(t, event, home, "git reset --hard"), "git reset")
+		if answer := hookOn(t, event, home, "git status"); answer != "" {
+			t.Errorf("git status: %q", answer)
+		}
+	})
+	t.Run("failure", func(t *testing.T) {
+		_, home := crew(t, true)
+		useFakeNode(t, "crash")
+		// Claude Code takes the name of the other event here, but no unknown one.
+		wantDenied(t, hookOn(t, event, home, "git status"), "boom", `"hookEventName":"PreToolUse"`)
+	})
+	t.Run("off", func(t *testing.T) {
+		_, home := crew(t, false)
+		if answer := hookOn(t, event, home, "git reset --hard"); answer != "" {
+			t.Errorf("off: %q", answer)
+		}
+	})
 }
 
 func TestRepositoryCannotLoosen(t *testing.T) {

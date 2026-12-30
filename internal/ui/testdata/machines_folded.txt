@@ -20,7 +20,7 @@
 |                         │                                       │                                        |
 |                         │                                       │                                        |
 |                         │                                       │               ▲ claude needs attention |
-|      « Hide sidebar                                             │                 one · on one · 2       |
+|        « Collapse                                               │                 one · on one · 2       |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|

@@ -307,17 +307,18 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `New space` beside `Menu` opens a space: pick its folder in the list, or type to filter. `esc` or a click
   beside the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named
   after the folder; with `prompt_new_workspace_name: true` it asks for the name first.
-- Drag the edge of the sidebar to change its width, double-click it for the default. `« Hide sidebar`, the whole last
-  row, leaves a narrow strip, and `»` at its foot brings the sidebar back. `qcrew` remembers this for each session.
+- Drag the edge of the sidebar to change its width, double-click it for the default. `« Collapse`, the whole last row,
+  leaves a narrow strip, and `»` at its foot expands the sidebar again. `qcrew` remembers this for each session.
 - `sidebar_width` is the width until you drag the edge, 26 columns by default. `sidebar_min_width` and
   `sidebar_max_width`, 18 and 36, bound it, a dragged width too. The sidebar never takes the whole terminal.
-- `sidebar_start_collapsed: true` starts with the sidebar hidden. Once you have hidden or shown it, your choice counts.
+- `sidebar_start_collapsed: true` starts with the sidebar collapsed. Once you have collapsed or expanded it, your choice
+  counts.
 - `status_indicators: symbols` shows the status of agents as `×` needs you, `◐` works, `✓` done and `○` idle instead
   of dots, so that they differ without color too.
 - Right-click or long-press `Spaces` or `Agents` and choose `Show both lists` for the spaces above the agents, or
   `Show as tabs` to go back; the settings file keeps it as `sidebar_content`. Drag the line between the lists, or
   double-click it for the default. A very low terminal has tabs anyway.
-- `sidebar_when_hidden: gone` hides the sidebar completely and puts `» Sidebar` at the left of the top row.
+- `sidebar_when_hidden: gone` leaves nothing of a collapsed sidebar and puts `» Sidebar` at the left of the top row.
 - Each group has its own row of tabs, and a click in a group makes it the active one. Click a tab to show it, drag it to
   reorder, with a mark at the new place, double-click it to rename it, click `×` on the current one to close it and `+`
   for a new one. The wheel over the tabs goes to the next one. Where the tabs do not fit, `‹` and `›` move the row and
@@ -797,7 +798,7 @@ of the server.
 
 | Agent | File | What to know |
 |---|---|---|
-| Claude Code | `settings.json` | |
+| Claude Code | `settings.json` | From version 2.1.332 on, also the shell commands that it runs itself when it loads a skill are checked. A refused one is left out, and the skill loads without its output. After an update from an older version, renew the hook. |
 | Codex | `hooks.json` | Open `/hooks` in Codex and trust the hook, again after it changes. |
 | Qwen Code | `settings.json` | |
 | Droid | `settings.json`, or `hooks.json` where your `PreToolUse` hooks are | Runs no hooks in a folder until you trust it. |
@@ -827,7 +828,7 @@ otherwise; `qcrew sentinel off` or `Settings`, `Sentinel` switches it off, and `
 Sentinel is a guard rail against mistakes, not a security boundary:
 
 - It does not see what a program, script or recipe does inside.
-- It does not check the shell commands that Claude Code runs itself when it loads a skill.
+- Claude Code before 2.1.332 runs the shell commands of a skill without asking a hook, so they are not checked there.
 - An agent could switch it off itself.
 
 The check is [cc-safety-net](THIRD_PARTY_NOTICES.md), which comes with `qcrew`. Its logs, which hold commands, are in
@@ -1700,11 +1701,11 @@ tab_close_sign: active    # which tabs have the close sign: active, every or non
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 close_ends_leftovers: false  # true: closing a terminal ends what detached from it, but no known services
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
-sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
+sidebar_when_hidden: strip  # what collapsing leaves of the sidebar: strip or gone
 sidebar_width: 26         # until the edge is dragged; 1 to 65535
 sidebar_min_width: 18     # not above sidebar_max_width
 sidebar_max_width: 36
-sidebar_start_collapsed: false   # true: hidden until you show it
+sidebar_start_collapsed: false   # true: collapsed until you expand it
 status_indicators: dots   # dots or symbols
 redraw_on_focus_gained: true   # draw everything again when the terminal gets the focus back
 tooltips: true            # explain a button when the pointer rests on it

@@ -20,7 +20,7 @@
 |                         │                                                                                                                                      |
 |                         │                                                                                                                                      |
 |                         │                                                                                                                                      |
-|      « Hide sidebar                                                                                                                                            |
+|        « Collapse                                                                                                                                              |
 |                                                                                                                                                                |
 
 |aaaaaaaa.aaaaaaaaaaaaa...baaaaaaaa.aaaaaaaa.aaaaaaaaa.aaa.........................................................aaaaaaaaaaaa.aaaaaaaaa.ccccccc.aaa.aaaaaaaaaaa|

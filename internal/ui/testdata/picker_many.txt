@@ -20,7 +20,7 @@
 |                    │  dir39                                                 ▐ │                    |
 |                    │ │ i This folder has more folders than are listed         │                    |
 |                    ╰──────────────────────────────────────────────────────────╯                    |
-|      « Hide sidebar                                                                                |
+|        « Collapse                                                                                  |
 |                                                                                                    |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.....................................aaa.aaaaaaaaaaa|

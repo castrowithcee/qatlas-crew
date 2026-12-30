@@ -20,7 +20,7 @@
 |                         │                                                                                |
 |                         │─ The agent asks something, ctrl+e to answer ───────────────────────────────────|
 |                         │ begun                                                                    ❏   ➤ |
-|      « Hide sidebar      ────────────────────────────────────────────────────────────────────────────────|
+|        « Collapse        ────────────────────────────────────────────────────────────────────────────────|
 |                                                                                            ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................................aaa.aaaaaaaaaaa|

@@ -163,6 +163,9 @@ func GuardStatuses(e Env, g Guard) []GuardStatus {
 		s.Dir, s.Found, s.HasDir = dir, t.found(e, dir), a.present(e, t, dir)
 		if s.Found || s.HasDir {
 			s.Note = a.note
+			if a.lacks != nil {
+				s.Note = a.lacks(e, g, dir)
+			}
 		}
 		if s.HasDir {
 			if err := s.read(e, g, a, dir); err != nil {

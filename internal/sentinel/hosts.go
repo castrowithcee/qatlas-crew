@@ -86,6 +86,7 @@ func says(key, value string) func([]byte) bool {
 	}
 }
 
+// claudeDeny names PreToolUse for every event: Claude Code takes that answer for the shell commands of a skill too.
 func claudeDeny(reason string) []byte {
 	b, _ := json.Marshal(map[string]any{"hookSpecificOutput": map[string]string{
 		"hookEventName":            "PreToolUse",

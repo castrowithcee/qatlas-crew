@@ -20,7 +20,7 @@
 |           │ target                                                                           │           |
 |           │                                                                                  │           |
 |           │                                                                                  │           |
-|      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
+|        « C│ Ctrl+S saves                                                      Cancel   Save  │           |
 |           ╰──────────────────────────────────────────────────────────────────────────────────╯         § |
 
 |aaaaaaaa.aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|

@@ -12,7 +12,7 @@
 |                         │                                 ├─────────────────────────────────────────────▕|
 |                         │                                 │ ⤢ Zoom                             ctrl+b z ▕|
 |                         │                                 │ ➜ Move to…                                  ▕|
-|      « Hide sidebar                                       │ ⌖ Last group                                ▕|
+|        « Collapse                                         │ ⌖ Last group                                ▕|
 |                                                           ╰─────────────────────────────────────────────╯|
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa.............ddddddddddddddddddddddddddddddddddddddddddddddd|

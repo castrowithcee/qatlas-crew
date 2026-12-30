@@ -20,5 +20,5 @@
                          │                                                        │
                          │                                                        │
                          │  Undo      +7 ›            ● modified  line 1, column 5│  Undo      Search      +6 ›             line 1, column 5
-      « Hide sidebar                                                Cancel   Save │                                           Cancel   Save
+        « Collapse                                                  Cancel   Save │                                           Cancel   Save
 

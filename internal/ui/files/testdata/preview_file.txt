@@ -12,5 +12,5 @@
                          │
                          │
                          │
-      « Hide sidebar        Search      Wrap lines off      Line numbers on                     lines 1-1 of 1
+        « Collapse          Search      Wrap lines off      Line numbers on                     lines 1-1 of 1
 

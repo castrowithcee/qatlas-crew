@@ -52,6 +52,21 @@ func (f *fixture) commandIDs() (out []string) {
 	return out
 }
 
+func TestSidebarActionIsFoundByItsWords(t *testing.T) {
+	f, _ := claude(t, wide, 40)
+	for _, words := range []string{"collapse", "expand", "hide", "show hide"} {
+		if ids := f.actions(words); !slices.Contains(ids, "do:toggle_sidebar") {
+			t.Errorf("%q finds only %q", words, ids)
+		}
+		f.press("esc")
+	}
+	for _, r := range config.Default().KeyRows() {
+		if r.Name == "toggle_sidebar" && !keyRowMatches(r, []string{"hide"}, "") {
+			t.Error("the table of keys does not find it by hide")
+		}
+	}
+}
+
 func TestEveryActionIsFound(t *testing.T) {
 	f, id := claude(t, wide, 40)
 	f.server.SetAgents(id, api.AgentIdle)
