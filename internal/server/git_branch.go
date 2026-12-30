@@ -6,8 +6,10 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 )
 
 func init() {
@@ -60,13 +62,13 @@ func switchHint(_ context.Context, _, said string) string {
 
 func (c *client) gitBranchCreate(p api.GitBranchCreate) (any, error) {
 	return c.action(p.GitAt, switchHint, func(ctx context.Context, root string) error {
-		return git.NewBranch(ctx, root, p.Name)
+		return git.NewBranch(ctx, githost.Local, githost.Path(root), p.Name)
 	})
 }
 
 func (c *client) gitBranchSwitch(p api.GitBranchSwitch) (any, error) {
 	return c.action(p.GitAt, switchHint, func(ctx context.Context, root string) error {
-		all, err := git.Branches(ctx, root)
+		all, err := git.Branches(ctx, githost.Local, githost.Path(root))
 		if err != nil {
 			return err
 		}
@@ -74,12 +76,12 @@ func (c *client) gitBranchSwitch(p api.GitBranchSwitch) (any, error) {
 		if i < 0 {
 			return invalid("there is no such branch any more")
 		}
-		return git.Switch(ctx, root, all[i])
+		return git.Switch(ctx, githost.Local, githost.Path(root), all[i])
 	})
 }
 
 func stashList(ctx context.Context, root string) (string, []api.GitStash, error) {
-	all, err := git.Stashes(ctx, root)
+	all, err := git.Stashes(ctx, githost.Local, githost.Path(root))
 	if err != nil {
 		return "", nil, err
 	}
@@ -109,20 +111,20 @@ func (c *client) gitStashPush(p api.GitStashPush) (any, error) {
 		return nil, invalid("the message is too long")
 	}
 	return c.action(p.GitAt, switchHint, func(ctx context.Context, root string) error {
-		w, err := git.Status(ctx, root)
+		w, err := git.Status(ctx, githost.Local, githost.Path(root))
 		if err != nil {
 			return err
 		}
 		if !slices.ContainsFunc(w.Changes, func(ch git.Change) bool { return p.Untracked || !ch.Untracked }) {
 			return invalid("there is nothing to stash")
 		}
-		return git.StashPush(ctx, root, p.Message, p.Untracked)
+		return git.StashPush(ctx, githost.Local, githost.Path(root), p.Message, p.Untracked)
 	})
 }
 
 // stashHint names the next step after an entry did not apply cleanly.
 func stashHint(ctx context.Context, root, _ string) string {
-	w, err := git.Status(ctx, root)
+	w, err := git.Status(ctx, githost.Local, githost.Path(root))
 	if err == nil && slices.ContainsFunc(w.Changes, func(ch git.Change) bool { return ch.Unmerged }) {
 		return "There are conflicts, resolve them in the files. The stash entry is kept."
 	}
@@ -130,7 +132,7 @@ func stashHint(ctx context.Context, root, _ string) string {
 }
 
 // useStash runs fn on the entry p names, if the stash still is as the client knows it.
-func (c *client) useStash(p api.GitStashUse, fn func(ctx context.Context, root, ref string) error) (any, error) {
+func (c *client) useStash(p api.GitStashUse, fn func(ctx context.Context, h git.Host, root, ref string) error) (any, error) {
 	return c.action(p.GitAt, stashHint, func(ctx context.Context, root string) error {
 		rev, _, err := stashList(ctx, root)
 		if err != nil {
@@ -139,7 +141,7 @@ func (c *client) useStash(p api.GitStashUse, fn func(ctx context.Context, root, 
 		if rev != p.Revision {
 			return invalid("the stash has changed, look at it again")
 		}
-		return fn(ctx, root, p.Ref)
+		return fn(ctx, githost.Local, githost.Path(root), p.Ref)
 	})
 }
 

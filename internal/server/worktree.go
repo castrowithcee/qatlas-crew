@@ -10,8 +10,10 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -34,7 +36,7 @@ func (t repoTrees) main() string { return t.list[0].Path }
 // find returns the worktree at path. Only one git lists for the repository counts.
 func (t repoTrees) find(path string) (git.Worktree, error) {
 	for _, w := range t.list {
-		if git.SamePath(w.Path, path) {
+		if githost.SamePath(w.Path, path) {
 			return w, nil
 		}
 	}
@@ -92,7 +94,7 @@ func (s *Server) openGroups() (all []openGroup) {
 // groupAt returns the group that has the worktree at path open.
 func (s *Server) groupAt(path string) (openGroup, bool) {
 	for _, o := range s.openGroups() {
-		if git.SamePath(o.path, path) {
+		if githost.SamePath(o.path, path) {
 			return o, true
 		}
 	}
@@ -172,7 +174,7 @@ func newBranch(ctx context.Context, main string, p *api.WorktreeCreate) error {
 	if p.Branch == "" {
 		p.Branch = newBranchSuggestion()
 	}
-	branches, err := git.Branches(ctx, main)
+	branches, err := git.Branches(ctx, githost.Local, githost.Path(main))
 	if err != nil {
 		return err
 	}
@@ -202,12 +204,12 @@ func (c *client) addTree(ctx context.Context, t repoTrees, p api.WorktreeCreate,
 	if err != nil {
 		return nil, err
 	}
-	added := git.AddWorktree(ctx, t.main(), path, p.Branch, p.Base, p.New)
+	added := git.AddWorktree(ctx, githost.Local, githost.Path(t.main()), githost.Path(path), p.Branch, p.Base, p.New)
 	var refused *git.Error
 	if added != nil && !errors.As(added, &refused) {
 		return nil, added
 	}
-	list, err := git.Worktrees(ctx, t.main())
+	list, err := githost.Worktrees(ctx, t.main())
 	if err != nil {
 		return nil, err
 	}
@@ -448,7 +450,7 @@ func (c *client) groupClose(p api.Target) (any, error) {
 		home := ""
 		// Without git or the folder the new tab, if one is needed, starts where the server does.
 		if dir := c.groupDir(p.ID, ""); dir != "" {
-			if list, err := git.Worktrees(ctx, dir); err == nil && len(list) > 0 {
+			if list, err := githost.Worktrees(ctx, dir); err == nil && len(list) > 0 {
 				home = list[0].Path
 			}
 		}
