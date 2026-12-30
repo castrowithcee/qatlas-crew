@@ -48,6 +48,8 @@ type buffer struct {
 	draft   draftState
 	closed  bool // to be removed once the server has dropped the draft
 	changes int  // counts changes of the text
+
+	places *places // of the values to fill, as last looked up
 }
 
 func (b *buffer) dirty() bool { return !b.closed && (b.restored || b.editor.Modified()) }

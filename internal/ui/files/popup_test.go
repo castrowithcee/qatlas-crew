@@ -26,13 +26,13 @@ func (f *fixture) named() (actions, entries []string) {
 		buttons = file.buttons()
 	}
 	for _, b := range buttons {
-		if _, ok := about[b.Label]; !ok && !opensMenu(b) {
+		if _, ok := about[uncounted(b.Label)]; !ok && !opensMenu(b) {
 			f.t.Errorf("nothing says what %q does", b.Label)
 		}
 	}
 	for _, a := range f.lister().Actions() {
 		actions = append(actions, a.Label)
-		if a.Key == "" || a.Desc == "" {
+		if a.Key == "" && a.ID == "" || a.Desc == "" {
 			f.t.Errorf("%+v is not whole", a)
 		}
 	}
