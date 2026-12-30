@@ -1,24 +1,24 @@
  ≡ Menu   + New space    │ ╭──────────────────────────────────╮   ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │ │ ✎ Edit                         e │
- · demo                  │ │ ↗ Open                     enter │
-                         │─│ ◍ Preview in browser             │───────────────────────────
-                         │ │ ⛨ Safe preview                   │ED  OWNER
-                         │ │ + New file                     n │─────────
-                         │ │ + New folder                   N │
-                         │ │ ▽ Filter                       / │
-                         │ │ ⌕ Find text                    f │
-                         │ │ ◔ Disk usage                     │
-                         │>│ ⇡ Parent folder                u │
-                         │ ├──────────────────────────────────┤
-                         │ │ ➜ Move                           │
-                         │ │ ✐ Rename                      f2 │
-                         │ │ ❐ Copy                    ctrl+c │
-                         │ │ ▤ Pack                           │
-                         │ │ ± Compare with...                │
-                         │ ├──────────────────────────────────┤
-                         │ │ ❐ Copy path                      │
-                         │ │ ↦ Insert path into shell         │
-                         │ ├──────────────────────────────────┤
-                         │ │ ⌫ Trash                          │
-        « Collapse         │ ⌫ Delete                  delete │rs first   ◉   ⎇   ▦
+ ❖ Spaces 1  ⚇ Agents 0  │ │ ✎ Edit                         e ▐
+ · demo                  │ │ ↗ Open                     enter ▐
+                         │─│ ◍ Preview in browser             ▐───────────────────────────
+                         │ │ ⛨ Safe preview                   ▐ED  OWNER
+                         │ │ + New file                     n ▐─────────
+                         │ │ + New folder                   N ▐
+                         │ │ ▽ Filter                       / ▐
+                         │ │ ⌕ Find text                    f ▐
+                         │ │ ◔ Disk usage                     ▐
+                         │>│ ⇡ Parent folder                u ▐
+                         │ ├──────────────────────────────────▐
+                         │ │ ➜ Move                           ▐
+                         │ │ ✐ Rename                      f2 ▐
+                         │ │ ∎ Permissions                    ▐
+                         │ │ ❐ Copy                    ctrl+c ▐
+                         │ │ ▤ Pack                           ▐
+                         │ │ ± Compare with...                ▐
+                         │ ├──────────────────────────────────▐
+                         │ │ ❐ Copy path                      ▐
+                         │ │ ↦ Insert path into shell         ▐
+                         │ ├──────────────────────────────────▐
+        « Collapse         │ ⌫ Trash                          ▕rs first   ◉   ⎇   ▦
                            ╰──────────────────────────────────╯

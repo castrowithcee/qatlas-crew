@@ -91,6 +91,9 @@ const (
 	// CapFilesCopy means that the server copies and moves files within its machine
 	// by itself, see the method "files.copy" of package api.
 	CapFilesCopy = "files.copy"
+	// CapFilesPermissions means that the server knows the methods "files.permissions" of
+	// package api, which one on Windows refuses.
+	CapFilesPermissions = "files.permissions"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

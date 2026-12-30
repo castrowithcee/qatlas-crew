@@ -49,6 +49,18 @@ func (b *partBuild) line(spans ...span) {
 
 func (b *partBuild) label(text string) { b.line(span{text, look.Current().Quiet}) }
 
+// spanAt puts text at column x of the row that is being laid out.
+func (b *partBuild) spanAt(x int, text string, style uv.Style) {
+	if x >= b.width {
+		return
+	}
+	width := min(b.m.method.StringWidth(text), b.width-x)
+	b.parts = append(b.parts, formPart{r: Rect{x, b.y, width, 1}, draw: func(c *canvas, r Rect) *tea.Cursor {
+		c.line(r.X, r.Y, r.Width, span{text, style})
+		return nil
+	}})
+}
+
 func (b *partBuild) input(key string, in *renaming, x, width, height int, hint string) {
 	m, focused := b.m, b.focus == key
 	b.parts = append(b.parts, formPart{key: key, field: in, r: Rect{x, b.y, width, height},

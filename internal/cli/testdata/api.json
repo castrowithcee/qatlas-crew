@@ -7594,6 +7594,10 @@
           "description": "a temporary folder could not be removed",
           "type": "boolean"
         },
+        "no_rights": {
+          "description": "of files.permissions.set: the rights of the server were not enough, sudo may help",
+          "type": "boolean"
+        },
         "path": {
           "description": "path of the new archive or folder",
           "type": "string"
@@ -7670,6 +7674,242 @@
       "properties": {
         "job": {
           "description": "job of files.pack, files.unpack, files.pack.download or files.copy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.permissions.read",
+    "summary": "Read owner, group and permissions of files and folders",
+    "args": {
+      "properties": {
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "paths": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "paths of the entries, 5000 at most"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "paths"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "entries": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "group": {
+                    "description": "name of the group, or the number of one without a name",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "file, dir, link or other",
+                    "enum": [
+                      "file",
+                      "dir",
+                      "link",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "mode": {
+                    "description": "permissions as on Unix, with 04000 for setuid, 02000 for setgid and 01000 for sticky",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "own": {
+                    "description": "the entry belongs to the user of the server",
+                    "type": "boolean"
+                  },
+                  "owner": {
+                    "description": "name of the owner, or the number of one without a name",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "description": "why the entry cannot be read",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "one for each path, in the order asked for"
+        },
+        "sudo": {
+          "description": "sudo can help on this machine where the rights of the server are not enough",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.permissions.accounts",
+    "summary": "List the users and groups of the machine",
+    "result": {
+      "properties": {
+        "groups": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "names of the groups, untrusted"
+        },
+        "users": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "names of the users, untrusted"
+        }
+      },
+      "required": [
+        "users",
+        "groups"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.permissions.set",
+    "summary": "Start changing owner, group and permissions of files and folders",
+    "args": {
+      "properties": {
+        "files": {
+          "description": "change of the permissions of everything else",
+          "properties": {
+            "clear": {
+              "description": "permissions to take, bits of 0777",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "set": {
+              "description": "permissions to give, bits of 0777",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "folders": {
+          "description": "change of the permissions of folders",
+          "properties": {
+            "clear": {
+              "description": "permissions to take, bits of 0777",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "set": {
+              "description": "permissions to give, bits of 0777",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "group": {
+          "description": "name or number of the new group, none to keep the present one",
+          "type": "string"
+        },
+        "inside": {
+          "description": "also everything the folders hold, without following links",
+          "type": "boolean"
+        },
+        "owner": {
+          "description": "name or number of the new owner, none to keep the present one",
+          "type": "string"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "paths": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "paths of the entries, 5000 at most; links are left out"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+          "type": "string"
+        },
+        "sudo": {
+          "description": "let the sudo that is open on this connection help where the rights of the server are not enough",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "paths"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "job": {
+          "description": "job to read with files.job.read",
           "type": "string"
         }
       },

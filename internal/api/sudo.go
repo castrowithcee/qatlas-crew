@@ -1,7 +1,7 @@
 package api
 
-// Methods that lend a connection the rights of root for reading and saving files. They hold for no other connection
-// and only for requests that ask for them. No command of qcrew uses them.
+// Methods that lend a connection the rights of root for reading and saving files and for changing their permissions.
+// They hold for no other connection and only for requests that ask for them. No command of qcrew uses them.
 const (
 	MethodSudoStart  = "files.sudo.start"  // SudoStart, SudoState
 	MethodSudoAnswer = "files.sudo.answer" // SudoAnswer, SudoState

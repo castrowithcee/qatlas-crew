@@ -19,9 +19,9 @@ const keyEndSudo = "ctrl+l"
 
 // unlock is one thing that waits for sudo.
 type unlock struct {
-	file, verb string
-	on         *client.Client // what belongs to an older connection is dropped
-	wanted     func() bool    // it is still on the screen
+	about, verb string         // about is the line that names it
+	on          *client.Client // what belongs to an older connection is dropped
+	wanted      func() bool    // it is still on the screen
 	// run does it with sudo. fresh says that sudo was just opened for it, so that it is not asked for again.
 	run  func(fresh bool)
 	fail func(why string) // why is empty if the user gave up
@@ -113,14 +113,14 @@ func sudoFailure(err error) string {
 }
 
 var keepWords = map[string]string{
-	api.SudoOnce: "for this file only", api.SudoFiveMinutes: "for 5 minutes",
+	api.SudoOnce: "for this only", api.SudoFiveMinutes: "for 5 minutes",
 	api.SudoFifteenMinutes: "for 15 minutes", api.SudoConnection: "until you disconnect",
 }
 
 func (a *base) askSudo(u *unlock, s api.SudoState) {
 	q := ui.SecretQuestion{
 		Title: "Password for sudo", Accept: u.verb,
-		Lines:  []string{"File: " + u.file, "Sudo stays open " + keepWords[s.Keep] + "."},
+		Lines:  []string{u.about, "Sudo stays open " + keepWords[s.Keep] + "."},
 		Answer: func(secret []byte) tea.Msg { return sudoAnswerMsg{u, secret} },
 		Cancel: sudoCancelMsg{u},
 	}

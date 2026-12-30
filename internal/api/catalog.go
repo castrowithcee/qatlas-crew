@@ -117,4 +117,5 @@ var Capabilities = []Entry{
 	{proto.CapFilesUsage, "what takes the room in a folder can be counted"},
 	{proto.CapFilesRenameMany, "several files can be renamed at once"},
 	{proto.CapFilesCopy, "the server copies and moves files within its machine by itself"},
+	{proto.CapFilesPermissions, "owner, group and permissions of files can be changed, but not on Windows"},
 }

@@ -297,6 +297,8 @@ func jobReason(err error) string {
 		}
 	}
 	switch {
+	case errors.Is(err, errSudoClosed):
+		return err.Error()
 	case errors.Is(err, context.Canceled):
 		return "Cancelled."
 	case files.IsNoRoom(err):

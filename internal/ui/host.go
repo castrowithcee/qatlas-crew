@@ -89,6 +89,7 @@ type Host interface {
 	PreviewHost
 	UndoHost
 	RenameHost
+	PermissionsHost
 	// ToTerminal gives the keyboard to the terminal used last.
 	ToTerminal()
 	// SaveSetting writes one setting as the settings page does. It returns why it was not written, "" if it was or if

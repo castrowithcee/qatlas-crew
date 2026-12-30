@@ -10,11 +10,16 @@ import (
 	"strings"
 	"sync"
 	"syscall"
+	"time"
 
 	"github.com/pkg/sftp"
 )
 
-const envRoot = "QCREW_TEST_ROOT"
+const (
+	envRoot = "QCREW_TEST_ROOT"
+	// slowName is a file below envRoot that makes each change take a while.
+	slowName = ".slow"
+)
 
 func init() { systemPrograms["sftp"] = playSFTP }
 
@@ -85,6 +90,34 @@ func (h *rootFiles) own(name string, o owner) error {
 	return err
 }
 
+func (h *rootFiles) ownerOf(info fs.FileInfo) owner {
+	if o, made := h.made[inode(info)]; made {
+		return o
+	}
+	return others
+}
+
+// give is chown: the largest number keeps the present owner or group, and a file loses its setuid and setgid bits.
+func (h *rootFiles) give(name string, to owner) error {
+	info, err := os.Lstat(name)
+	if err != nil {
+		return err
+	}
+	const keep = 1<<32 - 1
+	was := h.ownerOf(info)
+	if to.uid == keep {
+		to.uid = was.uid
+	}
+	if to.gid == keep {
+		to.gid = was.gid
+	}
+	h.made[inode(info)] = to
+	if info.IsDir() {
+		return nil
+	}
+	return os.Chmod(name, info.Mode()&^(fs.ModeSetuid|fs.ModeSetgid))
+}
+
 func (h *rootFiles) Fileread(r *sftp.Request) (f io.ReaderAt, err error) {
 	err = h.with(r.Filepath, true, func() (err error) { f, err = os.Open(r.Filepath); return err })
 	return f, err
@@ -114,10 +147,11 @@ func (h *rootFiles) Filecmd(r *sftp.Request) error {
 		case "Remove", "Rmdir":
 			return os.Remove(r.Filepath)
 		case "Setstat":
+			if _, err := os.Lstat(filepath.Join(h.below, slowName)); err == nil {
+				time.Sleep(20 * time.Millisecond)
+			}
 			if r.AttrFlags().UidGid {
-				if err := h.own(r.Filepath, owner{r.Attributes().UID, r.Attributes().GID}); err != nil {
-					return err
-				}
+				return h.give(r.Filepath, owner{r.Attributes().UID, r.Attributes().GID})
 			}
 			if r.AttrFlags().Permissions {
 				return os.Chmod(r.Filepath, r.Attributes().FileMode())
@@ -141,13 +175,14 @@ type rootInfo struct {
 func (i rootInfo) Uid() uint32 { return i.uid }
 func (i rootInfo) Gid() uint32 { return i.gid }
 
-type oneInfo []fs.FileInfo
+type infos []fs.FileInfo
 
-func (l oneInfo) ListAt(out []fs.FileInfo, at int64) (int, error) {
-	if at > 0 {
-		return 0, io.EOF
+func (l infos) ListAt(out []fs.FileInfo, at int64) (int, error) {
+	n := copy(out, l[min(at, int64(len(l))):])
+	if n < len(out) {
+		return n, io.EOF
 	}
-	return copy(out, l), io.EOF
+	return n, nil
 }
 
 func (h *rootFiles) look(name string, stat func(string) (fs.FileInfo, error)) (l sftp.ListerAt, err error) {
@@ -156,18 +191,30 @@ func (h *rootFiles) look(name string, stat func(string) (fs.FileInfo, error)) (l
 		if err != nil {
 			return err
 		}
-		o, made := h.made[inode(info)]
-		if !made {
-			o = others
-		}
-		l = oneInfo{rootInfo{info, o}}
+		l = infos{rootInfo{info, h.ownerOf(info)}}
 		return nil
 	})
 	return l, err
 }
 
-func (h *rootFiles) Filelist(r *sftp.Request) (sftp.ListerAt, error) {
-	return h.look(r.Filepath, os.Stat)
+func (h *rootFiles) Filelist(r *sftp.Request) (l sftp.ListerAt, err error) {
+	if r.Method != "List" {
+		return h.look(r.Filepath, os.Stat)
+	}
+	err = h.with(r.Filepath, true, func() error {
+		entries, err := os.ReadDir(r.Filepath)
+		var all infos
+		for _, e := range entries {
+			info, err := e.Info()
+			if err != nil {
+				return err
+			}
+			all = append(all, rootInfo{info, h.ownerOf(info)})
+		}
+		l = all
+		return err
+	})
+	return l, err
 }
 func (h *rootFiles) Lstat(r *sftp.Request) (sftp.ListerAt, error) {
 	return h.look(r.Filepath, os.Lstat)

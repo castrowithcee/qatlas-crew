@@ -159,17 +159,17 @@ func (a *Access) Mkdir(ctx context.Context, name string, perm fs.FileMode) error
 	return err
 }
 
-// Chmod implements fsys.FS.
+// Chmod implements fsys.FS. Unlike what that says, neither it nor Chown follows a link.
 func (a *Access) Chmod(ctx context.Context, name string, mode fs.FileMode) error {
 	return a.change(ctx, fsys.OpChmod, name, func(rel string) error {
-		return a.rights(name, rel, func() error { return a.tree.root.Chmod(rel, mode) })
+		return a.rights(name, rel, func() error { return a.tree.chmod(rel, mode) })
 	}, func() error { return a.files.Chmod(ctx, name, mode) })
 }
 
 // Chown implements fsys.FS.
 func (a *Access) Chown(ctx context.Context, name string, uid, gid int) error {
 	return a.change(ctx, fsys.OpChown, name, func(rel string) error {
-		return a.rights(name, rel, func() error { return a.tree.root.Chown(rel, uid, gid) })
+		return a.rights(name, rel, func() error { return a.tree.chown(rel, uid, gid) })
 	}, func() error { return a.files.Chown(ctx, name, uid, gid) })
 }
 

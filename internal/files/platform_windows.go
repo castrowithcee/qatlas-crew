@@ -1,6 +1,7 @@
 package files
 
 import (
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -144,3 +145,7 @@ func describe(info *fsys.Info, st fs.FileInfo) {
 	}
 	info.Mode, info.Hidden = mode, hiddenAttr(st)
 }
+
+// chmod and chown are never called, see Access.rights.
+func (t *Tree) chmod(string, fs.FileMode) error { return errors.ErrUnsupported }
+func (t *Tree) chown(string, int, int) error    { return errors.ErrUnsupported }

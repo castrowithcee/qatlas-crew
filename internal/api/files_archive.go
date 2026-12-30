@@ -3,7 +3,7 @@ package api
 // Methods that pack and unpack archives on the server's machine. files.pack, files.unpack and files.pack.download
 // start a job, which files.job.read follows and files.job.end stops. A job goes on when its connection ends, but a
 // download is bound to it: its archive lies in a private folder and is gone with files.job.end, with the connection
-// or with the server. files.copy starts such a job too, see there.
+// or with the server. files.copy and files.permissions.set start such a job too, see there.
 const (
 	MethodFilesPack         = "files.pack"          // FilesPack, FileJobStarted
 	MethodFilesUnpack       = "files.unpack"        // FilesAt, FileJobStarted
@@ -63,6 +63,8 @@ type FileJob struct {
 	// Entries and Undo are for files.copy at its end. There is one entry for each path, in the order asked for.
 	Entries []EntryCopied `json:"entries,omitempty"`
 	Undo    string        `json:"undo,omitempty"` // for FilesUndo.Undo
+	// NoRights is for files.permissions.set: some entries need more rights, which sudo may give.
+	NoRights bool `json:"no_rights,omitempty"`
 }
 
 // FileLeft is an entry that stayed out. Its name is untrusted.

@@ -1062,6 +1062,14 @@ of the worktree.
   also one left with an interim name. `Undo` takes all names back together, or none if one of the entries has changed
   since. Names that a line cannot hold, such as with a line break, are renamed one at a time. If the server there is
   too old, `qcrew` offers to update it.
+- `Permissions`, in the menu of an entry or of a selection, changes owner, group and who may read, write and run it,
+  on machines with Linux or macOS. For a folder the last one is the right to open it. Names of users and groups are
+  suggested while you type, numbers work too. Where several entries differ, `▣` and the empty field stay as they are,
+  and only what you choose is written. `Also everything inside` takes in what the folders hold. Everything there
+  then stays as it is until you choose it, and files keep who may run them. The progress shows with `Stop`, which
+  leaves what is changed already. Setuid, setgid and the sticky bit are never changed. Links are left out and not
+  followed. There is no `Undo`, and what could not be changed is named. If your rights are not enough, `qcrew` asks for
+  [`sudo`](#files-that-need-sudo). If the server there is too old, `qcrew` offers to update it.
 - `Copy` (`ctrl+c`) takes the selected entries, or else the marked one, folders with all they hold, and `Paste here`
   (`ctrl+v`) puts them into the marked folder, or beside the marked file. That works on the same and
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.
@@ -1133,16 +1141,20 @@ files and those below hidden folders are never served; a file in a hidden folder
 
 #### Files that need sudo
 
-On Linux and macOS, when your rights are not enough to open or save a file, `Files` asks for your `sudo` password
-(or only for your consent, where `sudo` needs none). Your own rights are always tried first, and `sudo` runs only the
-SFTP service of the system, never `qcrew` or an editor, so `$EDITOR` is never started with `sudo` for such a file.
-The password is not stored or logged.
+On Linux and macOS, when your rights are not enough to open or save a file or to change its permissions, `Files` asks
+for your `sudo` password (or only for your consent, where `sudo` needs none). Your own rights are always tried first,
+and `sudo` runs only the SFTP service of the system, never `qcrew` or an editor, so `$EDITOR` is never started with
+`sudo` for such a file. The password is not stored or logged.
 
 - `sudo_keep` (settings, `Files`) says how long it stays open: `once`, `5m` (default), `15m` or `connection`. While it
   is open, `Files` and the open files say so, and `End sudo` (`ctrl+l`) ends it at once. It also ends when you
   disconnect. The tab of such a file then keeps what it shows, or after a restart asks nothing by itself: `Use sudo`
   (`u`) reads the file again.
 - It holds only for the window you typed the password in. Commands, scripts and agents never get it.
+- A change of permissions that still runs with `sudo` stops when `sudo` ends, also with the time of `sudo_keep`. With
+  `once` that is one minute after you typed the password. `Not finished` says so, and you can start it again.
+- With `sudo` nothing outside of the folder is changed and no link is followed. If someone else can write in that
+  folder, do not change it with `sudo` while they do: a link that they put in the way at that very moment is not seen.
 - Text that only `sudo` can read is never kept as a draft, so unsaved changes of it are lost when `qcrew` closes.
 - Saving keeps owner, group and rights. It is refused if access control lists or extended attributes would be lost,
   or if you may not enter the folder of the file.

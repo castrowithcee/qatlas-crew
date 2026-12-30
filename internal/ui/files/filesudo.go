@@ -16,7 +16,7 @@ func (f *File) needsSudo() bool { return !f.sudoOpen() && (f.doc.denied || f.doc
 // openWithSudo reads the file of d, which the rights of the server are not enough for.
 func (f *File) openWithSudo(d *document) {
 	f.withSudo(&unlock{
-		file: f.whole(), verb: "Open",
+		about: "File: " + f.whole(), verb: "Open",
 		wanted: func() bool { return f.shown && f.doc == d },
 		run:    func(fresh bool) { f.readWithSudo(d, fresh) },
 		fail: func(why string) {
@@ -50,7 +50,7 @@ func (f *File) saveWithSudo(b *buffer, revision string) {
 
 func (f *File) bufferUnlock(b *buffer, verb string, run func(fresh bool)) *unlock {
 	return &unlock{
-		file: f.whole(), verb: verb, run: run,
+		about: "File: " + f.whole(), verb: verb, run: run,
 		wanted: func() bool { return f.shown && f.buf == b && !b.closed },
 		fail: func(why string) {
 			b.closeAfter = false
