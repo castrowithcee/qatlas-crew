@@ -20,6 +20,8 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 		a.host.Paste()
 	case msg.String() == keyEndSudo && a.sudoOpen():
 		a.stopSudo()
+	case msg.Keystroke() == keyUndo && p.pick == nil && p.grep == nil && p.field() == nil:
+		a.host.Undo()
 	case p.pick != nil:
 		a.pickKey(p, msg)
 	case p.grep != nil:

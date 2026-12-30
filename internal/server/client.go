@@ -35,6 +35,7 @@ type client struct {
 	waits    atomic.Int32
 	files    fileWork
 	exchange exchange.Files
+	undo     fileUndo
 	sudo     sudo
 	copying  state.ID // the pane in copy mode, only the goroutine that reads requests uses it
 	// dragging is the pane last dragged in, for the same goroutine.
@@ -134,7 +135,7 @@ func (c *client) handshake() error {
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
 			proto.CapTransfer, proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors,
-			proto.CapTabDiffs},
+			proto.CapTabDiffs, proto.CapFilesUndo},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn

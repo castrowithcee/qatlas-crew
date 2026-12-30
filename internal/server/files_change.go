@@ -66,7 +66,7 @@ func (c *client) filesCreate(p api.FilesCreate) (any, error) {
 		if err != nil {
 			return nil, changeFailed(err)
 		}
-		return api.FileCreated{Root: root, Revision: rev}, nil
+		return api.FileCreated{Root: root, Revision: rev, Undo: c.undoable(root, tree)}, nil
 	})
 }
 
@@ -76,7 +76,7 @@ func (c *client) filesRename(p api.FilesRename) (any, error) {
 		if err != nil {
 			return nil, changeFailed(err)
 		}
-		return api.FileRenamed{Root: root, Path: path}, nil
+		return api.FileRenamed{Root: root, Path: path, Undo: c.undoable(root, tree)}, nil
 	})
 }
 
@@ -109,7 +109,7 @@ func (c *client) filesMove(p api.FilesMove) (any, error) {
 		if err != nil {
 			return nil, changeFailed(err)
 		}
-		out := api.FilesMoved{Root: root, Entries: make([]api.EntryMoved, len(moved))}
+		out := api.FilesMoved{Root: root, Entries: make([]api.EntryMoved, len(moved)), Undo: c.undoable(root, tree)}
 		for i, m := range moved {
 			e := api.EntryMoved{Path: m.Path, Status: api.FileMoved, To: m.To}
 			switch {

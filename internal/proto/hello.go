@@ -72,6 +72,10 @@ const (
 	// only the folder. For a client that only knows CapTabKinds it is a tab of an
 	// unknown kind.
 	CapTabDiffs = "tab.diffs"
+	// CapFilesUndo means that the server takes back changes of files that this
+	// connection made, see the method "files.undo" of package api. Without it no
+	// answer names one to take back.
+	CapFilesUndo = "files.undo"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

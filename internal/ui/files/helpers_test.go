@@ -156,6 +156,7 @@ type fixture struct {
 	opened []*File
 	disk   *disk
 	pauses []draftMsg
+	ends   []tea.Msg // of the hints with Undo, sent by the tests that let them end
 	quit   bool
 	copied bool
 	clip   string   // what was copied last
@@ -189,9 +190,9 @@ func (f *fixture) paced(msg tea.Msg) tea.Msg {
 	return msg
 }
 
-func start(t *testing.T, width, height int, d *disk) *fixture {
+func start(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 	t.Helper()
-	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") })
+	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") }, lacks...)
 	server.Answer(api.MethodFilesList, d.list)
 	server.Answer(api.MethodFilesRead, d.read)
 	server.Answer(api.MethodFilesMarks, d.gitMarks)
@@ -209,6 +210,7 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	t.Cleanup(c.Close)
 	f := &fixture{t: t, server: server, client: c, disk: d, side: side}
 	f.area = f.newArea()
+	side.UndoAfter = f.after
 	made := false
 	f.model = ui.NewModel(c, room, side, func(c *client.Client, tab *state.Tab) ui.Area {
 		if tab.Kind == state.KindFile {
@@ -234,8 +236,13 @@ func (f *fixture) newArea() *Area {
 
 // after has tests send the refreshes and the pauses themselves.
 func (f *fixture) after(_ time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
-	if msg, ok := fn(time.Time{}).(draftMsg); ok {
+	switch msg := fn(time.Time{}).(type) {
+	case draftMsg:
 		f.pauses = append(f.pauses, msg)
+	default:
+		if fmt.Sprintf("%T", msg) == "ui.undoGone" {
+			f.ends = append(f.ends, msg)
+		}
 	}
 	return nil
 }
