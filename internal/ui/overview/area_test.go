@@ -476,9 +476,9 @@ func TestPageWithoutUpstreamScrolls(t *testing.T) {
 	}
 	x := f.area.width - 1
 	side := 80 - f.area.width
-	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: side + x, Y: f.area.bodyY + 1},
-		tea.MouseMotionMsg{Button: tea.MouseLeft, X: side + x, Y: f.area.bodyY + 8},
-		tea.MouseReleaseMsg{Button: tea.MouseLeft, X: side + x, Y: f.area.bodyY + 8})
+	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: side + x, Y: f.area.bodyY + 2},
+		tea.MouseMotionMsg{Button: tea.MouseLeft, X: side + x, Y: f.area.bodyY + 9},
+		tea.MouseReleaseMsg{Button: tea.MouseLeft, X: side + x, Y: f.area.bodyY + 9})
 	if f.shows("Branch") || f.area.rowOf(f.area.at, "").top == 0 {
 		t.Errorf("dragging did not scroll\n%s", strings.Join(f.screen(), "\n"))
 	}

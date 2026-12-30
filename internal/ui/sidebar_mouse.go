@@ -53,8 +53,6 @@ func (m *Model) placeSide(r Rect, add func(Surface, target)) {
 	if _, at := list.bar(); list.scrolls() {
 		put("agentbar", at, onAgentBar)
 	}
-	put("newspace", p.add, onNewSpace)
-	put("menu", p.menu, onMenu)
 	spacesTab, agentsTab := m.sideTabs(p)
 	put("spacestab", spacesTab, onSpacesTab)
 	put("agentstab", agentsTab, onAgentsTab)

@@ -223,7 +223,7 @@ func TestScrollbarOfTheListDrags(t *testing.T) {
 	f.load()
 	f.has("▐")
 	side := 100 - f.area.width
-	y := f.area.bodyY + 1
+	y := f.area.bodyY + 2
 	x := side + f.area.width - 1
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y},
 		tea.MouseMotionMsg{Button: tea.MouseLeft, X: x, Y: y + 8},

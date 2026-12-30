@@ -42,12 +42,9 @@ func (s *Sidebar) narrowLimit() int {
 // narrow reports that the single column view shows.
 func (m *Model) narrow() bool { return m.width > 0 && m.width <= m.side.narrowLimit() }
 
-// narrowArrange is arrange for the narrow view: nothing above the terminal and
-// the button below it, in full screen the status line. With back a row above that leads back; the panes keep their size.
-func narrowArrange(width, height int, full, back bool) layout {
-	if full {
-		return arrange(width, height, true, 0)
-	}
+// narrowArrange splits a terminal for the narrow view: nothing above the terminal and
+// the button below it. With back a row above that leads back; the panes keep their size.
+func narrowArrange(width, height int, back bool) layout {
 	foot := min(narrowFoot, height)
 	l := layout{foot: Rect{0, height - foot, width, foot}, panes: Rect{0, 0, width, height - foot}}
 	if back {

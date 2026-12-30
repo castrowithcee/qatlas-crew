@@ -1,7 +1,7 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ ● hosts ×   +   ◫       ▱   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │hosts                                                ✧ Generate
- · demo                  │────────────────────────────────────────────────────────────────
-                 ╭──────────────────────────────────────────────────────╮
+ ≡ Qatlas Crew ▾   + New space                                              ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ ● hosts ×   +   ◫ Split           ▱ Files
+ · demo                  │hosts                                                ✧ Generate
+                 ╭──────────────────────────────────────────────────────╮─────────────────
                  │ Use sudo in a shared folder?                       × │
                  │ ──────────────────────────────────────────────────── │
                  │ Others may write in 7 folders on the way:            │

@@ -43,8 +43,8 @@ func TestEveryWayToCopySaysSo(t *testing.T) {
 		"link": func(f *fixture, _ []state.ID) {
 			f.model.open = func(string) error { return errors.New("no browser") }
 			f.server.Link("https://example.invalid/x")
-			f.send(tea.MouseClickMsg{Button: tea.MouseLeft, Mod: tea.ModCtrl, X: left + 5, Y: 2},
-				tea.MouseReleaseMsg{Button: tea.MouseLeft, Mod: tea.ModCtrl, X: left + 5, Y: 2})
+			f.send(tea.MouseClickMsg{Button: tea.MouseLeft, Mod: tea.ModCtrl, X: left + 5, Y: 3},
+				tea.MouseReleaseMsg{Button: tea.MouseLeft, Mod: tea.ModCtrl, X: left + 5, Y: 3})
 		},
 		"area":    func(f *fixture, _ []state.ID) { anArea(f.model).Copy("a path") },
 		"program": func(f *fixture, ids []state.ID) { f.server.Copy(ids[1], "from the program") },

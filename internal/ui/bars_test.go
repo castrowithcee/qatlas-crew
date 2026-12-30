@@ -26,12 +26,12 @@ func (f *fixture) textOf(id string) string {
 	return ""
 }
 
-// The buttons of the tab row, the sidebar and the status line carry their names alone, never a key, and show as
+// The buttons of the menu row, the tab row and the status line carry their names alone, never a key, and show as
 // buttons in a dark and a light theme and without colors.
 func TestBarButtonsInEveryTheme(t *testing.T) {
 	want := map[string]string{
 		"area:files": " ▱ Files ", "splitpane": " ◫ Split ", "full": " ⤢ ", "actions": " ↯ Actions ",
-		"newspace": " + New space ", "menu": " ≡ Menu ↑ ", "status:update": " Update 1.0.0 → 1.1.0 ",
+		"newspace": " + New space ", "menu": " ≡ Qatlas Crew ↑ ▾ ", "status:update": " Update 1.0.0 → 1.1.0 ",
 	}
 	for _, c := range hoverThemes {
 		t.Run(c.name, func(t *testing.T) {
@@ -86,17 +86,4 @@ func TestStatusLineVersionAndUpdate(t *testing.T) {
 	f.settle()
 	f.on("status:" + statusUpdate)
 	f.shows(true, "Update now")
-}
-
-// The sidebar gives the toolbar a second line rather than cut a name.
-func TestSidebarToolbarWraps(t *testing.T) {
-	f := start(t, 100, 12, onePane)
-	f.model.side.Width = sideLeast
-	f.model.relayout()
-	f.settle()
-	for id, want := range map[string]string{"newspace": " + New space ", "menu": " ≡ Menu "} {
-		if got := f.textOf(id); got != want {
-			t.Errorf("%s reads %q, want %q", id, got, want)
-		}
-	}
 }

@@ -5,7 +5,6 @@
 package ui
 
 import (
-	"cmp"
 	"image/color"
 	"strconv"
 	"strings"
@@ -60,7 +59,7 @@ func (m *Model) drawSide(c *canvas, l layout) {
 	if s := m.side.slot; s != nil {
 		c.rule(Rect{p.spaces.X, s.row, p.spaces.Width, 1}, look.Current().Focus)
 	}
-	m.drawSideButtons(c, p)
+	m.drawSideToggle(c, p)
 	m.markIcons(c, l.side, look.IconNames()...)
 }
 
@@ -98,28 +97,7 @@ func (m *Model) centered(text string, width int) string {
 	return m.pad(strings.Repeat(" ", before)+text, width)
 }
 
-func (m *Model) drawSideButtons(c *canvas, p sideParts) {
-	if !m.mouseSettings().Capture {
-		p.bar, p.menu = Rect{}, Rect{}
-	}
-	newer := m.side.newVersion() != ""
-	switch {
-	case p.strip && p.menu.Height > 0:
-		label, style := cmp.Or(m.iconStyles().Icon(look.IconMenu), "≡"), look.Current().Button
-		if newer {
-			label, style.Attrs = "↑", style.Attrs|uv.AttrBold
-		}
-		c.line(p.menu.X, p.menu.Y, p.menu.Width, span{m.centered(label, p.menu.Width), style})
-	case p.bar.Height > 0:
-		for y := range p.bar.Height { // one fill over the whole width
-			c.line(p.bar.X, p.bar.Y+y, p.bar.Width, span{m.pad("", p.bar.Width), look.Current().Button})
-		}
-		lines, _ := m.side.toolbar(p.bar.Width)
-		drawStyled(c, p.bar, strings.Join(lines, "\n"))
-		if newer && p.menu.Height > 0 {
-			c.tint(p.menu.X+p.menu.Width-2, p.menu.Y, 1, look.Current().Idle)
-		}
-	}
+func (m *Model) drawSideToggle(c *canvas, p sideParts) {
 	label := collapseLabel
 	if p.strip {
 		label = "»"

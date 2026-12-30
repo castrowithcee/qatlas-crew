@@ -15,7 +15,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// What a click on a part of the status line is for, and statusKeys that on the button "Actions" of the tab row.
+// What a click on a part of the status line is for, and statusKeys that on the button "Actions" of the menu row.
 const (
 	statusRepo   = "repo"
 	statusFolder = "folder"

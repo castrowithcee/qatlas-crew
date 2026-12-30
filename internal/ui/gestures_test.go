@@ -15,14 +15,14 @@ import (
 
 // The mouse helpers take coordinates of the panes in a wide terminal, which
 // start below the tab row and beside the sidebar.
-func press(x, y int) tea.Msg { return tea.MouseClickMsg{Button: tea.MouseLeft, X: left + x, Y: y + 1} }
+func press(x, y int) tea.Msg { return tea.MouseClickMsg{Button: tea.MouseLeft, X: left + x, Y: y + 2} }
 func release(x, y int) tea.Msg {
-	return tea.MouseReleaseMsg{Button: tea.MouseLeft, X: left + x, Y: y + 1}
+	return tea.MouseReleaseMsg{Button: tea.MouseLeft, X: left + x, Y: y + 2}
 }
-func move(x, y int) tea.Msg  { return tea.MouseMotionMsg{Button: tea.MouseLeft, X: left + x, Y: y + 1} }
-func hover(x, y int) tea.Msg { return tea.MouseMotionMsg{Button: tea.MouseNone, X: left + x, Y: y + 1} }
+func move(x, y int) tea.Msg  { return tea.MouseMotionMsg{Button: tea.MouseLeft, X: left + x, Y: y + 2} }
+func hover(x, y int) tea.Msg { return tea.MouseMotionMsg{Button: tea.MouseNone, X: left + x, Y: y + 2} }
 func wheel(b tea.MouseButton, x, y int) tea.Msg {
-	return tea.MouseWheelMsg{Button: b, X: left + x, Y: y + 1}
+	return tea.MouseWheelMsg{Button: b, X: left + x, Y: y + 2}
 }
 
 func (f *fixture) click(x, y int) { f.send(press(x, y), release(x, y)) }
@@ -40,7 +40,7 @@ func TestSameButtonNumbers(t *testing.T) {
 // The screen of these tests: pane 1 has columns 0 to 38 and those of panes 2 and 3,
 // one above the other, start at 40, with the frames in them.
 func TestClickFocuses(t *testing.T) {
-	f := start(t, wide, 25, panes).framed()
+	f := start(t, wide, 26, panes).framed()
 	ids := f.paneIDs()
 	focus := func(id state.ID) string { return fmt.Sprintf(`pane.focus {"id":%q}`, id) }
 	f.click(50, 5)
@@ -49,7 +49,7 @@ func TestClickFocuses(t *testing.T) {
 	f.want()
 	f.click(60, 22) // the frame
 	f.want(focus(ids[2]))
-	f.send(tea.MouseClickMsg{Button: tea.MouseRight, X: left + 5, Y: 6}, tea.MouseReleaseMsg{Button: tea.MouseRight, X: left + 5, Y: 6})
+	f.send(tea.MouseClickMsg{Button: tea.MouseRight, X: left + 5, Y: 7}, tea.MouseReleaseMsg{Button: tea.MouseRight, X: left + 5, Y: 7})
 	f.want() // it only opens the menu
 	f.send(keys("esc")...)
 	f.send(press(5, 5))
@@ -57,13 +57,13 @@ func TestClickFocuses(t *testing.T) {
 }
 
 func TestFrameButtons(t *testing.T) {
-	f := start(t, wide, 25, panes).framed()
+	f := start(t, wide, 26, panes).framed()
 	ids := f.paneIDs()
 	at := func(action string) (x, y int) {
 		for _, tile := range f.model.tiles(f.model.layout()) {
 			for _, s := range tile.buttons() {
 				if s.ID == "button:"+action {
-					return s.Rect.X - left, s.Rect.Y - 1
+					return s.Rect.X - left, s.Rect.Y - 2
 				}
 			}
 		}
@@ -109,7 +109,7 @@ func TestDragBorder(t *testing.T) {
 }
 
 func TestScrollbarGestures(t *testing.T) {
-	f := start(t, wide, 25, panes).framed()
+	f := start(t, wide, 26, panes).framed()
 	id := f.paneIDs()[0]
 	scrollTo := func(offset int) string { return fmt.Sprintf(`pane.scroll_to {"pane":%q,"offset":%d}`, id, offset) }
 	f.show(id, func(s *proto.Screen) { s.Scroll = proto.Scroll{Total: 220} }) // 21 rows, the thumb has 2
@@ -145,7 +145,7 @@ func TestScrollbar(t *testing.T) {
 }
 
 func TestMouseGoesToTheProgram(t *testing.T) {
-	f := start(t, wide, 25, onePane)
+	f := start(t, wide, 26, onePane)
 	id := f.client.Focused()
 	event := func(rest string) string { return fmt.Sprintf(`pane.mouse {"pane":%q,%s}`, id, rest) }
 	f.show(id, nil)
@@ -164,7 +164,7 @@ func TestMouseGoesToTheProgram(t *testing.T) {
 	mode(proto.MouseMotion)
 	f.send(hover(1, 1))
 	f.want(event(`"action":2,"col":1,"row":1`))
-	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: left + 1, Y: 2, Mod: tea.ModCtrl})
+	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: left + 1, Y: 3, Mod: tea.ModCtrl})
 	// Without a link under the pointer the program gets Ctrl+click as well.
 	got := f.requests()
 	if len(got) != 2 || !strings.HasPrefix(got[0], api.MethodPaneLink) || got[1] != event(`"button":1,"mods":2,"col":1,"row":1`) {

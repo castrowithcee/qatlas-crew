@@ -38,3 +38,10 @@ func TestToolbar(t *testing.T) {
 		}
 	}
 }
+
+// A name gives way to its icon before it is cut.
+func TestToolbarShowsTheIconOfALoneAction(t *testing.T) {
+	if lines, _ := Toolbar(5, []Action{{Label: "Files", Icon: "F"}}); ansi.Strip(lines[0]) != " F " {
+		t.Errorf("%q", ansi.Strip(lines[0]))
+	}
+}
