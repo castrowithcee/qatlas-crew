@@ -80,7 +80,7 @@ func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 
 func (a *Area) listKey(p *place, msg tea.KeyPressMsg) (done bool) {
 	back := a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
-	if a.copyKey(p, msg) || a.selectionKey(p, msg) || a.opKey(p, msg) || a.listBarKey(p, msg) {
+	if a.onlyReveals(p, msg) || a.copyKey(p, msg) || a.selectionKey(p, msg) || a.opKey(p, msg) || a.listBarKey(p, msg) {
 		return false
 	}
 	if p.browser != nil {
@@ -192,6 +192,9 @@ func (a *Area) paste(text string) {
 // pasteList takes a paste in the list, which does nothing unless it stands for copied entries or names files dropped
 // on it.
 func (a *Area) pasteList(p *place, text string) {
+	if p.reveal() {
+		return
+	}
 	t := p.marked()
 	if a.host.AreCopied(text) {
 		a.pasteEntries(t)

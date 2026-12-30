@@ -66,8 +66,7 @@ func (p *settingsPage) sourcesGesture(m *Model, g Gesture) {
 	panel, r := m.sources.panel, p.layout(m).panel
 	if g.Kind == WheelStep {
 		if !g.Sideways {
-			panel.Wheel(g.Steps)
-			m.relayout()
+			p.wheelSources(m, r, g.Steps)
 		}
 		return
 	}
@@ -81,6 +80,18 @@ func (p *settingsPage) sourcesGesture(m *Model, g Gesture) {
 		if act, _ := panel.Click(hit); act == tui.ActionBack {
 			m.closePopup()
 		}
+	}
+	m.relayout()
+}
+
+// wheelSources scrolls the panel, and at its end the rows of the page below it.
+func (p *settingsPage) wheelSources(m *Model, r Rect, steps int) {
+	// The panel does not say whether it is at its end.
+	before, _ := m.sourcesView(r.Width, r.Height)
+	m.sources.panel.Wheel(steps)
+	if after, _ := m.sourcesView(r.Width, r.Height); after == before {
+		p.scroll(m, steps*wheelRows)
+		return
 	}
 	m.relayout()
 }
