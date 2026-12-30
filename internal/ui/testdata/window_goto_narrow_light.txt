@@ -1,8 +1,8 @@
 | Go to                                × |
 | ────────────────────────────────────── |
-| ╭────────────────────────────────────╮ |
-| │ ⌕ Search space, branch, folder or… │ |
-| ╰────────────────────────────────────╯ |
+| ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ |
+| ┃ ⌕ Search space, branch, folder or… ┃ |
+| ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ |
 | ● all  ○ waiting  ○ done  ○ working    |
 | ○ idle                                 |
 |  one                                   |
@@ -26,12 +26,12 @@
 |abbbbbcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |adddddddddddddddddddddddddddddddddddddda|
 |aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
-|aeaeeccccccccccccccccccccccccccccccccaea|
+|aefffggggggggggggggggggggggggggggggggfea|
 |aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
 |aeeeeeaacccccccccaaccccccaacccccccccaaaa|
 |accccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |abbbbccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|afffffffffffgggggffffffffffffffffffffffa|
+|ahhhhhhhhhhhiiiiihhhhhhhhhhhhhhhhhhhhhha|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
@@ -52,7 +52,9 @@ a "\x1b[38;2;76;79;105;48;2;239;241;245m"
 b "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
 c "\x1b[38;2;128;131;150;48;2;239;241;245m"
 d "\x1b[38;2;193;196;206;48;2;239;241;245m"
-e "\x1b[1;38;2;30;102;245;48;2;239;241;245m"
-f "\x1b[38;2;76;79;105;48;2;206;209;217m"
-g "\x1b[1;38;2;76;79;105;48;2;206;209;217m"
+e "\x1b[1;38;2;27;92;221;48;2;239;241;245m"
+f "\x1b[38;2;76;79;105;48;2;219;222;228m"
+g "\x1b[1;3;38;2;27;92;221;48;2;219;222;228m"
+h "\x1b[38;2;76;79;105;48;2;206;209;217m"
+i "\x1b[1;38;2;76;79;105;48;2;206;209;217m"
 cursor 5,3 shape 0 blink true

@@ -18,8 +18,9 @@ const (
 	partInsert  = "insert"
 	partPreview = "preview"
 
-	// Stand for a value while the places of the values are looked for.
-	markFrom, markTo = "\uE000", "\uE001"
+	// Stand for a value while the places of the values are looked for. The characters between them show how the
+	// quoting around a value escapes it.
+	markFrom, markTo, markProbe = "\uE000", "\uE001", "'$"
 )
 
 // snippetFill is the window that asks for the values.
@@ -114,34 +115,56 @@ func snippetPreview(u snippetUse, names []string, values map[string]string) ([]p
 	if u.listed.Script != nil {
 		return scriptPreview(u, names, values)
 	}
-	sn := u.sn
 	marks := map[string]string{}
 	for i, name := range names {
-		marks[name] = markFrom + strconv.Itoa(i) + markTo
+		marks[name] = markFrom + strconv.Itoa(i) + markProbe + markTo
 	}
 	template, err := u.line(marks)
 	if err != nil {
 		return nil, err
 	}
-	one := sn
-	one.Command = "{{value}}"
 	parts := []previewPart{{text: template}}
 	for _, name := range names {
-		// How the mark stands in the line, and the value in its place.
-		mark, err := snippetText(one, snippets.Values{Named: map[string]string{"value": marks[name]}})
-		if err != nil {
-			return nil, err
+		for _, form := range valueForms(u.sn) {
+			// How the mark stands in the line, and the value in its place.
+			mark, err := form(marks[name])
+			if err != nil {
+				return nil, err
+			}
+			value := previewPart{name: name, empty: values[name] == ""}
+			if value.text, err = form(values[name]); err != nil {
+				return nil, err
+			}
+			if value.empty {
+				value.text = "{{" + name + "}}"
+			}
+			parts = splitParts(parts, mark, value)
 		}
-		value := previewPart{name: name, empty: values[name] == ""}
-		if value.text, err = snippetText(one, snippets.Values{Named: map[string]string{"value": values[name]}}); err != nil {
-			return nil, err
-		}
-		if value.empty {
-			value.text = "{{" + name + "}}"
-		}
-		parts = splitParts(parts, mark, value)
 	}
 	return trimParts(parts), nil
+}
+
+// valueForms are the ways a value of sn can stand in its line: with quotes of its own, or escaped for the single or
+// double quotes that the command has around it. The first one holds the others.
+func valueForms(sn snippets.Snippet) []func(string) (string, error) {
+	form := func(command, before, after string) func(string) (string, error) {
+		one := sn
+		one.Command = command
+		return func(value string) (string, error) {
+			out, err := snippetText(one, snippets.Values{Named: map[string]string{"value": value}})
+			return strings.TrimSuffix(strings.TrimPrefix(out, before), after), err
+		}
+	}
+	forms := []func(string) (string, error){form("{{value}}", "", "")}
+	if sn.KindOf() == snippets.KindText {
+		return forms
+	}
+	forms = append(forms, form("'x{{value}}'", "'x", "'"))
+	// Double quotes of sh end before a value, only PowerShell keeps it inside them.
+	if sn.ShellOf() == snippets.ShellPowerShell {
+		forms = append(forms, form(`"x{{value}}"`, `"x`, `"`))
+	}
+	return forms
 }
 
 // splitParts puts value wherever mark stands in the text around the values.

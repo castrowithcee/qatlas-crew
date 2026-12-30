@@ -8,10 +8,10 @@
 |   │  Appearance       │ Use a private one, empty or with snippets from another device of yours.      │   |
 |   │  Sidebar          │ Every git server works.                                                      │   |
 |   │  Tabs             │                                                                              │   |
-|   │  Panes            │           ╭───────────────────────────────────────────────────────────────╮  │   |
-|   │  Mouse            │ > Address │                                                               │  │   |
-|   │  Terminal         │           ╰───────────────────────────────────────────────────────────────╯  │   |
-|   │  Machines         │           Such as git@example.com:you/snippets.git                           │   |
+|   │  Panes            │ Address                                                                      │   |
+|   │  Mouse            │                                                                              │   |
+|   │  Terminal         │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │   |
+|   │  Machines         │ Such as git@example.com:you/snippets.git                                     │   |
 |   │  Integrations     │                                                                              │   |
 |   │  Sentinel         │                                                                              │   |
 |   │  Prompt editor    │                                                                              │   |
@@ -32,17 +32,17 @@
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
 |cccb.ddddddddeeeeeeeeeeeeee...........................................................................b...|
 |fffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
-|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
-|...b.e.ggeeeeeeeeeeeeeeeeeee........................................................................e.b...|
-|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b...|
+|...b.b...ggggggggggggggggggg........................................................................b.b...|
+|...b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b...|
 |...b..................................................................................................b...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee......b...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeee......................................................b...|
 |...b...................e..............................................................................b...|
-|...b...................e...........bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..b...|
-|...b...................e.ggggggggggb.h.............................................................b..b...|
-|...b...................e...........bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..b...|
-|...b...................e...........eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........................b...|
+|...b...................e.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh..b...|
+|...b...................e..i...........................................................................b...|
+|...b...................e.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh..b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....................................b...|
 |...b...................e..............................................................................b...|
 |...b...................e..............................................................................b...|
 |...b...................e..............................................................................b...|
@@ -54,7 +54,7 @@
 |...b...................e..............................................................................b...|
 |...b...................e.....................................................aaaaaaaaaa..aaaaaaaaaaa..b...|
 |...b...................e..............................................................................b...|
-|...b...................e.dddddddddd............................................................iiiiii.b...|
+|...b...................e.dddddddddd............................................................jjjjjj.b...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..........................b...|
 |...b...................e..............................................................................b...|
 |aaab...................e..............................................................................b...|
@@ -66,7 +66,8 @@ c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"
-g "\x1b[1;34m"
-h "\x1b[1;2;7m"
-i "\x1b[32m"
+g "\x1b[1;3;34m"
+h "\x1b[1;34m"
+i "\x1b[1;2;7m"
+j "\x1b[32m"
 cursor none

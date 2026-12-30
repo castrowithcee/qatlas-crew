@@ -5,9 +5,9 @@
 | ▾ one         ○ offlin│ ──────────────────────────────────────────────────────── │vil                    |
 | · on one              │ To machine  three ▾                                      │                       |
 | ▾ two                 │ /srv                                                     │                       |
-| · on two              │ ╭──────────────────────────────────────────────────────╮ │                       |
-| ▾ three               │ │ ⌕ type to filter                                     │ │                       |
-| · on three            │ ╰──────────────────────────────────────────────────────╯ │                       |
+| · on two              │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │                       |
+| ▾ three               │ ┃ ⌕ type to filter                                     ┃ │                       |
+| · on three            │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │                       |
 |                       │  Send into this folder                                   │                       |
 |                       │  ..                                                      │                       |
 |                       │  app                                                     │                       |
@@ -31,7 +31,7 @@
 |.b.....................e.bbbbbbbbbbbaaaaaaaaa.....................................e.......................|
 |.eefff.................e.hhhh.....................................................e.......................|
 |.b.....................e.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.e.......................|
-|.eefffff...............e.ijiikkkkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjji.e.......................|
+|.eefffff...............e.ijjjkkkkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjji.e.......................|
 |.b.....................e.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.e.......................|
 |.......................e.cccccccccccccccccccccccccccccccccccccccccccccccccccccccc.e.......................|
 |.......................e........................................................b.e.......................|
@@ -58,5 +58,5 @@ g "\x1b[1;7m"
 h "\x1b[1m"
 i "\x1b[1;4;34m"
 j "\x1b[1;4m"
-k "\x1b[1;4;90m"
+k "\x1b[1;3;4;34m"
 cursor 29,8 shape 0 blink true

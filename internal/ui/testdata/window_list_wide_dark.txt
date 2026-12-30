@@ -1,9 +1,9 @@
 | ≡ Me╭──────────────────────────────────────────────────────────────────────────────────────────────╮ions |
 | ❖ Sp│ Snippets also in Qatlas Files                                  + New   ✎ Edit   ⌫ Delete   × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
-|     │ │ ⌕ Search name, text or tag                                                               │ │     |
-|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
+|     │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │     |
+|     │ ┃ ⌕ Search name, text or tag                                                               ┃ │     |
+|     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
 |     │  ❯ copy files              ⚠ no run  cp {} {{target}}                                        │     |
 |     │  ❯ disk                    df -h                                          ops                │     |
 |     │  ❯ follow log              journalctl -fu {{service}}                                        │     |
@@ -27,9 +27,9 @@
 |cccccbdeeeeeeeefffffffffffffffffffffdddddddddddddddddddddddddddddddddaaaaaaadaaaaaaaadaaaaaaaaaaddddbddddd|
 |ggghhbdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiidbddddd|
 |dddddbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
-|dddddbdjdjjffffffffffffffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddjdbddddd|
+|dddddbdjaaakkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaajdbddddd|
 |dddddbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
-|dddddbdggghhhhhhhhhhhhhhhhhhhhhhggkkkkkkkkkkgggggggggggggggggggggggggggggggggggggggggggggggggggggggdbddddd|
+|dddddbdggghhhhhhhhhhhhhhhhhhhhhhggllllllllllgggggggggggggggggggggggggggggggggggggggggggggggggggggggdbddddd|
 |dddddbdfffeeeeeeeeeeeeeeeeeeeeeeddfffffddddddddddddddddddddddddddddddddddddddddddjjjddddddddddddddddbddddd|
 |dddddbdfffeeeeeeeeeeeeeeeeeeeeeeddffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbdfffeeeeeeeeeeeeeeeeeeeeeeddfffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddddddbddddd|
@@ -58,5 +58,6 @@ g "\x1b[38;2;205;214;244;48;2;65;67;86m"
 h "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
 i "\x1b[38;2;79;82;101;48;2;30;30;46m"
 j "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
-k "\x1b[38;2;249;226;175;48;2;65;67;86m"
+k "\x1b[1;3;38;2;137;180;250;48;2;51;52;70m"
+l "\x1b[38;2;249;226;175;48;2;65;67;86m"
 cursor 11,4 shape 0 blink true

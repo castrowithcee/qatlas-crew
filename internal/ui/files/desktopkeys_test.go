@@ -3,6 +3,7 @@ package files
 import (
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -172,9 +173,15 @@ func TestDesktopKeysInFieldsOfTheKit(t *testing.T) {
 func (f *fixture) fieldText(below int) string {
 	f.t.Helper()
 	screen := f.screen()
+	// The frame of a focused search is heavy.
+	for i, line := range screen {
+		screen[i] = strings.ReplaceAll(line, "┃", "│")
+	}
 	for y, line := range screen {
-		if strings.Contains(line, "⌕ ") && strings.Contains(line, "│ ") && y+below < len(screen) {
-			_, text, _ := strings.Cut(screen[y+below], "│  ")
+		before, _, found := strings.Cut(line, "⌕ ")
+		if found && strings.HasSuffix(before, "│ ") && y+below < len(screen) {
+			// The text of the field starts in the column of the magnifier, or behind it.
+			text := string([]rune(screen[y+below])[utf8.RuneCountInString(before):])
 			text = strings.TrimPrefix(strings.TrimSpace(text), "⌕ ")
 			text, _, _ = strings.Cut(text, "no matches")
 			text, _, _ = strings.Cut(text, "│")
@@ -198,7 +205,7 @@ func TestDesktopKeysInSearchAndReplace(t *testing.T) {
 			if field == "replace" {
 				f.press(tea.Key{Code: tea.KeyTab})
 			}
-			desktopKeysIn(f, func() string { return f.fieldText(below) })
+			desktopKeysIn(f, func() string { return f.fieldText(3 * below) }) // each field has a frame of three rows
 			if got := f.text(); got != "one\n" {
 				t.Errorf("the text became %q", got)
 			}

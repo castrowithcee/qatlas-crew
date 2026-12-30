@@ -27,7 +27,7 @@ func TestFileWrapsBetweenWords(t *testing.T) {
 					}
 				}
 			}
-			f.click("wrap lines")
+			f.click("Wrap lines")
 			whole("text view")
 			f.press(tea.Key{Code: 'e', Text: "e"})
 			if f.editor() == nil {

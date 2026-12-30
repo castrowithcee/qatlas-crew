@@ -72,7 +72,6 @@ func (a *Area) newBrowser(root string, tree *tui.FileTree) *tui.FileBrowser {
 		Hidden:    a.startHidden(),
 		Columns:   &tui.FileColumns{Size: true, Modified: true, Owner: true},
 		Marks:     true,
-		FieldLook: tui.FieldsFlat,
 		Tree:      tree,
 	}, a.keys, a.text)
 	if err != nil {

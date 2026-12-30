@@ -8,9 +8,9 @@
 |                        ╭──────────────────────────────────────────────────────────────────────╮                        |
 |                        │ Choose ssh                                                         × │                        |
 |                        │ ──────────────────────────────────────────────────────────────────── │                        |
-|                        │ ╭──────────────────────────────────────────────────────────────────╮ │                        |
-|                        │ │ ⌕ Type the path of another one                                   │ │                        |
-|                        │ ╰──────────────────────────────────────────────────────────────────╯ │                        |
+|                        │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │                        |
+|                        │ ┃ ⌕ Type the path of another one                                   ┃ │                        |
+|                        │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │                        |
 |                        │  ● ssh from PATH                                                     │                        |
 |                        │      What your system starts as ssh                                  │                        |
 |                        │    C:\Windows\System32\OpenSSH\ssh.exe                               │                        |
@@ -32,7 +32,7 @@
 |                         │                                                                                              |
 |                         │                                                                                              |
 |                         │                                                                                              |
-|      « Hide sidebar                                                                                                    |
+|        « Collapse                                                                                                      |
 |                                                                                                                        |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.........................................................aaa.aaaaaaaaaaa|
@@ -46,7 +46,7 @@
 |........................f.ggggggggggb..........................................................f........................|
 |........................f.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.f........................|
 |........................f.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.f........................|
-|........................f.h.hhbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................h.f........................|
+|........................f.h...iiiiiiiiiiiiiiiiiiiiiiiiiiii...................................h.f........................|
 |........................f.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.f........................|
 |........................f.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.f........................|
 |........................f.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.f........................|
@@ -80,4 +80,5 @@ e "\x1b[1;7m"
 f "\x1b[34m"
 g "\x1b[1m"
 h "\x1b[1;34m"
+i "\x1b[1;3;34m"
 cursor 30,11 shape 0 blink true

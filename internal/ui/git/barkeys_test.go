@@ -209,7 +209,7 @@ func TestFindNarrowsTheChanges(t *testing.T) {
 	for _, r := range c.entries[0].path {
 		f.press(letter(r))
 	}
-	f.see("│ ⌕ ")
+	f.see("┃ ⌕ ")
 	if len(c.entries) == 0 || len(c.entries) >= all {
 		t.Fatalf("%d of %d entries", len(c.entries), all)
 	}
@@ -217,12 +217,12 @@ func TestFindNarrowsTheChanges(t *testing.T) {
 	f.settle()
 	f.see("No path matches.")
 	f.press(enter, esc)
-	f.gone("│ ⌕ ")
+	f.gone("┃ ⌕ ")
 	if len(c.entries) != all {
 		t.Errorf("%d of %d entries after esc", len(c.entries), all)
 	}
 	f.click(" Find ")
-	f.see("│ ⌕ ")
+	f.see("┃ ⌕ ")
 }
 
 func TestCommitButtonsBelow(t *testing.T) {

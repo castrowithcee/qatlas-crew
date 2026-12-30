@@ -33,10 +33,10 @@ func TestSnippetMessagesStandAtTheirFields(t *testing.T) {
 	if f.form().focus != partText {
 		t.Errorf("the keyboard is at %q", f.form().focus)
 	}
-	f.put("echo '{{x}}'")
+	f.put("echo `{{x}}`")
 	f.wantNoMessage(partText)
 	f.press("ctrl+s")
-	f.says("must not stand in quotes")
+	f.says("out of these quotes")
 }
 
 func TestSnippetScriptMessagesStandAtTheirFields(t *testing.T) {

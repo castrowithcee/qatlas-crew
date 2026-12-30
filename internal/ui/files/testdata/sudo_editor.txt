@@ -19,6 +19,6 @@
                          │
                          │
                          │
-                         │  undo      search      +6 ›        ● modified  line 1, column 2
+                         │  Undo      Search      +6 ›        ● modified  line 1, column 2
         « Collapse                                               End sudo   Cancel   Save
 

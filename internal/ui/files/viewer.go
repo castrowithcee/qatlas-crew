@@ -120,7 +120,7 @@ func (f *File) newView() *tui.TextView {
 			Search: tui.ActionSearch, Enter: keyEnter, Back: tui.ActionBack, NextMatch: tui.ActionLogNextMatch,
 			PrevMatch: tui.ActionLogPrevMatch, Wrap: tui.ActionLogWrap, Numbers: tui.ActionTextNumbers,
 		},
-		MaxLines: maxLines, Numbers: true, FieldLook: tui.FieldsFlat,
+		MaxLines: maxLines, Numbers: true,
 	}, f.keys, f.text)
 	if err != nil {
 		panic("the text view: " + err.Error())

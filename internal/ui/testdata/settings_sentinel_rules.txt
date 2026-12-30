@@ -71,9 +71,9 @@
 |...ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff...|
 |...f.ggggggggbbbbbbbbbbbbbb...........................................................................f...|
 |...f.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.f...|
-|...f.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.f...|
-|...f.b.hhbbbbbbbbbbbbbbbbbbb........................................................................b.f...|
-|...f.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.f...|
+|...f.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.f...|
+|...f.f...hhhhhhhhhhhhhhhhhhh........................................................................f.f...|
+|...f.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.f...|
 |...f..................................................................................................f...|
 |...f...................b.............................................................................bf...|
 |...f...................b.gggggbbbbbbbbbbbbbbb........................................................bf...|
@@ -82,8 +82,8 @@
 |...f...................b.ggggggbbbbbbbbbbbbbbb.......................................................bf...|
 |...f...................b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................................bf...|
 |...f...................b.............................................................................bf...|
-|...f...................b.hhhhh........................................................................f...|
-|...f.iiiiiiiiiiiiiiiiiib..............................................................................f...|
+|...f...................b.iiiii........................................................................f...|
+|...f.jjjjjjjjjjjjjjjjjjb..............................................................................f...|
 |...f...................b.ggggggggggggggg......................................................bbbbbbb.f...|
 |...f...................b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............f...|
 |...f...................b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.................f...|
@@ -95,7 +95,7 @@
 |...f...................b.gggggggggggggggg....................................................aaaaaaaa.f...|
 |...f...................b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...........bf...|
 |...f...................b.............................................................................bf...|
-|...f...................b.gggg..................................................................jjjjjjbf...|
+|...f...................b.gggg..................................................................kkkkkkbf...|
 |...f...................b..............................................................................f...|
 |...ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff...|
 |.........................b................................................................................|
@@ -119,7 +119,8 @@ d "\x1b[7m"
 e "\x1b[1;7m"
 f "\x1b[34m"
 g "\x1b[1m"
-h "\x1b[1;34m"
-i "\x1b[1;7;4m"
-j "\x1b[4;32m"
+h "\x1b[1;3;34m"
+i "\x1b[1;34m"
+j "\x1b[1;7;4m"
+k "\x1b[4;32m"
 cursor none

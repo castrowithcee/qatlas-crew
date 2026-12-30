@@ -8,5 +8,5 @@ main.go
 6
 
 
-  undo      +7 ›
+  Undo      +7 ›
       Cancel   Save

@@ -1,9 +1,9 @@
 | ≡ Me╭──────────────────────────────────────────────────────────────────────────────────────────────╮ions |
 | ❖ Sp│ Snippets also in Qatlas Files                                  + New   ✎ Edit   ⌫ Delete   × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
-|     │ │ ⌕ Search name, text or tag                                                               │ │     |
-|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
+|     │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │     |
+|     │ ┃ ⌕ Search name, text or tag                                                               ┃ │     |
+|     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
 |     │  ▯ database backup         backup/db.sh                                   ops                │     |
 |     │  ❯ nightly backup          ⚠ script not found  bash {{script:backup/dat…                     │     |
 |     │                                                                                              │     |
@@ -33,10 +33,10 @@
 |cccccb.ddddddddeeeeeeeeeeeeeeeeeeeee.................................aaaaaaa.aaaaaaaa.aaaaaaaaaa....b.....|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
-|.....b.h.hheeeeeeeeeeeeeeeeeeeeeeee...............................................................h.b.....|
+|.....b.h...iiiiiiiiiiiiiiiiiiiiiiii...............................................................h.b.....|
 |.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
 |.....b.fffggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffcccfffffffffffffff.b.....|
-|.....b.eeedddddddddddddddddddddd..iiiiiiiiiiiiiiiiiiiieeeeeeeeeeeeeeeeeeeeeeeee.....................b.....|
+|.....b.eeedddddddddddddddddddddd..jjjjjjjjjjjjjjjjjjjjeeeeeeeeeeeeeeeeeeeeeeeee.....................b.....|
 |.....b..............................................................................................b.....|
 |.....b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehhhhhhhhhhhheee............................................b.....|
 |.....b..............................................................................................b.....|
@@ -68,5 +68,6 @@ e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[1;34m"
-i "\x1b[33m"
+i "\x1b[1;3;34m"
+j "\x1b[33m"
 cursor 11,4 shape 0 blink true

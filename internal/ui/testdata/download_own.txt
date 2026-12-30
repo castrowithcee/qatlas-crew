@@ -1,9 +1,9 @@
 | ≡ Menu   + New s╭──────────────────────────────────────────────────────────────────────╮   ⤢   ↯ Actions |
 | ❖ Spaces 2  ⚇ Ag│ Download from one to web-1                                         × │                 |
 | ▾ this machine  │ ──────────────────────────────────────────────────────────────────── │                 |
-| · home          │ ╭──────────────────────────────────────────────────────────────────╮ │                 |
-| ▾ one           │ │ ⌕ ~/                                                             │ │                 |
-| · on one        │ ╰──────────────────────────────────────────────────────────────────╯ │                 |
+| · home          │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │                 |
+| ▾ one           │ ┃ ⌕ ~/                                                             ┃ │                 |
+| · on one        │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │                 |
 |                 │  Download into this folder                                           │                 |
 |                 │  ../                                                                 │                 |
 |                 │  docs/                                                               │                 |
@@ -27,7 +27,7 @@
 |ccccccccccccaaaaab.dddddddddddddddddddddddddde..........................................b.................|
 |.bbffffffffffff..b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.................|
 |.e...............b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.................|
-|.bbfff...........b.g.gg...............................................................g.b.................|
+|.bbfff...........b.g..................................................................g.b.................|
 |hhhiiiiiihhhhhhhhb.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.................|
 |.................b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.................|
 |.................b.gggg.................................................................b.................|

@@ -526,8 +526,12 @@ you pick.
   `Run`. `ctrl+enter` runs. An empty value goes in as it is, in a command as an empty argument. What you type is not saved.
 - In a command the values are quoted for the shell in front. Where `qcrew` cannot tell it, such as with `ssh` or an
   agent in front, a snippet offered on Windows alone is quoted for PowerShell and every other for `sh`. `cmd.exe` cannot
-  take a value apart from the command, so such snippets are refused there, and `fish` refuses a value with a backslash.
-  Snippets with `{}`, which stands for chosen files, cannot be used here.
+  take a value apart from the command, so such snippets are refused there, and `fish` refuses a value with a backslash
+  and a command with `\'`. Snippets with `{}`, which stands for chosen files, cannot be used here.
+- A `{{name}}` of a command may stand in quotes, as in `"https://example.com/{{version}}/file"`, and the value is quoted
+  for them. Where a shell could read a value as code, the snippet is refused and the window of `New` and `Edit` says what
+  to change, such as quotes around the whole word, or single quotes around text with `!`, which a shell may take for its
+  history.
 - Every file in `scripts/` of a source, such as `mine/scripts/backup/db.sh`, is listed as a script, also without
   metadata. `Insert` and `Run` put in its call with the path of the file and its quoted arguments. The first line with
   `#!`, or else the ending, names the program that runs it.
