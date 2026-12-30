@@ -91,11 +91,15 @@ func (m *Model) toggleFullWidth() {
 	case k != "" && !m.fitsBoth():
 		m.leaveView()
 		return
-	case k == "" && len(m.side.Dock.Columns) == 0:
-		m.hintRefused("Open Overview, Files or Git first")
+	case k == kindPrompt:
+		m.hintRefused("The prompt has no full width, its layout \"Large\" covers the agent")
 		return
 	case k == "":
-		m.openArea(m.side.Dock.lead())
+		if k = m.side.Dock.leadArea(); k == "" {
+			m.hintRefused("Open Overview, Files or Git first")
+			return
+		}
+		m.openArea(k)
 	}
 	m.dock.large, m.dock.beside = !m.dock.large, true
 	m.relayout()
@@ -140,5 +144,20 @@ func (m *Model) dropSizes() {
 	}
 }
 
-func growsView(m *Model, s commandScope) bool   { return s.view != "" && m.fitsBoth() && !m.large() }
+// leadArea is lead without the prompt, which has no full width.
+func (d *Dock) leadArea() state.Kind {
+	views := d.together("").Views
+	if lead := d.lead(); lead != kindPrompt {
+		return lead
+	}
+	if i := slices.IndexFunc(views, func(k state.Kind) bool { return k != kindPrompt }); i >= 0 {
+		return views[i]
+	}
+	return ""
+}
+
+func growsView(m *Model, s commandScope) bool {
+	return s.view != "" && s.view != kindPrompt && m.fitsBoth() && !m.large()
+}
+
 func shrinksView(m *Model, s commandScope) bool { return s.view != "" && m.fitsBoth() && m.large() }

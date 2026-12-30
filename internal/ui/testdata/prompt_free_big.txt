@@ -7,7 +7,7 @@
 |                         │row 4                                                                                                                       |
 |                         │row 5                                                                                                                       |
 |                         │row 6                                                                                                                       |
-|                         │row 7                   ╭ Edit prompt claude ─────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ╮                        |
+|                         │row 7                   ╭ Edit prompt claude ─────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ❏   □  × ╮                        |
 |                         │row 8                   │one                                                                       │                        |
 |                         │row 9                   │two                                                                       │                        |
 |                         │row 10                  │                                                                          │                        |
@@ -48,7 +48,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................................................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................................................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................................................................................................b|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe........................hiiiiiiiiiiiiijjjjjjjhhhhhhhcccbcccbcccbccccccccccccbcccbcccbcccbdddbcccccch.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe........................hiiiiiiiiiiiiijjjjjjjhhhhhhhhhhhcccbcccbcccbccccccccccccbcccbcccbdddbcccccch.......................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe........................hbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh.......................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe........................hbbbkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh.......................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe........................hbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh.......................b|

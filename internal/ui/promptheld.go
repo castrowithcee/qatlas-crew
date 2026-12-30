@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -108,8 +109,10 @@ func (m *Model) restorePrompt(h heldPrompt) {
 	}
 	editor.Paste(h.Text[:at])
 	in := home{h.Machine, h.Target, h.SSHConfig, h.Session}
+	h.As = config.PromptLayoutNamed(h.As)
 	w := &promptWindow{pane: h.Pane, home: in, editor: editor, as: h.As, size: m.promptSizeOf(in, h.Pane),
-		took: h.Took, insert: h.Insert, placed: h.Placed, doubted: h.Doubted, late: true, restored: true}
+		took: h.Took, insert: h.Insert, placed: h.Placed, doubted: h.Doubted, late: true, restored: true,
+		idle: h.As == config.PromptSidebar}
 	if h.Placed {
 		w.note = "It is not known whether the text was sent."
 	}
