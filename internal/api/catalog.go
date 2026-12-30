@@ -119,4 +119,6 @@ var Capabilities = []Entry{
 	{proto.CapFilesRenameMany, "several files can be renamed at once"},
 	{proto.CapFilesCopy, "the server copies and moves files within its machine by itself"},
 	{proto.CapFilesPermissions, "owner, group and permissions of files can be changed, but not on Windows"},
+	{proto.CapGitBlame, "the server tells who changed each line of a file"},
+	{proto.CapGitClone, "the server clones repositories and opens them as spaces"},
 }

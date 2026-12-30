@@ -113,6 +113,14 @@
       {
         "name": "files.permissions",
         "summary": "owner, group and permissions of files can be changed, but not on Windows"
+      },
+      {
+        "name": "git.blame",
+        "summary": "the server tells who changed each line of a file"
+      },
+      {
+        "name": "git.clone",
+        "summary": "the server clones repositories and opens them as spaces"
       }
     ]
   },
@@ -335,6 +343,8 @@
             "git.log",
             "git.commit",
             "git.commit.diff",
+            "git.blame",
+            "git.blame.text",
             "git.branches",
             "git.worktrees",
             "git.worktree.suggest",
@@ -359,6 +369,7 @@
             "git.fetch",
             "git.pull",
             "git.push",
+            "git.clone",
             "git.job.read",
             "git.job.cancel",
             "files.write",
@@ -4329,6 +4340,171 @@
       }
     },
     {
+      "name": "git.blame",
+      "summary": "Read who changed each line of a file",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "commit": {
+            "description": "commit whose version of the file to read, else the working tree",
+            "type": "string"
+          },
+          "name": {
+            "description": "path of the file in the repository at that commit",
+            "type": "string"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "reader": {
+            "description": "tells the views of one connection apart, each has one reading of a version at a time",
+            "type": "integer"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          },
+          "stop": {
+            "description": "end the reading of the same version and view and do nothing else",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "commits": {
+            "description": "the commits the lines come from",
+            "items": {
+              "properties": {
+                "author": {
+                  "description": "who wrote it, untrusted",
+                  "type": "string"
+                },
+                "boundary": {
+                  "description": "the history ends at this commit",
+                  "type": "boolean"
+                },
+                "id": {
+                  "description": "the commit, all zeros for lines not committed",
+                  "type": "string"
+                },
+                "previous": {
+                  "description": "the commit before it, unset for the first version of the file",
+                  "type": "string"
+                },
+                "previous_name": {
+                  "description": "name of the file there, untrusted",
+                  "type": "string"
+                },
+                "subject": {
+                  "description": "first line of its message, untrusted",
+                  "type": "string"
+                },
+                "when": {
+                  "description": "when, in milliseconds since 1970",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "cut": {
+            "description": "the file has further lines",
+            "type": "boolean"
+          },
+          "lines": {
+            "description": "for each line the position of its commit in commits",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "path of the file in the repository",
+            "type": "string"
+          },
+          "not_tracked": {
+            "description": "no commit holds the file",
+            "type": "boolean"
+          },
+          "repo": {
+            "description": "repository as git.repos names it for the folder",
+            "type": "string"
+          },
+          "shallow": {
+            "description": "the clone lacks the older part of its history",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "git.blame.text",
+      "summary": "Read a file as it was at a commit",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "commit": {
+            "description": "commit whose version of the file to read, else the working tree",
+            "type": "string"
+          },
+          "name": {
+            "description": "path of the file in the repository at that commit",
+            "type": "string"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "reader": {
+            "description": "tells the views of one connection apart, each has one reading of a version at a time",
+            "type": "integer"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          },
+          "stop": {
+            "description": "end the reading of the same version and view and do nothing else",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "binary": {
+            "description": "the file is binary",
+            "type": "boolean"
+          },
+          "cut": {
+            "description": "the file is larger than what came",
+            "type": "boolean"
+          },
+          "text": {
+            "description": "the text, untrusted",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
       "name": "git.branches",
       "summary": "List the branches of a repository",
       "protocol_only": true,
@@ -5975,8 +6151,47 @@
       }
     },
     {
+      "name": "git.clone",
+      "summary": "Start cloning a repository and open it as a space",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "address": {
+            "description": "https://, ssh:// or user@host:path, without a password",
+            "type": "string"
+          },
+          "dir": {
+            "description": "folder that is there, the new one goes into it; ~ is the home folder",
+            "type": "string"
+          },
+          "name": {
+            "description": "name of the new folder, one part that is not there yet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "dir",
+          "name"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "job": {
+            "description": "job to read with git.job.read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "git.job.read",
-      "summary": "Read the output of a fetch, pull or push",
+      "summary": "Read the output of a fetch, pull, push or clone",
       "protocol_only": true,
       "args": {
         "properties": {
@@ -5985,7 +6200,7 @@
             "type": "integer"
           },
           "job": {
-            "description": "job of git.fetch, git.pull or git.push",
+            "description": "job of git.fetch, git.pull, git.push or git.clone",
             "type": "string"
           }
         },
@@ -6008,12 +6223,20 @@
             "description": "what to do next after a failure",
             "type": "string"
           },
+          "leftover": {
+            "description": "unfinished clone that could not be removed",
+            "type": "string"
+          },
           "lines": {
             "description": "what git said from the line asked for, untrusted",
             "items": {
               "type": "string"
             },
             "type": "array"
+          },
+          "login": {
+            "description": "a clone failed because Git could not log in",
+            "type": "boolean"
           },
           "next": {
             "description": "line to ask for next",
@@ -6026,6 +6249,10 @@
           "progress": {
             "description": "latest line of progress, untrusted",
             "type": "string"
+          },
+          "space": {
+            "description": "space that was opened for a finished clone",
+            "type": "string"
           }
         },
         "required": [
@@ -6036,12 +6263,12 @@
     },
     {
       "name": "git.job.cancel",
-      "summary": "Stop a fetch, pull or push",
+      "summary": "Stop a fetch, pull, push or clone",
       "protocol_only": true,
       "args": {
         "properties": {
           "job": {
-            "description": "job of git.fetch, git.pull or git.push",
+            "description": "job of git.fetch, git.pull, git.push or git.clone",
             "type": "string"
           }
         },

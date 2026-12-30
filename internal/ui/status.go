@@ -25,6 +25,7 @@ const (
 	statusUnfull = "unfull"
 
 	statusSync     = "sync"
+	statusClone    = "clone"
 	statusSnippets = "snippets"
 )
 
@@ -107,8 +108,9 @@ func (m *Model) standWidth() int {
 func (m *Model) gitParts(r Rect) []statusPart {
 	text := m.statusText()
 	right, transfers, prompt := m.statusVersion(), m.statusTransfer(), m.statusEditPrompt()
+	clone := m.statusCloning()
 	// The blanks around the text.
-	all := max(r.Width-transfers.at.Width-prompt.at.Width-2, 0)
+	all := max(r.Width-transfers.at.Width-clone.at.Width-prompt.at.Width-2, 0)
 	room := max(all-right.at.Width, 0)
 	if right.at.Width > r.Width || right.action == "" && m.spansWidth(text.spans) > room {
 		right, room = statusPart{}, all
@@ -125,7 +127,7 @@ func (m *Model) gitParts(r Rect) []statusPart {
 	left.at = Rect{r.X + 1, r.Y, min(m.spansWidth(left.spans), room), 1}
 	out := []statusPart{left}
 	end := r.X + r.Width
-	for _, p := range append([]statusPart{right, transfers, prompt}, snippets...) {
+	for _, p := range append([]statusPart{right, transfers, clone, prompt}, snippets...) {
 		if p.at.Width > 0 {
 			end -= p.at.Width
 			p.at.X, p.at.Y = end, r.Y
@@ -335,6 +337,8 @@ func (m *Model) statusClick(action string) {
 		m.openPrompt(m.client.Focused(), nil)
 	case statusTransfers:
 		m.showTransfers()
+	case statusClone:
+		m.showClones()
 	case statusSync:
 		m.openSnippetSettings()
 	case statusSnippets:

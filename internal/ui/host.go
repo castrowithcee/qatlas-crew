@@ -103,12 +103,16 @@ type Host interface {
 	// for diffs. With open the tab comes up, a new one if there is none, else only one that is there changes. The view
 	// keeps the keyboard.
 	ShowDiff(what any, open bool)
+	// ShowCommit opens the tab for diffs with a commit of a repository of the folder of the area.
+	ShowCommit(c CommitShown)
 	// EditedElsewhere goes to another tab where the file of this one is being edited, and reports whether there is one.
 	EditedElsewhere() bool
 	// OpenFiles opens the files of the same space with a folder in it, named by its parts.
 	OpenFiles(dir []string)
 	// OpenSpace makes a space for a folder of the server and shows it.
 	OpenSpace(dir string)
+	// CloneRepository asks for a repository to clone and open as a space.
+	CloneRepository()
 	// FocusPane goes to a pane and gives it the keyboard.
 	FocusPane(pane state.ID)
 }
@@ -308,15 +312,6 @@ func (h areaHost) OpenFiles(dir []string) {
 			d.ShowDir(dir)
 		}
 	})
-}
-
-func (h areaHost) OpenSpace(dir string) {
-	if h.gone() {
-		return
-	}
-	h.ToTerminal()
-	h.m.client.Act(api.MethodSpaceCreate,
-		api.SpaceCreate{Name: client.SpaceName(dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: dir}})
 }
 
 func (h areaHost) FocusPane(pane state.ID) {

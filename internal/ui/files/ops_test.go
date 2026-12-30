@@ -32,7 +32,7 @@ func (f *fixture) selection() string {
 
 func TestCreateRenameDelete(t *testing.T) {
 	d := demo()
-	f := opened(t, 90, 24, d, proto.CapFilesTrash)
+	f := opened(t, 90, 30, d, proto.CapFilesTrash)
 	f.click("main.go")
 	f.click("More")
 	f.see("New file", "New folder", "Rename", "Delete")

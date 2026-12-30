@@ -1,7 +1,7 @@
 | ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                       ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                          |
 | · one              ╭──────────────────────────────────────────────────────────╮                    |
-|                    │ New space                                              × │                    |
+|                    │ New space                         ⧉ Clone repository   × │                    |
 |                    │ ──────────────────────────────────────────────────────── │                    |
 |                    │ /work                                                    │                    |
 |                    │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │                    |
@@ -26,7 +26,7 @@
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |eeefffeeeeeeeeeeeeeeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbgbhhhhhhhhhibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbgbhhhhhhhhhibbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbbbgbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbgbccccccccccccccccccccccccccccccccccccccccccccccccccccccccbgbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbgbhhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbgbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbgbbbbbbbbbbbbbbbbbbbb|

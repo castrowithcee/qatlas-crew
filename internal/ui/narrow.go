@@ -286,9 +286,11 @@ func (m *Model) drawModeNote(c *canvas, f Rect) {
 // drawButton fills r with the button: label, space and tab in the first row,
 // what is being copied, the agents and git in the second.
 func (m *Model) drawButton(c *canvas, r Rect, label string) {
-	stand := m.transfers.label
-	if stand != "" {
-		stand = " " + stand + " ·"
+	stand := ""
+	for _, label := range []string{m.transfers.label, m.cloneLabel()} {
+		if label != "" {
+			stand += " " + label + " ·"
+		}
 	}
 	stand += m.standText(r.Width - m.method.StringWidth(stand))
 	lines := [narrowFoot]string{" " + label + "   " + m.whereText(), stand}

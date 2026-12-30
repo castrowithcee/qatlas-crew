@@ -1,5 +1,5 @@
 main.go
- ✎ Edit   ❐ Copy path   ↦ Insert path
+ ✎ Edit   ☻ Blame   ❐ Copy path   ↦
 ────────────────────────────────────────────
   1 package main
   2

@@ -98,6 +98,11 @@ const (
 	// CapFilesPermissions means that the server knows the methods "files.permissions" of
 	// package api, which one on Windows refuses.
 	CapFilesPermissions = "files.permissions"
+	// CapGitBlame means that the server tells who changed each line of a file, see
+	// the methods "git.blame" of package api.
+	CapGitBlame = "git.blame"
+	// CapGitClone means that the server clones repositories, see "git.clone".
+	CapGitClone = "git.clone"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.
