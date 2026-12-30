@@ -4,7 +4,7 @@
 |      a card                  |
 |                              |
 |                              |
-|                              |
+| ◖                            |
 
 |aaaaaaaabbbbbbcccbbbcbbbbbbbbb|
 |dddddddddddddddddddddddddddddc|

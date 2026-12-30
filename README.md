@@ -339,15 +339,16 @@ command has no terminal to type into, and what it leaves running ends with it, a
   offers the same.
 - `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
 - `⤢` at the right of the top row shows only the terminals and the status line. `⤢ Exit full screen` at its left
-  end leads back; in the narrow view, a tap anywhere on the line does.
+  end leads back; in the narrow view, a tap anywhere on the line but the mouse does.
 - The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. At its right end are the [icons of the snippets](#snippets), `Edit prompt` for a pane with an agent and
-  the version, or `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the
-  version give way.
-  `status_line: false` turns it off. The narrow view has none. Full screen always has the line, in the narrow view
-  too. `Git` in the top row shows the number of changed files of the space.
+  repositories. At its left end a [mouse](#mouse) tells whether right-clicks in the terminal go to its program, then
+  in violet and with `Right-click to program`. At its right end are the [icons of the snippets](#snippets),
+  `Edit prompt` for a pane with an agent and the version, or `Update VERSION → VERSION` to install a newer one. Where
+  the line is narrow, first the words beside the mouse, then the folder and the version give way. `status_line: false`
+  turns it off. The narrow view has none. Full screen always has the line, in the narrow view too. `Git` in the top
+  row shows the number of changed files of the space.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
   with more than one group, one to zoom its group.
 - `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or
@@ -358,10 +359,12 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
   Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
   programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
-- A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
-  right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
-  with a modifier key held. `right_click_passthrough_modifier`, such as `alt` or `ctrl+alt`, names keys that send
-  one right click to the program without them; `shift` cannot be used, and the default is none.
+- A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button.
+  `Send right-clicks to pane` in the menu of a pane hands it that button too, for this pane only. The menu then opens
+  on the frame of the pane, with a modifier key held, such as `ctrl`, or while the program does not use the mouse. The
+  mouse at the left end of the status line says where right-clicks in the active terminal go, and a click on it
+  switches that. `right_click_passthrough_modifier`, such as `alt` or `ctrl+alt`, names keys that send one right click
+  to the program without them; `shift` cannot be used, and the default is none.
 - `mouse_scroll_lines` is how many lines a step of the wheel moves the output of a pane, 3 by default.
 - `mouse_capture: false` leaves the mouse to your terminal, except while the focused program asks for it. Menus, the
   sidebar, the second sidebar, the tab row, borders, the status line, Ctrl+click and the tabs with files, git and the

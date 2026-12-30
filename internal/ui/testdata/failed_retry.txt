@@ -10,7 +10,7 @@
 |                             │the saved folder /mnt/drive[2J|
 |                             │is not available              |
 |                             │ enter Try again              |
-|                                                            |
+| ◖                                                          |
 
 |aaaaaaaabbbbbbbbbbbbcccccccccdeeeeeeeebbbbbbcccbbbcbbbbbbbbb|
 |cccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccc|

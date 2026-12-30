@@ -21,7 +21,7 @@
 |   │  Notifications    │ When the terminal gets the focus back                                       ▕│   |
 |   │  Updates          │                                                                             ▕│   |
 |   │                   │                                                                              │   |
-|   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯ § |
+| ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯ § |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
 |cccbdeeeeeeeeffffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|

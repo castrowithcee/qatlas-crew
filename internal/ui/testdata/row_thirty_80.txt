@@ -1,6 +1,6 @@
 | ≡ Menu   + New space    │ ‹   ❯ 16 ×   ›   +   ◫     ⊞   ▱   ⎇   ⤢   ↯ Actions |
 |        « Collapse                                                              |
-|                                                                                |
+| ◖                                                                              |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcaaabddddddddbaaabaaabaaabbbaaabaaabaaabaaabaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

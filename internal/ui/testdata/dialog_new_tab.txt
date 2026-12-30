@@ -9,7 +9,7 @@
 |                         │                         Cancel   New agent   Create  │                         |
 |                         ╰──────────────────────────────────────────────────────╯                         |
 |        « Collapse                                                                                        |
-|                                                                                                          |
+| ◖                                                                                                        |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaaabaaaaaaaaaaaaaaabaaabaaaaaaaaabbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

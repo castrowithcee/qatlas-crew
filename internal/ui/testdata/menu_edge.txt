@@ -13,7 +13,7 @@
 |                         │                                 │ ⤢ Zoom                             ctrl+b z ▕|
 |                         │                                 │ ➜ Move to…                                  ▕|
 |        « Collapse                                         │ ⌖ Last group                                ▕|
-|                                                           ╰─────────────────────────────────────────────╯|
+| ◖                                                         ╰─────────────────────────────────────────────╯|
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddaaaaaaaaaaaabbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbefffffffffffffffffffffffffffffffffffffffffffffg|

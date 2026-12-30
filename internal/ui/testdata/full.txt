@@ -3,7 +3,7 @@
 |                                        |
 |                                        |
 |                                        |
-| ⤢ Exit full screen                     |
+| ⤢ Exit full screen  ◖                  |
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|

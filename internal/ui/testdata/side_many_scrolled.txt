@@ -18,7 +18,7 @@
 | ○ space-20 · 1         ▕│                                                      |
 |   claude               ▕│                                                      |
 |        « Collapse                                                              |
-|                                                                  ✎ Edit prompt |
+| ◖                                                                ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |eeeeeeebbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

@@ -21,7 +21,7 @@
 |                         │                 ╭───────────────────────────────────────────╮                  |
 |                         │                 │● Not sent: the image is larger than 16 MiB│                  |
 |        « Collapse                         ╰───────────────────────────────────────────╯                  |
-|                                                                                                          |
+| ◖                                                                                                        |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
