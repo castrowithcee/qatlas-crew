@@ -131,6 +131,7 @@ var Methods = []Method{
 	{Name: MethodSudoStop, Summary: "End sudo on this connection, or give up its question"},
 	{Name: MethodFilesCreate, Summary: "Create a file or a folder", Args: FilesCreate{}, Result: FileCreated{}},
 	{Name: MethodFilesRename, Summary: "Rename a file or a folder", Args: FilesRename{}, Result: FileRenamed{}},
+	{Name: MethodFilesRenameMany, Summary: "Rename several files or folders at once", Args: FilesRenameMany{}, Result: FilesRenamed{}},
 	{Name: MethodFilesCount, Summary: "Count what a folder holds", Args: FilesAt{}, Result: FileCount{}},
 	{Name: MethodFilesRemove, Summary: "Remove a file, a link or a folder", Args: FilesRemove{}, Result: FileRemoved{}},
 	{Name: MethodFilesMove, Summary: "Move several files, links or folders into a folder", Args: FilesMove{}, Result: FilesMoved{}},
