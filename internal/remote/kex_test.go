@@ -44,20 +44,22 @@ func TestParseKeyExchange(t *testing.T) {
 	}
 }
 
-// kexSSH asks the server with an installed ssh and the configuration text.
+// kexSSH asks the server with an installed ssh and the configuration text. On Windows it is that of Git: the built-in
+// one knows no post-quantum method.
 func kexSSH(t *testing.T, config string) SSH {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "config")
 	if err := os.WriteFile(path, []byte(config), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	programs := installed(t)
 	return SSH{Target: sshserver.Target, Config: path, Layout: store.Layout{Root: t.TempDir()},
-		Program: installed(t)[0], ReadOnly: true}
+		Program: programs[len(programs)-1], ReadOnly: true}
 }
 
 const (
 	classicKex = "curve25519-sha256"
-	// Every OpenSSH since 8.5 knows the first of these.
+	// Every OpenSSH since 8.5 knows the first of these, but that of Windows.
 	pinnedKex = "KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256"
 )
 
@@ -81,8 +83,14 @@ func TestKeyExchangeWithInstalledSSH(t *testing.T) {
 	} {
 		server := sshserver.Start(t, sshserver.Options{KeyExchanges: c.server})
 		s := kexSSH(t, server.HostBlock(t, sshserver.Target, c.client))
-		if got, err := ask(t, s); err != nil || got != c.want {
-			t.Errorf("%s: %+v, %v", name, got, err)
+		programs := []string{s.Program}
+		if c.client != pinnedKex {
+			programs = installed(t)
+		}
+		for _, s.Program = range programs {
+			if got, err := ask(t, s); err != nil || got != c.want {
+				t.Errorf("%s, %s: %+v, %v", name, s.Program, got, err)
+			}
 		}
 		if server.Attempts() != 0 || len(server.Commands()) != 0 {
 			t.Errorf("%s: %d attempts to log in, commands %v", name, server.Attempts(), server.Commands())
@@ -95,7 +103,8 @@ func TestKeyExchangeWithInstalledSSH(t *testing.T) {
 func withMLKEM(t *testing.T) string {
 	t.Helper()
 	const name = "mlkem768x25519-sha256"
-	out, err := exec.Command(installed(t)[0], "-Q", "kex").Output()
+	program := kexSSH(t, "").Program
+	out, err := exec.Command(program, "-Q", "kex").Output()
 	if err != nil || !strings.Contains(string(out), name) {
 		t.Skip("the installed ssh does not know " + name)
 	}
@@ -119,6 +128,18 @@ func TestKeyExchangePostQuantumAndUnknownHostKey(t *testing.T) {
 	}
 	if _, err := os.Stat(known); err == nil || server.Attempts() != 0 {
 		t.Errorf("a host key was saved, or ssh tried to log in %d times", server.Attempts())
+	}
+}
+
+// ssh takes a file named with -F whatever its rights are, but not an included one.
+func TestKeyExchangeWithConfigOthersMayWrite(t *testing.T) {
+	server := sshserver.Start(t, sshserver.Options{})
+	s := kexSSH(t, server.HostBlock(t, sshserver.Target, "KexAlgorithms "+classicKex))
+	if err := os.Chmod(s.Config, 0o666); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := ask(t, s); err != nil || got.Name != classicKex {
+		t.Errorf("%+v, %v", got, err)
 	}
 }
 

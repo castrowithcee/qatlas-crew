@@ -66,16 +66,20 @@ func (s SSH) quietConfig() (string, error) {
 		"ControlMaster no", "ControlPath none", "AddKeysToAgent no", "PermitLocalCommand no", "ForwardAgent no",
 		// Only the target is to tell its key exchange.
 		"LogLevel ERROR"}
-	includes := []string{s.Config}
-	if s.Config == "" {
-		// shortcut: the file of the system is taken to be in the usual place, add others if an ssh reads another.
-		includes = []string{"~/.ssh/config", "/etc/ssh/ssh_config"}
-		if data := os.Getenv("ProgramData"); runtime.GOOS == "windows" && data != "" {
-			includes = append(includes, filepath.Join(data, "ssh", "ssh_config"))
+	if s.Config != "" {
+		// Not included: ssh is stricter about the rights of an included file than about one named with -F, and that of
+		// Git for Windows takes a path with a drive letter for a relative one.
+		data, err := os.ReadFile(s.Config)
+		if err != nil {
+			return "", err
 		}
-	}
-	for _, path := range includes {
-		lines = append(lines, `Include "`+filepath.ToSlash(path)+`"`)
+		lines = append(lines, string(data))
+	} else {
+		// shortcut: the file of the system is taken to be in the usual place, add others if an ssh reads another.
+		lines = append(lines, `Include "~/.ssh/config"`, `Include "/etc/ssh/ssh_config"`)
+		if data := os.Getenv("ProgramData"); runtime.GOOS == "windows" && data != "" {
+			lines = append(lines, `Include "`+filepath.ToSlash(filepath.Join(data, "ssh", "ssh_config"))+`"`)
+		}
 	}
 	f, err := os.CreateTemp("", "qcrew-kex-*.conf")
 	if err != nil {
@@ -86,7 +90,9 @@ func (s SSH) quietConfig() (string, error) {
 		_ = os.Remove(f.Name())
 		return "", err
 	}
-	return f.Name(), nil
+	// ssh hands the path to a shell for a jump host, without quotes.
+	// shortcut: a temporary folder with a space in its path hides targets behind a jump host.
+	return filepath.ToSlash(f.Name()), nil
 }
 
 // probe returns what ssh logs until it refuses the host key.
