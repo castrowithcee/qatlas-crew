@@ -409,7 +409,8 @@ long-press. If you sent right-clicks to that pane, hold a modifier key to open t
 ### Second sidebar
 
 `Overview`, `Files` and `Git` show in a second sidebar, at first at the right and each as a tab of its own over the
-whole height.
+whole height. The [prompt editor](#editing-the-prompt-of-an-agent) can be a view there too, `Prompt`. It has no icon in
+the top row of tabs, no full width, and follows the active agent instead of a folder.
 
 - An icon in the top row of tabs opens its view. While the sidebar shows, the three are only there: the open views as
   tabs, the one in front with its name and `×`, and the others as dimmed icons behind the tabs of the first group of the
@@ -431,13 +432,13 @@ whole height.
   places that would change nothing or do not fit do not show. `esc` or letting go anywhere else leaves everything as it
   was, and so does a change of the window, the space or the open views meanwhile. A view in full width stays where it
   is. Views never go among the tabs of the space, nor those among the views.
-- The views are about the folder of the active tab: the space, the worktree, or the folder of an agent shown beside. Each
-  folder keeps its own selection and search.
-- `□` beside `⋯` shows the view in full width: over the whole space, with the tabs of all its groups in the row above. A
-  click on one of them leads to it, with the view beside it again, as does anything else that brings up a tab, and `With
-  terminal`. The other open views stay as tabs. The terminals behind the view keep their size. In a space a view opens
-  again in the size in which it was closed there, and a space left with a view in full width shows it like that when you
-  come back to the space. An agent or tab you go to there comes into sight instead.
+- `Overview`, `Files` and `Git` are about the folder of the active tab: the space, the worktree, or the folder of an
+  agent shown beside. Each folder keeps its own selection and search.
+- `□` beside `⋯` shows these three in full width: over the whole space, with the tabs of all its groups in the row
+  above. A click on one of them leads to it, with the view beside it again, as does anything else that brings up a tab,
+  and `With terminal`. The other open views stay as tabs. The terminals behind the view keep their size. In a space a
+  view opens again in the size in which it was closed there, and a space left with a view in full width shows it like
+  that when you come back to the space. An agent or tab you go to there comes into sight instead.
 - Drag the line between the sidebar and the terminals to change its size, double-click it for the default: about a third
   of the width, more with groups side by side, or two fifths of the height. It is at least 30 columns wide and leaves the
   terminals at least 40, or 6 rows high and leaves them 8. Above or below the terminals, and between groups one above the
@@ -625,16 +626,22 @@ the cursor stay while you change it:
 - `Line`: the line described above.
 - `Below`: under the last lines of the agent, a third of the height at first. Drag its upper line to make it higher or
   lower. The program keeps its size, only less of it shows.
-- `Beside`: the right half of the agent's terminal at first, which becomes narrower while the window is open. Drag its
-  left edge to change the width; the program takes its new width when you let go.
+- `Sidebar`: the view `Prompt` of the [second sidebar](#second-sidebar), which you move, resize and close like the
+  others. The terminal keeps its size.
 - `Free`: a window over the agent's terminal. Drag its upper line to move it and its lower right corner to resize it.
   It never leaves the terminal, and the program keeps its size.
 - `Large`: the whole terminal of the agent.
 
-`qcrew` keeps the dragged sizes and places for each agent until you quit it. With `Below`, `Beside` and `Free` the wheel
-over the terminal scrolls its output while you go on writing, and you can select text there; the line does so too. A
-small terminal leaves out what has no room. Where it is too small for the windows, and in the narrow view, there are
+`qcrew` keeps the dragged sizes and places for each agent until you quit it. With `Below` and `Free` the wheel over
+the terminal scrolls its output while you go on writing, and you can select text there; the line does so too. A small
+terminal leaves out what has no room. Where it is too small for the windows, and in the narrow view, there are
 only `Line` and `Large`, and `Large` fills the screen while you use it.
+
+`Prompt` shows the text of the agent in the active tab, and every agent keeps its own. Going to another agent leaves the
+keyboard in the terminal. For an agent without a begun text the view shows a hint, and `ctrl+g` or a click there reads
+its input field. `×` closes the view like `Cancel` and asks first if you have changed the text. After `Send` the view
+stays open. Where the sidebar has no room, such as in the narrow view, a line in the terminal stands in, and `qcrew`
+keeps your choice.
 
 `Always open` on the settings page, `prompt_always_open` in `config.yaml`, keeps the line under every agent for good. It
 is off at first.
@@ -652,6 +659,8 @@ is off at first.
   you press `ctrl+g`, use `Edit prompt` or come back from another agent.
 - In the line, `ctrl+g` and `Edit prompt` change to the larger layout you chose last, `Below` at first, and back with
   your text. Closing or sending there leads back to the line as well.
+- While the view `Prompt` shows, it takes the place of the line, also after sending, and the keyboard stays in the
+  terminal when you go to an agent.
 - The line reads the input of the agent only when you send or apply. If it holds a text you have not seen, that comes
   in front of yours and nothing is written yet: check it and send again. If it cannot be read, `qcrew` asks before it
   pastes your text behind it. Other agents than Claude Code and Codex get your text at their cursor. If the connection
@@ -1943,7 +1952,7 @@ host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ctrl+g        # opens the prompt editor: with ctrl or alt, or f1 to f12; "" for none
-prompt_layout: line       # where the prompt of an agent is edited: line, below, beside, free or large; the last choice there
+prompt_layout: line       # how the prompt editor opens: line, below, sidebar, free or large; your last choice
 prompt_always_open: false # a line to write in under every agent, all the time
 image_paste_key: ctrl+v   # sends an image of the clipboard to another machine; like prompt_key
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it

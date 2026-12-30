@@ -40,7 +40,8 @@ type Config struct {
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of an agent in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
-	// PromptLayout says where that window opens: PromptLine, PromptBelow, PromptBeside, PromptFree or PromptLarge.
+	// PromptLayout says where that window opens: PromptLine, PromptBelow, PromptSidebar, PromptFree or
+	// PromptLarge.
 	PromptLayout string `yaml:"prompt_layout"`
 	// PromptAlwaysOpen keeps a line to write in under every agent.
 	PromptAlwaysOpen bool `yaml:"prompt_always_open"`
@@ -116,11 +117,11 @@ const (
 
 // The values of prompt_layout.
 const (
-	PromptLine   = "line"   // one row under the pane, which grows with the text
-	PromptBelow  = "below"  // under the panes, whose programs keep their size
-	PromptBeside = "beside" // on the right half, next to narrower panes
-	PromptFree   = "free"   // a window over the pane, which the user moves and resizes
-	PromptLarge  = "large"  // over nearly the whole screen
+	PromptLine    = "line"    // one row under the pane, which grows with the text
+	PromptBelow   = "below"   // under the panes, whose programs keep their size
+	PromptSidebar = "sidebar" // a view of the second sidebar, where that has room
+	PromptFree    = "free"    // a window over the pane, which the user moves and resizes
+	PromptLarge   = "large"   // over nearly the whole screen
 )
 
 const (
@@ -248,7 +249,25 @@ func parse(file string, data []byte) (Config, []Problem, bool) {
 func knownEditor(name string) bool { return name == EditorBuiltin || name == EditorExternal }
 
 func knownPromptLayout(s string) bool {
-	return s == PromptLine || s == PromptBelow || s == PromptBeside || s == PromptFree || s == PromptLarge
+	return s == PromptLine || s == PromptBelow || s == PromptSidebar || s == PromptFree || s == PromptLarge
+}
+
+// PromptLayoutNamed is the layout a stored value stands for. "beside" is an earlier name of "sidebar".
+func PromptLayoutNamed(s string) string {
+	if s == "beside" {
+		return PromptSidebar
+	}
+	return s
+}
+
+func (c *Config) setPromptLayout(name string, v *yaml.Node) string {
+	var s string
+	if err := v.Decode(&s); err != nil || !knownPromptLayout(PromptLayoutNamed(s)) {
+		return fmt.Sprintf(`%s must be "line", "below", "sidebar", "free" or "large". Fix the value or delete the line to use %q.`,
+			name, c.PromptLayout)
+	}
+	c.PromptLayout = PromptLayoutNamed(s)
+	return ""
 }
 
 const unknownSetting = "unknown"
@@ -326,7 +345,7 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	case "prompt_key", "image_paste_key":
 		return c.setKey(name, v)
 	case "prompt_layout":
-		return setOneOf(name, v, &c.PromptLayout, knownPromptLayout, `"below", "beside", "free" or "large"`)
+		return c.setPromptLayout(name, v)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
 		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set, c.Preview.set, c.Files.set, c.setUpdate} {

@@ -173,7 +173,7 @@ func TestPromptLineAndTheOtherLayouts(t *testing.T) {
 		menu.choose(f.model, i)
 		f.settle()
 	}
-	for _, as := range []string{config.PromptBelow, config.PromptBeside, config.PromptFree, config.PromptLarge} {
+	for _, as := range []string{config.PromptBelow, config.PromptFree, config.PromptLarge} {
 		choose(strings.ToUpper(as[:1]) + as[1:])
 		if f.placed().as != as {
 			t.Fatalf("it is %q, want %q", f.placed().as, as)

@@ -1,6 +1,6 @@
 | ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 1  │ ⚇ 1  ×   +   ◫ Split                                                                                                       |
-| · one                   │╭ Edit prompt claude ─────────────────────────────────────────────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ╮|
+| · one                   │╭ Edit prompt claude ─────────────────────────────────────────────────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ❏   □  × ╮|
 |                         ││one                                                                                                                       │|
 |                         ││two                                                                                                                       │|
 |                         ││                                                                                                                          │|
@@ -41,7 +41,7 @@
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|fffgggfffffffffffffffffffehiiiiiiiiiiiiijjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccbcccbcccbccccccccccccbcccbcccbcccbcccbdddccch|
+|fffgggfffffffffffffffffffehiiiiiiiiiiiiijjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccbcccbcccbccccccccccccbcccbcccbcccbdddccch|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehbbbkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|

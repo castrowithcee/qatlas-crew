@@ -35,7 +35,9 @@ func (m *Model) viewMenu(kind state.Kind, x, y int) {
 
 // viewEntries are those of the menu of a view that shows, each only where it changes what is on the screen.
 func (m *Model) viewEntries(kind state.Kind) (entries []entry) {
-	if m.fitsBoth() {
+	if kind == kindPrompt {
+		entries = m.promptViewEntries()
+	} else if m.fitsBoth() {
 		size := "Full width"
 		if m.large() {
 			size = withTerminal

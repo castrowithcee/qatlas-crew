@@ -62,6 +62,7 @@ type promptWindow struct {
 	restored bool
 	idle     bool   // the agent has the keyboard, not the window
 	as       string // the layout the user wants for it
+	whole    bool   // in the narrow view it covers the screen, where a line stands for the sidebar
 	view     paneView
 	size     *promptSize
 	asked    *client.Client // whose answer it waits for, nil for none
@@ -87,7 +88,7 @@ func (w *promptWindow) modified() bool {
 	if w.editor == nil || !w.editor.Modified() && !w.joined && !w.restored {
 		return false
 	}
-	if !w.late || w.as != config.PromptLine {
+	if !w.late || w.as != config.PromptLine && w.as != config.PromptSidebar {
 		return true
 	}
 	if w.blank() || w.took == "" {
@@ -158,7 +159,7 @@ func (m *Model) openPrompt(id state.ID, key *hostKey) {
 	w := m.addPrompt(id)
 	m.callPrompt(w, api.MethodPromptOpen, api.PromptOpen{Pane: id}, func(res json.RawMessage, err error) {
 		if w.leaving {
-			m.removePrompt(w)
+			m.dropPrompt(w)
 			return
 		}
 		var out api.PromptOpened
@@ -175,7 +176,7 @@ func (m *Model) openPrompt(id state.ID, key *hostKey) {
 		}
 		w.state, w.unsure = out.State, out.Unsure
 	})
-	m.relayout()
+	m.enterPrompt(w)
 }
 
 func (m *Model) failedPrompt(w *promptWindow, key *hostKey, err error) {
@@ -231,6 +232,7 @@ func (m *Model) insertPrompt(id state.ID) {
 	if m.promptOf(id) == nil {
 		w := m.addPrompt(id)
 		w.insert, w.editor = true, editor
+		m.enterPrompt(w)
 	}
 	m.relayout()
 }
@@ -374,14 +376,14 @@ func (m *Model) cancelPrompt(w *promptWindow) {
 	case w.editor == nil && w.refused == nil:
 		w.leaving, m.dirty = true, true
 	case !w.modified():
-		m.closePrompt(w)
+		m.dropPrompt(w)
 		m.relayout()
 	default:
 		m.show(&dialog{
 			title: "Discard changes?", lines: []string{"Your changes to the prompt will be lost."},
-			buttons: []string{"Keep editing", "Discard"},
+			buttons: []string{"Keep editing", "Discard"}, lost: w.hidden,
 			picks: []func(*Model){nil, func(m *Model) {
-				m.closePrompt(w)
+				m.dropPrompt(w)
 				m.relayout()
 			}},
 		})

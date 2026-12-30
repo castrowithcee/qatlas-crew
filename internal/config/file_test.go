@@ -129,12 +129,25 @@ func TestSetDoesNotOverwriteAChangedFile(t *testing.T) {
 	}
 }
 
-func TestSetTakesTheFreePromptLayout(t *testing.T) {
+func TestSetTakesThePromptLayouts(t *testing.T) {
 	path := writeSettings(t, "format: 1\n")
-	if err := ReadFile(path).Set("prompt_layout", PromptFree); err != nil {
-		t.Fatal(err)
+	for _, as := range []string{PromptLine, PromptBelow, PromptSidebar, PromptFree, PromptLarge} {
+		if err := ReadFile(path).Set("prompt_layout", as); err != nil {
+			t.Fatal(err)
+		}
+		if f := ReadFile(path); f.Config.PromptLayout != as || len(f.Problems) != 0 {
+			t.Errorf("%q, %v", f.Config.PromptLayout, f.Problems)
+		}
 	}
-	if f := ReadFile(path); f.Config.PromptLayout != PromptFree || len(f.Problems) != 0 {
+}
+
+func TestEarlierPromptLayoutIsTheSidebar(t *testing.T) {
+	content := "format: 1\nprompt_layout: beside\n"
+	path := writeSettings(t, content)
+	if f := ReadFile(path); f.Config.PromptLayout != PromptSidebar || len(f.Problems) != 0 {
 		t.Errorf("%q, %v", f.Config.PromptLayout, f.Problems)
+	}
+	if got := contents(t, path); got != content {
+		t.Errorf("the file became %q", got)
 	}
 }
