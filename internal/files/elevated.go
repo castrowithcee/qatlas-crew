@@ -1,6 +1,7 @@
 package files
 
 import (
+	"context"
 	"crypto/rand"
 	"errors"
 	"fmt"
@@ -24,6 +25,8 @@ type Elevated struct {
 	// files is the way of the kit through the same service, which confines nothing. See Access.
 	files *kit.FS
 	turn  sync.Mutex // see ElevatedAccess
+	// shared is what others may write in and the person has confirmed, for as long as the service runs.
+	shared *sharing
 }
 
 // NewElevated talks to the service behind stream. Closing the stream stays with the caller and ends all calls.
@@ -37,7 +40,7 @@ func NewElevated(stream io.ReadWriteCloser) (*Elevated, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Elevated{client: client, files: files}, nil
+	return &Elevated{client: client, files: files, shared: newSharing()}, nil
 }
 
 // Wait returns when the service has ended.
@@ -53,8 +56,11 @@ func (e *Elevated) Read(root, rel string) (Content, error) {
 }
 
 // Save is Tree.Save below the folder root. It fails with ErrRights for a file with an access list or attributes,
-// which the service cannot keep, and for one this process cannot look at to know.
+// which the service cannot keep, and for one this process cannot look at to know. A SharedError has saved nothing.
 func (e *Elevated) Save(root, rel string, edit Edit) (Saved, error) {
+	if err := e.Guard(context.Background(), Way{Path: path.Join(root, rel), Follow: true}); err != nil {
+		return Saved{}, err
+	}
 	saved, err := save(elevatedTree{e.client, root}, rel, edit)
 	return saved, serviceError(err)
 }

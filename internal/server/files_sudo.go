@@ -65,7 +65,10 @@ func (c *client) runChange(ctx context.Context, root string, sudo bool, fn func(
 	}()
 	ctx, stop := w.g.during(ctx)
 	defer stop()
-	return fn(ctx, w)
+	out, err := fn(ctx, w)
+	question, err := c.askShared(w.g, err)
+	w.question = w.question || question
+	return out, err
 }
 
 // askedSudo is holdSudo for a request that asks for it. It says first if there can be none.
@@ -145,7 +148,7 @@ func (g *sudoGrant) left(err error, plain func(error) string) (reason string, no
 // refused is the answer for an error that has kept everything as it was.
 func (g *sudoGrant) refused(err error, plain func(error) error) error {
 	switch {
-	case errors.Is(err, errSudoClosed), errors.Is(err, errSudoUnavailable):
+	case errors.Is(err, errSudoClosed), errors.Is(err, errSudoUnavailable), errors.Is(err, files.ErrShared):
 		return err
 	case g.ended(err):
 		return errSudoEnded
@@ -200,20 +203,27 @@ func (w *fileChange) tree(fn func(*files.Tree) error) error {
 	return err
 }
 
-// one makes a change of one entry with own, or if that lacks the rights and sudo is there, with more.
-func (w *fileChange) one(ctx context.Context, own func(*files.Tree) error, more func(*files.ElevatedFolder) error) error {
+// one makes a change of one entry with own, or if that lacks the rights and sudo is there, with more on ways. Then own
+// has to leave everything as it was.
+func (w *fileChange) one(ctx context.Context, ways []files.Way, own func(*files.Tree) error, more func(*files.ElevatedFolder) error) error {
 	err := w.tree(own)
-	if w.g != nil && lacking(err) {
-		return w.folder(ctx, more)
+	if w.g == nil || !lacking(err) {
+		return err
 	}
-	return err
+	if err := w.guard(ctx, ways...); err != nil {
+		return err
+	}
+	return w.folder(ctx, more)
 }
 
 // each is one for several entries. more gets only those that own leaves for want of rights. An error means that nothing
-// has begun.
-func (w *fileChange) each(ctx context.Context, paths []string, own func(*files.Tree) ([]files.Outcome, error),
+// has begun. So the ways of all entries count before own, which may do a part of them.
+func (w *fileChange) each(ctx context.Context, paths []string, ways []files.Way, own func(*files.Tree) ([]files.Outcome, error),
 	more func(*files.ElevatedFolder, []string) ([]files.Outcome, error),
 ) (out []files.Outcome, err error) {
+	if err := w.guard(ctx, ways...); err != nil {
+		return nil, err
+	}
 	begun := w.tree(func(t *files.Tree) (err error) { out, err = own(t); return err })
 	if begun != nil && (w.g == nil || !lacking(begun)) {
 		return nil, begun

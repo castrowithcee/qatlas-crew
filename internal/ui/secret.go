@@ -21,6 +21,7 @@ type secretQuestion struct {
 	problem string   // why it is asked again, "" at first
 	accept  string   // the label of the button that answers
 	noInput bool
+	refuses bool // Cancel is chosen at first
 	// answer gets what was typed, nil with noInput. The bytes are overwritten once it returns.
 	answer func(secret []byte)
 	cancel func()
@@ -35,13 +36,21 @@ type secretAsk struct {
 	cancel func()
 }
 
-// askSecret opens a question about the machine with that name, whose answer is never shown.
+// askSecret opens a question about the machine with that name, whose answer is never shown. It waits for the end of
+// another one.
 func (m *Model) askSecret(machine string, q secretQuestion) {
+	if m.secret != nil {
+		m.sudo.later = append(m.sudo.later, func() { m.askSecret(machine, q) })
+		return
+	}
 	d := &dialog{title: q.title, problem: q.problem, buttons: []string{q.accept, "Cancel"}, tips: []string{"Go on with sudo"}, under: m.pop}
 	for _, l := range append(q.lines, "Machine: "+machine) {
 		d.lines = append(d.lines, clean(l, false))
 	}
 	d.lost = func(*Model) bool { return q.lost() }
+	if q.refuses {
+		d.at = 1
+	}
 	s := &secretAsk{dialog: d, answer: q.answer, cancel: q.cancel}
 	if !q.noInput {
 		s.value, d.input = make([]byte, 0, maxSecret), &renaming{Line: line.Line{Secret: true}}
@@ -50,8 +59,19 @@ func (m *Model) askSecret(machine string, q secretQuestion) {
 	m.secret = s
 }
 
-// dropSecret wipes a question for a secret that left the screen without an answer, and tells who asked.
+// dropSecret wipes a question for a secret that left the screen without an answer, and tells who asked. Then the next
+// one shows.
 func (m *Model) dropSecret() {
+	m.dropLostSecret()
+	for m.secret == nil && len(m.sudo.later) > 0 {
+		next := m.sudo.later[0]
+		m.sudo.later = m.sudo.later[1:]
+		next()
+		m.dropLostSecret() // nobody may wait for it any more
+	}
+}
+
+func (m *Model) dropLostSecret() {
 	s := m.secret
 	if s == nil {
 		return

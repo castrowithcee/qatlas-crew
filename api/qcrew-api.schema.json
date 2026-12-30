@@ -188,6 +188,7 @@
                 "sudo_wrong",
                 "sudo_unavailable",
                 "sudo_closed",
+                "sudo_shared",
                 "archive_read_only",
                 "archive_damaged",
                 "archive_password",
@@ -195,6 +196,63 @@
                 "handshake_failed"
               ],
               "type": "string"
+            },
+            "data": {
+              "properties": {
+                "folders": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "properties": {
+                          "name": {
+                            "description": "user or group that may write there, or the owner of the entry",
+                            "type": "string"
+                          },
+                          "path": {
+                            "description": "the folder",
+                            "type": "string"
+                          },
+                          "reason": {
+                            "description": "owner, everyone, group, entry (which others may replace there) or unknown",
+                            "enum": [
+                              "owner",
+                              "everyone",
+                              "group",
+                              "entry",
+                              "unknown"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "reason"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "folders on the way where others may write"
+                },
+                "question": {
+                  "description": "name of the question for files.sudo.confirm",
+                  "type": "string"
+                },
+                "total": {
+                  "description": "how many there are, also those that folders leaves out",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "question",
+                "folders",
+                "total"
+              ],
+              "type": "object"
             },
             "message": {
               "description": "text for people, it may quote what was sent",
@@ -411,6 +469,7 @@
             "files.sudo.start",
             "files.sudo.answer",
             "files.sudo.state",
+            "files.sudo.confirm",
             "files.sudo.stop",
             "files.create",
             "files.rename",
@@ -624,6 +683,7 @@
                 "sudo_wrong",
                 "sudo_unavailable",
                 "sudo_closed",
+                "sudo_shared",
                 "archive_read_only",
                 "archive_damaged",
                 "archive_password",
@@ -631,6 +691,63 @@
                 "handshake_failed"
               ],
               "type": "string"
+            },
+            "data": {
+              "properties": {
+                "folders": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "properties": {
+                          "name": {
+                            "description": "user or group that may write there, or the owner of the entry",
+                            "type": "string"
+                          },
+                          "path": {
+                            "description": "the folder",
+                            "type": "string"
+                          },
+                          "reason": {
+                            "description": "owner, everyone, group, entry (which others may replace there) or unknown",
+                            "enum": [
+                              "owner",
+                              "everyone",
+                              "group",
+                              "entry",
+                              "unknown"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "reason"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "folders on the way where others may write"
+                },
+                "question": {
+                  "description": "name of the question for files.sudo.confirm",
+                  "type": "string"
+                },
+                "total": {
+                  "description": "how many there are, also those that folders leaves out",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "question",
+                "folders",
+                "total"
+              ],
+              "type": "object"
             },
             "message": {
               "description": "text for people, it may quote what was sent",
@@ -6895,6 +7012,23 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.sudo.confirm",
+      "summary": "Let sudo change files in folders where others may write",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "question": {
+            "description": "question of the error sudo_shared; the answer holds for its folders until this sudo ends",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
         ],
         "type": "object"
       }
@@ -17740,6 +17874,10 @@
     {
       "name": "sudo_closed",
       "summary": "no sudo is open on this connection: never opened, over or ended"
+    },
+    {
+      "name": "sudo_shared",
+      "summary": "others may write in a folder on the way, the data is a SudoShared, see files.sudo.confirm"
     },
     {
       "name": "archive_read_only",

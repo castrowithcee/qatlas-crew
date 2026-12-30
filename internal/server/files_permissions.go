@@ -127,7 +127,12 @@ func (c *client) filesPermissionsSet(p api.FilesPermissionsSet) (any, error) {
 	if err := permissionsHere(p.Paths); err != nil {
 		return nil, err
 	}
-	return c.atRoot(p.FilesAt, func(root string) (any, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	return c.fileLater(ctx, cancel, func(ctx context.Context) (any, error) {
+		root, err := c.fileRoot(p.FilesAt)
+		if err != nil {
+			return nil, err
+		}
 		if err := files.Writable(root, nil, p.Paths...); err != nil {
 			return nil, err
 		}
@@ -137,7 +142,7 @@ func (c *client) filesPermissionsSet(p api.FilesPermissionsSet) (any, error) {
 		}
 		var g *sudoGrant
 		if p.Sudo {
-			if g, err = c.holdSudo(); err != nil {
+			if g, err = c.holdFor(ctx, entries(root, p.Inside, p.Paths...)); err != nil {
 				return nil, err
 			}
 		}

@@ -162,6 +162,7 @@ var settingsSections = []settingsSection{
 		settingRow{"sudo_keep", "Sudo stays open", "After you gave the password for a file that needs sudo",
 			[]settingChoice{{"each time", config.SudoOnce}, {"5 minutes", config.SudoFiveMinutes},
 				{"15 minutes", config.SudoFifteenMinutes}, {"until disconnect", config.SudoConnection}}},
+		settingRow{"sudo_ask_shared", "Ask before sudo in shared folders", "Others who may write there could lead it elsewhere", onOff},
 		settingRow{"preview_port", "Port for previews", "On this machine. 0: a free one, or 8765 where no browser can be reached", nil},
 		settingRow{"files_show_hidden", "Hidden entries", "Those whose name starts with a dot", onOff},
 		settingRow{"files_show_git", ".git", "Shows only while hidden entries do", onOff},

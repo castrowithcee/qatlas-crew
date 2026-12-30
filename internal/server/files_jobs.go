@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/files"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -46,6 +47,8 @@ type fileJob struct {
 	repeats bool
 	// g is the sudo that the next run may use, nil without. The run releases it.
 	g *sudoGrant
+	// ways are those of the next run, for files.Elevated.Guard. mu guards it once the job has started.
+	ways []files.Way
 
 	id  string
 	dir string // of a download, else empty
@@ -251,16 +254,28 @@ func (c *client) filesJobAgain(p api.FileJobAgain) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	var g *sudoGrant
-	if p.Sudo {
-		if g, err = c.askedSudo(); err != nil {
-			return nil, err
-		}
+	if !p.Sudo {
+		return nil, c.launchAgain(j, nil)
 	}
-	if err = c.launchAgain(j, g); err != nil && g != nil {
+	ctx, cancel := context.WithCancel(context.Background())
+	return c.fileLater(ctx, cancel, func(ctx context.Context) (any, error) { return nil, c.againWithSudo(ctx, j) })
+}
+
+func (c *client) againWithSudo(ctx context.Context, j *fileJob) error {
+	if err := sudoMissing(); err != nil {
+		return err
+	}
+	j.mu.Lock()
+	ways := j.ways
+	j.mu.Unlock()
+	g, err := c.holdFor(ctx, ways)
+	if err != nil {
+		return err
+	}
+	if err = c.launchAgain(j, g); err != nil {
 		c.releaseSudo(g)
 	}
-	return nil, err
+	return err
 }
 
 func (c *client) launchAgain(j *fileJob, g *sudoGrant) error {

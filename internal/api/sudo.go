@@ -4,10 +4,11 @@ package api
 // rename, move, copy and delete, for the trash, for undo and for permissions. They hold for no other connection and only
 // for requests that ask for them. No command of qcrew uses them.
 const (
-	MethodSudoStart  = "files.sudo.start"  // SudoStart, SudoState
-	MethodSudoAnswer = "files.sudo.answer" // SudoAnswer, SudoState
-	MethodSudoState  = "files.sudo.state"  // SudoState
-	MethodSudoStop   = "files.sudo.stop"
+	MethodSudoStart   = "files.sudo.start"   // SudoStart, SudoState
+	MethodSudoAnswer  = "files.sudo.answer"  // SudoAnswer, SudoState
+	MethodSudoState   = "files.sudo.state"   // SudoState
+	MethodSudoConfirm = "files.sudo.confirm" // SudoConfirm
+	MethodSudoStop    = "files.sudo.stop"
 )
 
 // How long sudo stays open: SudoStart.Keep.
@@ -32,6 +33,9 @@ const (
 	CodeSudoWrong       = "sudo_wrong"
 	CodeSudoUnavailable = "sudo_unavailable"
 	CodeSudoClosed      = "sudo_closed"
+	// CodeSudoShared refuses a change with sudo that would go through folders where others may write. Nothing is
+	// changed. The data of the error is a SudoShared, and after SudoConfirm the same request goes through.
+	CodeSudoShared = "sudo_shared"
 )
 
 // SudoStart starts sudo, in place of what the connection had before. It is answered once sudo asks or fails.
@@ -52,4 +56,32 @@ type SudoState struct {
 	Keep  string `json:"keep,omitempty"`
 	// LeftMS is the time until sudo ends, 0 for the end of the connection.
 	LeftMS int64 `json:"left_ms,omitempty"`
+}
+
+// Why others may write in a folder: SharedFolder.Reason.
+const (
+	SharedOwner    = "owner"
+	SharedEveryone = "everyone"
+	SharedGroup    = "group"
+	SharedEntry    = "entry"
+	SharedUnknown  = "unknown"
+)
+
+// SudoShared asks for the consent to change something with sudo although others could put a link into the way.
+type SudoShared struct {
+	Question string         `json:"question"`
+	Folders  []SharedFolder `json:"folders"`
+	Total    int            `json:"total"`
+}
+
+// SharedFolder is a folder where somebody beside root and the user of the server may write.
+type SharedFolder struct {
+	Path   string `json:"path"`
+	Reason string `json:"reason"`
+	Name   string `json:"name,omitempty"`
+}
+
+// SudoConfirm gives the consent that a SudoShared asks for. It holds for all its folders until sudo ends.
+type SudoConfirm struct {
+	Question string `json:"question"`
 }

@@ -390,7 +390,7 @@ func TestSchemaIsValid(t *testing.T) {
 			t.Errorf("%v: %s", err, raw)
 		}
 	}
-	for _, v := range []any{Event{}, proto.Hello{}, proto.Error{}} {
+	for _, v := range []any{Event{}, proto.Hello{}, proto.Error{}, SudoShared{}} {
 		for _, key := range undocumented(reflect.TypeOf(v), map[reflect.Type]bool{}) {
 			t.Errorf("add fieldDocs[%q]", key)
 		}

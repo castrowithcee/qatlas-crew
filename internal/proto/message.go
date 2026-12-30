@@ -30,6 +30,8 @@ const (
 type Error struct {
 	Code    string `json:"code"`
 	Message string `json:"message,omitempty"`
+	// Data is for programs, where the code says what it is.
+	Data json.RawMessage `json:"data,omitempty"`
 }
 
 func (e *Error) Error() string {

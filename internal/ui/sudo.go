@@ -33,6 +33,7 @@ type sudoWait struct {
 type sudoQueue struct {
 	asks  *sudoWait // for which sudo is being opened, nil for none
 	waits []*sudoWait
+	later []func() // questions of askSecret that wait for the end of the one on the screen
 }
 
 func (h areaHost) WithSudo(u Unlock) {

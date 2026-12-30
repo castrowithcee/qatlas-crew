@@ -4,12 +4,14 @@ package scenario
 
 import (
 	"crypto/rand"
+	"encoding/json"
 	"errors"
 	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -89,6 +91,7 @@ func TestSudoFiles(t *testing.T) {
 		t.Run(a.name, func(t *testing.T) { h.on(t, c, other).does(a) })
 	}
 	t.Run("trash restore and erase", func(t *testing.T) { h.on(t, c, other).emptiesTrash() })
+	t.Run("shared folder", func(t *testing.T) { h.on(t, c, other).asksForShared() })
 	h.stops(c, other)
 }
 
@@ -171,6 +174,50 @@ func (s *rootStep) undoes(name, id string, changed, before map[string]string) {
 		}
 	}
 	h.wantTree(name+", undo answered "+raw, before)
+	s.c.waitClosed()
+}
+
+// asksForShared creates a file in a folder of the runner, who is somebody else for the user of the server.
+func (s *rootStep) asksForShared() {
+	h, t := s.h, s.h.t
+	t.Helper()
+	h.seed()
+	dest := filepath.Join(h.base, "work", "dest")
+	h.sudo("chown", strconv.Itoa(os.Getuid()), dest)
+	before := h.tree()
+	create := api.FilesCreate{FilesAt: h.at("dest/new"), Sudo: true}
+	asks := func(method string, params any) (question string) {
+		t.Helper()
+		raw, err := s.c.call(method, params)
+		var e *proto.Error
+		var q api.SudoShared
+		if !errors.As(err, &e) || e.Code != api.CodeSudoShared || json.Unmarshal(e.Data, &q) != nil {
+			t.Fatalf("%s in a folder of somebody else: %v %s", method, err, raw)
+		}
+		if len(q.Folders) != 1 || q.Folders[0].Path != dest || q.Folders[0].Reason != api.SharedOwner {
+			t.Errorf("%s asks for %+v", method, q)
+		}
+		return q.Question
+	}
+
+	s.c.openSudo(api.SudoConnection)
+	question := asks(api.MethodFilesCreate, create)
+	h.wantTree("not confirmed", before)
+	s.c.must(api.MethodSudoConfirm, api.SudoConfirm{Question: question}, nil)
+	var made api.FileCreated
+	raw := s.c.must(api.MethodFilesCreate, create, &made)
+	want := maps.Clone(before)
+	want["dest/new"] = entry(0o644, 0, 0, "")
+	h.wantTree("confirmed, answered "+raw, want)
+	s.c.must(api.MethodSudoStop, nil, nil)
+
+	s.c.openSudo(api.SudoOnce) // which knows nothing of the answer before
+	undo := api.FilesUndo{Undo: made.Undo, Sudo: true}
+	question = asks(api.MethodFilesUndo, undo)
+	h.wantTree("undo not confirmed", want)
+	s.c.must(api.MethodSudoConfirm, api.SudoConfirm{Question: question}, nil)
+	raw = s.c.must(api.MethodFilesUndo, undo, nil)
+	h.wantTree("undo answered "+raw, before)
 	s.c.waitClosed()
 }
 

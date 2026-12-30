@@ -13,6 +13,7 @@ var schemaDocs = map[string]string{
 	"proto.Hello.os":           "operating system of the server as in Go's GOOS, only in the welcome",
 	"proto.Error.code":         "one of the error codes",
 	"proto.Error.message":      "text for people, it may quote what was sent",
+	"proto.Error.data":         "more for programs, only where the error code says so",
 	"api.Event.space":          "space concerned",
 	"api.Event.tab":            "tab concerned",
 	"api.Event.stack":          "stack concerned",
