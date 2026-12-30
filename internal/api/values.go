@@ -12,6 +12,7 @@ var (
 	agentStatuses = []string{AgentBlocked, AgentDone, AgentWorking, AgentIdle, AgentUnknown}
 	eols          = []string{EOLLF, EOLCRLF, EOLMixed}
 	fileKinds     = []string{FileKindFile, FileKindDir, FileKindLink, FileKindOther}
+	fileMarks     = []string{MarkIgnored, MarkStaged, MarkNew, MarkModified, MarkConflict}
 	sudoKeeps     = []string{SudoOnce, SudoFiveMinutes, SudoFifteenMinutes, SudoConnection}
 	actions       = []string{ActionDone, ActionFailed}
 )
@@ -64,13 +65,14 @@ var values = map[string][]string{
 	"api.MouseResult.route":        {MouseToProgram, MouseScrolled, MouseToClient},
 	"api.FileEntry.kind":           fileKinds,
 	"api.FileMatch.kind":           fileKinds,
+	"api.FileMatch.mark":           fileMarks,
 	"api.FileContent.status":       {FileText, FileBinary, FileTooLarge},
 	"api.FileContent.eol":          eols,
 	"api.FilesWrite.eol":           eols,
 	"api.DraftWrite.eol":           eols,
 	"api.Draft.eol":                eols,
 	"api.FileMatches.end":          {SearchEntries, SearchTime, SearchMatches, SearchCanceled},
-	"api.FileMarks.marks":          {MarkIgnored, MarkStaged, MarkNew, MarkModified, MarkConflict},
+	"api.FileMarks.marks":          fileMarks,
 	"api.FileWritten.status":       {FileSaved, FileChanged},
 	"api.FileRemoved.status":       {FileGone, FileNotEmpty},
 	"api.EntryMoved.status":        {FileMoved, FileExists, FileFailed, FileApart},

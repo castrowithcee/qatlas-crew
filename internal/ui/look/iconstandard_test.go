@@ -64,7 +64,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningPull:         {"Pull"},
 	tui.MeaningPush:         {"Push"},
 	tui.MeaningRedo:         {"Redo"},
-	tui.MeaningRefresh:      {"Refresh", "Sync now", "Reconnect", "Read the settings file again"},
+	tui.MeaningRefresh:      {"Refresh", "Sync now", "Reconnect", "Read the settings file again", "Another"},
 	tui.MeaningRename: {"Rename", "Rename the pane", "Rename the tab", "Rename the space", "Rename pane", "Rename tab",
 		"Rename space"},
 	tui.MeaningResize: {"Resize the group", "Resize the group to the left", "Resize the group downwards", "Resize the group upwards",
@@ -103,6 +103,7 @@ var meanings = map[tui.Meaning][]string{
 // ownLabels are the labels of actionIcons that mean nothing the table of the kit has, though the words of some are
 // close to one of it.
 var ownLabels = []string{
+	"Generate", "Generate a password or key", "Fill values",
 	"Spaces", "Agents", "Session", "Leftover processes", "What's new", "Detach, programs go on",
 	"Folders first", "Hidden", "git", "All files", "Current branch", "Cards", "Table", "Side by side", "Below each other",
 	"Open as space", "Open beside", "Open a worktree", "Full width", "Show both lists", "Show as tabs", "Even out the row",
