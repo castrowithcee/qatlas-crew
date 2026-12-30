@@ -134,6 +134,7 @@ var Methods = []Method{
 	{Name: MethodFilesCount, Summary: "Count what a folder holds", Args: FilesAt{}, Result: FileCount{}},
 	{Name: MethodFilesRemove, Summary: "Remove a file, a link or a folder", Args: FilesRemove{}, Result: FileRemoved{}},
 	{Name: MethodFilesMove, Summary: "Move several files, links or folders into a folder", Args: FilesMove{}, Result: FilesMoved{}},
+	{Name: MethodFilesUndo, Summary: "Take back a create, rename or move of this connection", Args: FilesUndo{}, Result: FilesUndone{}},
 	{Name: MethodFilesRemoveMany, Summary: "Remove several files, links or folders", Args: FilesRemoveMany{}, Result: FilesRemoved{}},
 	{Name: MethodTransferList, Summary: "List files and folders with all they hold, to copy them to another machine",
 		Args: TransferList{}, Result: TransferListed{}},

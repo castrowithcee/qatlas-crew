@@ -1037,6 +1037,11 @@ of the worktree.
 - `New` (`n`, folder `N`), or `More` (`m`), a right-click or a long press on an entry, create a file or folder, edit,
   move, rename (`f2`) or delete (`delete`). A new entry goes into the marked folder, or beside the marked file. Deleting
   always asks.
+- After creating, renaming or moving within a file system, a hint offers `Undo`, and `ctrl+z` in the list takes back one
+  change after the other, also on another machine. What has changed since stays as it is, and `qcrew` names it. A file that
+  a move replaced does not come back. A new file or folder goes into the trash, and without one `qcrew` asks before it
+  deletes it. Undo ends with the connection, and is missing if the server there is too old. It does not cover what was
+  copied to another file system.
 - `Select` (`x`), `space` or `ctrl`+click select several entries, also of several open folders. Then `Move` (`ctrl+x`),
   `Copy` (`ctrl+c`), `Copy paths` and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. What a
   selected folder holds goes with it. Closing a folder with selected entries, going to another one with `..`, filtering

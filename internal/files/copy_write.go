@@ -86,7 +86,7 @@ func (t *Tree) Sub(rel string) (*Tree, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Tree{root: root}, nil
+	return &Tree{root: root, dir: filepath.Join(t.dir, filepath.FromSlash(name))}, nil
 }
 
 // checkArrival returns the path of a new entry if this system can hold each of its names.

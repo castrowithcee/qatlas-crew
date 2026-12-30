@@ -1,0 +1,24 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │  demo                                 + New   ⌕ Find   ☐ Select   ⋯ More
+ · demo                  │──────────────────────────────────────────────────────────────────────────
+                         │    NAME ▲               SIZE  MODIFIED  OWNER
+                         │    ──────────────────────────────────────────
+                         │      ..
+                         │  ▸ ▱ current -> docs
+                         │  ▸ ▱ docs/           •
+                         │    ▯ logo.png           12 B
+                         │    ▯ main.go         M  12 B
+                         │>   ▯ new.txt             0 B
+                         │    ▯ notes.txt          12 B
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │                                                  ▌ new.txt created  Undo
+                         │
+        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+

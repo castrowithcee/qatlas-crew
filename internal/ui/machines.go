@@ -411,7 +411,7 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 			if other {
 				add(s, t)
 			}
-		case onPinned, onHost, onFull, onUnfull, onPrompt, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
+		case onPinned, onHost, onFull, onUnfull, onPrompt, onNotice, onToast, onUndo, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
 			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar:
 			add(s, t)
 		}

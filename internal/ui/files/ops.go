@@ -115,6 +115,9 @@ func (a *Area) choices(t target) []ui.Choice {
 	if p.browsing() {
 		groups[1] = append(append(groups[1], a.copyChoices(t)...), compareChoice(t))
 	}
+	if a.host.CanUndo() {
+		groups[0] = append(groups[0], ui.Choice{Label: "Undo", Msg: undoMsg{}})
+	}
 	var out []ui.Choice
 	for _, group := range groups {
 		out = append(append(out, group...), ui.Choice{})
@@ -334,14 +337,20 @@ func (a *Area) named(msg namedMsg) {
 	}
 	if msg.what == opRename {
 		req := api.FilesRename{FilesAt: api.FilesAt{Root: t.root, Path: t.path(t.name)}, Name: name}
-		act(a, t, api.MethodFilesRename, req, func(api.FileRenamed) {
+		c := a.client
+		act(a, t, api.MethodFilesRename, req, func(res api.FileRenamed) {
+			a.offerUndo(c, res.Undo, t.name+" renamed to "+name)
 			a.moved(t.root, t.path(t.name), t.path(name))
 			a.expose(t.place, t.path(name))
 		})
 		return
 	}
 	req := api.FilesCreate{FilesAt: api.FilesAt{Root: t.root, Path: t.path(name)}, Folder: msg.what == opNewFolder}
-	act(a, t, api.MethodFilesCreate, req, func(api.FileCreated) { a.expose(t.place, t.path(name)) })
+	c := a.client
+	act(a, t, api.MethodFilesCreate, req, func(res api.FileCreated) {
+		a.offerUndo(c, res.Undo, name+" created")
+		a.expose(t.place, t.path(name))
+	})
 }
 
 // moved keeps open in the tree what has another place now.

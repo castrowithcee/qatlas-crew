@@ -22,6 +22,7 @@ const (
 const (
 	keyCopy  = "ctrl+c"
 	keyPaste = "ctrl+v"
+	keyUndo  = "ctrl+z"
 )
 
 // copyKey takes the keys that copy and paste entries.
