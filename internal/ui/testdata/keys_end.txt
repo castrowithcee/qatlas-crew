@@ -8,7 +8,6 @@
 |     │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │     |
 |     │ ┃ ⌕ Search key or action                                                                   ┃ │     |
 |     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
-|     │  Find                                 ctrl+f    Resize mode                                 ▕│     |
 |     │  Back                                    esc    ─────────────────────────────────────────── ▕│     |
 |     │                                                 Move a border              h j k l, ← ↓ ↑ → ▕│     |
 |     │  Files                                          Leave                             esc enter ▕│     |
@@ -20,11 +19,12 @@
 |     │  Select several, start or end it     space x    Group on the left                      a, ← ▕│     |
 |     │  Move the selected entries            ctrl+x    Group below                               j ▕│     |
 |     │  Copy, paste on any machine    ctrl+c ctrl+v    Group above                               k ▕│     |
-|     │  Move to the shown folder                  h    Group on the right                     l, → ▕│     |
-|     │  Filter, find text in all files          / f    Open the marked space                 enter ▕│     |
-|     │  Copy, insert the path of a file         c i    Open a space by number               1 to 9 ▕│     |
-|     │  Next and previous match in a file       ] [    Next and previous group      tab, shift+tab ▕│     |
-|     │  Wrap lines, line numbers                w #    Leave                                   esc ▕│     |
+|     │  Undo the last change                 ctrl+z    Group on the right                     l, → ▕│     |
+|     │  Move to the shown folder                  h    Open the marked space                 enter ▕│     |
+|     │  Filter, find text in all files          / f    Open a space by number               1 to 9 ▕│     |
+|     │  Copy, insert the path of a file         c i    Next and previous group      tab, shift+tab ▕│     |
+|     │  Next and previous match in a file       ] [    Leave                                   esc ▕│     |
+|     │  Wrap lines, line numbers                w #                                                ▕│     |
 |     │  Parent, top folder, back to the space                                                      ▕│     |
 |     │                                        u t b                                                ▕│     |
 |     │  Sort, reverse, folders first          s S o                                                ▐│     |
@@ -49,7 +49,6 @@
 |bbbbbgbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbgbbbbb|
 |bbbbbgbjbbbkkkkkkkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbgbbbbb|
 |bbbbbgbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbgbbbbb|
-|bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjbbbbhhhhhhhhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcgbbbbb|
 |bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjbbbbcccccccccccccccccccccccccccccccccccccccccccbcgbbbbb|
 |bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjjjbcgbbbbb|
 |bbbbbgbbhhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjbcgbbbbb|
@@ -61,11 +60,12 @@
 |bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjbcgbbbbb|
 |bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbcgbbbbb|
 |bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbcgbbbbb|
-|bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjbcgbbbbb|
-|bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjbcgbbbbb|
+|bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjbcgbbbbb|
+|bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjbcgbbbbb|
 |bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjbcgbbbbb|
 |bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjbcgbbbbb|
 |bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjbcgbbbbb|
+|bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcgbbbbb|
 |bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcgbbbbb|
 |bbbbbgbbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcgbbbbb|
 |bbbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbigbbbbb|
