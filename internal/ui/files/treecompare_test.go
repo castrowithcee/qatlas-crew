@@ -64,6 +64,10 @@ func (m machine) Sum(_ context.Context, p api.FilesSum) (out api.FileSums, err e
 	return out, nil
 }
 
+func (machine) Readable(_ context.Context, p api.FilesSum) (api.FileSums, error) {
+	return api.FileSums{Sums: make([]api.FileSum, len(p.Paths))}, nil
+}
+
 func (m machine) Check(_ context.Context, p api.TransferCheck) (out api.TransferNames, err error) {
 	for _, name := range p.Names {
 		out.Names = append(out.Names, api.TransferName{Kind: m.kind(path.Join(p.Path, name))})
