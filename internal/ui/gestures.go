@@ -48,6 +48,7 @@ const (
 	onViewOptions
 	onDockEdge // between the groups and the second sidebar
 	onDockCut  // between the views in that
+	onDockFold // the button that collapses it
 	onUnfull   // the way out of full screen
 	onNotice
 	onToast
@@ -331,7 +332,7 @@ func (m *Model) gesture(g Gesture) {
 		m.barGesture(t, g)
 	case onAreaBody:
 		m.areaGesture(t, g)
-	case onView, onViewClose, onViewSize, onViewOptions, onDockEdge, onDockCut:
+	case onView, onViewClose, onViewSize, onViewOptions, onDockEdge, onDockCut, onDockFold:
 		m.dockGesture(t, g)
 	case onUnfull, onNotice, onToast, onUndo, onButton, onRetry, onMode, onStatus:
 		if clicked(g) {

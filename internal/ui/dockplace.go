@@ -22,10 +22,11 @@ const (
 // flat reports that the sidebar stands above or below the groups.
 func (d *Dock) flat() bool { return d.Side == DockTop || d.Side == DockBottom }
 
-// needs is the least width and height that shows the groups of the sidebar beside each other.
+// needs is the least width and height that shows the groups of the sidebar beside each other, above the button that
+// collapses it.
 func (d *Dock) needs() (width, height int) {
 	for _, column := range d.Columns {
-		height = max(height, len(column)*viewLow)
+		height = max(height, len(column)*viewLow+1)
 	}
 	return len(d.Columns)*(viewLeast+1) - 1, height
 }
@@ -61,6 +62,22 @@ func (d *Dock) size(main Rect) int {
 		size = dragged
 	}
 	return min(max(size, least), most)
+}
+
+// room is the size of the sidebar as it shows in main, 0 while it is collapsed. size is also that of a collapsed one.
+func (d *Dock) room(main Rect) int {
+	if d.Folded {
+		return 0
+	}
+	return d.size(main)
+}
+
+// above is the part of the sidebar's room that the views have, over the button that collapses it.
+func above(at Rect) Rect {
+	if at.Height > 1 {
+		at.Height--
+	}
+	return at
 }
 
 // dragged is the size the user gave the sidebar at its side.
@@ -202,7 +219,7 @@ func (m *Model) dockRoom() int {
 	if m.full || m.narrow() || m.areas.make == nil || m.dock.large && !m.dock.beside {
 		return 0
 	}
-	return m.side.Dock.size(m.mainRoom())
+	return m.side.Dock.room(m.mainRoom())
 }
 
 // mainRoom is the room for the groups and the second sidebar in the wide view.
@@ -262,12 +279,13 @@ func (m *Model) placeDock(l *layout) {
 // placeViews places the groups of views in the second sidebar and the lines between them. Where they have no room beside
 // each other, all views are tabs of one group.
 func (m *Model) placeViews(l *layout) {
-	d, at := &m.side.Dock, l.dockAt
+	d, at := &m.side.Dock, above(l.dockAt)
+	l.fold = Rect{at.X, at.Y + at.Height, at.Width, l.dockAt.Height - at.Height}
 	edge := target{}
 	if d.Side == DockBottom {
 		edge = target{kind: onDockEdge}
 	}
-	if !d.fits(at) {
+	if !d.fits(l.dockAt) {
 		front := m.viewWithKeys()
 		if front == "" {
 			front = d.lead()

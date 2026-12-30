@@ -191,6 +191,7 @@ var frameTips = map[targetKind]struct{ sentence, action string }{
 	onFull:        {"Only the terminals and the status line", "fullscreen"}, onUnfull: {"Exit full screen", "fullscreen"},
 	onNotice: {"Close this notice", ""}, onToast: {"Go to the pane of the notification", "open_notification_target"},
 	onSideToggle: {"Collapse or expand the sidebar", "toggle_sidebar"},
+	onDockFold:   {"Overview, Files and Git stay open and come back with one click", "toggle_second_sidebar"},
 	onNewSpace:   {"Open a folder on this or another machine", "new_workspace"},
 	onSort:       {"Order the agents by space or by urgency", ""},
 	onSpacesTab:  {"List the spaces", ""}, onAgentsTab: {"List the agents of all spaces", ""},

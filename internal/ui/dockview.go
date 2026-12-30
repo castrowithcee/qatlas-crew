@@ -166,7 +166,7 @@ func (m *Model) viewWithKeys() state.Kind {
 	if _, tab := m.client.Tab(); k == "" || m.full || tab == nil || tab.ID != m.dock.over && !m.dock.follows {
 		return ""
 	}
-	if !m.narrow() && !m.side.Dock.front(k) {
+	if !m.narrow() && (m.side.Dock.Folded || !m.side.Dock.front(k)) {
 		return ""
 	}
 	return k
@@ -185,7 +185,8 @@ func (m *Model) checkViews() {
 	if m.dock.keys == "" || tab == nil {
 		return
 	}
-	if !m.narrow() && !m.full && tab.ID == m.dock.over && !m.side.Dock.holds(m.dock.keys) {
+	if !m.narrow() && !m.full && tab.ID == m.dock.over &&
+		(m.side.Dock.Folded || !m.side.Dock.holds(m.dock.keys)) {
 		m.side.Dock.open(m.dock.keys, "")
 		m.side.save()
 	}

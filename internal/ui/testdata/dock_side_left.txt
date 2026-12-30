@@ -1,7 +1,7 @@
 | ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 0  │ ⎇ Git  ×             □   ⋯ │ ⊞ Overview  ×        □   ⋯ │ ❯ 1  ×  ❯ build  +  ◫ Split         │ ❯ 2  ×  +  ◫ Split                   |
 | · one                   │                            │                            │pane pn_5                            │pane pn_8                             |
-|   1 repos               │28x27 focused false         │28x13 focused false         │$                                    │$                                     |
+|   1 repos               │28x26 focused false         │28x13 focused false         │$                                    │$                                     |
 |                         │bold evil                   │bold evil                   │012345678901234567890123456789012345 │0123456789012345678901234567890123456 |
 |                         │                            │                            │                                     │                                      |
 |                         │                            │                            │                                     │                                      |
@@ -15,7 +15,7 @@
 |                         │                            │                            │                                     │                                      |
 |                         │                            │ ▱ Files  × ───────── □   ⋯ │                                     │                                      |
 |                         │                            │                            │                                     │                                      |
-|                         │                            │28x13 focused true          │                                     │                                      |
+|                         │                            │28x12 focused true          │                                     │                                      |
 |                         │                            │bold evil                   │                                     │                                      |
 |                         │                            │                            │                                     │                                      |
 |                         │                            │                            │                                     │                                      |
@@ -26,7 +26,7 @@
 |                         │                            │                            │                                     │                                      |
 |                         │                            │                            │                                     │                                      |
 |                         │                            │                            │                                     │                                      |
-|        « Collapse                                    │                            │                                     │                                      |
+|        « Collapse                               « Collapse                        │                                     │                                      |
 | ◖                                                                                                                                                              |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
@@ -57,7 +57,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................b|
-|ccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................b|
+|ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccce....................................be.....................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
 a "\x1b[1;2;7;97;40m"

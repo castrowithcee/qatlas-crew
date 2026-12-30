@@ -85,7 +85,8 @@ var actionIcons = map[string]tui.IconName{
 	"Go to the pane of the notification": icons.Location, "Next area": icons.Location,
 	"Open a worktree": IconGit, "Delete the worktree checkout": icons.Trash,
 	"All keys": icons.Help, "Snippets": IconSnippet, "Save as snippet": IconSnippet, "Put in a terminal": IconTerminal, "Transfers": icons.Exchange, "Doctor": icons.Tool, "Leftover processes": icons.CircleCross, "End": icons.Stop, "End all": icons.CircleCross, "Session": icons.Server, "Restart": IconRefresh,
-	"Collapse or expand the sidebar": icons.LayoutSidebar, "Read the settings file again": IconRefresh,
+	"Collapse or expand the sidebar":        icons.LayoutSidebar,
+	"Collapse or expand the second sidebar": IconAtRight, "Read the settings file again": IconRefresh,
 	"Update qcrew": icons.Sparkles, "What's new": icons.Sparkles, "Detach, programs go on": IconDetach,
 	// menus
 	"Close pane": icons.Cross, "Close tab": icons.Cross, "Close space": icons.Cross, "Go to agent": icons.Location, "Open beside": IconBeside,

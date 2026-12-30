@@ -142,6 +142,7 @@ func (m *Model) drawDock(c *canvas, l layout) (at *tea.Cursor) {
 			at = cursor
 		}
 	}
+	m.drawFold(c, l.fold)
 	return at
 }
 
@@ -151,6 +152,9 @@ func (m *Model) placeDockSurfaces(l layout, add func(Surface, target)) {
 	}
 	for _, line := range l.cuts {
 		add(Surface{ID: "dockcut:" + strconv.Itoa(line.cut.column), Rect: line.at}, target{kind: onDockCut, cut: line.cut})
+	}
+	if l.fold.Height > 0 {
+		add(Surface{ID: "dockfold", Rect: l.fold}, target{kind: onDockFold})
 	}
 	for _, b := range l.dock {
 		add(Surface{ID: "areabody:" + string(b.Front), Rect: b.at}, target{kind: onAreaBody, action: string(b.Front)})
@@ -206,6 +210,8 @@ func (m *Model) dockGesture(t target, g Gesture) {
 			m.dropView(kind)
 		}
 	case !clicked(g):
+	case t.kind == onDockFold:
+		m.toggleDock()
 	case t.kind == onViewClose:
 		m.closeView(kind)
 	case t.kind == onViewSize:
