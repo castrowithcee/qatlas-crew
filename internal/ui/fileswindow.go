@@ -1,0 +1,352 @@
+package ui
+
+import (
+	"slices"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+// The Files window shows folders of all machines over the whole workspace. It belongs to this client: no server knows of
+// it, and no space changes with it.
+
+// filesWindow keeps its tabs and their folders while it is closed. Open, it has at least one tab.
+type filesWindow struct {
+	open  bool
+	tabs  []*areaTab
+	at    int // the tab in front
+	first int // the first one that the row shows
+
+	homes  map[*client.Client]filesHome
+	scroll int // the first line of the sidebar that shows
+}
+
+// filesTab binds the area of a tab to its machine for good, whichever one shows or is chosen.
+type filesTab struct {
+	home    home
+	client  *client.Client // the connection the area has
+	waiting []tea.Msg      // came while the machine was away
+}
+
+// filesPlace is what a tab shows, as it can be stored.
+type filesPlace struct {
+	Machine string `json:"machine,omitempty"` // "" for this one
+	api.FilesAt
+}
+
+// FolderShower is an area that goes through the folders of a machine without a space, in a tab of the Files window.
+type FolderShower interface {
+	Area
+	// ShowFolder shows the folder Path below Root, the home folder without a Root.
+	ShowFolder(at api.FilesAt)
+	// Folder is the one that shows, as ShowFolder takes it, without a Root while it is not known.
+	Folder() api.FilesAt
+}
+
+func (w *filesWindow) front() *areaTab {
+	if w.at >= len(w.tabs) {
+		return nil
+	}
+	return w.tabs[w.at]
+}
+
+// inFiles reports that the window shows. The narrow view has none.
+func (m *Model) inFiles() bool { return m.files.open && !m.narrow() }
+
+func (m *Model) toggleFiles() {
+	switch {
+	case m.inFiles():
+		m.closeFiles()
+	case m.narrow():
+		m.hintSay("All files needs a wider terminal")
+	default:
+		m.openFiles()
+	}
+}
+
+func (m *Model) openFiles() {
+	if len(m.files.tabs) == 0 && !m.openFilesTab(filesPlace{Machine: m.machine.now.ID}) {
+		return
+	}
+	m.leaveMode()
+	m.commitRename()
+	m.clearSelection()
+	m.files.open, m.files.homes = true, nil // the home folder may have changed
+	m.relayout()
+}
+
+// closeFiles goes back to the space. The tabs stay for the next time.
+func (m *Model) closeFiles() {
+	if m.files.open {
+		m.files.open = false
+		m.relayout()
+	}
+}
+
+// openFilesTab adds a tab behind the one in front, which it takes the place of, and reports whether it could.
+func (m *Model) openFilesTab(at filesPlace) bool {
+	added := m.insertFilesTab(at)
+	m.relayout()
+	return added
+}
+
+func (m *Model) insertFilesTab(at filesPlace) bool {
+	v, ok := m.viewOf(at.Machine)
+	if !ok || m.areas.make == nil {
+		return false
+	}
+	shower, ok := m.areas.make(v.c, &state.Tab{Kind: state.KindFiles, Dir: at.Root, Away: true}).(FolderShower)
+	if !ok {
+		return false
+	}
+	a := &areaTab{Area: shower, Content: state.Content{Kind: state.KindFiles}, files: &filesTab{home: homeOf(v.Machine), client: v.c}}
+	if h, ok := a.Area.(Hosted); ok {
+		h.Attach(filesHost{areaHost{m, a}})
+	}
+	shower.ShowFolder(at.FilesAt)
+	w := &m.files
+	if len(w.tabs) > 0 {
+		w.at++
+	}
+	w.tabs = slices.Insert(w.tabs, w.at, a)
+	return true
+}
+
+// showFilesFolder has the tab in front go to another folder of its machine.
+func (m *Model) showFilesFolder(at api.FilesAt) {
+	if a := m.files.front(); a != nil {
+		a.Area.(FolderShower).ShowFolder(at)
+		m.relayout()
+	}
+}
+
+// filesPlaces are what the tabs show, and which one is in front.
+func (m *Model) filesPlaces() (out []filesPlace, at int) {
+	for _, a := range m.files.tabs {
+		out = append(out, filesPlace{a.files.home.id, a.Area.(FolderShower).Folder()})
+	}
+	return out, m.files.at
+}
+
+func (m *Model) selectFilesTab(i int) {
+	if n := len(m.files.tabs); n > 0 {
+		m.files.at = (i + n) % n
+		m.relayout()
+	}
+}
+
+// anotherFilesTab opens the folder of the tab in front once more.
+func (m *Model) anotherFilesTab() {
+	if all, at := m.filesPlaces(); at < len(all) {
+		m.openFilesTab(all[at])
+	}
+}
+
+// closeFilesTab ends a tab, and with the last one closes the window.
+func (m *Model) closeFilesTab(i int) {
+	w := &m.files
+	if i >= len(w.tabs) {
+		return
+	}
+	a := w.tabs[i]
+	m.hideArea(a)
+	w.tabs = slices.Delete(w.tabs, i, i+1)
+	if w.at > i || w.at == len(w.tabs) {
+		w.at = max(w.at-1, 0)
+	}
+	w.open = w.open && len(w.tabs) > 0
+	m.endArea(a)
+	m.relayout()
+}
+
+// filesView is the machine of a tab with the connection its area has, false once the tab or the machine is gone. The
+// machine counts as connected only by that connection.
+func (m *Model) filesView(a *areaTab) (*machineView, bool) {
+	if !slices.Contains(m.files.tabs, a) {
+		return nil, false
+	}
+	v, ok := m.viewAt(a.files.home)
+	if ok && v.c != a.files.client {
+		if v.State == machines.Connected {
+			v.State = machines.Connecting // until followFiles
+		}
+		v.c = a.files.client
+	}
+	return v, ok
+}
+
+// holds reports that an area reaches the frame: one of the machine that shows, or of a tab of the window.
+func (m *Model) holds(a *areaTab) bool {
+	if a.files == nil {
+		return slices.Contains(m.areas.tabs, a)
+	}
+	_, ok := m.filesView(a)
+	return ok
+}
+
+// facingView is the machine of what the user looks at: that of the tab in front of the window, else the one that shows.
+func (m *Model) facingView() *machineView {
+	if m.inFiles() {
+		if v, ok := m.filesView(m.files.front()); ok {
+			return v
+		}
+	}
+	return &machineView{m.machine.now, m.client.Client}
+}
+
+func (m *Model) facing() machines.Machine { return m.facingView().Machine }
+
+// cutOff is away for the machine of what the user looks at.
+func (m *Model) cutOff() bool { return m.facing().State != machines.Connected }
+
+// ordered is Ordered of the client that shows, for which the window waits for nothing.
+func (m *Model) ordered(fn func()) {
+	if m.inFiles() {
+		fn()
+		return
+	}
+	m.client.Ordered(fn)
+}
+
+// followFiles goes on with the new connections of the machines of the tabs, and ends the tabs of those that are gone.
+func (m *Model) followFiles() {
+	for _, a := range slices.Clone(m.files.tabs) {
+		v, ok := m.viewAt(a.files.home)
+		switch {
+		case !ok:
+			m.closeFilesTab(slices.Index(m.files.tabs, a))
+			m.hintSay("A machine is gone, and its tabs in the Files window with it")
+		case v.State == machines.Connected && v.c != a.files.client:
+			m.rebindFiles(a, v.c)
+		}
+	}
+	m.tellFilesShown()
+	m.noteFiles()
+}
+
+// tellFilesShown tells the tabs whether they are on the screen, and asks for the home folder of the one that is.
+func (m *Model) tellFilesShown() {
+	for _, a := range slices.Clone(m.files.tabs) {
+		shows := m.inFiles() && a == m.files.front()
+		if !shows {
+			m.hideArea(a)
+			continue
+		}
+		v, ok := m.filesView(a)
+		if !ok || v.State != machines.Connected {
+			continue
+		}
+		if !a.told {
+			a.told = true
+			m.deliver(a, AreaShown{})
+		}
+		if _, asked := m.files.homes[a.files.client]; !asked {
+			m.askHome(a)
+		}
+	}
+}
+
+func (m *Model) viewAt(at home) (*machineView, bool) {
+	v, ok := m.viewOf(at.id)
+	return v, ok && homeOf(v.Machine) == at
+}
+
+func (m *Model) rebindFiles(a *areaTab, c *client.Client) {
+	before, waiting := a.files.client, a.files.waiting
+	a.files.client, a.files.waiting = c, nil
+	delete(m.files.homes, before)
+	before.GiveUp() // it answers what the area still waits for
+	reconnect([]*areaTab{a}, c)
+	a.told = false // so that AreaShown comes again
+	for _, msg := range waiting {
+		m.deliver(a, msg)
+	}
+}
+
+// filesMsg hands a tab what a command of it brought.
+func (m *Model) filesMsg(msg areaMsg) {
+	switch v, ok := m.filesView(msg.of); {
+	case !ok:
+	case v.State != machines.Connected:
+		msg.of.files.waiting = append(msg.of.files.waiting, msg.msg)
+	default:
+		m.deliver(msg.of, msg.msg)
+		m.relayout() // what it has to show may have changed
+	}
+}
+
+// tellFiles hands the tabs that which names a message.
+func (m *Model) tellFiles(which func(*filesTab) bool, msg tea.Msg) {
+	for _, a := range slices.Clone(m.files.tabs) {
+		if which(a.files) {
+			m.filesMsg(areaMsg{a, msg})
+		}
+	}
+}
+
+// filesActions say what the actions on tabs do in the window.
+var filesActions = map[string]string{actNewTab: "Another tab with this folder", actCloseTab: "The folder stays as it is",
+	actNextTab: "Of the Files window", actPrevTab: "Of the Files window"}
+
+// outsideFiles are the actions about spaces that the window leaves open or that lead out of it.
+var outsideFiles = map[string]bool{actNewSpace: true, actClone: true, config.CommandAction: true, "workspace_picker": true,
+	"previous_workspace": true, "next_workspace": true, "switch_workspace": true, "previous_agent": true, "next_agent": true,
+	"focus_agent": true, "switch_tab": true}
+
+// behindFiles are the global actions about the second sidebar, which the window hides.
+var behindFiles = map[string]bool{actFullWidth: true, "cycle_area": true, "toggle_second_sidebar": true}
+
+func worksInFiles(action string) bool {
+	return outsideFiles[action] || config.IsGlobal(action) && !behindFiles[action]
+}
+
+// offers reports that the list of actions has a now, which it describes as it works here.
+func (m *Model) offers(a *config.Action) bool {
+	if a.Name == actAllFiles {
+		return !m.narrow()
+	}
+	if !m.inFiles() {
+		return true
+	}
+	if desc := filesActions[a.Name]; desc != "" {
+		a.Desc = desc
+		return true
+	}
+	return worksInFiles(a.Name)
+}
+
+// performInFiles does an action on the tabs of the window, and refuses one on what is hidden behind it. It reports false
+// for any other.
+func (m *Model) performInFiles(t config.Target) bool {
+	switch t.Action {
+	case actNewTab:
+		m.anotherFilesTab()
+	case actCloseTab, actClosePane:
+		m.closeFilesTab(m.files.at)
+	case actNextTab:
+		m.selectFilesTab(m.files.at + 1)
+	case actPrevTab:
+		m.selectFilesTab(m.files.at - 1)
+	case trashAct: // also while the machine that shows is away
+		m.showTrash()
+	default:
+		if worksInFiles(t.Action) {
+			return false
+		}
+		m.hintRefused("Not done: this is about a space, go back to it first")
+	}
+	return true
+}
+
+// viewInUse is viewWithKeys, "" while the window has the keyboard.
+func (m *Model) viewInUse() state.Kind {
+	if m.inFiles() {
+		return ""
+	}
+	return m.viewWithKeys()
+}

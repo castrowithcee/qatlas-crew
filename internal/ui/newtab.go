@@ -29,6 +29,7 @@ func (m *Model) newTabIn(space, group, stack state.ID) {
 		stack = "" // the only one, which a server without stacks does not know
 	}
 	create := func(m *Model, name string) {
+		m.closeFiles()
 		m.client.Act(api.MethodTabCreate, api.TabCreate{Space: space, Group: group, Stack: stack, Name: name, Focus: true})
 	}
 	sp := m.spaceByID(space)

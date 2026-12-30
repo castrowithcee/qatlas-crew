@@ -50,14 +50,15 @@ type areaTab struct {
 	Area
 	state.Content
 	tab, space, group state.ID
-	asks              state.ID // names the folder of a view
-	dir               string   // where the folder of a view was last
-	from              state.ID // for a file the tab with the folder it was opened for, if that is an otherTab
-	told              bool     // that it is on the screen
-	forgone           bool     // the user agreed to lose its work
-	asked             bool     // about its work after its tab was gone
-	apart             bool     // what was said last with DiffsApart
-	diff              any      // what a view gave to Host.ShowDiff last
+	asks              state.ID  // names the folder of a view
+	dir               string    // where the folder of a view was last
+	from              state.ID  // for a file the tab with the folder it was opened for, if that is an otherTab
+	told              bool      // that it is on the screen
+	forgone           bool      // the user agreed to lose its work
+	asked             bool      // about its work after its tab was gone
+	apart             bool      // what was said last with DiffsApart
+	diff              any       // what a view gave to Host.ShowDiff last
+	files             *filesTab // of a tab of the Files window, nil for all others
 }
 
 func (a *areaTab) place() state.ID {
@@ -84,6 +85,8 @@ type areaMsg struct {
 
 func (a areaMsg) fire(m *Model) {
 	switch {
+	case a.of.files != nil:
+		m.filesMsg(a)
 	case !m.areas.has(a.of):
 	case m.away():
 		m.areas.waiting = append(m.areas.waiting, a)
@@ -142,6 +145,9 @@ func (m *Model) areaSpace() *state.Space {
 // areaHasKeys reports that what is typed goes to an area, which is so in a tab without a terminal and in a view of the
 // second sidebar. The editor of a prompt there is none: it belongs to the terminal, as in its other layouts.
 func (m *Model) areaHasKeys() bool {
+	if m.inFiles() {
+		return true
+	}
 	if k := m.viewWithKeys(); k != "" {
 		return k != kindPrompt
 	}
@@ -159,6 +165,9 @@ func (m *Model) keyPane() state.ID {
 
 // activeArea is the area that has the keyboard, nil for a terminal.
 func (m *Model) activeArea() *areaTab {
+	if m.inFiles() {
+		return m.files.front()
+	}
 	if k := m.viewWithKeys(); k != "" {
 		return m.areaView(k)
 	}
@@ -238,6 +247,7 @@ func (m *Model) followTabs() {
 // followAreas tells the areas whether they are on the screen, after what l shows.
 func (m *Model) followAreas(l layout) {
 	m.followTabs()
+	m.followFiles()
 	on := m.areasOn(l)
 	for _, a := range slices.Clone(m.areas.tabs) {
 		switch shown := slices.Contains(on, a); {
@@ -325,6 +335,15 @@ func (m *Model) deliver(a *areaTab, msg tea.Msg) {
 	}
 }
 
+// syncedAreas tells the areas on the screen that the clients took in what the servers sent.
+func (m *Model) syncedAreas() {
+	for _, a := range slices.Concat(m.areas.tabs, m.files.tabs) {
+		if a.told {
+			m.deliver(a, AreaSynced{})
+		}
+	}
+}
+
 // broadcast gives every area a message the frame does not know.
 func (m *Model) broadcast(msg tea.Msg) {
 	for _, a := range slices.Clone(m.areas.tabs) {
@@ -372,6 +391,9 @@ func (m *Model) drawAreas(c *canvas, l layout) (at *tea.Cursor) {
 		}
 	}
 	if cursor := m.drawDock(c, l); cursor != nil {
+		at = cursor
+	}
+	if cursor := m.drawFiles(c, l); cursor != nil {
 		at = cursor
 	}
 	return at

@@ -1,4 +1,4 @@
-| ≡   +        ↯   ⤢ |
+| ≡   +   ▱    ↯   ⤢ |
 | 1  +  ◫ │ 2   +  ◫ |
 |abc      │          |
 |         │          |
@@ -6,7 +6,7 @@
 |         │          |
 | ◖                  |
 
-|aaabcccbbbbbbcccbccc|
+|aaabcccbcccbbcccbccc|
 |dddcccccceffffcccccc|
 |...bbbbbbebbbbbbbbbb|
 |bbbbbbbbbebbbbbbbbbb|

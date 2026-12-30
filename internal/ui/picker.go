@@ -286,6 +286,7 @@ func (m *Model) pick(i int) {
 func (m *Model) newSpaceIn(dir string) {
 	folder := client.SpaceName(dir)
 	create := func(m *Model, name string) {
+		m.closeFiles()
 		m.client.Act(api.MethodSpaceCreate,
 			api.SpaceCreate{Name: name, AutoName: name == folder, Focus: true, Launch: api.Launch{Dir: dir}})
 	}
@@ -402,7 +403,7 @@ func (m *Model) pickerPress(action string, g Gesture) {
 		m.pick(p.at)
 	case action == actPickClone:
 		m.closePicker()
-		m.openClone(p.machine)
+		m.openClone(p.machine, "")
 	case action == actPickSend && !p.waiting && p.canPick():
 		m.sendInto(p.machine, p.dirs.Path)
 	}

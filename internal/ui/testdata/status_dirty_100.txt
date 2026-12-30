@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 1  │ ⚇ 1  ×   +   ◫ Split                                           ⊞   ▱   ⎇ |
 | · one                   │                                                                          |
 |   1 repos               │                                                                          |
@@ -7,7 +7,7 @@
 |        « Collapse                                                                                  |
 | ◖  ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull  ~/repos/shop-api                ✎ Edit prompt |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbcccbccc|
 |fffgggfffffffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffhhhhhhhfffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

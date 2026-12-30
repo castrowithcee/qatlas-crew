@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                                                                            ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                  ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   +   ◫ Split               │ ❯ 2  ×   +   ◫ Split                ⊞   ▱   ⎇ |
 | · one                   │pane pn_5                                     │pane pn_8                                      |
 |   1 repos               │$                                             │$                                              |
@@ -13,7 +13,7 @@
 |        « Collapse                                                      │                                               |
 | ◖                                                                                                                      |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccccccccbcccbcccccccccbbbbbbbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbcccbcccbccc|
 |fffgggfffffffffffffffffffe.............................................be..............................................b|
 |fffhhhhhhhfffffffffffffffe.............................................be..............................................b|

@@ -176,6 +176,9 @@ func (m *Model) spansWidth(spans []span) (w int) {
 // statusText is empty until the server has told about the active tab, so
 // that the stand of another one never shows as its own.
 func (m *Model) statusText() statusText {
+	if m.inFiles() {
+		return m.filesStatus()
+	}
 	out := statusText{branch: -1}
 	at, ok := m.client.PaneGit()
 	if _, tab := m.client.Tab(); !ok || tab == nil || at.Pane != tab.Key() {

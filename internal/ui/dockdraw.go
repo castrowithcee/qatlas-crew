@@ -233,6 +233,9 @@ func (m *Model) dockGesture(t target, g Gesture) {
 
 // areaAt is the area that a surface stands for, nil for one this version does not know.
 func (m *Model) areaAt(t target) *areaTab {
+	if t.area != nil {
+		return t.area
+	}
 	if t.action != "" {
 		return m.areaView(state.Kind(t.action))
 	}
@@ -242,6 +245,9 @@ func (m *Model) areaAt(t target) *areaTab {
 // areaRect is where an area is on the screen.
 func (m *Model) areaRect(a *areaTab) Rect {
 	l := m.layout()
+	if a.files != nil {
+		return l.panes
+	}
 	for _, b := range l.dock {
 		if a.docked() && b.Front == a.Kind {
 			return b.at

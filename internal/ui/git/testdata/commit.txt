@@ -1,4 +1,4 @@
- ≡ Qatlas Crew ▾   + New space                                                                            ↯ Actions   ⤢
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                  ↯ Actions   ⤢
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ⎇ Git ×   +   ◫ Split                                                     ⊞   ▱   ⎇
  · demo                  │‹ History  demo  0000039  main                                    ⇥ Next change   ❐ Copy hash
    main                  │──────────────────────────────────────────────────────────────────────────────────────────────

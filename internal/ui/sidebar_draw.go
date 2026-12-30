@@ -48,6 +48,10 @@ func (m *Model) drawSide(c *canvas, l layout) {
 	if l.side.Width == 0 {
 		return
 	}
+	if m.inFiles() {
+		m.drawFilesSide(c, l.side)
+		return
+	}
 	p := m.side.parts(l.side)
 	for y := range p.edge.Height {
 		c.SetCell(p.edge.X, p.edge.Y+y, &uv.Cell{Content: "│", Width: 1, Style: look.Current().Frame})

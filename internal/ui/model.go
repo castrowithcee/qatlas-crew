@@ -3,7 +3,6 @@ package ui
 import (
 	"errors"
 	"os"
-	"slices"
 	"time"
 	"unicode/utf8"
 
@@ -108,6 +107,7 @@ type Model struct {
 	previews  previewState
 	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState
+	files     filesWindow
 	sessions  sessionsState
 	installs  map[installKey]bool // the installations of agents that are followed
 
@@ -149,6 +149,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 	m.watchAlerts() // what is so now is no news
 	m.checkConfig()
 	m.restorePrompts()
+	m.restoreFiles()
 	return m
 }
 
@@ -212,6 +213,7 @@ func (m *Model) other(msg tea.Msg) {
 		m.updateTip(m.tipMap(m.pointer.x, m.pointer.y), msg)
 	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) && !m.sourceMessage(msg) {
 		m.broadcast(msg)
+		m.tellFiles(func(*filesTab) bool { return true }, msg)
 	}
 }
 
@@ -225,7 +227,7 @@ func (m *Model) finish() tea.Cmd {
 		m.releaseHost()
 		return tea.Quit
 	}
-	if m.away() {
+	if m.away() && m.cutOff() {
 		m.dropModal() // it could not be closed
 	}
 	m.askTransfers()
@@ -299,11 +301,7 @@ func (m *Model) sync() {
 	m.sayRenewed()
 	m.relayout()
 	m.askHover()
-	for _, a := range slices.Clone(m.areas.tabs) {
-		if a.told {
-			m.deliver(a, AreaSynced{})
-		}
-	}
+	m.syncedAreas()
 }
 
 func (m *Model) resize(width, height int) {
@@ -340,7 +338,7 @@ func (m *Model) keyPress(k hostKey) {
 	case k.IsRepeat && m.imageKey(k): // which reads already
 	default:
 		repeats := k.IsRepeat && m.swallowed[k.Code]
-		m.client.Ordered(func() { m.focusedKey(k, name, repeats) }) // the focus may still be on its way
+		m.ordered(func() { m.focusedKey(k, name, repeats) }) // the focus may still be on its way
 	}
 }
 
@@ -469,7 +467,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	at := m.drawAreas(c, l)
 	field := m.drawRows(c, l)
 	cursor = uncovered(cursor, m.drawPrompts(c)...) // one may lie free over the terminal
-	if at != nil && !m.away() {
+	if at != nil && !m.cutOff() {
 		cursor = at
 	}
 	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawUndo(c, l.panes), m.drawMode(c, l.here()), l.foot}

@@ -36,6 +36,7 @@ type Order struct {
 	Folder string         // of the file, absolute and as its machine writes it
 	File   string         // the name of the file in it
 	Safe   bool           // without scripts and Internet
+	Alone  bool           // serves Folder also where a git project is around it
 	Port   int            // 0 for a free one
 	// Show opens an address in the browser. It is nil where none can be reached.
 	Show func(address string) error

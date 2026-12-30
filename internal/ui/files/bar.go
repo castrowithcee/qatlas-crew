@@ -38,6 +38,8 @@ func (a *Area) headButtons() []look.Action {
 		return nil // it has its buttons below
 	case p.usage != nil:
 		return p.usage.headButtons()
+	case p.drives != nil:
+		return nil
 	case p.grep != nil:
 		return a.sudoButtons(p.grep.headButtons())
 	}
@@ -100,7 +102,7 @@ func (p *place) headButtons(exchanges []look.Action) []look.Action {
 		return append(out, look.Action{ID: doCopyPaths, Label: "Copy paths"},
 			look.Action{Key: barDeleteMany, Label: "Delete"}, look.Action{Key: barDone, Label: "Done"})
 	}
-	if p.outside != "" {
+	if p.outside != "" && !p.roams {
 		out = append(out, look.Action{Key: barSpace, Label: "Back to space"})
 	}
 	if p.browsing() {
@@ -124,8 +126,8 @@ func (p *place) headButtons(exchanges []look.Action) []look.Action {
 func (p *place) choosing() bool { return p.browser != nil && p.browser.BarActions() == nil }
 
 // canGoUp reports that there is a folder above the shown one.
-func (p *place) canGoUp() bool {
-	return p.browser != nil && (len(p.browser.Dir()) > 0 || parentOf(p.root) != "")
+func (a *Area) canGoUp(p *place) bool {
+	return p.browser != nil && len(p.browser.Dir()) > 0 || (p.browser != nil || p.roams) && a.above(p) != ""
 }
 
 // canGoTop reports that a folder below the root could not be read.
@@ -153,12 +155,12 @@ func (a *Area) listBarKey(p *place, msg tea.KeyPressMsg) bool {
 		a.findName(p)
 	case key == barFindText:
 		a.findText(p)
-	case key == barParent && p.canGoUp():
+	case key == barParent && a.canGoUp(p):
 		a.up(p)
 	case key == barTop && p.canGoTop():
 		p.browser = nil
 		a.open(p, nil)
-	case key == barSpace && p.outside != "":
+	case key == barSpace && p.outside != "" && !p.roams:
 		a.leave(p, "")
 	default:
 		return false

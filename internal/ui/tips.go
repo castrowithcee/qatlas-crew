@@ -180,10 +180,12 @@ func (m *Model) viewTip(t target, width int) (text, key string) {
 func iconTip(title string) string { return title + ". " + areaTips[title] }
 
 // menuNames are those of the buttons of the menu row, for where that shows only their icons.
-var menuNames = map[targetKind]string{onMenu: "Menu", onNewSpace: newSpaceLabel, onFull: fullLabel}
+var menuNames = map[targetKind]string{onMenu: "Menu", onNewSpace: newSpaceLabel, onFull: fullLabel, onFiles: "Files"}
 
 // frameTips are the sentences of the buttons of the frame and the actions whose keys do the same.
 var frameTips = map[targetKind]struct{ sentence, action string }{
+	onFiles: {"All files on all machines, apart from any space", actAllFiles}, onFilesClose: {"Close this tab", actCloseTab},
+	onFilesNew: {"Another tab with this folder", actNewTab}, onFilesStep: {"Go to the tab beside this one", ""},
 	onRetry: {"Start the program again", ""}, onClose: {"Close this tab", "close_tab"},
 	onNewTab: {"New tab, a terminal. A right-click has agents too", actNewTab}, onPrev: {"Show the tabs before", ""},
 	onNext:        {"Show the tabs after", ""},

@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space      ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files    ↯   ⤢ |
 | ⚇ 1  ×   +   ◫ Split                             |
 |                                                  |
 |                                                  |
@@ -29,7 +29,7 @@
 |╰────────────────────────────────────────────────╯|
 | ◖                                  ✎ Edit prompt |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbcccbccc|
 |ddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

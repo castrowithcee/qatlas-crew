@@ -1,9 +1,9 @@
-| ≡ Qatlas Crew ▾   + New space    ↯   ⤢ |
+| ≡ Qatlas Crew ▾   +   ▱          ↯   ⤢ |
 |‹   ❯ 15   ❯ 16 ×  › +  ◫     ⊞   ▱   ⎇ |
 |                                        |
 | ◖                                      |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbcccbccc|
+|aaaaaaaaaaaaaaaaabcccbcccbbbbbbbbcccbccc|
 |ccccccccccddddddddccccccccbbbcccbcccbccc|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

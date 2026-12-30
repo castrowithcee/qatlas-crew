@@ -54,7 +54,7 @@ func (m *Model) mouseTip() string {
 
 // statusTerminal is the terminal the active tab shows, empty while a view covers it.
 func (m *Model) statusTerminal() state.ID {
-	if _, tab := m.client.Tab(); tab != nil && (m.viewWithKeys() == "" || m.dockSize() > 0) {
+	if _, tab := m.client.Tab(); tab != nil && !m.inFiles() && (m.viewWithKeys() == "" || m.dockSize() > 0) {
 		return tab.Terminal()
 	}
 	return ""

@@ -118,9 +118,9 @@ func (m *Model) choose(c choice) {
 	m.later = append(m.later, func() tea.Msg { return <-answer })
 }
 
-// upload copies files of this machine, or with folder one folder, into the folder in.
-func (m *Model) upload(in api.FilesAt, folder bool) {
-	to := transfer.Place{Machine: m.machine.now.ID, At: in}
+// upload copies files of this machine, or with folder one folder, into the folder in of another one.
+func (m *Model) upload(machine string, in api.FilesAt, folder bool) {
+	to := transfer.Place{Machine: machine, At: in}
 	if why := m.reach(&to); why != "" { // before the user has chosen in vain
 		m.cannotReach(m.pop, "Not copied", to, why)
 		return
@@ -132,9 +132,14 @@ func (m *Model) upload(in api.FilesAt, folder bool) {
 	}})
 }
 
+// isHere reports that a machine is the one this client runs on.
+func (m *Model) isHere(machine string) bool {
+	return machine == machines.Own && (m.machine.all != nil || m.side.Host == "")
+}
+
 func (m *Model) uploadChosen(to transfer.Place, paths []string) {
 	from := hereFiles
-	if to.Machine == machines.Own && m.side.Host == "" {
+	if m.isHere(to.Machine) {
 		from = machines.Own // nothing leaves this machine
 	}
 	all, unfit := transfer.Choose(paths)
@@ -148,10 +153,10 @@ func (m *Model) uploadChosen(to transfer.Place, paths []string) {
 	}
 }
 
-// download copies entries of one root of the machine that shows into a folder of this one. adjust, unless nil,
-// changes the order, and done runs once that begins.
-func (m *Model) download(at []api.FilesAt, adjust func(*transfer.Order), done func(*Model)) {
-	from := transfer.Place{Machine: m.machine.now.ID, At: api.FilesAt{Root: at[0].Root}}
+// download copies entries of one root of a machine into a folder of this one. adjust, unless nil, changes the order,
+// and done runs once that begins.
+func (m *Model) download(machine string, at []api.FilesAt, adjust func(*transfer.Order), done func(*Model)) {
+	from := transfer.Place{Machine: machine, At: api.FilesAt{Root: at[0].Root}}
 	if why := m.reach(&from); why != "" {
 		m.cannotReach(m.pop, "Not copied", from, why)
 		return
@@ -229,7 +234,7 @@ func (m *Model) showInFolder(j transfer.Job) {
 
 // Elsewhere implements Host.
 func (h areaHost) Elsewhere() string {
-	if h.gone() || h.m.machine.now.ID == machines.Own && h.m.side.Host == "" {
+	if h.gone() || h.m.isHere(h.view().ID) {
 		return ""
 	}
 	return h.m.here().name()
@@ -242,7 +247,7 @@ func (h areaHost) FoldersApart() bool { return h.m.here().Dialog != nil && !h.m.
 func (h areaHost) UploadFiles(in api.FilesAt, marked string, folder bool) {
 	if h.Elsewhere() != "" {
 		in.Path = path.Join(in.Path, marked)
-		h.m.upload(in, folder)
+		h.m.upload(h.view().ID, in, folder)
 	}
 }
 
@@ -251,7 +256,7 @@ func (h areaHost) DownloadFiles(at []api.FilesAt, sent tea.Msg) {
 	if h.Elsewhere() == "" || len(at) == 0 {
 		return
 	}
-	h.m.download(at, nil, func(m *Model) {
+	h.m.download(h.view().ID, at, nil, func(m *Model) {
 		if !h.gone() { // the user may have gone to another machine meanwhile
 			h.sending(sent)(m)
 		}

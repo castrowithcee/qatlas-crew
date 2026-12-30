@@ -300,7 +300,7 @@ func (m *Model) insertSecret(pane state.ID, value string) {
 // generateCommands offer a value for the terminal used last, unless an editor has its own.
 func (m *Model) generateCommands(s commandScope) []command {
 	pane := m.terminal()
-	if pane == "" || m.away() {
+	if pane == "" || m.away() || m.inFiles() {
 		return nil
 	}
 	for _, c := range s.actions {

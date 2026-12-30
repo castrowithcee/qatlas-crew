@@ -38,6 +38,15 @@ func TestFolderThatIsServed(t *testing.T) {
 	}
 }
 
+func TestFolderAloneInAProject(t *testing.T) {
+	r := newRig(t, map[string]string{"repo/.git/HEAD": "ref", "repo/a/page.html": "x"})
+	o := r.order("repo/a/page.html")
+	o.Alone = true
+	if got := r.shows(o).of.folder; got != filepath.Join(r.dir, "repo", "a") {
+		t.Errorf("served from %s", got)
+	}
+}
+
 // asked is a machine without any .git, which keeps what it is asked for.
 type asked struct {
 	transfer.Side

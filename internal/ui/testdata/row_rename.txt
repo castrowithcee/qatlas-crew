@@ -1,9 +1,9 @@
-| ≡ Qatlas Crew ▾   + New space                ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files      ↯ Actions   ⤢ |
 | my we     ❯ build   ❯ ]0;evillogs   +   ◫ Split            |
 |                                                            |
 | ◖                                                          |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbcccccccccccbccc|
 |dddddddddbcccccccccbcccccccccccccccbcccbcccccccccbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

@@ -103,6 +103,8 @@ type Sidebar struct {
 
 	// Dock is the second sidebar.
 	Dock Dock `json:"dock,omitzero"`
+	// Files is the Files window.
+	Files filesSaved `json:"files,omitzero"`
 
 	Width  int     `json:"width,omitempty"` // as dragged, 0 for that of the settings
 	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default

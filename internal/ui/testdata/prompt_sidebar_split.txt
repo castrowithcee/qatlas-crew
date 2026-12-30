@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                                                                                                                                                                                          ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                                                                                                ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 3  │ ⚇ 1  ×   +   ◫ Split                                              │ ⚇ 2  ×   +   ◫ Split                                              │ ✎ Prompt  ×   ⊞   ▱   ⎇                                          ⋯ |
 | · one                   │row 0                                                              │row 0                                                              │claude                                                              |
 |   1 repos               │row 1                                                              │row 1                                                              │ ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □                         |
@@ -39,7 +39,7 @@
 |        « Collapse        end                                                                │end                                                                │                             Collapse »                             |
 | ◖                                                                                                                                                                                                                      ✎ Edit prompt |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbedddddddddddddbgggbgggbgggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc|
 |fffhhhfffffffffffffffffffe..................................................................be..................................................................beiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffjjjjjjjfffffffffffffffe..................................................................be..................................................................becccbcccbcccbccccccccccccbcccbcccbdddbcccbcccbbbbbbbbbbbbbbbbbbbbbbbb|

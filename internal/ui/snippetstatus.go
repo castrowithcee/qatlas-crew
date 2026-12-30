@@ -230,6 +230,9 @@ func (m *Model) statusSnippetParts() []statusPart {
 		name, style := syncLook(worst.level)
 		out = append(out, part(statusSync, name, style))
 	}
+	if m.inFiles() { // there is no pane for them
+		return out
+	}
 	return append(out, part(statusSnippets, look.IconSnippet, uv.Style{}))
 }
 

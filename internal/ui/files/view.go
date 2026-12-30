@@ -52,6 +52,8 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 		a.viewUsage(g, p)
 	case p.grep != nil:
 		cursor = a.viewGrep(g, p.grep, focused)
+	case p.drives != nil:
+		a.viewDrives(g, p.drives)
 	default:
 		a.viewList(g, p)
 	}
@@ -62,7 +64,7 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 
 func (a *Area) viewList(g *page, p *place) {
 	a.listHead(g, p)
-	if p.outside != "" {
+	if p.outside != "" && !p.roams {
 		g.text(a.styles, tui.StyleWarn, "Outside the space: "+p.outside)
 	}
 	if slices.ContainsFunc(a.closed(p), func(l *listing) bool { return l.failed == "" }) {

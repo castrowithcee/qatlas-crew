@@ -1,4 +1,4 @@
-| ≡   +        ↯ Actions   ⤢ |
+| ≡   +   ▱    ↯ Actions   ⤢ |
 |‹  1  › +  ◫ │ ❯ 2  ×  +  ◫ |
 |漢字|かな|   │              |
 |é|ñ|         │              |
@@ -11,7 +11,7 @@
 |             │              |
 | ◖                          |
 
-|aaabcccbbbbbbcccccccccccbccc|
+|aaabcccbcccbbcccccccccccbccc|
 |ccdddcccccccceffffffffcccccc|
 |. . .. . ...bebbbbbbbbbbbbbb|
 |............bebbbbbbbbbbbbbb|

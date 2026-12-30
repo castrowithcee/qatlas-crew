@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                             ╭─────────────────────────────────────────────╮|
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                   ╭─────────────────────────────────────────────╮|
 | ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  +  ◫ Split              │ ❐ Copy path                                 ▐|
 | · one                   │                                 │ § Save as snippet                           ▐|
 |                         │                                 │ § Snippets                         ctrl+b & ▐|
@@ -16,7 +16,7 @@
 |        « Collapse                                         ├─────────────────────────────────────────────▕|
 | ◖                                                         ╰─────────────────────────────────────────────╯|
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddddddddddddddddddddddddddddddddddddddddd|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbddddddddddddddddddddddddddddddddddddddddddddddd|
 |eeeeeeeeeeeecccccccccccccfeeeeeeeeccccccccccccbbbbbbbbbbbbbdgggggggggggggggggggggggggggggggggggggggggggggh|
 |gggiiigggggggggggggggggggfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhhbh|

@@ -64,7 +64,7 @@ func (m *Model) bar(g group) []barItem {
 	gap := barGap(width)
 	var out []barItem
 	left := 0
-	if g.first && m.side.Hidden && m.side.gone() && !m.full && m.width > max(narrowWidth, m.side.narrowLimit()) {
+	if g.first && m.sideGone() {
 		show := m.barButton("sidetoggle", showLabel, target{kind: onSideToggle})
 		out, left = []barItem{show}, show.w+gap
 		width = max(width-left, 0)
@@ -91,6 +91,11 @@ func (m *Model) bar(g group) []barItem {
 		out = append(out, it)
 	}
 	return clipped(out, g.row.Width) // a neighbor may begin where this row ends
+}
+
+// sideGone reports that hiding has left nothing of the sidebar where there could be one.
+func (m *Model) sideGone() bool {
+	return m.side.Hidden && m.side.gone() && !m.full && m.width > max(narrowWidth, m.side.narrowLimit())
 }
 
 // clipped are the items as far as they are in a row of width cells.

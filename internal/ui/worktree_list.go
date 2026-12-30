@@ -64,6 +64,7 @@ func (l *treeList) open(m *Model, i int) {
 		m.relayout()
 		return
 	}
+	m.closeFiles()
 	l.busy, l.level, l.note = true, look.LevelHint, []string{"Opening..."}
 	m.relayout()
 	req := api.WorktreeOpen{GitAt: l.at, Path: w.Path, Focus: true}

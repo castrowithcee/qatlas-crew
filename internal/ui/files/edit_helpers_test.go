@@ -74,6 +74,11 @@ func (d *disk) unbin(root, path string) {
 }
 
 func (d *disk) serve(s *clienttest.Server) {
+	s.Answer(api.MethodFilesList, d.list)
+	s.Answer(api.MethodFilesRead, d.read)
+	s.Answer(api.MethodFilesMarks, d.gitMarks)
+	s.Answer(api.MethodFilesFind, d.search)
+	s.Answer(api.MethodFilesGrep, d.search)
 	s.Answer(api.MethodFilesEdit, func(json.RawMessage) (any, string) { d.apply(); return d.editing, "" })
 	s.Answer(api.MethodFilesWrite, d.write)
 	s.Answer(api.MethodFilesCreate, d.create)

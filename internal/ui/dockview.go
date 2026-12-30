@@ -205,6 +205,7 @@ func (m *Model) openView(kind state.Kind, ask func(Area)) {
 	if tab == nil || m.away() {
 		return
 	}
+	m.closeFiles()
 	if kind == kindPrompt && !m.promptRoom() { // a line in the terminal stands for it
 		m.leaveView()
 		return

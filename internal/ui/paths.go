@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -34,7 +35,10 @@ func (m *Model) pathEntries(at api.PathAt) []entry {
 }
 
 func (m *Model) copyPathEntry(at api.PathAt) entry {
-	return entry{label: "Copy path", run: func(m *Model) { m.withPath(at, (*Model).copyPath) }}
+	from := m.machine.now
+	return entry{label: "Copy path", run: func(m *Model) {
+		m.withPath(at, func(m *Model, path string) { m.copyPath(from, path) })
+	}}
 }
 
 // hostOf is the machine of what at names, empty for the local one.
@@ -53,41 +57,53 @@ func (m *Model) hostOf(at api.PathAt) string {
 	return sp.Host
 }
 
+// caller sends requests: the client of a machine, or the one that shows, whose answers count only while it does.
+type caller interface {
+	Call(method string, params any, done func(json.RawMessage, error))
+}
+
 // withPath asks the server for the path and hands it on.
-func (m *Model) withPath(at api.PathAt, then func(*Model, string)) {
-	request(m, api.MethodPathOf, at, func(res api.FullPath, err error) {
+func (m *Model) withPath(at api.PathAt, then func(*Model, string)) { m.withPathOn(m.client, at, then) }
+
+func (m *Model) withPathOn(c caller, at api.PathAt, then func(*Model, string)) {
+	c.Call(api.MethodPathOf, at, decoded(func(res api.FullPath, err error) {
 		if err != nil {
 			m.hintRefused("No path: " + reasonOf(err))
 			return
 		}
 		then(m, res.Path)
-	})
+	}))
 }
 
-func (m *Model) copyPath(path string) {
+// clipPath copies text, which is a path or several of the machine from.
+func (m *Model) clipPath(from machines.Machine, text string) {
+	m.clip = text
+	m.machine.setup.copied = copiedPath{text: text, machine: from.ID, name: machineName(from), path: true, known: true}
+}
+
+func (m *Model) copyPath(from machines.Machine, path string) {
 	if !api.PlainPath(path) {
 		m.hintRefused(badPathText)
 		return
 	}
-	m.clip = path
-	m.machine.setup.copied = copiedPath{text: path, path: true} // noteCopied adds from where
+	m.clipPath(from, path)
 }
 
-// copyPaths asks for the paths one after the other and copies them, one per line. done gets that text.
-func (m *Model) copyPaths(at []api.FilesAt, got []string, done func(text string)) {
+// copyPaths asks c, the client of v, for the paths one after the other and copies them, one per line. done gets that
+// text.
+func (m *Model) copyPaths(v *machineView, c caller, at []api.FilesAt, got []string, done func(text string)) {
 	if len(at) == 0 {
 		return
 	}
-	m.withPath(api.PathAt{FilesAt: at[0]}, func(m *Model, path string) {
+	m.withPathOn(c, api.PathAt{FilesAt: at[0]}, func(m *Model, path string) {
 		switch {
 		case !api.PlainPath(path):
 			m.hintRefused(badPathText)
 		case len(at) > 1:
-			m.copyPaths(at[1:], append(got, path), done)
+			m.copyPaths(v, c, at[1:], append(got, path), done)
 		default:
 			text := strings.Join(append(got, path), "\n")
-			m.clip = text
-			m.machine.setup.copied = copiedPath{text: text, path: true}
+			m.clipPath(v.Machine, text)
 			done(text)
 		}
 	})

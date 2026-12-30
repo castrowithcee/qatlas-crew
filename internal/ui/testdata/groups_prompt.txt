@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                                                                                                                                                            ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                                                                  ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 1  │ ❯ 1  ×   ❯ build   +   ◫ Split                                                       │ ❯ 2  ×   +   ◫ Split                                                        ⊞   ▱   ⎇ |
 | · one                   │pane pn_5                                                                             │pane pn_8                                                                              |
 |   1 repos               │$                                                                                     │$                                                                                      |
@@ -38,7 +38,7 @@
 |                         │                                                                                      │row 19                                                                                ▐|
 |                         │                                                                                      │row 20                                                                                ▐|
 |                         │                                                                                      │end                                                                                   ▐|
-|                         │                                                                                      │╭ Edit prompt claude ────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ◨   ❏   □  × ╮|
+|                         │                                                                                      │╭ Edit prompt claude ────────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ╮|
 |                         │                                                                                      ││one                                                                                  │|
 |                         │                                                                                      ││two                                                                                  │|
 |                         │                                                                                      ││                                                                                     │|
@@ -49,7 +49,7 @@
 |        « Collapse                                                                                              │╰─────────────────────────────────────────────────────────────────────────────────────╯|
 | ◖                                                                                                                                                                                        ✎ Edit prompt |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceffffffffbcccccccccbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbcccbccc|
 |fffgggfffffffffffffffffffe.....................................................................................be......................................................................................b|
 |fffhhhhhhhfffffffffffffffe.....................................................................................be......................................................................................b|
@@ -89,7 +89,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................be......................................................................................e|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................be......................................................................................e|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................be......................................................................................e|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................beikkkkkkkkkkkkkllllllliiiiiiiiiiiiiicccbcccbcccbccccccccccccbcccbdddbcccbcccbcccbcccccci|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................beikkkkkkkkkkkkkllllllliiiiiiiiiiiiiiiiiicccbcccbcccbccccccccccccbcccbdddbcccbcccbcccccci|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................beibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbi|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................beibbbmbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbi|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................beibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbi|

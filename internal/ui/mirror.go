@@ -12,6 +12,7 @@ import (
 
 // focusPane gives the keyboard to a pane where the space shows it, also in a mirror, else in its own tab.
 func (m *Model) focusPane(id state.ID) {
+	m.closeFiles()
 	m.leaveView()
 	if id == m.client.Focused() {
 		return
@@ -27,6 +28,7 @@ func (m *Model) focusPane(id state.ID) {
 
 // goToPane goes to the own tab of a pane, also from a mirror of it.
 func (m *Model) goToPane(id state.ID) {
+	m.closeFiles()
 	m.leaveViewFor(m.client.Home(id))
 	if id != m.client.Focused() || m.mirror() != "" {
 		m.client.Act(api.MethodPaneFocus, api.Target{ID: id})

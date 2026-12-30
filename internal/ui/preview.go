@@ -52,9 +52,9 @@ type previewMsg struct {
 	order preview.Order
 }
 
-// startPreview shows a file of the machine that shows.
-func (m *Model) startPreview(at api.FilesAt, safe bool) {
-	from := transfer.Place{Machine: m.machine.now.ID}
+// startPreview shows a file of a machine. o says how.
+func (m *Model) startPreview(machine string, at api.FilesAt, o preview.Order) {
+	from := transfer.Place{Machine: machine}
 	if why := m.reach(&from); why != "" {
 		if why == needsNewer(from.Name) {
 			m.tellOutdated(from.Machine, "A preview")
@@ -65,7 +65,7 @@ func (m *Model) startPreview(at api.FilesAt, safe bool) {
 	}
 	dir, name := path.Split(at.Path)
 	at.Path = strings.TrimSuffix(dir, "/")
-	o := preview.Order{From: from, Folder: folderOf(at), File: name, Safe: safe, Port: m.previewPort()}
+	o.From, o.Folder, o.File, o.Port = from, folderOf(at), name, m.previewPort()
 	if m.previews.reachable() == nil {
 		o.Show = m.open
 	}
@@ -195,7 +195,7 @@ func (m *Model) previewCommands(s commandScope) []command {
 // Preview implements Host.
 func (h areaHost) Preview(at api.FilesAt, safe bool) {
 	if !h.gone() {
-		h.m.startPreview(at, safe)
+		h.m.startPreview(h.view().ID, at, preview.Order{Safe: safe})
 	}
 }
 

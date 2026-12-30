@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ↑ ▾   + New space                                                            ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ↑ ▾   + New space   ▱ Files                                                  ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫ Split                     |
 | · one                   │                                       │                                        |
 |                         │                                       │                                        |
@@ -19,7 +19,7 @@
 |        « Collapse                                               │                                        |
 | ◖                                                                                   Update 1.0.0 → 1.1.0 |
 
-|aaaaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbbbb|
 |fffgggfffffffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

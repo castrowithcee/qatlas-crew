@@ -857,3 +857,24 @@ func TestHeldPromptOfTheEarlierLayoutGoesToTheSidebar(t *testing.T) {
 		t.Errorf("%q in %q\n%s", got, f.model.prompts[0].as, f.screen())
 	}
 }
+
+// The Files window covers the view, which gets nothing of what is typed there and is as it was afterwards.
+func TestTheFilesWindowOverTheView(t *testing.T) {
+	f := inSidebar(t, 200, 40, onePane)
+	f.offer(&testKeeper{testArea: testArea{title: "Files"}})
+	f.press("ctrl+e")
+	f.typeText("!")
+	text := f.promptText()
+	f.model.do("all_files")
+	f.settle()
+	if !f.model.inFiles() || f.model.prompt() != nil {
+		t.Fatalf("the prompt has the keyboard in the Files window\n%s", f.screen())
+	}
+	f.typeText("x")
+	f.model.closeFiles()
+	f.settle()
+	f.isView("back", true)
+	if got := f.promptText(); got != text {
+		t.Errorf("the text became %q, want %q", got, text)
+	}
+}

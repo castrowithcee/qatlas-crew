@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  +  ◫ Split                 │ ❯ 2  ×  +  ◫ Split                  |
 | · one                   │lef The saved session could not be read. An older state was restored. A × |
 |                         │pan copy is in /home/someone/.qatlas/crew/state/main/unreadable.          |
@@ -15,7 +15,7 @@
 |        « Collapse                                            │                                     |
 | ◖                                                                                                  |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbb|
 |fffgggfffffffffffffffffffe...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|

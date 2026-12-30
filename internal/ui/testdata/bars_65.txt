@@ -1,11 +1,11 @@
-| ≡ Qatlas Crew ▾   + New space                     ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files           ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 0  │‹  ❯ 1  ×  ❯ build  › +  ◫   ⊞   ▱   ⎇ |
 | · one                   │                                       |
 |   1 repos               │                                       |
 |        « Collapse                                               |
 | ◖                                                         1.0.0 |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceccddddddddcccccccccccccccccbcccbcccbccc|
 |fffgggfffffffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffhhhhhhhfffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

@@ -13,12 +13,17 @@ import (
 type copiedPath struct {
 	text, machine, name string
 	path                bool // it was copied as a path
+	known               bool // where it is from, before noteCopied
 }
 
 // noteCopied remembers where the text for the clipboard is from.
 func (m *Model) noteCopied(text string) {
-	s := &m.machine.setup
-	s.copied = copiedPath{strings.TrimSpace(text), m.machine.now.ID, machineName(m.machine.now), s.copied.path && s.copied.text == text}
+	was, from := m.machine.setup.copied, m.facing()
+	now := copiedPath{text: strings.TrimSpace(text), machine: from.ID, name: machineName(from), path: was.path && was.text == text}
+	if was.known && was.text == text {
+		now.machine, now.name = was.machine, was.name
+	}
+	m.machine.setup.copied = now
 	m.texts.program.outdatedBy(text)
 }
 
@@ -80,7 +85,7 @@ func (m *Model) pasteHere(text string) {
 	case m.pop != nil:
 		m.pop.paste(m, text)
 		return
-	case m.away():
+	case m.cutOff():
 		return
 	case m.float != nil:
 		m.floatPaste(text)
@@ -96,7 +101,7 @@ func (m *Model) pasteHere(text string) {
 		m.relayout()
 		return
 	case m.areaHasKeys():
-		m.client.Ordered(func() { m.toArea(tea.PasteMsg{Content: text}) })
+		m.ordered(func() { m.toArea(tea.PasteMsg{Content: text}) })
 		return
 	}
 	m.client.Ordered(func() {
