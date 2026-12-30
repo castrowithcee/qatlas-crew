@@ -6,14 +6,15 @@
 | ≡ Switch   one · ⊞ Overv…|
 | 1 wait · 0 work · feat… 3|
 
-|..........................|
-|..........................|
-|..........................|
-|..........................|
+|aaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaa|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccc|
 
-a "\x1b[2;7m"
-b "\x1b[1;7;4;34m"
+a "\x1b[97;40m"
+b "\x1b[2;7;97;40m"
+c "\x1b[1;7;4;96;40m"
 cursor none

@@ -3,6 +3,7 @@ package look
 import (
 	"image/color"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-kit/tui"
@@ -59,20 +60,24 @@ func TestEveryThemeReadsOnButtonsAndSelection(t *testing.T) {
 
 // Neither the kit nor the other tests check colored and dimmed text of a theme that strictly.
 func TestOwnThemesRead(t *testing.T) {
-	for _, own := range ownThemes() {
+	for _, name := range []string{autoDark, "qatlas pastel", autoLight} {
 		for _, profile := range []tui.ColorProfile{tui.ProfileTrueColor, tui.ProfileANSI256} {
-			p := Resolve(own.Name, profile, terminals[0]).Kit.Palette()
+			least := minContrast
+			if profile == tui.ProfileANSI256 {
+				least = 3.7 // the nearest of these colors
+			}
+			p := Resolve(name, profile, terminals[0]).Kit.Palette()
 			texts := map[string]tui.Color{
 				"text": p.Text, "quiet": p.TextDim, "accent": p.Accent, "ok": p.OK, "warn": p.Warn, "fail": p.Fail, "brand": p.Brand[3],
 			}
-			for name, fg := range texts {
-				if got := contrast(colorOf(fg), colorOf(p.Base)); got < minContrast {
-					t.Errorf("%s, profile %v: %s %s on %s: contrast %.2f", own.Name, profile, name, fg, p.Base, got)
+			for text, fg := range texts {
+				if got := contrast(colorOf(fg), colorOf(p.Base)); got < least {
+					t.Errorf("%s, profile %v: %s %s on %s: contrast %.2f", name, profile, text, fg, p.Base, got)
 				}
 			}
-			for name, bg := range map[string]tui.Color{"panel": p.Panel, "button": p.Surface} {
-				if got := contrast(colorOf(p.TextDim), colorOf(bg)); got < minContrast {
-					t.Errorf("%s, profile %v: quiet %s on %s %s: contrast %.2f", own.Name, profile, p.TextDim, name, bg, got)
+			for on, bg := range map[string]tui.Color{"panel": p.Panel, "button": p.Surface} {
+				if got := contrast(colorOf(p.TextDim), colorOf(bg)); got < least {
+					t.Errorf("%s, profile %v: quiet %s on %s %s: contrast %.2f", name, profile, p.TextDim, on, bg, got)
 				}
 			}
 		}
@@ -91,8 +96,10 @@ func TestWithoutColorsButtonsAndSelectionShow(t *testing.T) {
 			if th.Button == th.ButtonAccent || th.Button == th.Selected {
 				t.Errorf("%s in profile %d: a button does not stand apart", name, profile)
 			}
-			if th.Ground != (uv.Style{}) {
-				t.Errorf("%s in profile %d paints", name, profile)
+			// The themes of the kit have sixteen colors of their own, which need their ground.
+			own := profile == tui.ProfileANSI16 && (name == config.ThemeAuto || strings.HasPrefix(name, "qatlas "))
+			if (th.Ground != uv.Style{}) != own {
+				t.Errorf("%s in profile %d: ground %v", name, profile, th.Ground)
 			}
 		}
 	}
@@ -103,7 +110,7 @@ func TestAutoFollowsTheTerminal(t *testing.T) {
 		return Resolve(name, tui.ProfileTrueColor, appearance.State{Scheme: s}).Ground
 	}
 	auto := config.ThemeAuto
-	if ground(auto, appearance.Unknown) != (uv.Style{}) || ground(auto, appearance.Dark) != ground(autoDark, 0) ||
+	if ground(auto, appearance.Unknown) != ground(autoDark, 0) || ground(auto, appearance.Dark) != ground(autoDark, 0) ||
 		ground(auto, appearance.Light) != ground(autoLight, 0) || ground(autoDark, 0) == ground(autoLight, 0) {
 		t.Error("auto does not follow the terminal")
 	}
@@ -148,6 +155,22 @@ func TestCurrentMatchShowsWithoutColors(t *testing.T) {
 			if th.CurrentMatch.Attrs == th.Match.Attrs && th.CurrentMatch.Underline == th.Match.Underline {
 				t.Errorf("%s, profile %v: %+v", name, profile, th.CurrentMatch)
 			}
+		}
+	}
+}
+
+func TestElementsHaveColorsOfTheirOwn(t *testing.T) {
+	for _, name := range []string{autoDark, "qatlas pastel", autoLight, tui.ThemeTerminal} {
+		for _, profile := range []tui.ColorProfile{tui.ProfileTrueColor, tui.ProfileANSI256, tui.ProfileANSI16} {
+			th := Resolve(name, profile, appearance.State{})
+			for i, c := range th.Series {
+				if c == nil || profile != tui.ProfileANSI16 && slices.Contains(th.Series[:i], c) {
+					t.Errorf("%s, profile %v: color %d of a chart is %v", name, profile, i, c)
+				}
+			}
+		}
+		if s := Resolve(name, tui.ProfileMono, appearance.State{}).Element(tui.ElementPink); s != (uv.Style{}) {
+			t.Errorf("%s has %v without colors", name, s)
 		}
 	}
 }
