@@ -414,7 +414,7 @@ func (m *Model) takeBehind() {
 // the user interface of its own session, else the program.
 func (m *Model) lastSpaceClosed() {
 	if m.machine.now.ID == machines.Own {
-		m.quit(ErrNoSpace)
+		m.endFor(ErrNoSpace)
 		return
 	}
 	m.switchTo(machines.Own, destination{})

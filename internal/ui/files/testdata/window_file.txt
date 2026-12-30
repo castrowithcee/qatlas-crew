@@ -1,0 +1,24 @@
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
+ ‹ Back to demo          │ ▱ demo   ▯ main.go ×   +
+                         │main.go                                    ✎ Edit   ☻ Blame   ❐ Copy path
+ Machines                │──────────────────────────────────────────────────────────────────────────
+▎● this machine          │  1 package main
+                         │  2
+ Places                  │  3 func main() {
+ ⌂ Home                  │  4     println("hi")
+ ▥ Whole disk            │  5 }
+ ⌫ Trash                 │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse          Search      Wrap lines off      Line numbers on           lines 1-5 of 5
+ this machine  /work/demo/main.go

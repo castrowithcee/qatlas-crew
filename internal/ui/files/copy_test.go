@@ -29,6 +29,7 @@ import (
 // abroad is the user interface with the files of several machines. Every machine has the same ids and folders.
 type abroad struct {
 	*fixture
+	layout  store.Layout
 	all     *machines.Manager
 	disks   map[string]*clienttest.Files // by target
 	ids     map[string]string
@@ -50,6 +51,7 @@ func amongLater(t *testing.T, before func(f *abroad), targets ...string) *abroad
 	const width, height = 180, 30
 	f := &abroad{fixture: &fixture{t: t}, disks: map[string]*clienttest.Files{}, ids: map[string]string{}, servers: map[string]*clienttest.Server{}}
 	layout := store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
+	f.layout = layout
 	for _, target := range append([]string{""}, targets...) {
 		f.disks[target] = clienttest.NewFiles("/srv", map[string]string{"/srv/docs/old.txt": "old"})
 		if target != "" {

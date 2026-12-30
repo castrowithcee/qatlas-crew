@@ -79,10 +79,8 @@ func (a *Area) refusedInto(t target) bool {
 func (a *Area) archiveChoices(t target) []ui.Choice {
 	var out []ui.Choice
 	if t.name != "" {
-		if !t.place.roams || t.place.isFolder(t) {
-			out = append(out, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}, As: "Open entry"}, ui.Choice{})
-		}
-		out = append(out, ui.Choice{Label: "Copy", Msg: opMsg{t, opCopy}})
+		out = append(out, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}, As: "Open entry"}, ui.Choice{},
+			ui.Choice{Label: "Copy", Msg: opMsg{t, opCopy}})
 		if a.host.CanSend() {
 			out = append(out, ui.Choice{Label: "Send to", Msg: opMsg{t, opSend}})
 		}

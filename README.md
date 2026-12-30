@@ -1157,12 +1157,22 @@ or of the worktree.
 
 #### The Files window
 
-`Files` in the menu row, or `All files` in the list of actions, shows the folders of all connected machines over the
-whole workspace, apart from any space. It starts in your home folder. The window belongs to the `qcrew` you use: no
+`Files` in the menu row, or `All files` in the list of actions, shows the folders and files of all connected machines over
+the whole workspace, apart from any space. It starts in your home folder. The window belongs to the `qcrew` you use: no
 space changes with it, and other clients do not see it.
 
 - Each tab has its own machine and folder and stays with that machine, whichever one the workspace shows. All it does
   goes there. `+` opens another tab with the same folder, `×` closes one. The status line names machine and folder.
+- A double-click or `Enter` on a file opens it in a tab beside its folder, or goes to the tab where it is open. It reads,
+  edits and saves as in a space, with `Generate`, `Fill values`, `Blame`, the preview and `sudo`. `esc` goes back to the
+  folder and leaves the file open. A place chosen in the sidebar shows in the tab of the folder, not over the file.
+- `●` marks a file with unsaved changes. They stay when you close the window or its connection breaks off, and a draft of
+  them is kept on the machine of the file. Closing the tab asks first. Where no draft can be kept, as for a file that
+  only `sudo` can read, `qcrew` asks before the text is lost, also if the session ends. If the machine was removed,
+  `Copy text` puts it on the clipboard.
+- A file is edited in one tab at a time: `Edit` goes to the tab of the window or space that has it in the editor. If the
+  file was changed elsewhere, saving asks as [in a space](#files).
+- The diffs of `Compare with...` show in a tab of the window.
 - A double-click or `Enter` goes into a folder, the arrow before it opens it in place, and `..` or `Parent folder` (`u`)
   leads up, to the root of the file system or on Windows to the list of drives.
 - Above the list are back (`alt+left`), forward (`alt+right`), the folder above (`alt+up`) and the path, every part of
@@ -1176,15 +1186,15 @@ space changes with it, and other clients do not see it.
   machine of the tab: `Home`, `Downloads` if there is such a folder, `Whole disk` and `Trash`. `Recent` holds the last 8
   folders of all machines, without the places.
 - `Back to` with the name of the space, `Files` again, or going to a space or an agent, as with `Go to`, leads back. A
-  line below it says how many agents wait for you, and a click on it shows their list. The window keeps its tabs and
-  folders meanwhile, also after you detach and start `qcrew` again.
+  line below it says how many agents wait for you, and a click on it shows their list. The window keeps its tabs
+  meanwhile, also after you detach and start `qcrew` again.
 - What the view `Files` does with entries works here too: create, rename, move, copy, delete, `Undo`, `Permissions`,
   archives, `Compare with...`, transfers between machines and [`sudo`](#files-that-need-sudo), which you open for each
-  machine on its own. What needs a space or a terminal is missing, such as `Insert path`. Files open for
-  reading and editing only in the view `Files` of a space.
+  machine on its own. What needs a space or a terminal is missing: `Insert path`, `Show commit` in `Blame`, and an
+  external editor, so `Edit` always opens the editor of `qcrew`.
 - `Preview in browser` serves the folder of the file and nothing above it, also within a git repository. A file at the
   top of a disk has no preview, as its page could read the whole disk.
-- If the connection to a machine breaks off, its tabs say so and go on in the same folder once it is back.
+- If the connection to a machine breaks off, its tabs say so and go on in the same folder or file once it is back.
 - The narrow view has no Files window.
 
 #### Preview in the browser
