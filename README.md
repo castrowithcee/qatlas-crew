@@ -229,7 +229,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
 on), `toggle_sidebar`, `fullscreen`, `full_width`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`,
-`leftovers`.
+`leftovers`, `trash`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
@@ -1020,13 +1020,20 @@ of the worktree.
 - If you rename, move or delete a file that is open, its tab stays with the old name and says that the file is no longer
   there. Unsaved text is kept, `Create again` (`ctrl+n`) writes it under that name.
 - `New` (`n`, folder `N`), or `More` (`m`), a right-click or a long press on an entry, create a file or folder, edit,
-  move, rename (`f2`) or delete (`delete`). A new entry goes into the marked folder, or beside the marked file. Deleting
-  always asks.
-- After creating, renaming or moving within a file system, a hint offers `Undo`, and `ctrl+z` in the list takes back one
-  change after the other, also on another machine. What has changed since stays as it is, and `qcrew` names it. A file that
-  a move replaced does not come back. A new file or folder goes into the trash, and without one `qcrew` asks before it
-  deletes it. Undo ends with the connection, and is missing if the server there is too old. It does not cover what was
-  copied to another file system.
+  move, rename (`f2`) or delete (`delete`). A new entry goes into the marked folder, or beside the marked file.
+- `Delete` puts what is marked or selected into the trash of the machine it lies on, without a question. It is the
+  trash of the system, so other programs show it too. If no trash takes an entry, as on some file systems, `qcrew` names
+  the reason and asks before it deletes the entry for good. If the server there is too old for the trash, deleting
+  always asks and is for good. The API methods `files.remove` and `files.remove.many` delete for good.
+- `Trash`, in the menus of the list and in the list of actions, shows what the trash of the machine holds, with the
+  place and the time of each entry. `Restore` (`Enter`) puts the chosen one back exactly there. If the name is taken or
+  the folder is gone, it says so and replaces nothing. `Delete for good` (`delete`) and `Empty` (`ctrl+e`) ask first.
+  `Empty` takes only what the list has shown.
+- After creating, renaming, deleting or moving within a file system, a hint offers `Undo`, and `ctrl+z` in the list
+  takes back one change after the other, also on another machine. What has changed since stays as it is, and `qcrew`
+  names it. A file that a move replaced does not come back. A new file or folder goes into the trash, and without one
+  `qcrew` asks before it deletes it. Undo ends with the connection, and is missing if the server there is too old. It
+  does not cover what was copied to another file system or deleted for good.
 - `Select` (`x`), `space` or `ctrl`+click select several entries, also of several open folders. Then `Move` (`ctrl+x`),
   `Copy` (`ctrl+c`), `Copy paths` and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. What a
   selected folder holds goes with it. Closing a folder with selected entries, going to another one with `..`, filtering

@@ -34,9 +34,9 @@ func demo() *disk {
 }
 
 // opened starts with the area on the screen, in place of the panes.
-func opened(t *testing.T, width, height int, d *disk) *fixture {
+func opened(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 	t.Helper()
-	f := start(t, width, height, d)
+	f := start(t, width, height, d, lacks...)
 	f.listed()
 	return f
 }

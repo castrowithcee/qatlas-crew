@@ -30,7 +30,7 @@ func TestWheelScrollsTheListAndKeysWaitForTheMark(t *testing.T) {
 			f.press(key)
 			f.see(marked)
 			f.gone("Delete "+marked, "Delete entry", "New folder")
-			if f.file() != nil || len(f.clips) != before || f.selection() != marked {
+			if f.file() != nil || len(f.clips) != before || f.selection() != marked || len(f.disk.trashes) > 0 {
 				t.Errorf("the key acted on %q out of sight", marked)
 			}
 		})

@@ -18,6 +18,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -345,7 +346,7 @@ func TestActionsTakeTheEntryOfItsFolder(t *testing.T) {
 		"delete by menu": {func(f *fixture) { f.press(keyM); f.choose("Delete"); f.press(enter) }, []string{"deep.txt"}},
 	} {
 		t.Run(what, func(t *testing.T) {
-			f := opened(t, 100, 40, nested())
+			f := opened(t, 100, 40, nested(), proto.CapFilesTrash)
 			f.goAt(at)
 			tt.do(f)
 			if got := f.names("docs/api"); !slices.Equal(got, tt.in) {
@@ -438,7 +439,7 @@ func TestSelectingInSeveralFolders(t *testing.T) {
 		"through a link":       {[]string{"link", "link/same.txt"}, []string{"link"}, "1 entries below a selected link are left out."},
 	} {
 		t.Run("delete "+name, func(t *testing.T) {
-			f := opened(t, 100, 40, nested())
+			f := opened(t, 100, 40, nested(), proto.CapFilesTrash)
 			f.pickAt(tt.paths...)
 			f.see(fmt.Sprintf("%d selected", len(tt.paths)))
 			f.refresh()
@@ -492,7 +493,7 @@ func TestOfTwoWithOneNameOnlyOneIsReplaced(t *testing.T) {
 }
 
 func TestClosingAFolderEndsTheSelectionInIt(t *testing.T) {
-	f := opened(t, 100, 40, nested())
+	f := opened(t, 100, 40, nested(), proto.CapFilesTrash)
 	f.pickAt("docs/same.txt", "top.txt")
 	f.click("▸ ▱ src")
 	f.click("▾ ▱ src")
@@ -505,16 +506,20 @@ func TestClosingAFolderEndsTheSelectionInIt(t *testing.T) {
 
 func TestDeletingAnOpenFolderMarksWhatFollows(t *testing.T) {
 	for path, want := range map[string]string{"docs": "empty", "docs/api": "docs/guide.md", "src": "same.txt"} {
-		f := opened(t, 100, 40, nested())
-		f.goAt("docs/api/deep.txt")
-		f.goAt("src/code.go")
-		f.goAt(path)
-		f.press(delKey)
-		f.press(enter)
-		f.isAt(want)
-		f.refresh()
-		if _, gone := f.area.at.browser.Vanished(); gone {
-			t.Errorf("%s: the mark is not where the user knows", path)
+		for _, lacks := range [][]string{nil, {proto.CapFilesTrash}} {
+			f := opened(t, 100, 40, nested(), lacks...)
+			f.goAt("docs/api/deep.txt")
+			f.goAt("src/code.go")
+			f.goAt(path)
+			f.press(delKey)
+			if lacks != nil {
+				f.press(enter)
+			}
+			f.isAt(want)
+			f.refresh()
+			if _, gone := f.area.at.browser.Vanished(); gone {
+				t.Errorf("%s: the mark is not where the user knows", path)
+			}
 		}
 	}
 }

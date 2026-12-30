@@ -98,7 +98,8 @@ func (m *Model) commands(s commandScope) []command {
 		}
 	}
 	for _, a := range config.Actions {
-		if a.Name == actSession && m.side.Sessions == nil {
+		if a.Name == actSession && m.side.Sessions == nil ||
+			slices.ContainsFunc(s.actions, func(c command) bool { return c.name == a.Help }) { // the area has it too
 			continue
 		}
 		out = append(out, m.actionCommands(s, a)...)

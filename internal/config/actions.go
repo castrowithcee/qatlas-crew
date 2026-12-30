@@ -97,6 +97,7 @@ var Actions = []Action{
 	{Name: "reload_config", Group: Everywhere, Help: "Read the settings file again", Desc: "After you have changed it"},
 	{Name: "doctor", Group: Everywhere, Help: "Doctor", Desc: "Check the setup and repair it"},
 	{Name: "leftovers", Group: Everywhere, Help: "Leftover processes", Desc: "What terminals left running"},
+	{Name: "trash", Group: Everywhere, Help: "Trash", Desc: "What was deleted on this machine", Also: "restore empty deleted"},
 	{Name: "session", Group: Everywhere, Help: "Session", Desc: "Switch, start, restart, stop or delete"},
 	{Name: "update", Group: Everywhere, Help: "Update qcrew", Desc: "Get the newest version"},
 	{Name: "detach", Group: Everywhere, Help: "Detach, programs go on", Desc: "Programs go on"},

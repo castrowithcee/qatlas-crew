@@ -195,7 +195,7 @@ func partName(name string) string {
 
 // replaceable refuses to replace old, which has the name.
 func (t *Tree) replaceable(name string, old fs.FileInfo, replace bool) error {
-	kind := kindOf(old)
+	kind := kindOf(old.Mode())
 	switch {
 	case kind != KindFile && kind != KindLink:
 		return ErrOtherKind

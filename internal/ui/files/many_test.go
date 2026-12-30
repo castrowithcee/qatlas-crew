@@ -11,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
 
 // movedTwice is why the server refuses the second of two entries with one name.
@@ -108,10 +109,10 @@ func (f *fixture) choose(label string) {
 }
 
 // two selects main.go and notes.txt.
-func two(t *testing.T) (*fixture, *disk) {
+func two(t *testing.T, lacks ...string) (*fixture, *disk) {
 	t.Helper()
 	d := demo()
-	f := opened(t, 100, 30, d)
+	f := opened(t, 100, 30, d, lacks...)
 	f.ctrlClick(mainGo)
 	f.ctrlClick("notes.txt")
 	f.see("2 selected")
@@ -152,7 +153,7 @@ func TestSelectingByMouseAndKey(t *testing.T) {
 }
 
 func TestASelectionIsOnlyOfWhatIsSeen(t *testing.T) {
-	f, d := two(t)
+	f, d := two(t, proto.CapFilesTrash)
 	f.press(tea.Key{Code: '/', Text: "/"})
 	f.gone("selected")
 	f.press(esc)
@@ -181,7 +182,7 @@ func TestDeletingSeveral(t *testing.T) {
 		"right":  func(f *fixture) { f.rightClick("logo.png"); f.choose("Delete") },
 	} {
 		t.Run(name, func(t *testing.T) {
-			f, d := two(t)
+			f, d := two(t, proto.CapFilesTrash)
 			f.ctrlClick("docs/")
 			d.stuck = map[string]string{"main.go": "no rights"}
 			start(f)
@@ -278,7 +279,7 @@ func TestMovingOverWhatExists(t *testing.T) {
 }
 
 func TestAnOlderServerSaysSo(t *testing.T) {
-	f, d := two(t)
+	f, d := two(t, proto.CapFilesTrash)
 	d.old = true
 	f.press(delKey, enter)
 	f.see("too old", "Update needed")

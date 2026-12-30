@@ -183,7 +183,7 @@ func (m *Model) undone(s *undoStep, out api.FilesUndone) (stays bool) {
 		switch e.Status {
 		case api.FileUndone:
 			back++
-			if e.To != "" {
+			if e.To != "" && e.To != e.Path { // what was in the trash is back at its own path
 				moved = append(moved, transfer.Moved{From: e.Path, To: e.To})
 			}
 			if e.Replaced {

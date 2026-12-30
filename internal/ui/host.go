@@ -88,6 +88,8 @@ type Host interface {
 	OfferUndo(c *client.Client, u UndoOffer)
 	Undo()
 	CanUndo() bool
+	// TrashChoice is the menu entry that shows the trash of the machine.
+	TrashChoice() Choice
 	// ToTerminal gives the keyboard to the terminal used last.
 	ToTerminal()
 	// SaveSetting writes one setting as the settings page does. It returns why it was not written, "" if it was or if

@@ -5841,7 +5841,7 @@
   },
   {
     "name": "files.undo",
-    "summary": "Take back a create, rename or move of this connection",
+    "summary": "Take back a create, rename, move or trash of this connection",
     "args": {
       "properties": {
         "delete": {
@@ -5866,7 +5866,7 @@
               "items": {
                 "properties": {
                   "path": {
-                    "description": "path the change gave the entry",
+                    "description": "path the change gave the entry, or the one it had before it went into the trash",
                     "type": "string"
                   },
                   "reason": {
@@ -5903,7 +5903,7 @@
               "type": "null"
             }
           ],
-          "description": "one for each entry that was created, renamed or moved by itself and is not undone yet"
+          "description": "one for each entry that was created, renamed, moved or put into the trash by itself and is not undone yet"
         },
         "root": {
           "description": "folder the paths are relative to",
@@ -5912,6 +5912,295 @@
       },
       "required": [
         "root",
+        "entries"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.trash",
+    "summary": "Put files, links or folders into the trash",
+    "args": {
+      "properties": {
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "paths": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "entries to put into the trash, relative to the root"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "paths"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "entries": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "path": {
+                    "description": "path as asked for",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "description": "why the entry stays",
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "trashed, failed, or no_trash for an entry that stays because no trash takes it",
+                    "enum": [
+                      "trashed",
+                      "no_trash",
+                      "failed"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "status"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "one for each path"
+        },
+        "root": {
+          "description": "folder the paths are relative to",
+          "type": "string"
+        },
+        "undo": {
+          "description": "names the change for files.undo, only with the capability files.undo and if an entry went",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "entries"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.trash.list",
+    "summary": "List what the trash holds",
+    "args": {
+      "properties": {
+        "offset": {
+          "description": "entries to leave out at the start",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "entries": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "deleted": {
+                    "description": "when it was deleted, Unix time in milliseconds",
+                    "type": "integer"
+                  },
+                  "from": {
+                    "description": "where it was, as files.trash.list gave it",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "names the entry until it changes, from files.trash.list",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "file, dir, link or other",
+                    "enum": [
+                      "file",
+                      "dir",
+                      "link",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "name the entry had",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "kind"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the newest first"
+        },
+        "next": {
+          "description": "offset of the following part",
+          "type": "integer"
+        },
+        "total": {
+          "description": "how many entries the trash holds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "entries",
+        "total"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.trash.restore",
+    "summary": "Put an entry of the trash back where it was",
+    "args": {
+      "properties": {
+        "from": {
+          "description": "where it was, as files.trash.list gave it",
+          "type": "string"
+        },
+        "id": {
+          "description": "names the entry until it changes, from files.trash.list",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "reason": {
+          "description": "why the entry stays in the trash",
+          "type": "string"
+        },
+        "status": {
+          "description": "restored, removed, or kept for an entry that stays in the trash",
+          "enum": [
+            "restored",
+            "removed",
+            "kept"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.trash.erase",
+    "summary": "Delete entries of the trash for good",
+    "args": {
+      "properties": {
+        "entries": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "from": {
+                    "description": "where it was, as files.trash.list gave it",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "names the entry until it changes, from files.trash.list",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "entries to delete for good, as files.trash.list gave them; ask the person first"
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "entries": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "reason": {
+                    "description": "why the entry stays in the trash",
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "restored, removed, or kept for an entry that stays in the trash",
+                    "enum": [
+                      "restored",
+                      "removed",
+                      "kept"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "one for each entry"
+        }
+      },
+      "required": [
         "entries"
       ],
       "type": "object"
