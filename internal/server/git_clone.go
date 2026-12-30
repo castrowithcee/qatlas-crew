@@ -20,7 +20,10 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-func init() { methods[api.MethodGitClone] = handle((*client).gitClone) }
+func init() {
+	methods[api.MethodGitClone] = handle((*client).gitClone)
+	methods[api.MethodGitClones] = handle((*client).gitClones)
+}
 
 const (
 	// cloneDeadline is longer than that of a fetch: a large repository takes its time.
@@ -45,7 +48,7 @@ func (c *client) gitClone(p api.GitClone) (any, error) {
 			return nil, err
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), cloneDeadline)
-		j, err := c.s.addJob(cancel)
+		j, err := c.s.addJob(cancel, &api.GitCloneRun{Address: from.URL, Dir: dir, Name: p.Name})
 		if err != nil {
 			cancel()
 			return nil, err
@@ -57,6 +60,20 @@ func (c *client) gitClone(p api.GitClone) (any, error) {
 		})
 		return api.GitStarted{Job: j.id}, nil
 	})
+}
+
+func (c *client) gitClones(struct{}) (any, error) {
+	c.s.syncs.mu.Lock()
+	defer c.s.syncs.mu.Unlock()
+	out := api.GitClones{}
+	for _, j := range c.s.syncs.jobs {
+		if j.clone != nil && !j.ended() {
+			run := *j.clone
+			run.Job = j.id
+			out.Clones = append(out.Clones, run)
+		}
+	}
+	return out, nil
 }
 
 // cloneTarget is the folder a clone goes into. name has to be one new entry of it.

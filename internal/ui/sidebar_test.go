@@ -465,7 +465,7 @@ func TestNoSidebarInNarrowTerminals(t *testing.T) {
 			t.Cleanup(c.Close)
 			f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side, nil)}
 			f.send(tea.WindowSizeMsg{Width: width, Height: 20})
-			f.want()
+			f.want("git.clones")
 			f.mustHave(width > narrowWidth, "sidetoggle")
 		}
 	}

@@ -1257,7 +1257,8 @@ which follows the address until you change it.
   is set up there; Crew stores no credentials. If the login fails, the window shows what Git said and offers
   `Open terminal` on that machine and `Try again`.
 - The clone runs in the background and goes on if you disconnect; the space opens when it is done. The status line
-  shows how far it is. A click there, or `Clones` in the list of actions, cancels it or shows why it failed.
+  shows how far it is. A click there, or `Clones` in the list of actions, cancels it or shows why it failed. A running
+  clone shows there again after you reconnect, unless the server of the machine is of an earlier version.
 - A folder that is there is never replaced, and a clone that fails or is cancelled is removed. If that is not possible,
   Crew says where it is. Submodules are not cloned, and a clone is stopped after two hours.
 - A machine with an older server cannot be chosen and offers the update.

@@ -125,6 +125,7 @@ var Methods = []Method{
 	{Name: MethodGitPull, Summary: "Start pulling the branch", Args: GitSync{}, Result: GitStarted{}},
 	{Name: MethodGitPush, Summary: "Start pushing the branch, never by force", Args: GitSync{}, Result: GitStarted{}},
 	{Name: MethodGitClone, Summary: "Start cloning a repository and open it as a space", Args: GitClone{}, Result: GitStarted{}},
+	{Name: MethodGitClones, Summary: "List the clones that run", Result: GitClones{}},
 	{Name: MethodGitJobRead, Summary: "Read the output of a fetch, pull, push or clone", Args: GitJobRead{}, Result: GitJob{}},
 	{Name: MethodGitJobCancel, Summary: "Stop a fetch, pull, push or clone", Args: GitJobRef{}},
 	{Name: MethodFilesWrite, Summary: "Save the text of a file", Args: FilesWrite{}, Result: FileWritten{}},
