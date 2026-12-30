@@ -71,7 +71,8 @@ type pane struct {
 	naming                 naming
 	front                  front
 
-	pastes pastes // has its own lock
+	pastes   pastes        // has its own lock
+	pathSlot chan struct{} // capacity 1: held while paths are looked up
 
 	// inMu keeps input in order.
 	inMu  sync.Mutex
@@ -104,7 +105,7 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 	return &pane{
 		s: s, id: id, launch: l,
 		quit: make(chan struct{}), gone: make(chan struct{}), resized: make(chan struct{}, 1), changed: make(chan struct{}, 1),
-		refocus: make(chan struct{}, 1), themed: make(chan struct{}, 1), emuReady: make(chan struct{}),
+		refocus: make(chan struct{}, 1), themed: make(chan struct{}, 1), emuReady: make(chan struct{}), pathSlot: make(chan struct{}, 1),
 		info: api.Pane{ID: id, Status: api.StatusStarting, Dir: l.Dir},
 		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows}.WithCell(0, 0),
 
