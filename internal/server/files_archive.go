@@ -89,6 +89,9 @@ func (c *client) filesPack(p api.FilesPack) (any, error) {
 		return nil, err
 	}
 	return c.atRoot(p.FilesAt, func(root string) (any, error) {
+		if err := files.Writable(root, []string{p.Path}); err != nil {
+			return nil, err
+		}
 		local, err := c.s.openLocal(root, p.Path)
 		if err != nil {
 			return nil, err
@@ -119,6 +122,9 @@ func (c *client) filesPackDownload(p api.FilesPack) (any, error) {
 		return nil, err
 	}
 	return c.atRoot(p.FilesAt, func(root string) (any, error) {
+		if err := files.Writable(root, []string{p.Path}); err != nil {
+			return nil, err
+		}
 		from, err := c.s.openLocal(root, p.Path)
 		if err != nil {
 			return nil, err
@@ -204,6 +210,9 @@ func (c *client) filesUnpack(p api.FilesAt) (any, error) {
 		return nil, invalid("not the path of an archive")
 	}
 	return c.atRoot(p, func(root string) (any, error) {
+		if err := files.Writable(root, nil, p.Path); err != nil {
+			return nil, err
+		}
 		dir, name := path.Split(p.Path)
 		dir = strings.TrimSuffix(dir, "/")
 		local, err := c.s.openLocal(root, dir)

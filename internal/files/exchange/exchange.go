@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"slices"
 	"strconv"
 	"time"
 
@@ -38,6 +39,11 @@ func invalid(format string, a ...any) error {
 
 // Refused says why a file or folder cannot be read, without what the system says, which may quote names.
 func Refused(err error) error {
+	for _, known := range files.ArchiveErrors {
+		if errors.Is(err, known) {
+			return known
+		}
+	}
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		return fmt.Errorf("%w: no such file or folder", state.ErrNotFound)
@@ -51,13 +57,13 @@ func Refused(err error) error {
 
 // Reason says why an entry cannot be copied, without what the system says, which may quote names.
 func Reason(err error) string {
-	for _, known := range []error{
+	for _, known := range slices.Concat(files.ArchiveErrors, []error{
 		files.ErrReadOnly, files.ErrRights, files.ErrHardLinked, files.ErrExists, files.ErrName, files.ErrOutside,
 		files.ErrRoot, files.ErrChanged, files.ErrSpecial, files.ErrOtherKind, files.ErrNoRoom, files.ErrLargeFile, files.ErrStalled,
 		files.ErrIncomplete, files.ErrMeanwhile, files.ErrUnfit, files.ErrLeft, files.ErrAside,
 		files.ErrStale, files.ErrNoCopy, files.ErrNotEmpty, files.ErrIntoItself, files.ErrSameFile, files.ErrLink, files.ErrSpecialBits,
 		files.ErrSince, files.ErrNoAccessList, files.ErrOtherRights, winacl.ErrTooLong, winacl.ErrDamaged,
-	} {
+	}) {
 		if errors.Is(err, known) {
 			return err.Error()
 		}
@@ -183,6 +189,9 @@ func (f *Files) folder(at api.FilesAt) (folder *files.Tree, root string, err err
 		return nil, "", err
 	}
 	defer func() { _ = tree.Close() }()
+	if tree.InArchive(at.Path, true) {
+		return nil, "", files.ErrInArchive
+	}
 	if folder, err = tree.Sub(at.Path); err != nil {
 		return nil, "", Refused(err)
 	}
@@ -252,9 +261,17 @@ func (f *Files) Put(ctx context.Context, p api.TransferPut) (out api.TransferOut
 		if e.Kind == api.FileKindFile {
 			f.sweep(folder, p.FilesAt, path.Dir(e.Path))
 		}
-		out.Entries[i] = f.put(tree, folder, e)
+		out.Entries[i] = f.outsideArchives(tree, folder, e)
 	}
 	return out, nil
+}
+
+// outsideArchives is put for an entry that does not lie in an archive.
+func (f *Files) outsideArchives(tree, folder *files.Tree, e api.TransferNew) api.TransferOutcome {
+	if folder.InArchive(e.Path, false) {
+		return outcome(files.ErrInArchive)
+	}
+	return f.put(tree, folder, e)
 }
 
 // put makes the entry e in the folder. What it has as its source is below tree.

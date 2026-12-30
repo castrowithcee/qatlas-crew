@@ -19,6 +19,9 @@ func init() {
 
 func (c *client) filesTrash(p api.FilesTrash) (any, error) {
 	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		if err := files.Writable(w.root, nil, p.Paths...); err != nil {
+			return nil, err
+		}
 		w.goesOn(p.Undo)
 		went, err := w.each(ctx, p.Paths,
 			func(t *files.Tree) ([]files.Outcome, error) { return t.Trash(ctx, p.Paths), nil },

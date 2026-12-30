@@ -12,6 +12,7 @@ func capabilities(lacks []string) []string {
 	all := []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages, proto.CapAllKeys,
 		proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
 		proto.CapFilesSudo,
+		proto.CapFilesArchive,
 		proto.CapFilesPermissions,
 		proto.CapFilesSecurity,
 		proto.CapFilesCopy,

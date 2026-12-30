@@ -57,7 +57,7 @@ func (f *File) read() {
 			return
 		}
 		f.took(d, res, err)
-		if (err == nil || d.gone) && !res.Sudo && (!f.looked || err == nil && !res.Unchanged) {
+		if (err == nil || d.gone) && !res.Sudo && !d.content.ReadOnly && (!f.looked || err == nil && !res.Unchanged) {
 			f.lookForDraft()
 		}
 	})
@@ -88,6 +88,9 @@ func (f *File) took(d *document, res api.FileContent, err error) {
 	}
 	d.revision, d.message = res.Revision, ""
 	d.owner, d.sudo, d.content = res.Owner, res.Sudo, res
+	if res.ReadOnly {
+		d.edit = false
+	}
 	if res.Status == api.FileBinary || res.Status == api.FileTooLarge {
 		d.edit = false // the reason shows instead
 	}

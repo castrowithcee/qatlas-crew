@@ -12,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/files"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -54,6 +55,9 @@ func (c *client) editedFile(at api.FilesAt) (string, error) {
 		return "", err
 	}
 	defer func() { _ = tree.Close() }()
+	if tree.InArchive(at.Path, false) {
+		return "", files.ErrInArchive
+	}
 	name, err := tree.File(at.Path)
 	if err != nil {
 		return "", fileError(err)

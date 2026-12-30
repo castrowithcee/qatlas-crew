@@ -31,7 +31,10 @@ func (f *Files) Finish(ctx context.Context, p api.TransferFinish) (out api.Trans
 	if err := ctx.Err(); err != nil {
 		return out, err
 	}
-	for _, err := range tree.HandOver(folder, all) {
+	for i, err := range tree.HandOver(folder, all) {
+		if tree.InArchive(all[i].Path, false) {
+			err = files.ErrInArchive // nothing moves out of an archive
+		}
 		o := outcome(err)
 		if errors.Is(err, files.ErrStale) || errors.Is(err, files.ErrNoCopy) {
 			o.Status = api.TransferChanged

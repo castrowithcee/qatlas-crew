@@ -312,7 +312,7 @@ func compareChoice(t target) ui.Choice {
 // compareSelected compares two selected entries with each other, or one with what is chosen next.
 func (a *Area) compareSelected(p *place) {
 	b := p.picked()
-	if a.usable(b) && len(b.entries) <= 2 {
+	if !a.refused(p, p.holdsArchived(b)) && a.usable(b) && len(b.entries) <= 2 {
 		a.host.Compare(b.at(), len(b.entries) == 1 && b.entries[0].kind != api.FileKindDir)
 	}
 }

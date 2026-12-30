@@ -23,7 +23,9 @@ func (f *Files) Folder(_ context.Context, p api.FilesList) (out api.FileList, er
 	if err != nil {
 		return out, Refused(err)
 	}
-	return ListPart(root, entries, more, p), nil
+	out = ListPart(root, entries, more, p)
+	out.ReadOnly = tree.InArchive(p.Path, true)
+	return out, nil
 }
 
 // ListPart puts as many entries from p.Offset on into the answer as fit.
@@ -41,7 +43,7 @@ func ListPart(root string, entries []files.Entry, more bool, p api.FilesList) ap
 		e := entries[i]
 		wire := api.FileEntry{
 			Name: e.Name, Kind: string(e.Kind), Size: e.Size, Modified: millis(e.Modified),
-			Hidden: e.Hidden, Target: e.Target, OpenDir: e.OpenDir, Broken: e.Broken, Owner: e.Owner,
+			Hidden: e.Hidden, Target: e.Target, OpenDir: e.OpenDir, Broken: e.Broken, Owner: e.Owner, Archive: e.Archive,
 		}
 		b, _ := json.Marshal(wire)
 		if size += len(b) + 1; size > maxAnswer {

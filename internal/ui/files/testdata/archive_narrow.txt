@@ -1,0 +1,24 @@
+  demo
+ + New   ⌕ Find   ☐ Select   ⋯ More
+────────────────────────────────────────────────
+    NAME ▲            SIZE  MODIFIED  OWNER
+    ───────────────────────────────────────
+      ..
+> ▾ ▤ back.tar.gz  read only
+    ▸ ▱ conf/
+      ▯ dump.sql      12 B
+  ▸ ▱ docs/
+    ▯ same.txt        12 B
+
+
+
+
+
+
+
+
+
+ ⇅ Sort: name   ⇡ Ascending   ▱   ◉   ⎇   ▦
+ ‹ Terminal
+ ≡ Switch   demo · ▱ Files
+ 0 waiting · 0 working

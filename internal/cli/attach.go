@@ -274,6 +274,7 @@ func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
 // clientCapabilities are what this client understands, of a server here and elsewhere.
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
 	proto.CapFilesSudo,
+	proto.CapFilesArchive,
 	proto.CapFilesPermissions,
 	proto.CapFilesSecurity,
 	proto.CapFilesCopy,

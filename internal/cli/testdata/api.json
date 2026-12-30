@@ -2203,6 +2203,10 @@
             {
               "items": {
                 "properties": {
+                  "archive": {
+                    "description": "a file, or a link to one, that files.list opens like a folder, only with the capability files.archive",
+                    "type": "boolean"
+                  },
                   "broken": {
                     "description": "the name is not valid UTF-8 and cannot be used in a path",
                     "type": "boolean"
@@ -2263,6 +2267,10 @@
         "next": {
           "description": "offset of the next part, 0 after the last",
           "type": "integer"
+        },
+        "read_only": {
+          "description": "the folder is an archive or lies in one, nothing in it can be changed",
+          "type": "boolean"
         },
         "revision": {
           "description": "changes with the entries of the folder",
@@ -2347,6 +2355,10 @@
         "owner": {
           "description": "user the file belongs to, none for the one of the server, untrusted",
           "type": "string"
+        },
+        "read_only": {
+          "description": "the file lies in an archive and cannot be changed",
+          "type": "boolean"
         },
         "revision": {
           "description": "changes with the content",

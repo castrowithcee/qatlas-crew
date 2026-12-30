@@ -1,0 +1,24 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │  demo                                 + New   ⌕ Find   ☐ Select   ⋯ More
+ · demo                  │──────────────────────────────────────────────────────────────────────────
+                         │    NAME ▲            SIZE  MODIFIED  OWNER
+                         │    ───────────────────────────────────────
+                         │      ..
+                         │> ▾ ▤ back.tar.gz  read only
+                         │    ▸ ▱ conf/
+                         │      ▯ dump.sql      12 B
+                         │  ▸ ▱ docs/
+                         │    ▯ same.txt        12 B
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+

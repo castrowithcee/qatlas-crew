@@ -30,6 +30,7 @@ type listing struct {
 	reason   string // the same for the user
 	denied   bool   // that is for want of rights, which sudo may give
 	sudo     bool   // only sudo could read it
+	readOnly bool   // it is an archive or lies in one
 }
 
 // fetch collects the parts of one folder.
@@ -216,7 +217,7 @@ func (a *Area) listed(p *place, f *fetch, res api.FileList) {
 		a.restart(p, f)
 		return
 	}
-	l.failed = ""
+	l.failed, l.readOnly = "", res.ReadOnly
 	f.entries = append(f.entries, res.Entries...)
 	if f.grow {
 		l.entries = f.entries

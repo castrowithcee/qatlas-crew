@@ -995,6 +995,10 @@ of the worktree.
 - The list is a tree. A click on the arrow before a folder, a double-click, `→` or `Enter` opens the folder in place,
   and `←`, another click on the arrow or a double-click closes it. In a folder `←` goes to the folder itself. Open
   folders and the marked entry stay as they are while the list follows changes and while you are elsewhere.
+- A `.zip`, `.tar`, `.tar.gz` or `.tgz` file opens in the tree like a folder, on your machine and on others, and says
+  `read only`. You can open its files, copy entries and paths, and paste or download the copies elsewhere. To change
+  something, `Unpack` it first. An archive inside an archive stays a file, and `Find` and `Disk usage` do not look
+  inside. A damaged archive, one with a password or one too large says so. With an older server it stays a file.
 - `..` at the top shows the folder above, also that of the space, up to the root of the file system: double-click it or
   press `Enter` on it. The folder you come from stays open. `Parent folder` (`u`) does the same, and `Back to space`
   (`b`) returns. The path at the top left leads back up too.

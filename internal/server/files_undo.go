@@ -88,6 +88,9 @@ func (c *client) filesUndo(p api.FilesUndo) (any, error) {
 			out := api.FilesUndone{Root: u.root, Entries: make([]api.EntryUndone, len(undone))}
 			for i, e := range undone {
 				out.Entries[i] = w.undoneEntry(e)
+				if e.Err != nil && files.Writable(u.root, nil, e.Path, e.To) != nil {
+					out.Entries[i].Reason = files.ErrInArchive.Error()
+				}
 			}
 			return out, nil
 		})

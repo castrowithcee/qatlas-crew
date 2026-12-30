@@ -266,6 +266,9 @@ func (f *File) View(width, height int, focused bool) (string, *tea.Cursor) {
 }
 
 func (f *File) viewText(g *page, d *document) {
+	if d.content.ReadOnly {
+		g.text(f.styles, tui.StyleHint, "Read only: the file is in an archive.")
+	}
 	if d.owner != "" {
 		g.text(f.styles, tui.StyleWarn, "Belongs to "+d.owner+".")
 	}

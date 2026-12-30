@@ -106,6 +106,9 @@ func (a *Area) choices(t target) []ui.Choice {
 	if p.browsing() && p.count() > 0 {
 		return a.selectionChoices(p)
 	}
+	if p.browsing() && p.inArchive(t.dir) {
+		return a.archiveChoices(t)
+	}
 	var paths []ui.Choice
 	if t.name != "" {
 		paths = a.host.PathChoices(t.at())
@@ -231,16 +234,27 @@ func (a *Area) opKey(p *place, msg tea.KeyPressMsg) bool {
 	}{{tui.ActionEdit, opEdit}, {tui.ActionNew, opNewFile}, {keyNewFolder, opNewFolder}, {tui.ActionRename, opRename},
 		{tui.ActionDelete, opDelete}} {
 		if a.isOp(msg, k.id) {
-			t := p.marked()
-			_, editable := p.editableEntry()
-			if k.what == opEdit && editable || k.what != opEdit && t.name != "" || k.what == opNewFile ||
-				k.what == opNewFolder {
-				a.operate(opMsg{t, k.what})
-			}
+			a.keyed(p.marked(), k.what)
 			return true
 		}
 	}
 	return false
+}
+
+// keyed does what a key asks for t, if it can be done.
+func (a *Area) keyed(t target, what string) {
+	p := t.place
+	if what == opNewFile || what == opNewFolder {
+		if a.refusedInto(t) {
+			return
+		}
+	} else if a.refused(p, p.inArchive(t.dir)) {
+		return
+	}
+	_, editable := p.editableEntry()
+	if what == opEdit && editable || what != opEdit && t.name != "" || what == opNewFile || what == opNewFolder {
+		a.operate(opMsg{t, what})
+	}
 }
 
 // operate asks for what an action needs.
@@ -269,10 +283,7 @@ func (a *Area) operate(msg opMsg) {
 	case opEdit, opBlame:
 		a.openFile(t.root, t.path(t.name), ui.FileSpot{Edit: msg.what == opEdit, Blame: msg.what == opBlame})
 	case opNewFile, opNewFolder:
-		in, marked := t.into()
-		t.dir, t.name = partsOf(path.Join(in.Path, marked)), ""
-		title := map[string]string{opNewFile: "New file", opNewFolder: "New folder"}[msg.what]
-		a.askName(opMsg{t, msg.what}, title, "Create", "In "+whichFolder(keyOf(t.dir))+".")
+		a.newEntry(t, msg.what)
 	case opRename:
 		a.askName(msg, "Rename", "Rename")
 	case opMove, opPermit:
@@ -285,6 +296,17 @@ func (a *Area) operate(msg opMsg) {
 	default:
 		a.previewOp(msg)
 	}
+}
+
+// newEntry asks for the name of a new file or folder.
+func (a *Area) newEntry(t target, what string) {
+	if a.refusedInto(t) {
+		return
+	}
+	in, marked := t.into()
+	t.dir, t.name = partsOf(path.Join(in.Path, marked)), ""
+	title := map[string]string{opNewFile: "New file", opNewFolder: "New folder"}[what]
+	a.askName(opMsg{t, what}, title, "Create", "In "+whichFolder(keyOf(t.dir))+".")
 }
 
 // askName asks for a name, starting with that of the entry msg is about.
@@ -403,5 +425,6 @@ func (a *Area) isOp(msg tea.KeyPressMsg, id tui.ActionID) bool {
 
 // blamable reports that the marked entry is a file whose lines the server can tell about.
 func (a *Area) blamable(t target) bool {
-	return t.place.browsing() && t.name != "" && t.kind == api.FileKindFile && a.client.Blames()
+	return t.place.browsing() && t.name != "" && t.kind == api.FileKindFile && a.client.Blames() &&
+		!t.place.inArchive(t.dir)
 }

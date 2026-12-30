@@ -50,6 +50,9 @@ func (c *client) filesSecurityRead(p api.FilesPermissionsRead) (any, error) {
 		if err != nil {
 			return nil, err
 		}
+		if err := files.Writable(root, nil, p.Paths...); err != nil {
+			return nil, err
+		}
 		var out api.FilesSecurity
 		err = withAccess(ctx, root, func(access *files.Access) error {
 			all, names, err := files.ReadSecurity(ctx, access, p.Paths)
@@ -120,6 +123,13 @@ func (c *client) filesSecuritySet(p api.FilesSecuritySet) (any, error) {
 	return c.fileLater(ctx, cancel, func(ctx context.Context) (any, error) {
 		root, err := c.fileRoot(p.FilesAt)
 		if err != nil {
+			return nil, err
+		}
+		paths := make([]string, len(p.Entries))
+		for i, e := range p.Entries {
+			paths[i] = e.Path
+		}
+		if err := files.Writable(root, nil, paths...); err != nil {
 			return nil, err
 		}
 		order, err := securityOrder(p, func(typed []string) ([]string, error) { return files.AccountSIDs(ctx, typed) })

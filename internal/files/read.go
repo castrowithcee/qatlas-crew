@@ -44,8 +44,11 @@ type Content struct {
 	Owner string
 }
 
-// Read reads the file rel.
+// Read reads the file rel, which may lie in an archive.
 func (t *Tree) Read(rel string) (Content, error) {
+	if archive, inner, ok := t.split(rel, false); ok {
+		return t.readArchive(archive, inner)
+	}
 	f, info, err := t.open(rel, false)
 	if err != nil {
 		return Content{}, err
@@ -60,15 +63,19 @@ func (t *Tree) Read(rel string) (Content, error) {
 
 // content is the file as Read returns it.
 func (v version) content() Content {
-	c := Content{
-		Status: StatusTooLarge, Size: v.info.Size(), Modified: v.info.ModTime(), Revision: v.revision,
-		Owner: foreignOwner(v.info),
-	}
-	if v.data == nil {
+	c := contentOf(v.data, v.info.Size(), v.info.ModTime(), v.revision)
+	c.Owner = foreignOwner(v.info)
+	return c
+}
+
+// contentOf is Content for a file with these bytes, none for one too large to read.
+func contentOf(data []byte, size int64, modified time.Time, revision string) Content {
+	c := Content{Status: StatusTooLarge, Size: size, Modified: modified, Revision: revision}
+	if data == nil {
 		return c
 	}
-	c.Size = int64(len(v.data))
-	text, encoding, ok := decode(v.data)
+	c.Size = int64(len(data))
+	text, encoding, ok := decode(data)
 	if !ok {
 		c.Status = StatusBinary
 		return c

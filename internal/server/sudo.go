@@ -91,6 +91,8 @@ func init() {
 	}{
 		{errNoRights, api.CodeNoRights}, {errSudoWrong, api.CodeSudoWrong},
 		{errSudoUnavailable, api.CodeSudoUnavailable}, {errSudoClosed, api.CodeSudoClosed},
+		{files.ErrInArchive, api.CodeArchiveReadOnly}, {files.ErrArchiveDamaged, api.CodeArchiveDamaged},
+		{files.ErrArchivePassword, api.CodeArchiveEncrypted}, {files.ErrArchiveTooLarge, api.CodeArchiveTooLarge},
 	}...)
 }
 

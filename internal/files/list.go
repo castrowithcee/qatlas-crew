@@ -40,13 +40,19 @@ type Entry struct {
 	Broken bool
 	// Owner is as Content.Owner.
 	Owner string
+	// Archive marks a file, or a link to one, that can be listed to see what it holds, for reading only.
+	Archive bool
 }
 
 // IsFolder reports whether the entry can be listed.
 func (e Entry) IsFolder() bool { return e.Kind == KindDir || e.OpenDir }
 
-// List returns the entries of the folder rel, folders first, then by name. more says that some are left out.
+// List returns the entries of the folder rel, folders first, then by name. more says that some are left out. rel may
+// also be an archive, or a folder in one.
 func (t *Tree) List(rel string) (entries []Entry, more bool, err error) {
+	if archive, inner, ok := t.split(rel, true); ok {
+		return t.listArchive(archive, inner)
+	}
 	f, _, err := t.open(rel, true)
 	if err != nil {
 		return nil, false, err
@@ -98,10 +104,16 @@ func (t *Tree) entry(dir string, d fs.DirEntry) Entry {
 	case mode&(fs.ModeSymlink|fs.ModeIrregular) != 0:
 		t.link(&e, join(dir, name), mode)
 	}
+	e.Archive = IsArchiveName(name) && (e.Kind == KindFile || e.Kind == KindLink && t.leadsToFile(join(dir, name)))
 	if !utf8.ValidString(name) {
-		e.Name, e.Broken, e.OpenDir = strings.ToValidUTF8(name, "\uFFFD"), true, false
+		e.Name, e.Broken, e.OpenDir, e.Archive = strings.ToValidUTF8(name, "\uFFFD"), true, false, false
 	}
 	return e
+}
+
+func (t *Tree) leadsToFile(link string) bool {
+	info, err := t.root.Stat(link)
+	return err == nil && info.Mode().IsRegular()
 }
 
 // link fills in a symbolic link or a junction, which Go reports as irregular.

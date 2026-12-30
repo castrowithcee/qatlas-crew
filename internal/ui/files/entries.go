@@ -77,6 +77,10 @@ func (n names) convert(in []api.FileEntry, m marks, git bool) []tui.FileEntry {
 			f.Kind, f.Unreadable = tui.FileRegular, true
 		case e.Kind == api.FileKindDir:
 			f.Kind = tui.FileDir
+		case expandable(e) && e.Kind == api.FileKindFile:
+			f.Kind, f.Size = tui.FileDir, archiveSize
+		case expandable(e):
+			f.Kind, f.OpenLink, f.Size = tui.FileLink, true, archiveSize
 		case e.Kind == api.FileKindLink:
 			f.Kind = tui.FileLink
 		}
@@ -93,7 +97,7 @@ func (a *Area) askMarks(p *place) {
 }
 
 func (a *Area) askMark(p *place, l *listing) {
-	if p.browser == nil || l.loading || l.failed != "" {
+	if p.browser == nil || l.loading || l.failed != "" || p.inArchive(l.dir) {
 		return
 	}
 	f := &fetch{list: l, seq: l.seq}
