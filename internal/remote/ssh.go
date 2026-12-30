@@ -46,7 +46,9 @@ type SSH struct {
 	// ReadOnly changes nothing on this machine, for looking at targets without Managed: ssh uses Crew's shared
 	// connection if one is open and never starts one, learns no host keys, and ends with what it has started.
 	ReadOnly bool
-	Program  string // "" for the ssh in PATH
+	// quiet is the file of quietConfig that ssh reads in place of Config.
+	quiet   string
+	Program string // "" for the ssh in PATH
 	// Renewed, if set, hears from Connect what became of an older server on the target.
 	Renewed func(session.Renewal)
 	// Timeout replaces queryTimeout and connectTimeout, for tests.
@@ -107,8 +109,8 @@ func (s SSH) borrowed() []string {
 // call may ask for a password, and no call accepts an unknown host key.
 func (s SSH) arguments(interactive bool, command string) []string {
 	var args []string
-	if s.Config != "" {
-		args = []string{"-F", s.Config}
+	if config := cmp.Or(s.quiet, s.Config); config != "" {
+		args = []string{"-F", config}
 	}
 	if s.Managed {
 		args = append(append(args, "-C"), s.sharing()...)
@@ -191,12 +193,16 @@ func (s SSH) command(ctx context.Context, interactive bool, remoteCommand string
 		return nil, err
 	}
 	cmd := exec.CommandContext(ctx, program, s.arguments(interactive, remoteCommand)...)
-	// ssh is to ask in the terminal itself or not at all.
-	cmd.Env = append(slices.DeleteFunc(os.Environ(), func(kv string) bool {
-		return strings.HasPrefix(kv, "SSH_ASKPASS=") || strings.HasPrefix(kv, "SSH_ASKPASS_REQUIRE=")
-	}), neverAskpass)
+	cmd.Env = environ()
 	cmd.WaitDelay = pipeGrace
 	return cmd, nil
+}
+
+// environ is that of ssh, which is to ask in the terminal itself or not at all.
+func environ() []string {
+	return append(slices.DeleteFunc(os.Environ(), func(kv string) bool {
+		return strings.HasPrefix(kv, "SSH_ASKPASS=") || strings.HasPrefix(kv, "SSH_ASKPASS_REQUIRE=")
+	}), neverAskpass)
 }
 
 // quote makes s one word for a POSIX shell.

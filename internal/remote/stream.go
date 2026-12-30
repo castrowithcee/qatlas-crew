@@ -68,7 +68,20 @@ type stream struct {
 }
 
 // start runs command on the target without a terminal to ask in.
-func (s SSH) start(command string) (*stream, error) {
+func (s SSH) start(command string) (t *stream, err error) {
+	if s.ReadOnly {
+		if _, err := s.program(); err != nil {
+			return nil, err
+		}
+		if s.quiet, err = s.quietConfig(); err != nil {
+			return nil, err
+		}
+		defer func() {
+			if err != nil {
+				_ = os.Remove(s.quiet)
+			}
+		}()
+	}
 	// Not bound to a context: the stream lives longer than its start.
 	cmd, err := s.command(context.Background(), false, command)
 	if err != nil {
@@ -76,6 +89,7 @@ func (s SSH) start(command string) (*stream, error) {
 	}
 	background(cmd)
 	if s.ReadOnly {
+		readBy(cmd, s.quiet)
 		killTree(cmd)
 	}
 	// Own pipes: Wait must not close them while they are read.
@@ -88,7 +102,7 @@ func (s SSH) start(command string) (*stream, error) {
 		_, _ = inR.Close(), inW.Close()
 		return nil, err
 	}
-	t := &stream{target: s.Target, config: s.Config, program: s.Program, cmd: cmd, in: inW, outRaw: outR, out: bufio.NewReader(outR), done: make(chan struct{})}
+	t = &stream{target: s.Target, config: s.Config, program: s.Program, cmd: cmd, in: inW, outRaw: outR, out: bufio.NewReader(outR), done: make(chan struct{})}
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = inR, outW, &t.stderr
 	err = cmd.Start()
 	_, _ = inR.Close(), outW.Close()
@@ -98,6 +112,9 @@ func (s SSH) start(command string) (*stream, error) {
 	}
 	go func() {
 		_ = cmd.Wait()
+		if s.quiet != "" {
+			_ = os.Remove(s.quiet)
+		}
 		close(t.done)
 		time.AfterFunc(pipeGrace, func() { _ = outR.Close() })
 	}()

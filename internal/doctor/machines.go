@@ -29,10 +29,12 @@ func (d Deps) checkMachines(ctx context.Context) ([]kit.Finding, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, d.MachineTimeout)
 	defer cancel()
-	out := make([]kit.Finding, 0, len(all))
+	out := make([]kit.Finding, 0, 2*len(all))
 	for _, m := range all {
 		if m.Enabled {
-			out = append(out, kit.Finding{ID: "machines.m" + m.ID[:min(8, len(m.ID))], Subject: "machine " + clean(m.Name)})
+			id := "machines.m" + m.ID[:min(8, len(m.ID))]
+			out = append(out, kit.Finding{ID: id, Subject: "machine " + clean(m.Name)},
+				kit.Finding{ID: id + "-kex", Subject: "key exchange with " + clean(m.Name)})
 		}
 	}
 	var wait sync.WaitGroup
@@ -41,18 +43,20 @@ func (d Deps) checkMachines(ctx context.Context) ([]kit.Finding, error) {
 		if !m.Enabled {
 			continue
 		}
-		f := &out[i]
-		i++
-		wait.Add(1)
-		go func() {
-			defer wait.Done()
+		f, kex := &out[i], &out[i+1]
+		i += 2
+		wait.Go(func() {
+			k, err := d.SSH(m).KeyExchange(ctx)
+			keyExchange(kex, k, err)
+		})
+		wait.Go(func() {
 			s := d.SSH(m)
 			if end, ok := ctx.Deadline(); ok && s.Timeout == 0 {
 				s.Timeout = time.Until(end)
 			}
 			in, err := s.Detect(ctx)
 			d.machine(f, m, in, err)
-		}()
+		})
 	}
 	wait.Wait()
 	return out, nil
@@ -93,4 +97,30 @@ func (d Deps) machine(f *kit.Finding, m remote.Machine, in remote.Install, err e
 	default:
 		f.Severity = kit.SeverityOK
 	}
+}
+
+// keyExchange fills f. Missing protection is a hint: the connection works all the same.
+func keyExchange(f *kit.Finding, k remote.KeyExchange, err error) {
+	if err != nil {
+		f.Severity, f.Reason = kit.SeverityUnchecked, "qcrew cannot tell whether it is post-quantum: "+err.Error()
+		return
+	}
+	if k.PostQuantum {
+		f.Severity, f.Cause = kit.SeverityOK, k.Name+", post-quantum"
+		return
+	}
+	const here = "Choose a newer ssh in the settings under Terminal, and check KexAlgorithms in your ssh config."
+	var why string
+	switch {
+	case k.There && !k.Here:
+		why, f.NextStep = "the ssh here offers no post-quantum method", here
+	case k.Here && !k.There:
+		why, f.NextStep = "the SSH server there offers no post-quantum method", "Update OpenSSH there."
+	case !k.Here:
+		why, f.NextStep = "neither the ssh here nor the SSH server there offers a post-quantum method",
+			here+" Update OpenSSH there."
+	default:
+		why, f.NextStep = "both sides offer post-quantum methods, but not the same one", here+" Or update OpenSSH there."
+	}
+	f.Severity, f.Cause = kit.SeverityInfo, k.Name+", not post-quantum: "+why
 }
