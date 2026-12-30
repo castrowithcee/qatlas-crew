@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                                    ↯ Actions   ⤢ |
-| ❖ Spaces 5  ⚇ Agents 4  │ ❯ 1  ×   +   ◫ Split                                 |
+| ❖ Spaces 5  ⚇ Agents 4  │ ⚇ 1  ×   +   ◫ Split                                 |
 |            ⇅ by space ▾ │                                                      |
 | × waits · 1             │                                                      |
 |   claude                │                                                      |

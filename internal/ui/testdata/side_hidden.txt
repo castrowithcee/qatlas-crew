@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢ |
-|· a │ ❯ 1  ×    ❯ 2      ❯ 3      ❯ 4     +   ◫ Split                                               |
+|· a │ ❯ 1  ×    ⚇ 2      ❯ 3      ❯ 4     +   ◫ Split                                               |
 |· d │                                                                                               |
 |    │                                                                                               |
 |    │                                                                                               |

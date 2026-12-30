@@ -1,5 +1,5 @@
  ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢
- ❖ Spaces 1  ⚇ Agents 1  │  ❯ 1     ⊞ Overview ×   +   ◫ Split                                                                     ⊞ Overview   ▱ Files   ⎇ Git
+ ❖ Spaces 1  ⚇ Agents 1  │  ⚇ 1     ⊞ Overview ×   +   ◫ Split                                                                     ⊞ Overview   ▱ Files   ⎇ Git
  ● demo                  │  demo  /work/demo                                                                    ⎇ Git   ▱ Files   ❖ Open as space   ❐ Copy path
    main                  │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │  State                                                               Code

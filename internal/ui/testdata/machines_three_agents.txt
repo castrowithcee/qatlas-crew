@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                                                              ↯ Actions   ⤢ |
-| ❖ Spaces 4  ⚇ Agents 2  │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫ Split             ▱ Files |
+| ❖ Spaces 4  ⚇ Agents 2  │ ❯ 1  ×  +  ◫ Split                    │ ⚇ 2  ×  +  ◫ Split             ▱ Files |
 |            ⇅ by space ▾ │                                       │                                        |
 | ● home · 2              │                                       │                                        |
 |   claude · this machine │                                       │                                        |

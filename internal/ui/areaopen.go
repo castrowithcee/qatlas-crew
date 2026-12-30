@@ -44,8 +44,8 @@ func (m *Model) tabIcon(t *state.Tab) (out string) {
 	switch t.Kind {
 	case state.KindFile:
 		name = look.FileIcon(fileName(t))
-	case state.KindMirror:
-		name = look.ActionIcon(m.mirrorIcon(t))
+	case state.KindTerminal, state.KindMirror:
+		name = look.ActionIcon(m.terminalIcon(t))
 	}
 	if icon := m.iconStyles().Icon(name); icon != "" {
 		out = icon + " "

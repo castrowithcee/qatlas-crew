@@ -7,8 +7,8 @@
 |     │ ● all  ○ waiting  ○ done  ○ working  ○ idle                                                  │     |
 |     │  one                                                                                         │     |
 |     │     · ❯ 1  shell  /work/api                                                                  │     |
-|     │     ● ❯ 2  claude  blocked · /work/api/server                                                │     |
-|     │     ● ❯ 3  codex  working · /work/web                                                        │     |
+|     │     ● ⚇ 2  claude  blocked · /work/api/server                                                │     |
+|     │     ● ⚇ 3  codex  working · /work/web                                                        │     |
 |     │     · ❯ logs  shell  /var/log                                                                │     |
 |     │  two                                                                                         │     |
 |     │     · ❯ fix-rounding · 1  shell  /work/trees/rounding                                        │─────|

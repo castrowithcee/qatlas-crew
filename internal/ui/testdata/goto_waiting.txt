@@ -6,7 +6,7 @@
 |     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
 |     │ ○ all  ● waiting  ○ done  ○ working  ○ idle                                                  │     |
 |     │  one                                                                                         │     |
-|     │     ● ❯ 2  claude  blocked · /work/api/server                                                │     |
+|     │     ● ⚇ 2  claude  blocked · /work/api/server                                                │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
