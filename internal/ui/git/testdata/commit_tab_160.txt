@@ -20,5 +20,5 @@
                          │                                   │                                                     │    Commit number 23                       ▕
                          │                                   │                                                     │  0000022 2026-01-23 Ada Example           ▕
                          │                                   │                                                     │    Commit number 22                       ▕
-      « Hide sidebar                                         │                                                     │  0000021 2026-01-22 Ada Example           ▕
+        « Collapse                                           │                                                     │  0000021 2026-01-22 Ada Example           ▕
 

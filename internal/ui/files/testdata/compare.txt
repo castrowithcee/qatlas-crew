@@ -20,5 +20,5 @@
                          │
                          │
                          │
-      « Hide sidebar                                                   Overwrite   Load file   Back
+        « Collapse                                                     Overwrite   Load file   Back
 

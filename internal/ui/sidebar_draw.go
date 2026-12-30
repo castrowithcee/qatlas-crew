@@ -120,7 +120,7 @@ func (m *Model) drawSideButtons(c *canvas, p sideParts) {
 			c.tint(p.menu.X+p.menu.Width-2, p.menu.Y, 1, look.Current().Idle)
 		}
 	}
-	label := hideLabel
+	label := collapseLabel
 	if p.strip {
 		label = "»"
 	}

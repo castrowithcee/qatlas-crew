@@ -4,7 +4,7 @@
 |   1 repos               │                                            |
 |                         │                                            |
 |                         │                                            |
-|      « Hide sidebar                                                  |
+|        « Collapse                                                    |
 | ⎇ feature/round-the-total-only-once  clean  pushed     ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaa...aaa.aaa.aaa.aaa.aaaaaaaaaaa|

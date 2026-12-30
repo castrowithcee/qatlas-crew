@@ -16,7 +16,7 @@
 |                         │                                    ││       ││                 ││       │|
 |                         │                                    ││       ││        ↓        ││       │|
 |                         │                                    ││       ││                 ││       │|
-|      « Hide sidebar                                          │╰───────╯╰─────────────────╯╰───────╯|
+|        « Collapse                                            │╰───────╯╰─────────────────╯╰───────╯|
 |                                                                                                    |
 
 |aaaaaaaaaaaaaaaaaaaaaaaaabccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaabddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|

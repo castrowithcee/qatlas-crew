@@ -8,7 +8,7 @@
 |                         │                                       │                                        |
 |                         │                                       │                                        |
 |                         │                                       │                                        |
-|      « Hide sidebar                                             │                                        |
+|        « Collapse                                               │                                        |
 |                                                                                     Update 1.0.0 → 1.1.0 |
 
 |aaaaaaaaba.aaaaaaaaaaaaa.cddddddddaaaaaaaaaaaa...................ceeeeeeeeaaaaaaaaaaaa.....aaa.aaaaaaaaaaa|

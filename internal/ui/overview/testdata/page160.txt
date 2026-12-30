@@ -36,5 +36,5 @@
                          │
                          │
                          │
-      « Hide sidebar
+        « Collapse
 

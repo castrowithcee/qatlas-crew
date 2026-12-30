@@ -20,6 +20,7 @@ type Action struct {
 	Defaults []string
 	Help     string
 	Desc     string // what it does, for the list of actions
+	Also     string // more words that find it
 	Indexed  bool   // takes a number from 1 to 9
 	Navigate bool   // a plain key that acts only in the mode of workspace_picker
 }
@@ -87,7 +88,8 @@ var Actions = []Action{
 	{Name: "goto", Group: Everywhere, Help: "Go to a space or pane", Desc: "All spaces, tabs and agents"},
 	{Name: "snippets", Group: Everywhere, Help: "Snippets", Desc: "Insert, run and manage"},
 	{Name: "transfers", Group: Everywhere, Help: "Transfers", Desc: "Files being copied between folders and machines"},
-	{Name: "toggle_sidebar", Group: Everywhere, Help: "Show or hide the sidebar", Desc: "The list of spaces and agents"},
+	{Name: "toggle_sidebar", Group: Everywhere, Help: "Collapse or expand the sidebar", Desc: "The list of spaces and agents",
+		Also: "show hide"},
 	{Name: "fullscreen", Group: Everywhere, Help: "Full screen", Desc: "Only the terminals, and back"},
 	{Name: "full_width", Group: Everywhere, Help: "Full width", Desc: "Overview, Files or Git over the whole space, and back"},
 	{Name: "cycle_area", Group: Everywhere, Help: "Next area", Desc: "Overview, Files or Git"},

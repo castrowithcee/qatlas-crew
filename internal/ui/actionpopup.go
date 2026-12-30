@@ -239,7 +239,7 @@ func match(c command, words []string) (int, bool) {
 	case holdsAll(name, words):
 		return 2, true
 	}
-	return worstRank, holdsAll(name+" "+c.desc, words)
+	return worstRank, holdsAll(name+" "+c.desc+" "+c.also, words)
 }
 
 // ranked keeps the matches, the best first, in their order where they match alike.

@@ -2,7 +2,7 @@
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                          |
 | · one                   │                                                                          |
 |   1 repos               │                                                                          |
-|      « Hide sidebar                                                                                |
+|        « Collapse                                                                                  |
 |                                                                                              1.0.0 |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaaa.aaaaaaaaaaaaaaa.aaa.aaa.....aaa.aaa.aaa.aaa.aaaaaaaaaaa|

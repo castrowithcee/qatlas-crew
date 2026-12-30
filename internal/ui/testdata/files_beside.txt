@@ -12,7 +12,7 @@
 |                         │                                              │                                               |
 |                         │                                              │                                               |
 |                         │                                              │                                               |
-|      « Hide sidebar                                                    │                                               |
+|        « Collapse                                                      │                                               |
 |                                                                                                                        |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa........................bddddddddddd.aaa.aaa.aaa.aaa.aaa.aaa.aaaaaaaaaaa|

@@ -52,7 +52,7 @@
 |                 │ ✓ ok       free space                                               ▕│                 |
 |                 │ ✓ ok       temporary files of terminals                             ▕│                 |
 |                 │                                                                      │                 |
-|      « Hide side│                                                         Close   Fix  │                 |
+|        « Collaps│                                                         Close   Fix  │                 |
 |                 ╰──────────────────────────────────────────────────────────────────────╯               § |
 
 |aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccaaaaaaaaaaaaaa|

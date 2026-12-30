@@ -8,7 +8,7 @@
 |                         │                                                      │                         |
 |                         │                         Cancel   New agent   Create  │                         |
 |                         ╰──────────────────────────────────────────────────────╯                         |
-|      « Hide sidebar                                                                                      |
+|        « Collapse                                                                                        |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaaa.aaaaaaaaaaaaaaa.aaa.aaaaaaaaa.................aaa.aaaaaaaaaaa|

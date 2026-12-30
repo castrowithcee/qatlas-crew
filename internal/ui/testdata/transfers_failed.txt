@@ -20,7 +20,7 @@
 |                         │                                       │                                        |
 |                         │╭───────────────────────────╮          │                                        |
 |                         ││● 2 entries were not copied│          │                                        |
-|      « Hide sidebar      ╰───────────────────────────╯          │                                        |
+|        « Collapse        ╰───────────────────────────╯          │                                        |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|

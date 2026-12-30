@@ -185,7 +185,7 @@ var frameTips = map[targetKind]struct{ sentence, action string }{
 	onEditPrompt:  {"Write the input of this agent in an editor of its own", ""},
 	onFull:        {"Only the terminals, and back", "fullscreen"}, onUnfull: {"Exit full screen", "fullscreen"},
 	onNotice: {"Close this notice", ""}, onToast: {"Go to the pane of the notification", "open_notification_target"},
-	onSideToggle: {"Show or hide the sidebar", "toggle_sidebar"},
+	onSideToggle: {"Collapse or expand the sidebar", "toggle_sidebar"},
 	onNewSpace:   {"Open a folder on this or another machine", "new_workspace"},
 	onSort:       {"Order the agents by space or by urgency", ""},
 	onSpacesTab:  {"List the spaces", ""}, onAgentsTab: {"List the agents of all spaces", ""},

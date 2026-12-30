@@ -17,7 +17,7 @@
 |   claude               ▕│                                                      |
 | ○ space-20 · 1         ▕│                                                      |
 |   claude               ▕│                                                      |
-|      « Hide sidebar                                                            |
+|        « Collapse                                                              |
 |                                                                  ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.................aaa.aaaaaaaaaaa|

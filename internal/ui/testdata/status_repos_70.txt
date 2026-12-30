@@ -4,7 +4,7 @@
 |   1 repos               │                                            |
 |                         │                                            |
 |                         │                                            |
-|      « Hide sidebar                                                  |
+|        « Collapse                                                    |
 | 12 repos  4 with changes  2 to push  1 to pull         ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaa...aaa.aaa.aaa.aaa.aaaaaaaaaaa|

@@ -4,7 +4,7 @@
 |   1 repos               │                                                                          |
 |                         │                                                                          |
 |                         │                                                                          |
-|      « Hide sidebar                                                                                |
+|        « Collapse                                                                                  |
 | ⎇ topic  1 change +0 −0  ~/repos/shop-api                                            ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa......aaaaaaaaaaaa.aaaaaaaaa.aaaaaaa.aaa.aaaaaaaaaaa|

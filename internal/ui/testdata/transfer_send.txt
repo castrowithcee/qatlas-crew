@@ -20,7 +20,7 @@
 |                       │                                                          │                       |
 |                       │                                           Cancel   Send  │                       |
 |                       ╰──────────────────────────────────────────────────────────╯                       |
-|      « Hide sidebar                              │                         │                             |
+|        « Collapse                                │                         │                             |
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa....bccccccccaaaaaaaaaaaa..........ddddddddd.aaa.aaaaaaaaaaa|

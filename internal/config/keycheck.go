@@ -236,6 +236,7 @@ type KeyRow struct {
 	Group Group
 	Help  string
 	Desc  string
+	Also  string
 	// Keys are the bindings in effect, as in config.yaml.
 	Keys []string
 	// Changed says that they differ from the defaults.
@@ -253,7 +254,7 @@ func (c Config) KeyRows() []KeyRow {
 		{Name: TargetPrompt, Group: Everywhere, Help: "Prompt editor", Desc: "In a pane with an agent"},
 	}
 	for _, a := range Actions {
-		rows = append(rows, KeyRow{Name: a.Name, Group: a.Group, Help: a.Help, Desc: a.Desc,
+		rows = append(rows, KeyRow{Name: a.Name, Group: a.Group, Help: a.Help, Desc: a.Desc, Also: a.Also,
 			Indexed: a.Indexed, Navigate: a.Navigate})
 	}
 	for i := range rows {

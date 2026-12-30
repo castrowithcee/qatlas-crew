@@ -20,5 +20,5 @@
                          │
                          │
                          │  undo      search      +6 ›        ● modified  line 1, column 2
-      « Hide sidebar                                             End sudo   Cancel   Save
+        « Collapse                                               End sudo   Cancel   Save
 
