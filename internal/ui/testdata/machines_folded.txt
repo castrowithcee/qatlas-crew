@@ -21,7 +21,7 @@
 |                         │                                       │                                        |
 |                         │                                       │               ▲ claude needs attention |
 |        « Collapse                                               │                 one · on one · 2       |
-|                                                                                                          |
+| ◖                                                                                                        |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbceeeeeeeeaaaaaabaaaaaaaaabaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

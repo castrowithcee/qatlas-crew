@@ -21,7 +21,7 @@
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
 |   │                   │                                                                              │   |
-|   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
+| ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
 |cccbdeeeeeeeeffffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
