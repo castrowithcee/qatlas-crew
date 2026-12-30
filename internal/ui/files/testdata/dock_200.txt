@@ -1,7 +1,6 @@
  ≡ Qatlas Crew ▾   + New space                                                                                                                                                            ↯ Actions   ⤢
- ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                                                                                                                                                 ▱ Files
- · demo                  │                                                                                                                   │ ▱ Files                                        □   ⋯   ×
-                         │                                                                                                                   │  demo
+ ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                                                                                              │ ▱ Files  ×                                         □   ⋯
+ · demo                  │                                                                                                                   │  demo
                          │                                                                                                                   │ + New   ⌕ Find   ☐ Select   ⋯ More
                          │                                                                                                                   │──────────────────────────────────────────────────────────
                          │                                                                                                                   │    NAME ▲                                 SIZE  MODIFIED
@@ -13,6 +12,7 @@
                          │                                                                                                                   │    ▯ logo.png                             12 B
                          │                                                                                                                   │    ▯ main.go                           M  12 B
                          │                                                                                                                   │    ▯ notes.txt                            12 B
+                         │                                                                                                                   │
                          │                                                                                                                   │
                          │                                                                                                                   │
                          │                                                                                                                   │

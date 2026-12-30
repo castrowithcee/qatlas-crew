@@ -73,8 +73,11 @@ func (m *Model) viewSlot(x, y int) (change func(*Dock) bool, mark *tabDrop) {
 		}
 		var tabs []shownTab
 		for _, it := range m.dockItems(b) {
-			if from := b.row.X + it.x; it.target.kind == onView {
+			switch from := b.row.X + it.x; it.target.kind {
+			case onView:
 				tabs = append(tabs, shownTab{len(tabs), from, from + it.w})
+			case onViewClose:
+				tabs[len(tabs)-1].to = from + it.w
 			}
 		}
 		if len(tabs) == 0 {

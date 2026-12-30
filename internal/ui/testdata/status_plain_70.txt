@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                          ↯ Actions   ⤢ |
-| ❖ Spaces 1  ⚇ Agents 1  │ ⚇ 1  ×  +  ◫  ⊞ Overview   ▱ Files   ⎇ Git |
+| ❖ Spaces 1  ⚇ Agents 1  │ ⚇ 1  ×  +  ◫ Split               ⊞   ▱   ⎇ |
 | · one                   │                                            |
 |   1 repos               │                                            |
 |                         │                                            |
@@ -8,7 +8,7 @@
 | ◖  ~/repos/shop-api                                    ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccccccccccceddddddddccccccccccccccccccbcccccccccbccccccc|
+|ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbcccbcccbccc|
 |fffgggfffffffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffhhhhhhhfffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

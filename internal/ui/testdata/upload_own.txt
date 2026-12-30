@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾ ╭──────────────────────────────────────────────────────────────────────╮   ↯ Actions   ⤢ |
-| ❖ Spaces 2  ⚇ Ag│ Upload from web-1 to one                                           × │         ▱ Files |
+| ❖ Spaces 2  ⚇ Ag│ Upload from web-1 to one                                           × │               ▱ |
 | ▾ this machine  │ ──────────────────────────────────────────────────────────────────── │                 |
 | · home          │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │                 |
 | ▾ one           │ ┃ ⌕ ~/                                                             ┃ │                 |
@@ -24,7 +24,7 @@
 | ◖               ╰──────────────────────────────────────────────────────────────────────╯                 |
 
 |aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccdddddddddddcddd|
-|eeeeeeeeeeeedddddbcffffffffffffffffffffffffgccccccccccccccccccccccccccccccccccccccccccccbccccccccddddddddd|
+|eeeeeeeeeeeedddddbcffffffffffffffffffffffffgccccccccccccccccccccccccccccccccccccccccccccbccccccccccccccddd|
 |cbbhhhhhhhhhhhhccbciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiicbccccccccccccccccc|
 |cicccccccccccccccbcjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjcbccccccccccccccccc|
 |cbbhhhcccccccccccbcjccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccjcbccccccccccccccccc|

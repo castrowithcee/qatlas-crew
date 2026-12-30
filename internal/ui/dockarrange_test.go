@@ -54,18 +54,13 @@ func TestSecondSidebarAtEverySide(t *testing.T) {
 		cols, rows int
 		views      []string
 	}{
-		DockRight:  {134 - 58, 27, []string{"git {103 2 28 27}", "overview {132 2 28 14}", "files {132 16 28 13}"}},
+		DockRight:  {134 - 58, 27, []string{"git {103 1 28 28}", "overview {132 1 28 14}", "files {132 15 28 14}"}},
 		DockLeft:   {134 - 58, 27, []string{"git {26 1 28 28}", "overview {55 1 28 14}", "files {55 15 28 14}"}},
-		DockTop:    {134, 28 - 2 - 10, []string{"git {26 2 67 10}", "overview {94 2 66 5}", "files {94 7 66 5}"}},
+		DockTop:    {134, 28 - 1 - 10, []string{"git {26 1 67 10}", "overview {94 1 66 5}", "files {94 6 66 5}"}},
 		DockBottom: {134, 28 - 1 - 10, []string{"git {26 19 67 10}", "overview {94 19 66 5}", "files {94 24 66 5}"}},
 	} {
 		name := dockNames[side]
 		f := arranged(t, 160, 30, side, "git|overview/files")
-		before := arranged(t, 160, 30, side, "git|overview/files")
-		for _, kind := range []state.Kind{state.KindOverview, state.KindFiles, state.KindGit} {
-			before.on("viewclose:" + string(kind))
-			before.settle()
-		}
 		if got := f.onScreen(); !slices.Equal(got, want.views) {
 			t.Errorf("%s: %v, want %v", name, got, want.views)
 		}
@@ -74,12 +69,6 @@ func TestSecondSidebarAtEverySide(t *testing.T) {
 		}
 		if room := PaneRoom(160, 30, f.model.side.Sidebar); room.Cols != want.cols || room.Rows != want.rows {
 			t.Errorf("%s: a client starts with %+v", name, room)
-		}
-		if got, now := before.docked("area:git"), f.docked("area:git"); got.X+got.Width != now.X+now.Width || now.Y != 1 {
-			t.Errorf("%s: the buttons end at %v, without the sidebar at %v", name, now, got)
-		}
-		if side != DockLeft && !slices.Equal(f.toolbar(), before.toolbar()) { // there the tabs need the room
-			t.Errorf("%s: the buttons are at %v, without the sidebar at %v", name, f.toolbar(), before.toolbar())
 		}
 		if side := f.model.layout().side; side.X != 0 || side.Y != 1 || side.Width != left {
 			t.Errorf("%s: spaces and agents are at %+v", name, side)
@@ -93,12 +82,12 @@ func TestSecondSidebarAtEverySide(t *testing.T) {
 func TestFullWidthFromEverySide(t *testing.T) {
 	for side, name := range dockNames {
 		f := arranged(t, 160, 30, side, "git|overview/files")
-		before, end := f.onScreen(), f.docked("area:git")
+		before := f.onScreen()
 		f.on("viewsize:git")
 		f.isLarge(true)
 		f.want() // no program gets another size
-		if got := f.onScreen(); !slices.Equal(got, []string{"git {26 2 134 27}"}) || f.docked("area:git") != end {
-			t.Errorf("%s: in full width %v, the buttons end at %v", name, got, f.docked("area:git"))
+		if got := f.onScreen(); !slices.Equal(got, []string{"git {26 2 134 27}"}) {
+			t.Errorf("%s: in full width %v", name, got)
 		}
 		f.mustHave(true, "view:overview", "view:files", "view:git")
 		f.on("view:files")
@@ -290,7 +279,7 @@ func TestDragTheLineToTheSecondSidebar(t *testing.T) {
 	}{
 		DockRight:  {"dockedge", 45, [][3]int{{100, 9, 60}, {0, 9, 94}, {159, 9, 30}}, true},
 		DockLeft:   {"dockedge", 45, [][3]int{{85, 9, 60}, {159, 9, 94}, {0, 9, 30}}, true},
-		DockTop:    {"row:", 14, [][3]int{{150, 22, 20}, {150, 39, 28}, {150, 0, 6}}, false},
+		DockTop:    {"row:", 14, [][3]int{{150, 22, 21}, {150, 39, 29}, {150, 0, 6}}, false},
 		DockBottom: {"dockrow:git", 14, [][3]int{{150, 19, 20}, {150, 0, 29}, {150, 39, 6}}, false},
 	} {
 		f := arranged(t, 160, 40, side, "files git*")
@@ -314,7 +303,7 @@ func TestDragTheLineToTheSecondSidebar(t *testing.T) {
 			rows, cols := 37, 134
 			switch side {
 			case DockTop:
-				rows -= want + 1
+				rows -= want
 			case DockBottom:
 				rows -= want
 			default:
@@ -339,13 +328,13 @@ func TestDragTheLineToTheSecondSidebar(t *testing.T) {
 
 func TestDragLinesBetweenViews(t *testing.T) {
 	f := arranged(t, 200, 41, DockRight, "files|git/overview")
-	if got, want := f.onScreen(), []string{"files {125 2 37 38}", "git {163 2 37 19}", "overview {163 21 37 19}"}; !slices.Equal(got, want) {
+	if got, want := f.onScreen(), []string{"files {125 1 37 39}", "git {163 1 37 20}", "overview {163 21 37 19}"}; !slices.Equal(got, want) {
 		t.Fatalf("%v", got)
 	}
 	f.drag(162, 9, [2]int{160, 9}, [2]int{155, 9})
 	f.drag(195, 21, [2]int{195, 25}, [2]int{195, 31}) // on a button nothing moves
 	f.drag(185, 21, [2]int{185, 25}, [2]int{185, 31})
-	want := []string{"files {125 2 30 38}", "git {156 2 44 29}", "overview {156 31 44 9}"}
+	want := []string{"files {125 1 30 39}", "git {156 1 44 30}", "overview {156 31 44 9}"}
 	if got := f.onScreen(); !slices.Equal(got, want) {
 		t.Errorf("%v, want %v", got, want)
 	}
@@ -354,14 +343,14 @@ func TestDragLinesBetweenViews(t *testing.T) {
 	// A view has its least in any case.
 	f.drag(155, 9, [2]int{0, 9})
 	f.drag(185, 31, [2]int{185, 200})
-	if got, want := f.onScreen(), []string{"files {125 2 24 38}", "git {150 2 50 33}", "overview {150 35 50 5}"}; !slices.Equal(got, want) {
+	if got, want := f.onScreen(), []string{"files {125 1 24 39}", "git {150 1 50 34}", "overview {150 35 50 5}"}; !slices.Equal(got, want) {
 		t.Errorf("%v, want %v", got, want)
 	}
 	for _, at := range [][2]int{{149, 9}, {185, 35}} {
 		f.tap(at[0], at[1])
 		f.tap(at[0], at[1])
 	}
-	if got, want := f.onScreen(), []string{"files {125 2 37 38}", "git {163 2 37 19}", "overview {163 21 37 19}"}; !slices.Equal(got, want) {
+	if got, want := f.onScreen(), []string{"files {125 1 37 39}", "git {163 1 37 20}", "overview {163 21 37 19}"}; !slices.Equal(got, want) {
 		t.Errorf("evened out %v, want %v", got, want)
 	}
 }
@@ -417,17 +406,17 @@ func TestArrangementOutlivesASmallWindow(t *testing.T) {
 	size := func(width, height int) { f.send(tea.WindowSizeMsg{Width: width, Height: height}); f.settle() }
 	f.on("areabody:overview")
 	size(100, 40)
-	if got := f.onScreen(); !slices.Equal(got, []string{"overview {71 2 29 37}"}) {
+	if got := f.onScreen(); !slices.Equal(got, []string{"overview {71 1 29 38}"}) {
 		t.Errorf("with little width %v", got)
 	}
 	f.mustHave(true, "view:files", "view:git", "view:overview")
 	f.snapshot("dock_together")
 	f.on("view:files")
 	f.on("pane:" + string(f.paneIDs()[0]))
-	if got := f.onScreen(); !slices.Equal(got, []string{"files {71 2 29 37}"}) || f.shownKind() != state.KindTerminal {
+	if got := f.onScreen(); !slices.Equal(got, []string{"files {71 1 29 38}"}) || f.shownKind() != state.KindTerminal {
 		t.Errorf("the view chosen last is gone: %v", got)
 	}
-	f.on("area:files") // it shows, so it closes
+	f.on("viewclose:files")
 	f.isArranged("git/overview")
 	f.on("area:files")
 	f.on("viewoptions")
@@ -559,10 +548,14 @@ func TestHiddenSidebarBesideTheSecondOne(t *testing.T) {
 		f.model.relayout()
 		f.settle()
 		at := f.docked("sidetoggle")
-		if at.Y != 1 || side != DockLeft && at.X != 0 {
+		row := 1
+		if side == DockTop {
+			row += f.model.dockSize() // the sidebar stands above the row of the tabs
+		}
+		if at.Y != row || side != DockLeft && at.X != 0 {
 			t.Errorf("%s: the way back is at %+v", dockNames[side], at)
 		}
-		f.mustHave(true, "area:overview", "area:files", "area:git", "actions")
+		f.mustHave(true, "area:overview", "view:files", "view:git", "actions")
 	}
 }
 

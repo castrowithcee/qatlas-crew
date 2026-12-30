@@ -332,10 +332,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets the
   least width of a tab. The menu of a tab always has `Close`, and `Move right`, `left`, `up` and `down` put it into a
   new group beside its own, if that has other tabs.
-- At the right of the top row of tabs are `Overview`, `Files` and `Git`. They open a view in the [second
-  sidebar](#second-sidebar), and a click on the button of the view that shows closes it. `Overview` and `Git` need a
-  repository in the folder. The buttons do not move when the sidebar opens or closes, unless it stands at the left and
-  takes room from their row. Where the row is narrow, names give way to the signs before them, and then buttons go.
+- While no [second sidebar](#second-sidebar) shows, the icons of `Overview`, `Files` and `Git` are at the right of the
+  top row of tabs, the one of `Git` with the number of changed files. A click opens the view there. `Overview` and `Git`
+  need a repository in the folder.
 - `Split` in the row of a group puts a new terminal to its right, left, above or below. The menu of a terminal
   offers the same.
 - `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
@@ -348,8 +347,7 @@ command has no terminal to type into, and what it leaves running ends with it, a
   violet and with `Right-click to program`. At its right end are the [icons of the snippets](#snippets), `Edit prompt`
   for a pane with an agent and the version, or `Update VERSION → VERSION` to install a newer one. Where the line is
   narrow, first the words beside the mouse, then the folder and the version give way. `status_line: false` turns it off.
-  The narrow view has none. Full screen always has the line, in the narrow view too. `Git` in the top row of tabs shows
-  the number of changed files of the space.
+  The narrow view has none. Full screen always has the line, in the narrow view too.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
   with more than one group, one to zoom its group.
 - `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or
@@ -410,15 +408,17 @@ long-press. If you sent right-clicks to that pane, hold a modifier key to open t
 `Overview`, `Files` and `Git` show in a second sidebar, at first at the right and each as a tab of its own over the
 whole height.
 
-- A button in the top row of tabs, or a tab of the sidebar, brings its view to the front. A click on the button of the
-  view that shows, or `×` at the right end of the sidebar's tabs, closes it. Without a view the sidebar is gone.
-- `⋯` beside `×` opens the options of the view, and so does a right-click or a long press on its tab. The menu only has
-  what is possible and fits in the window:
+- An icon in the top row of tabs opens its view. While the sidebar shows, the three are only there: the open views as
+  tabs, the one in front with its name and `×`, and the others as dimmed icons behind the tabs of the first group of the
+  last column, in full width behind the tabs of the large view. A click on a tab or a dimmed icon brings its view to the
+  front, `×` closes it. Without a view the sidebar is gone.
+- `⋯` at the right end of the row opens the options of the view, and so does a right-click or a long press on its tab.
+  The menu only has what is possible and fits in the window:
   - `Move right`, `left`, `up` and `down` put the view into a group of its own on that side, with its own tabs, or move
     it past the group that is there. `Show as tabs` puts all views back together.
-  - `Sidebar right`, `left`, `top` and `bottom` put the whole sidebar on that side of the terminals. The buttons at the
-    upper right and the list of spaces and agents stay where they are. At the left the sidebar takes room from their
-    row, so names of buttons may give way to their signs there.
+  - `Sidebar right`, `left`, `top` and `bottom` put the whole sidebar on that side of the terminals. The list of spaces
+    and agents stays where it is. At the right and left the sidebar begins in the row of the tabs, which ends at it, and
+    at the top it stands above that row. Where the row gets narrow, names of its buttons give way to their signs.
 - Drag a tab of the sidebar for the same: over a group of views, let go on `←`, `→`, `↑` or `↓` for a group of its own
   on that side, on `Add as tab` to put it into the group, or in a row of tabs for that place in the row. Over the
   terminals, the tile at the closest edge puts the whole sidebar on that side. The room it would get is filled, and
@@ -969,7 +969,7 @@ branch. Where changes would be lost or an agent or program still runs there, it 
 
 ### Overview
 
-`Overview` at the right of the top row of tabs opens a view with the repositories in the folder of the space and the one
+The icon of `Overview` opens a view with the repositories in the folder of the space and the one
 around it, and the agents running in the space. A click on an agent goes to its pane. Nothing is fetched, the values
 come from the local repositories and are read only while the overview shows.
 
@@ -991,7 +991,7 @@ contents, which are not fetched.
 
 ### Files
 
-`Files` at the right of the top row of tabs opens a view with the folder of the space, the one its first terminal is in,
+The icon of `Files` opens a view with the folder of the space, the one its first terminal is in,
 or of the worktree.
 
 - The list is a tree. A click on the arrow before a folder, a double-click, `→` or `Enter` opens the folder in place,
@@ -1199,7 +1199,7 @@ editor, so `$EDITOR` is never started with `sudo` for such a file. The password 
 
 ### Git
 
-`Git` at the right of the top row of tabs opens a view with the repositories in the folder of the space and the one
+The icon of `Git` opens a view with the repositories in the folder of the space and the one
 around it. The head names the repository, its branch and where it stands against the upstream; a click on the name, or
 `r`, picks another one. Above are the actions of the view; in little width they show as signs, and what has no room is
 under `More`. `‹ Changes` or `esc` leads back from the other views, which are also on the keys `1` to `4`. `m`, a right

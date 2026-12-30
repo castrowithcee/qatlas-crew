@@ -1,9 +1,9 @@
 | ≡ Qatlas Crew ▾   + New space                                                               ↯ Actions  ⤢ |
-| ❖ Spaces 2  ⚇ Agents 0  │ ❯ 1  ×    ❯ 2      ❯ 3      ❯ 4     +   ◫ Split     ⊞ Overview  ▱ Files  ⎇ Git |
-| · app                  ▾│                                                  │ ▱ Files           □   ⋯   × |
-|   1 repos               │                                                  │                             |
-|   ├─ · login            ╭──────────────────────────────────────────────────────╮2 focused true           |
-|   └─ · search           │ Close space?                                       × │ evil                    |
+| ❖ Spaces 2  ⚇ Agents 0  │ ❯ 1  ×    ❯ 2      ❯ 3      ❯ 4     +   ◫ Split  │ ▱ Files  ×   ⊞   ⎇    □   ⋯ |
+| · app                  ▾│                                                  │                             |
+|   1 repos               │                                                  │29x13 focused true           |
+|   ├─ · login            ╭──────────────────────────────────────────────────────╮ evil                    |
+|   └─ · search           │ Close space?                                       × │                         |
 | · docs                  │ ──────────────────────────────────────────────────── │                         |
 |   1 repos               │ All programs in "app" will end.                      │                         |
 |                         │                                                      │                         |
@@ -16,16 +16,16 @@
 | ◖                                                                                                        |
 
 |aaaaaaaaaaaaaaabacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdddddddddddddd|
-|eeeeeeeeeeeedddddddddddddfggggggggcddddddddcddddddddcddddddddcdddcdddddddddcccddddddddddddhhhhhhhhhddddddd|
-|gggiiiggggggggggggggggggjfccccccccccccccccccccccccccccccccccccccccccccccccccfeeeeeeeeecccccccccdddcdddcddd|
+|eeeeeeeeeeeedddddddddddddfggggggggcddddddddcddddddddcddddddddcdddcdddddddddcfeeeeeeeeeeeechhhchhhccdddcddd|
+|gggiiiggggggggggggggggggjfccccccccccccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccc|
 |gggjjjjjjjgggggggggggggggfccccccccccccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccc|
-|ckkkkkfccccccccccccccccccllllllllllllllllllllllllllllllllllllllllllllllllllllllllccccccccccccccccccccccccc|
-|ckkkkkfcccccccccccccccccclcmmmmmmmmmmmmkcccccccccccccccccccccccccccccccccccccccclccccccccccccccccccccccccc|
-|cfccccccccccccccccccccccclcffffffffffffffffffffffffffffffffffffffffffffffffffffclccccccccccccccccccccccccc|
-|ccclllllllccccccccccccccclcccccccccccccccccccccccccccccccccccccccccccccccccccccclccccccccccccccccccccccccc|
-|ccccccccccccccccccccccccclcccccccccccccccccccccccccccccccccccccccccccccccccccccclccccccccccccccccccccccccc|
-|ccccccccccccccccccccccccclcccccccccccccccccccccccccccccccccccccnnnnnnnnceeeeeeeclccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccllllllllllllllllllllllllllllllllllllllllllllllllllllllllccccccccccccccccccccccccc|
+|chhhhhfcccccccccccccccccckkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkccccccccccccccccccccccccc|
+|chhhhhfcccccccccccccccccckcllllllllllllhcccccccccccccccccccccccccccccccccccccccckccccccccccccccccccccccccc|
+|cfccccccccccccccccccccccckcffffffffffffffffffffffffffffffffffffffffffffffffffffckccccccccccccccccccccccccc|
+|ccckkkkkkkccccccccccccccckcccccccccccccccccccccccccccccccccccccccccccccccccccccckccccccccccccccccccccccccc|
+|ccccccccccccccccccccccccckcccccccccccccccccccccccccccccccccccccccccccccccccccccckccccccccccccccccccccccccc|
+|ccccccccccccccccccccccccckcccccccccccccccccccccccccccccccccccccmmmmmmmmceeeeeeeckccccccccccccccccccccccccc|
+|ccccccccccccccccccccccccckkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkccccccccccccccccccccccccc|
 |cccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccc|
 |cccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccc|
 |cccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccc|
@@ -39,11 +39,10 @@ d "\x1b[38;2;220;224;236;48;2;48;51;62m"
 e "\x1b[1;38;2;27;30;41;48;2;143;214;217m"
 f "\x1b[38;2;81;84;96;48;2;27;30;41m"
 g "\x1b[38;2;220;224;236;48;2;68;71;82m"
-h "\x1b[1;38;2;143;214;217;48;2;48;51;62m"
+h "\x1b[38;2;154;158;170;48;2;27;30;41m"
 i "\x1b[1;38;2;220;224;236;48;2;68;71;82m"
 j "\x1b[38;2;143;214;217;48;2;68;71;82m"
-k "\x1b[38;2;154;158;170;48;2;27;30;41m"
-l "\x1b[38;2;143;214;217;48;2;27;30;41m"
-m "\x1b[1;38;2;220;224;236;48;2;27;30;41m"
-n "\x1b[4;38;2;220;224;236;48;2;48;51;62m"
+k "\x1b[38;2;143;214;217;48;2;27;30;41m"
+l "\x1b[1;38;2;220;224;236;48;2;27;30;41m"
+m "\x1b[4;38;2;220;224;236;48;2;48;51;62m"
 cursor none

@@ -1,5 +1,5 @@
  ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢
- ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                 ▱ Files
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                       ▱
  · demo                  │4 selected
                          │ ➜ Move   ✐ Rename   ▤ Pack   ❐ Copy paths   ⌫ Delete   ✓ Done
                     ╭──────────────────────────────────────────────────────────╮────────────────────

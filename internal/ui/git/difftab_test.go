@@ -3,6 +3,7 @@ package git
 import (
 	"slices"
 	"testing"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -169,6 +170,16 @@ func TestStageFromTheTab(t *testing.T) {
 	f.hasTabs("", state.KindDiff)
 }
 
+// closeView clicks the sign at the end of the tab of a view.
+func (f *fixture) closeView(tab string) {
+	f.t.Helper()
+	x, y := f.find(tab)
+	x += utf8.RuneCountInString(tab) - 1
+	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
+	f.settle()
+}
+
 // What the list does to the shown file shows in the tab.
 func TestTheTabFollowsWhatTheListDoes(t *testing.T) {
 	d := staged()
@@ -182,7 +193,7 @@ func TestTheTabFollowsWhatTheListDoes(t *testing.T) {
 
 	// Without the list the tab stays with its file.
 	f.click("M main.go")
-	f.click("⎇ Git")
+	f.closeView("⎇ Git  ×")
 	d.set(func() { d.byName[""].changes = d.byName[""].changes[1:] })
 	f.send(tickMsg{0})
 	f.diff.reread(f.diff.at)
@@ -273,7 +284,7 @@ func TestTheTabWithoutAChoice(t *testing.T) {
 	f.send(tickMsg{f.diff.beat})
 	f.settle()
 	f.sent()
-	f.click("⎇ Git") // which selects the first change, but that is no choice
+	f.click("⎇") // which selects the first change, but that is no choice
 	f.see("Choose a change")
 	f.click("M docs/guide.md")
 	f.see("± guide.md ×", "+ # The guide")

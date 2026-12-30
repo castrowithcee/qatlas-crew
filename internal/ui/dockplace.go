@@ -22,14 +22,6 @@ const (
 // flat reports that the sidebar stands above or below the groups.
 func (d *Dock) flat() bool { return d.Side == DockTop || d.Side == DockBottom }
 
-// rows are those that a flat sidebar and the groups cannot use, for the rows at the top.
-func (d *Dock) rows() int {
-	if d.Side == DockTop {
-		return 2
-	}
-	return 1
-}
-
 // needs is the least width and height that shows the groups of the sidebar beside each other.
 func (d *Dock) needs() (width, height int) {
 	for _, column := range d.Columns {
@@ -43,7 +35,7 @@ func (d *Dock) needs() (width, height int) {
 func (d *Dock) span(main Rect) (least, most, usual int) {
 	width, height := d.needs()
 	if d.flat() {
-		room := main.Height - d.rows()
+		room := main.Height - 1 // the row of the groups
 		least, most, usual = max(dockLow, height), room-dockAbove, room*dockHigh/100
 		if least > most {
 			least = dockLow
@@ -86,12 +78,11 @@ func (d *Dock) inside(main Rect, size int) Rect {
 	case DockLeft:
 		at.Width = size - 1
 	case DockTop:
-		at.Y, at.Height = main.Y+1, size
+		at.Height = size
 	case DockBottom:
 		at.Y, at.Height = main.Y+main.Height-size, size
 	default:
 		at.X, at.Width = main.X+main.Width-size+1, size-1
-		at.Y, at.Height = main.Y+1, main.Height-1
 	}
 	return at
 }
@@ -219,7 +210,7 @@ func (m *Model) mainRoom() Rect {
 	return wideArrange(m.width, m.height, m.sideWidth(), m.side.statusLine()).main
 }
 
-// giveDock leaves the second sidebar its room of the main one. The row at the upper right goes on over it.
+// giveDock leaves the second sidebar its room of the main one.
 func (l *layout) giveDock(d *Dock, size int) {
 	if size == 0 {
 		return
@@ -231,14 +222,13 @@ func (l *layout) giveDock(d *Dock, size int) {
 		l.row.X, l.row.Width = l.row.X+size, l.row.Width-size
 		l.panes.X, l.panes.Width = l.row.X, l.row.Width
 	case DockTop:
-		l.head = l.row
-		l.row.Y += size + 1
-		l.panes.Y, l.panes.Height = l.row.Y+1, l.panes.Height-size-1
+		l.row.Y += size
+		l.panes.Y, l.panes.Height = l.row.Y+1, l.panes.Height-size
 	case DockBottom:
 		l.panes.Height -= size
 	default:
-		l.panes.Width -= size
-		l.edge = Rect{l.panes.X + l.panes.Width, l.panes.Y, 1, l.panes.Height}
+		l.row.Width, l.panes.Width = l.row.Width-size, l.panes.Width-size
+		l.edge = Rect{l.row.X + l.row.Width, l.main.Y, 1, l.main.Height}
 	}
 }
 
@@ -261,11 +251,11 @@ func (m *Model) placeDock(l *layout) {
 		l.groups, l.dock = nil, []dockBox{{DockGroup: DockGroup{Front: k}, at: at}}
 		return
 	}
-	corner := m.spaceRow(l)
-	l.edge, l.dockAt, l.head = Rect{}, Rect{}, Rect{}
-	l.row, l.panes = corner.row, l.main
+	all := m.spaceRow(l.main)
+	l.edge, l.dockAt = Rect{}, Rect{}
+	l.row, l.panes = all.row, l.main
 	l.panes.Y, l.panes.Height = l.panes.Y+l.row.Height, l.panes.Height-l.row.Height
-	l.groups = []group{corner}
+	l.groups = []group{all}
 	l.dock = []dockBox{newDockBox(m.side.Dock.together(k), l.panes)}
 }
 

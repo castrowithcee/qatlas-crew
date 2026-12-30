@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                                                                            ↯ Actions   ⤢ |
-| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   +   ◫ Split               │ ❯ 2  ×   +   ◫   ⊞ Overview   ▱ Files   ⎇ Git |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   +   ◫ Split               │ ❯ 2  ×   +   ◫ Split                ⊞   ▱   ⎇ |
 | · one                   │pane pn_5                                     │pane pn_8                                      |
 |   1 repos               │$                                             │$                                              |
 |                         │012345678901234567890123456789012345678901234 │0123456789012345678901234567890123456789012345 |
@@ -14,7 +14,7 @@
 | ◖                                                                                                                      |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccccccccccceddddddddbcccccccccbcccbcccccccccbbbbbbbbbbbbbbeffffffffbcccbcccbccccccccccccbcccccccccbccccccc|
+|ddddddddddddccccccccccccceddddddddbcccccccccbcccbcccccccccbbbbbbbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbcccbcccbccc|
 |fffgggfffffffffffffffffffe.............................................be..............................................b|
 |fffhhhhhhhfffffffffffffffe.............................................be..............................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.............................................be..............................................b|

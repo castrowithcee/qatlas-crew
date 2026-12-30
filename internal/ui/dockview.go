@@ -256,14 +256,6 @@ func (m *Model) viewAfter(kind state.Kind) state.Kind {
 	return ""
 }
 
-func (m *Model) toggleView(kind state.Kind) {
-	if m.viewShows(kind) {
-		m.closeView(kind)
-		return
-	}
-	m.openArea(kind)
-}
-
 // leaveView gives the keyboard from the second sidebar to the active tab.
 func (m *Model) leaveView() {
 	if m.dock.keys != "" {

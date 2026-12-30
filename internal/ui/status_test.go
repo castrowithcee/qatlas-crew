@@ -200,17 +200,18 @@ func TestGitTitleCountsTheChanges(t *testing.T) {
 	f, _, _ := startStatus(t, 100)
 	row := func() string { return strings.Split(f.screen(), "\n")[1] }
 	space := f.client.Spaces()[0].ID
+	git := f.model.iconStyles().Icon(look.ActionIcon("Git"))
 	f.server.SetGit(space, api.Git{Branch: "main", Files: 3})
-	if f.settle(); !strings.Contains(row(), " Git 3 ") || strings.Contains(row(), "Overview 3") {
+	if f.settle(); !strings.Contains(row(), " "+git+" 3 ") || strings.Count(row(), " 3 ") != 1 {
 		t.Errorf("got %q", row())
 	}
 	f.server.SetGit(space, api.Git{Branch: "main"})
-	if f.settle(); strings.Contains(row(), "Git 0") || !strings.Contains(row(), " Git ") {
+	if f.settle(); strings.Contains(row(), git+" 0") || !strings.Contains(row(), " "+git+" ") {
 		t.Errorf("got %q", row())
 	}
 	f.server.SetGit(space, api.Git{})
 	f.server.SetFolder(space, api.GitFolder{Repos: 2, Files: 31})
-	if f.settle(); !strings.Contains(row(), " Git 31 ") {
+	if f.settle(); !strings.Contains(row(), " "+git+" 31 ") {
 		t.Errorf("got %q", row())
 	}
 }

@@ -20,7 +20,6 @@ type layout struct {
 	room   api.Size    // of the groups for the server, also while a view covers them
 	dockAt Rect        // of the second sidebar, empty where it does not stand beside the groups
 	edge   Rect        // the line between it and the groups if that is upright, else the row below is the line
-	head   Rect        // the row for the toolbar above a second sidebar at the top
 	dock   []dockBox
 	cuts   []dockLine // between its columns
 	// covered says that a view shows in place of the groups, of which only one row with all tabs is left.

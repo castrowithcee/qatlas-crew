@@ -190,7 +190,11 @@ func fleetStarted(t *testing.T, files bool, before func(*fleet, *Sidebar), targe
 // opened shows the files of the machine in view and returns their area.
 func (f *fleet) opened() *testKeeper {
 	f.t.Helper()
-	f.on("area:files")
+	if f.fixture.has("view:files") { // it shows already
+		f.on("view:files")
+	} else {
+		f.on("area:files")
+	}
 	f.settle()
 	return f.areas[len(f.areas)-1]
 }

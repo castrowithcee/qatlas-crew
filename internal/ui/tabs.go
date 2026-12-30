@@ -150,7 +150,7 @@ func (m *Model) barClick(t target, x, y int) {
 	case onNext:
 		m.scrollTabs(t.stack, 1)
 	case onArea:
-		m.toggleView(state.Kind(t.action))
+		m.openArea(state.Kind(t.action))
 	case onSplitButton:
 		m.splitMenu(t.stack, x, y)
 	case onEditPrompt:

@@ -1,9 +1,8 @@
 | ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢ |
-| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split         │ ❯ 2  ×   +   ◫ Split                                              ⊞ Overview   ▱ Files   ⎇ Git |
-| · one                   │pane pn_5                            │pane pn_8                             │ ⊞ Overview       □   ⋯   × │ ▱   ⎇ Git        □   ⋯   × |
-|   1 repos               │$                                    │$                                     │                            │╭─────╮╭────────────╮╭─────╮|
-|                         │012345678901234567890123456789012345 │0123456789012345678901234567890123456 │28x26 focused false         ││8x26 ││cused false ││     │|
-|                         │                                     │                                      │bold evil                   ││old e││l           ││     │|
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split         │ ❯ 2  ×  +  ◫ Split                   │ ⊞ Overview  ×        □   ⋯ │ ▱   ⎇ Git  ×         □   ⋯ |
+| · one                   │pane pn_5                            │pane pn_8                             │                            │╭─────╮╭────────────╮╭─────╮|
+|   1 repos               │$                                    │$                                     │28x27 focused false         ││8x27 ││cused false ││     │|
+|                         │012345678901234567890123456789012345 │0123456789012345678901234567890123456 │bold evil                   ││old e││l           ││     │|
 |                         │                                     │                                      │                            ││     ││     ↑      ││     │|
 |                         │                                     │                                      │                            ││     ││            ││     │|
 |                         │                                     │                                      │                            ││     ││            ││     │|
@@ -20,6 +19,7 @@
 |                         │                                     │                                      │                            ││     │              │     │|
 |                         │                                     │                                      │                            ││     │              │     │|
 |                         │                                     │                                      │                            ││     │              │     │|
+|                         │                                     │                                      │                            ││     │              │     │|
 |                         │                                     │                                      │                            ││     │╭────────────╮│     │|
 |                         │                                     │                                      │                            ││     ││            ││     │|
 |                         │                                     │                                      │                            ││     ││            ││     │|
@@ -30,10 +30,9 @@
 | ◖                                                                                                                                                              |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccccccccccceddddddddcccccccccccccccccccccbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddddddbcccccccccbddddddd|
-|fffgggfffffffffffffffffffe....................................be.....................................beffffffffffffbbbbbcccbcccbcccecccbfffffffbbbbbbcccbcccbccc|
-|fffhhhhhhhfffffffffffffffe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeebbbbbeebbbbbbbbbbbbeebbbbbe|
+|ddddddddddddccccccccccccceddddddddcccccccccccccccccccccbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbbefffffffffffffffbbbbbbcccbcccecccbffffffffffbbbbbbbcccbccc|
+|fffgggfffffffffffffffffffe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|fffhhhhhhhfffffffffffffffe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeebbbbbeebbbbbbbbbbbbeebbbbbe|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................beiiiibbbbbbbbbbbbbbbbbbbbbbbbeeiiibbeebbbbbbbbbbbbeebbbbbe|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeebbbbbeebbbbcccbbbbbeebbbbbe|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeebbbbbeebbbbbbbbbbbbeebbbbbe|
@@ -45,7 +44,8 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeebbbbbebbbbbbbbbbbbbbebbbbbe|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeebbbbbebbbbbbbbbbbbbbebbbbbe|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeebbbbbebbbbbbbbbbbbbbebbbbbe|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeefcccfeffffffffffffffefcccfe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeebcccbebbbbbbbbbbbbbbebcccbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeefffffeffffffffffffffefffffe|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeefffffeffffffffffffffefffffe|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeefffffeffffffffffffffefffffe|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeefffffeffffffffffffffefffffe|

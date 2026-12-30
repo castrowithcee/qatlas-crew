@@ -24,25 +24,15 @@ type group struct {
 	// The row of the first group begins with the button of a hidden sidebar, that of the last one, at the upper right,
 	// ends with the toolbar.
 	first, last bool
-	// Of the last row the tabs have the first tabs columns. The toolbar counts with tools columns, what the row has
-	// without the second sidebar, so that opening that moves no button.
-	tabs, tools int
+	tabs        int           // of the last row the tabs have the first tabs columns
 	border      *state.Border // that its row is, nil at the top
 	edge        bool          // its row is the line below a second sidebar at the top
 	room        Rect          // what the split of border divides
-	corner      *group        // set for the row with the tabs of all groups: the one whose toolbar it has
+	all         bool          // the row with the tabs of all groups
 }
 
 // isLine reports that the row of the group is a line to drag.
 func (g group) isLine() bool { return g.border != nil || g.edge }
-
-// toolRow is the row that ends with the toolbar.
-func (l *layout) toolRow() Rect {
-	if l.head.Height > 0 {
-		return l.head
-	}
-	return l.row
-}
 
 // groupLine is the line between groups side by side.
 type groupLine struct {
@@ -112,8 +102,7 @@ func (m *Model) placeGroups(l *layout) {
 	l.groups, l.lines = nil, nil
 	sp, current := m.client.Tab()
 	if sp == nil {
-		row := l.toolRow()
-		l.groups = []group{{row: row, at: l.panes, first: true, last: true, tabs: l.panes.Width, tools: row.Width}}
+		l.groups = []group{{row: l.row, at: l.panes, first: true, last: true, tabs: l.panes.Width}}
 		return
 	}
 	alone := sp.Alone() || m.narrow()
@@ -131,7 +120,7 @@ func (m *Model) placeGroups(l *layout) {
 		_, g.tab = m.tab(m.client.ActiveTab(st.ID))
 		if y := l.panes.Y + st.Rect.Y; st.Rect.Y == 0 {
 			g.row = Rect{g.at.X, l.row.Y, g.at.Width, l.row.Height}
-			g.first, g.edge = st.Rect.X == 0, l.head.Height > 0
+			g.first, g.edge = st.Rect.X == 0, l.row.Y > l.main.Y
 			if g.at.Width > 0 && (corner < 0 || g.at.X > l.groups[corner].at.X) {
 				corner = len(l.groups)
 			}
@@ -141,43 +130,18 @@ func (m *Model) placeGroups(l *layout) {
 		l.groups = append(l.groups, g)
 	}
 	if corner >= 0 {
-		l.giveToolbar(sp, corner)
+		l.giveToolbar(corner)
 	}
 	if !alone {
 		m.placeLines(l, sp)
 	}
 }
 
-// giveToolbar has the row of the group at the upper right go on up to the right edge of the screen, with the toolbar at
-// its end. Under a second sidebar at the top the toolbar stays above that, in a row without tabs.
-func (l *layout) giveToolbar(sp *state.Space, corner int) {
+// giveToolbar has the row of the group at the upper right go on to the end of the rows, with the toolbar at its end.
+func (l *layout) giveToolbar(corner int) {
 	g := &l.groups[corner]
-	last := *g
-	last.last, last.row.Width = true, max(l.main.X+l.main.Width-g.row.X, 0)
-	last.tabs, last.tools = g.at.Width, last.row.Width
-	if l.head.Height > 0 {
-		for i := range l.groups {
-			l.groups[i].first = false
-		}
-		l.groups = append(l.groups, group{row: l.head, first: true, last: true, tools: l.head.Width, corner: &last})
-		return
-	}
-	if l.dockAt.Width > 0 && l.dockAt.X > g.row.X {
-		last.tools = l.main.Width - columnIn(sp, g.id, l.main.Width)
-	}
-	*g = last
-}
-
-// columnIn is where the content of a stack would begin in a space of cols columns.
-func columnIn(sp *state.Space, stack state.ID, cols int) int {
-	wide := *sp
-	wide.Cols = cols
-	for _, st := range wide.Stacks() {
-		if st.ID == stack {
-			return st.Content.X
-		}
-	}
-	return 0
+	g.last, g.tabs = true, g.at.Width
+	g.row.Width = max(l.row.X+l.row.Width-g.row.X, 0)
 }
 
 // placeLines finds what moves the borders between groups: the lines between those side by side, and the rows of those

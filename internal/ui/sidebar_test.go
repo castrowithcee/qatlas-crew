@@ -455,7 +455,7 @@ func TestSpaceShowsItsLastTab(t *testing.T) {
 	if f.shownKind() != state.KindFiles {
 		t.Error("the space came back with another tab")
 	}
-	f.on("area:files") // which has been open all the time, and now ends
+	f.on("viewclose:files") // which has been open all the time, and now ends
 	f.on("space:" + string(f.space("one").ID))
 	f.on("area:files")
 	pane := f.agent(f.space("one").Tabs[0], "claude", api.AgentIdle)

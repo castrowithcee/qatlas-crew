@@ -1,5 +1,5 @@
  ≡ Qatlas Crew ▾   + New space                                                                            ↯ Actions   ⤢
- ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ⎇ Git ×   +   ◫ Split                                  ⊞ Overview   ▱ Files   ⎇ Git
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ⎇ Git ×   +   ◫ Split                                                     ⊞   ▱   ⎇
  · demo                  │‹ Branches  main → feat  +61 −3              ⇄ Swap sides   ± Full difference   ⇥ Next change
    main                  │──────────────────────────────────────────────────────────────────────────────────────────────
                          │What feat changed since both split at 0000001.
