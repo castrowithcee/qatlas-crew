@@ -12,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look/looktest"
 )
 
 // ticks runs cmd and returns the ticks of the tooltip it brings.
@@ -110,10 +111,33 @@ func TestTooltipLeavesTerminalsAlone(t *testing.T) {
 }
 
 func TestTooltipNamesTheBoundKey(t *testing.T) {
-	f := start(t, wide, 24, onePane)
-	f.readKeys("format: 1\nkeys:\n  new_tab: [\"alt+9\"]\n")
-	f.rest("new")
-	f.wantTip("(alt+9)", true)
+	for _, c := range hoverThemes {
+		t.Run(c.name, func(t *testing.T) {
+			f := hoverScreen(t, c.theme, c.profile, c.ground)
+			for bound, shown := range map[string]string{"alt+9": "alt+9", "prefix+9": "ctrl+b 9"} {
+				f.readKeys("format: 1\nkeys:\n  new_tab: [\"" + bound + "\"]\n")
+				f.move(0, f.model.height-1)
+				x, y := f.find("new")
+				looktest.WantKeyTipAt(t, f.model, x, y, shown)
+			}
+		})
+	}
+}
+
+func TestTooltipsOfWindowsAndThePromptEditorNameTheirKeys(t *testing.T) {
+	f, _ := startSettings(t, wide, 30, "format: 1\n")
+	f.model.openSettings()
+	f.settle()
+	x, y := f.find("popupclose")
+	looktest.WantKeyTipAt(t, f.model, x, y, "esc")
+
+	f, _ = claude(t, wide, 24)
+	x, y = f.find("status:prompt")
+	looktest.WantKeyTipAt(t, f.model, x, y, "ctrl+e") // below its sentence, which leaves no room beside it
+	f.move(0, 0)
+	f.model.openPrompt(f.paneIDs()[0], nil)
+	f.settle()
+	looktest.WantKeyTip(t, f.model, "Send", "ctrl+enter")
 }
 
 func TestTooltipShowsACutName(t *testing.T) {
@@ -170,7 +194,7 @@ func (f *fixture) untipped() (out []string) {
 			t.kind == onAreaBody || t.kind == onPrompt {
 			continue
 		}
-		if m.surfaceTip(s.ID, t, s.Rect) == "" {
+		if text, _ := m.surfaceTip(s.ID, t, s.Rect); text == "" {
 			out = append(out, fmt.Sprintf("surface %s (kind %d, action %q) has no tooltip", s.ID, t.kind, t.action))
 		}
 	}

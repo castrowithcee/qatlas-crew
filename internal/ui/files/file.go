@@ -106,6 +106,12 @@ func (f *File) answered(msg tea.Msg) {
 		}
 	case conflictMsg:
 		f.answer(msg)
+	case secretMsg:
+		f.insertSecret(msg)
+	case fillMsg:
+		f.fill(msg)
+	case editCopyMsg:
+		f.copyEdited(msg.b)
 	default:
 		if f.buf != nil {
 			f.buf.editor.Handle(msg)
@@ -247,7 +253,11 @@ func (f *File) View(width, height int, focused bool) (string, *tea.Cursor) {
 	f.styles = look.Styles() // the theme may have changed
 	foot, footTargets := f.foot(width, f.footButtons())
 	g := &page{width: width, height: max(height-len(foot), 0)}
-	f.headed(g, f.headButtons(), func(room int) (string, []tui.Target) { return f.head(room), nil })
+	buttons := f.headButtons()
+	if f.Editing() && height < leastRuled {
+		buttons = nil // the text needs the row, the menu and the list of actions still have them
+	}
+	f.headed(g, buttons, func(room int) (string, []tui.Target) { return f.head(room), nil })
 	f.rows = blameRows{}
 	if f.Editing() {
 		f.viewEdit(g, f.buf, focused)

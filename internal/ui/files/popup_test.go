@@ -26,7 +26,7 @@ func (f *fixture) named() (actions, entries []string) {
 		buttons = file.buttons()
 	}
 	for _, b := range buttons {
-		if _, ok := about[b.Label]; !ok && !opensMenu(b) {
+		if _, ok := about[uncounted(b.Label)]; !ok && !opensMenu(b) {
 			f.t.Errorf("nothing says what %q does", b.Label)
 		}
 	}

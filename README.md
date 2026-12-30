@@ -264,9 +264,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 - What can be clicked lights up under the pointer, lighter in a dark theme and darker in a light one. Programs in
   panes and everything else stay as they are.
-- A button explains itself in a tooltip when the pointer rests on it, with its key in brackets, and a name cut short
-  shows in full. A click, a key or the wheel closes it. Terminals and the narrow view have none. `tooltips: false`
-  turns them off, also under `Appearance` in the settings.
+- A button explains itself in a tooltip when the pointer rests on it, with its key at the end in the accent color, and
+  a name cut short shows in full. A click, a key or the wheel closes it. Terminals and the narrow view have none.
+  `tooltips: false` turns them off, also under `Appearance` in the settings.
 - Dragging over text [selects it](#copying). It never presses what it starts or ends on.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
 - `Menu` at the top of the sidebar opens the settings, lists the keys, reads the settings again,
@@ -1012,6 +1012,17 @@ of the worktree.
 - `Edit` (`e`), in the list or in the open file, opens the same tab and changes a text file in an editor with undo,
   search and replace and syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character
   set. Click to place the cursor and drag to select, or use the [keys of desktop apps](#text-fields).
+- `Generate`, above the editor and in the menu of its text, makes a password, a hex or Base64 value or a UUID and puts
+  it at the cursor or in place of the selection. Choose a common length or type one from 8 to 1024, the characters of a
+  password or the random bytes of hex and Base64. Special characters are off at first, and `$`, `#`, quotes and spaces
+  never occur. `Another` makes a new value and `Copy` puts it on the clipboard. `qcrew` remembers the kind and length,
+  never a value.
+- `Fill values` shows above an env or Compose file that has empty values or placeholders such as `changeme`. It lists
+  each with its line, marks the names that look like a password or key, and lets you change kind and length of each.
+  `Fill` writes the marked ones in one step, one undo takes them all back, and only `Save` writes the file.
+- To generate into a terminal, search `Generate a password or key` in the list of actions. The value goes into the
+  input of the terminal used last and is never sent. In front of an agent the window warns that the agent and its
+  provider can read the value once you send it.
 - If the file changed on disk, `qcrew` says so and never overwrites it on its own. Compare the two (`ctrl+t`), overwrite
   (`ctrl+o`), load the file (`ctrl+r`), or keep editing.
 - Unsaved text is kept as a draft, also when you leave or close the tab or detach, and offered again when you edit the

@@ -24,7 +24,7 @@ const (
 // headButtons are the actions at the top right: only what applies now.
 func (f *File) headButtons() (out []look.Action) {
 	if f.Editing() {
-		return nil // the editor has its buttons below
+		return f.secretButtons() // the others are below
 	}
 	if f.older() {
 		return f.blameButtons([]look.Action{{Key: barCopyPath, Label: "Copy path"}})
@@ -133,6 +133,10 @@ func (f *File) do(id string) bool {
 		return true
 	}
 	switch {
+	case f.Editing() && id == doGenerate:
+		f.generate(f.buf)
+	case f.Editing() && id == doFill:
+		f.fillValues(f.buf)
 	case previewLabels[id] == "":
 		return false
 	case id == doStopPreview:

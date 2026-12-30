@@ -20,8 +20,11 @@ import (
 // that was not replaced.
 var iconCode = regexp.MustCompile(`\\U00(03|0f|10)[0-9a-f]{4}|\\u[ef][0-9a-f]{3}|[\x{3E000}-\x{3EFFF}\x{10E000}-\x{10EFFF}]`)
 
+// The second does what the first beside it does, with more files, and so shares its icon.
+const stash, withNewFiles = "Stash changes", "With new files"
+
 // Main runs the tests of m and fails if a toolbar drawn by them has an action without an icon, or two actions with
-// the same one, a window has a button without a tooltip, or a screen shows the code of an icon.
+// the same one except these two, a window has a button without a tooltip, or a screen shows the code of an icon.
 func Main(m *testing.M) {
 	var lock sync.Mutex
 	found, bars := map[string]bool{}, 0
@@ -38,7 +41,7 @@ func Main(m *testing.M) {
 			switch other, twice := seen[name]; {
 			case name == "":
 				found[fmt.Sprintf("action %q has no icon", a.Label)] = true
-			case twice:
+			case twice && !(other == stash && a.Label == withNewFiles):
 				found[fmt.Sprintf("%q and %q have the same icon in one bar", other, a.Label)] = true
 			default:
 				seen[name] = a.Label

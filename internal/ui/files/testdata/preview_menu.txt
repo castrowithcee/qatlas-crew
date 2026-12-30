@@ -3,7 +3,7 @@
  · demo                  │ ╭──────────────────────────────────╮
                          │─│ ✎ Edit                         e │───────────────────────────
                          │ │ ↗ Open                     enter │ED  OWNER
-                         │ │ ◷ Blame                          │─────────
+                         │ │ ☻ Blame                          │─────────
                          │ │ ◍ Preview in browser             │
                          │ │ ⛨ Safe preview                   │
                          │ │ + New file                     n │
@@ -13,7 +13,7 @@
                          │ │ ⇡ Parent folder                u │
                          │ ├──────────────────────────────────┤
                          │ │ ➜ Move                           │
-                         │ │ ✎ Rename                      f2 │
+                         │ │ ✐ Rename                      f2 │
                          │ │ ❐ Copy                    ctrl+c │
                          │ │ ▤ Pack                           │
                          │ ├──────────────────────────────────┤

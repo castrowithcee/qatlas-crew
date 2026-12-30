@@ -18,9 +18,9 @@
 |      In this space                    ▕|
 |  + New agent                          ▕|
 |      One of those on this machine, in…▕|
-|  ✎ Rename the pane                    ▕|
+|  ✐ Rename the pane                    ▕|
 |      Give the pane a name             ▕|
-|  ✎ Rename the tab                     ▕|
+|  ✐ Rename the tab                     ▕|
 |      Give the tab a name              ▕|
 
 |.aaaaaaab...............................|

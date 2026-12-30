@@ -6,6 +6,7 @@ import (
 	"os"
 	"slices"
 
+	"github.com/castrowithcee/qatlas-kit/secretfill"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
@@ -93,6 +94,9 @@ type Sidebar struct {
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 
+	// NewSecret makes a password or key, nil for random ones.
+	NewSecret func(secretfill.Options) (string, error) `json:"-"`
+
 	// Dock is the second sidebar.
 	Dock Dock `json:"dock,omitzero"`
 
@@ -116,6 +120,10 @@ type Sidebar struct {
 	SnippetSource string `json:"snippet_source,omitempty"`
 	// LastAgent is the id of the agent that "New agent" started last.
 	LastAgent string `json:"last_agent,omitempty"`
+	// SecretKind and SecretLength are what "Generate" made last, never a value. SecretSymbols holds until the end.
+	SecretKind    int  `json:"secret_kind,omitempty"`
+	SecretLength  int  `json:"secret_length,omitempty"`
+	SecretSymbols bool `json:"-"`
 	// SnippetOfferClosed says that the list no longer offers the snippets of Qatlas.
 	SnippetOfferClosed bool `json:"snippet_offer_closed,omitempty"`
 }
@@ -158,6 +166,13 @@ func (s *Sidebar) settings() config.SidebarSettings {
 		return config.DefaultSidebar()
 	}
 	return s.Settings()
+}
+
+func (s *Sidebar) newSecret(o secretfill.Options) (string, error) {
+	if s.NewSecret == nil {
+		return secretfill.Generate(o)
+	}
+	return s.NewSecret(o)
 }
 
 func (s *Sidebar) snippetRun() bool { return s.SnippetRun == nil || s.SnippetRun() }

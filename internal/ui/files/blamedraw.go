@@ -122,9 +122,6 @@ func (f *File) blameGesture(g ui.Gesture) bool {
 	return true
 }
 
-// LongPressAt implements ui.LongPresser.
-func (f *File) LongPressAt(x, y int) bool { return !f.Editing() && f.commitOfLine(f.lineAt(y)) != nil }
-
 func (f *File) lineMenu(x, y, line int) {
 	if f.commitOfLine(line) == nil {
 		return
