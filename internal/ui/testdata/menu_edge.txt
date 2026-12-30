@@ -15,28 +15,30 @@
 |        « Collapse                                         │ ⌖ Last group                                ▕|
 |                                                           ╰─────────────────────────────────────────────╯|
 
-|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa.............ddddddddddddddddddddddddddddddddddddddddddddddd|
-|ccccccccccccaaaaaaaaaaaaab.................................deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
-|eeefffeeeeeeeeeeeeeeeeeeeb.................................d..............................................|
-|.........................b.................................d....................................bbbbbbbb..|
-|.........................b.................................dddddddddddddddddddddddddddddddddddddddddddddd.|
-|.........................b.................................d..............................bbbbbbbbbbbbbb..|
-|.........................b.................................dddddddddddddddddddddddddddddddddddddddddddddd.|
-|.........................b.................................d....................................bbbbbbbb..|
-|.........................b.................................d..............................................|
-|.........................b.................................d..............................................|
-|.........................b.................................d....................................bbbbbbbb..|
-|.........................b.................................ddddddddddddddddddddddddddddddddddddddddddddddb|
-|.........................b.................................d....................................bbbbbbbb.b|
-|.........................b.................................d.............................................b|
-|aaaaaaaaaaaaaaaaaaaaaaaaaa.................................dgggggggggggggggggggggggggggggggggggggggggggggb|
-|...........................................................ddddddddddddddddddddddddddddddddddddddddddddddd|
+|aaaaaaaabaaaaaaaaaaaaabbbcddddddddaaaaaaaaaaaabbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbefffffffffffffffffffffffffffffffffffffffffffffg|
+|fffhhhfffffffffffffffffffcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbg|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbggggggggbg|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeg|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbggggggggggggggbg|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeg|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbggggggggbg|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbg|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbg|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbggggggggbg|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeec|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbggggggggbc|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc|
+|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiic|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 
-a "\x1b[2;7m"
-b "\x1b[90m"
-c "\x1b[1;7;34m"
-d "\x1b[34m"
-e "\x1b[7m"
-f "\x1b[1;7m"
-g "\x1b[1;4m"
+a "\x1b[2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[90;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[96;40m"
+f "\x1b[7;97;40m"
+g "\x1b[37;40m"
+h "\x1b[1;7;97;40m"
+i "\x1b[1;4;97;40m"
 cursor none
