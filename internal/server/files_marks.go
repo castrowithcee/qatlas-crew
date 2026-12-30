@@ -140,7 +140,7 @@ func markMatches(ctx context.Context, root string, matches []api.FileMatch) {
 }
 
 // changesBelow are the marks of all changed paths of repo and of the folders above them, "." for repo itself. Git names
-// a folder that is new as a whole with a slash at the end, and nothing in it.
+// a repository below that it does not track with a slash at the end, and nothing in it.
 func changesBelow(ctx context.Context, repo string) marks {
 	out := marks{}
 	work, err := git.Status(ctx, githost.Local, githost.Path(repo))
