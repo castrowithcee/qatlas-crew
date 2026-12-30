@@ -1050,6 +1050,13 @@ of the worktree.
   `Copy` (`ctrl+c`), `Copy paths` and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. What a
   selected folder holds goes with it. Closing a folder with selected entries, going to another one with `..`, filtering
   or switching hidden entries also ends it.
+- `Rename` (`f2`) with several entries selected opens one line for each name, in the order of the list, and renames
+  all of them at once (`ctrl+s`). Two entries may swap their names, and a name may change only in case. All names are
+  checked first: a wrong number of lines, or a name that is not usable, used twice or taken, is named and nothing is
+  renamed. Nothing is replaced. If renaming stops halfway, `qcrew` names every entry that did not get its name,
+  also one left with an interim name. `Undo` takes all names back together, or none if one of the entries has changed
+  since. Names that a line cannot hold, such as with a line break, are renamed one at a time. If the server there is
+  too old, `qcrew` offers to update it.
 - `Copy` (`ctrl+c`) takes the selected entries, or else the marked one, folders with all they hold, and `Paste here`
   (`ctrl+v`) puts them into the marked folder, or beside the marked file. That works on the same and
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.

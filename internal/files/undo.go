@@ -36,7 +36,7 @@ var (
 // undoTime bounds the work on one entry, since a disk that does not answer would hold up all other changes.
 const undoTime = time.Minute
 
-// Change is what one call of Create, Rename, Move or Trash did, as far as it is not undone.
+// Change is what one call of Create, Rename, RenameMany, Move or Trash did, as far as it is not undone.
 type Change struct{ steps []*step }
 
 // Done reports whether everything is undone.
@@ -53,6 +53,7 @@ type step struct {
 	info     fs.FileInfo
 	record   fileops.Record
 	journal  *fileops.Journal
+	many     []*step // the entries of RenameMany, which go back together
 }
 
 // Change returns what the last Create, Rename, Move or Trash of t did, nil if that cannot be undone.
@@ -116,6 +117,9 @@ type Undone struct {
 func (t *Tree) Undo(ctx context.Context, c *Change, remove bool) []Undone {
 	writes.Lock()
 	defer writes.Unlock()
+	if len(c.steps) == 1 && c.steps[0].many != nil {
+		return t.undoMany(ctx, c, c.steps[0])
+	}
 	out := make([]Undone, len(c.steps))
 	var left []*step
 	for i, s := range slices.Backward(c.steps) { // the last may have moved what an earlier one goes back into
@@ -235,11 +239,16 @@ func WhyKept(err error) string {
 	for _, known := range []error{
 		ErrSince, ErrGone, ErrTaken, ErrNoFolder, ErrLink, ErrReadOnly, errUnfinished, ErrBinned, ErrNoOrigin, ErrApart,
 		ErrRoot, ErrOutside,
+		ErrTogether,
 		trash.ErrForeign, trash.ErrFileSystem, trash.ErrInTrash, trash.ErrOff, trash.ErrTooLarge,
 	} {
 		if errors.Is(err, known) {
 			return known.Error()
 		}
+	}
+	var interim ErrInterim
+	if errors.As(err, &interim) {
+		return interim.Error()
 	}
 	if errors.Is(err, ErrNoTrash) {
 		return "the trash cannot be used"

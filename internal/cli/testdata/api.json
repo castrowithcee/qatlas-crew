@@ -5664,6 +5664,112 @@
     }
   },
   {
+    "name": "files.rename.many",
+    "summary": "Rename several files or folders at once",
+    "args": {
+      "properties": {
+        "entries": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "name": {
+                    "description": "name it gets in its folder",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "entry relative to the root",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "name"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "entries and the names they get"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "entries": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "path": {
+                    "description": "path as asked for",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "description": "why the entry does not have the new name",
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "renamed or failed",
+                    "type": "string"
+                  },
+                  "to": {
+                    "description": "path of the entry now, also after a failure",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "status",
+                  "to"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "one for each entry"
+        },
+        "root": {
+          "description": "folder the paths are relative to",
+          "type": "string"
+        },
+        "undo": {
+          "description": "names the change for files.undo, only with the capability files.undo and if a name changed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "entries"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "files.count",
     "summary": "Count what a folder holds",
     "args": {
