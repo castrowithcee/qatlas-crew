@@ -11,7 +11,9 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-kit/git"
+
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
@@ -58,7 +60,7 @@ type cache struct {
 // Known returns the result for the commit checked out in root if it was counted already. It runs one git that reads
 // HEAD and nothing else.
 func (c Counter) Known(ctx context.Context, root string) (Code, bool, error) {
-	head, err := git.HeadCommit(ctx, root)
+	head, err := headCommit(ctx, githost.Local, root)
 	if err != nil || head == "" {
 		return Code{}, err == nil, err
 	}
@@ -82,7 +84,7 @@ func (c Counter) Count(ctx context.Context, root string) (Code, error) {
 }
 
 func (c Counter) count(ctx context.Context, root string) (Code, error) {
-	head, err := git.HeadCommit(ctx, root)
+	head, err := headCommit(ctx, githost.Local, root)
 	if err != nil || head == "" {
 		return Code{}, err
 	}
@@ -90,10 +92,10 @@ func (c Counter) count(ctx context.Context, root string) (Code, error) {
 	if code, ok := kept.Trees[root]; ok && code.Commit == head {
 		return code, nil
 	}
-	files, err := git.Files(ctx, root, head)
+	files, err := commitFiles(ctx, githost.Background, root, head)
 	if err != nil {
 		var refused *git.Error
-		if errors.As(err, &refused) && git.Partial(ctx, root) { // a clone without trees
+		if errors.As(err, &refused) && partial(ctx, githost.Local, root) { // a clone without trees
 			return Code{Commit: head, Incomplete: true}, nil
 		}
 		return Code{}, err
@@ -121,7 +123,7 @@ type wanted struct {
 	ids       []string            // of need, in the order of the files
 }
 
-func (k *cache) want(files []git.File) wanted {
+func (k *cache) want(files []commitFile) wanted {
 	w := wanted{uses: map[string]int{}, languages: map[string]string{}, need: map[string][]string{}}
 	for _, f := range files {
 		syn := syntaxFor(f.Path)
@@ -146,7 +148,7 @@ func (k *cache) want(files []git.File) wanted {
 // fill counts the contents that are still wanted.
 func (k *cache) fill(ctx context.Context, root string, w wanted) error {
 	n := 0
-	return git.Blobs(ctx, root, w.ids, maxBlob, func(id string, data []byte) {
+	return blobs(ctx, githost.Background, root, w.ids, maxBlob, func(id string, data []byte) {
 		for _, name := range w.need[id] {
 			k.Blobs[id+" "+name] = countCode(data, byLanguage[name])
 		}
@@ -195,7 +197,7 @@ func (k *cache) prune(uses map[string]int) {
 // format is left alone and nothing is kept.
 func (c Counter) load(root string) *cache {
 	k := &cache{}
-	if common := git.CommonDir(root); c.Dir != "" && common != "" {
+	if common := commonDir(root); c.Dir != "" && common != "" {
 		if real, err := filepath.EvalSymlinks(common); err == nil {
 			common = real
 		}

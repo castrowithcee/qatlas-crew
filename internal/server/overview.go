@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/overview"
 )
 
@@ -64,6 +64,6 @@ func repoIn(dir, path string) (string, bool) {
 	if rel = filepath.ToSlash(rel); rel == "." {
 		rel = ""
 	}
-	_, ok := git.Repo(dir, rel)
+	_, ok := githost.Repo(dir, rel)
 	return rel, ok
 }

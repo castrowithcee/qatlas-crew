@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -24,7 +24,7 @@ func (c *client) trees(ctx context.Context, at api.GitAt, dir string) (repoTrees
 	if err != nil {
 		return repoTrees{}, err
 	}
-	list, err := git.Worktrees(ctx, root)
+	list, err := githost.Worktrees(ctx, root)
 	if err != nil {
 		return repoTrees{}, err
 	}
@@ -90,7 +90,7 @@ func (c *client) spaceIn(root string) state.ID {
 	c.s.mu.Unlock()
 	for _, id := range ids {
 		if dir, err := c.fileRoot(api.FilesAt{Space: id}); err == nil {
-			if own := repoRoot(dir); own != "" && git.SamePath(own, root) {
+			if own := repoRoot(dir); own != "" && githost.SamePath(own, root) {
 				return id
 			}
 		}

@@ -8,8 +8,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -55,7 +57,7 @@ func (c *client) gitLog(p api.GitLogRead) (any, error) {
 	n = min(n, maxCommits)
 	return c.repoLater(p.GitAt, func(ctx context.Context, root string) (any, error) {
 		// One more tells whether another page follows.
-		log, err := git.Log(ctx, root, p.From, p.Path, p.Skip, n+1)
+		log, err := git.Log(ctx, githost.Local, githost.Path(root), p.From, p.Path, p.Skip, n+1)
 		if err != nil {
 			return nil, err
 		}
@@ -76,14 +78,14 @@ func commitAt(ctx context.Context, root, id string) (git.LogEntry, []git.Change,
 	if !commitID.MatchString(id) {
 		return git.LogEntry{}, nil, invalid("the commit is not a hash")
 	}
-	log, err := git.Log(ctx, root, id, "", 0, 1)
+	log, err := git.Log(ctx, githost.Local, githost.Path(root), id, "", 0, 1)
 	if err != nil {
 		return git.LogEntry{}, nil, err
 	}
 	if len(log) == 0 {
 		return git.LogEntry{}, nil, fmt.Errorf("%w: no such commit", state.ErrNotFound)
 	}
-	files, err := git.Touched(ctx, root, log[0].ID, log[0].Parent)
+	files, err := git.Touched(ctx, githost.Local, githost.Path(root), log[0].ID, log[0].Parent)
 	return log[0], files, err
 }
 
@@ -109,7 +111,7 @@ func (c *client) gitCommitDiff(p api.GitCommitDiffRead) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		d, err := git.CompareCommit(ctx, root, commit.ID, commit.Parent, change)
+		d, err := git.CompareCommit(ctx, githost.Local, githost.Path(root), commit.ID, commit.Parent, change)
 		if err != nil {
 			return nil, err
 		}

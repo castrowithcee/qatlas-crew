@@ -6,8 +6,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 )
 
 // folderEvery is how long the sums of a folder with repositories stay before
@@ -127,7 +129,7 @@ func (s *Server) watchFolders(ctx context.Context) {
 // readFolder sums up the repositories in dir. ok is false if the last client
 // left meanwhile.
 func (s *Server) readFolder(ctx context.Context, dir string) (sum api.GitFolder, ok bool) {
-	roots, err := git.Repos(ctx, dir)
+	roots, err := githost.Repos(ctx, dir)
 	if err != nil {
 		return sum, false
 	}
@@ -136,7 +138,7 @@ func (s *Server) readFolder(ctx context.Context, dir string) (sum api.GitFolder,
 		if err != nil {
 			continue
 		}
-		if _, ok := git.Repo(dir, filepath.ToSlash(rel)); !ok {
+		if _, ok := githost.Repo(dir, filepath.ToSlash(rel)); !ok {
 			continue // as git.repos, which leaves out a .git that is a link
 		}
 		if !s.watched() {
@@ -153,7 +155,7 @@ func (s *Server) readFolder(ctx context.Context, dir string) (sum api.GitFolder,
 func briefly(ctx context.Context, root string) (git.Summary, error) {
 	ctx, cancel := context.WithTimeout(ctx, gitTimeout)
 	defer cancel()
-	return git.Brief(ctx, root)
+	return git.Brief(ctx, githost.Local, githost.Path(root))
 }
 
 func add(sum *api.GitFolder, repo git.Summary, err error) {
