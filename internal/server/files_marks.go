@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"maps"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -103,6 +104,73 @@ func repoMarks(ctx context.Context, repo, dir string, out marks) (ignored bool) 
 		}
 	}
 	return false
+}
+
+// markMatches gives found names the marks git has for them, a folder the strongest of what is in it.
+func markMatches(ctx context.Context, root string, matches []api.FileMatch) {
+	ctx, cancel := context.WithTimeout(ctx, gitTimeout)
+	defer cancel()
+	repos, known := map[string]string{}, map[string]marks{}
+	for i, m := range matches {
+		full := filepath.Join(root, filepath.FromSlash(m.Path))
+		dir := full
+		if m.Kind != api.FileKindDir {
+			dir = filepath.Dir(full)
+		}
+		repo, asked := repos[dir]
+		if !asked {
+			repo = repoRoot(dir)
+			repos[dir] = repo
+		}
+		if repo == "" {
+			continue
+		}
+		if _, ok := known[repo]; !ok {
+			if len(known) == maxMarkedRepos {
+				continue
+			}
+			known[repo] = changesBelow(ctx, repo)
+		}
+		rel, err := filepath.Rel(repo, full)
+		if err != nil {
+			continue
+		}
+		matches[i].Mark = known[repo].of(filepath.ToSlash(rel))
+	}
+}
+
+// changesBelow are the marks of all changed paths of repo and of the folders above them, "." for repo itself. Git names
+// a folder that is new as a whole with a slash at the end, and nothing in it.
+func changesBelow(ctx context.Context, repo string) marks {
+	out := marks{}
+	work, err := git.Status(ctx, githost.Local, githost.Path(repo))
+	if err != nil {
+		return out
+	}
+	for _, change := range work.Changes {
+		mark := changeMark(change)
+		out.add(change.Path, mark)
+		for dir := path.Dir(change.Path); ; dir = path.Dir(dir) {
+			out.add(dir, mark)
+			if dir == "." {
+				break
+			}
+		}
+	}
+	return out
+}
+
+// of is the mark of name among those of changesBelow.
+func (m marks) of(name string) string {
+	if mark := m[name]; mark != "" {
+		return mark
+	}
+	for dir := name; dir != "."; dir = path.Dir(dir) {
+		if mark := m[dir+"/"]; mark != "" {
+			return mark
+		}
+	}
+	return ""
 }
 
 // childMarks marks the folders that are repositories with the strongest mark of their changes.

@@ -71,8 +71,8 @@ func (a *Area) newBrowser(root string, tree *tui.FileTree) *tui.FileBrowser {
 		Sort:      tui.FileSort{By: tui.FileSortName, DirsFirst: true},
 		Hidden:    a.startHidden(),
 		Columns:   &tui.FileColumns{Size: true, Modified: true, Owner: true},
-		Marks:     true,
-		Tree:      tree,
+		Marks:     true, MarksRight: true, MarkNames: true,
+		Tree: tree,
 	}, a.keys, a.text)
 	if err != nil {
 		panic("the file browser: " + err.Error())
