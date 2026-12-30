@@ -45,6 +45,7 @@ var about = map[string]look.Action{
 	"Blame": {Desc: "Who changed each line last"}, "Hide blame": {Desc: "Only the text"},
 	"Newer version":    {Desc: "Back to where you came from"},
 	"Clone repository": {Desc: "Opened as a space"},
+	"Add to favorites": {Desc: "In the list of the Files window"}, "Remove from favorites": {Desc: "The entry itself stays"},
 }
 
 // uncounted is label without what it counts.

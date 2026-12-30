@@ -25,6 +25,7 @@ type filesRow struct {
 	tip        string
 	machine    bool
 	on, half   bool // the folder that shows, or its machine
+	quiet, dim bool // a line that only says something, or one for a machine that is not at hand
 	open       func(*Model)
 }
 
@@ -40,6 +41,7 @@ func (m *Model) filesRows(strip bool) []filesRow {
 	}
 	add("Machines", m.filesMachines())
 	add("Places", m.filesPlaceRows())
+	add("Favorites", m.favoriteRows(strip))
 	if !strip {
 		add("Recent", m.recentRows())
 	}
@@ -165,7 +167,7 @@ func (m *Model) filesList(r Rect) ([]filesRow, sideList, sideParts) {
 	var cuts []int
 	for i, row := range rows {
 		heights[i] = 1
-		if row.open == nil && i > 0 {
+		if row.open == nil && !row.quiet && i > 0 {
 			cuts = append(cuts, i)
 		}
 	}
@@ -187,7 +189,11 @@ func (m *Model) drawFilesSide(c *canvas, r Rect) {
 
 func (m *Model) drawFilesRow(c *canvas, r Rect, row filesRow, strip bool) {
 	if row.open == nil {
-		c.line(r.X, r.Y, r.Width, span{" " + row.label, look.Current().Head})
+		style := look.Current().Head
+		if row.quiet {
+			style = look.Current().Quiet
+		}
+		c.line(r.X, r.Y, r.Width, span{" " + row.label, style})
 		return
 	}
 	sign := row.sign
@@ -214,7 +220,11 @@ func (m *Model) drawFilesRow(c *canvas, r Rect, row filesRow, strip bool) {
 			tail.text = " " + m.method.Truncate(tail.text, max(room/2, 1), "…")
 			room -= m.method.StringWidth(tail.text)
 		}
-		c.line(r.X+1, r.Y, r.Width-1, sign, span{m.method.Truncate(row.label, max(room, 1), "…"), entryName(row.on)}, tail)
+		name := entryName(row.on)
+		if row.dim {
+			name = look.Current().Quiet
+		}
+		c.line(r.X+1, r.Y, r.Width-1, sign, span{m.method.Truncate(row.label, max(room, 1), "…"), name}, tail)
 	}
 	if row.half {
 		c.line(r.X, r.Y, 1, span{"▎", look.Current().Accent})
