@@ -40,6 +40,8 @@ func TestMain(m *testing.M) {
 		switch os.Args[1] {
 		case "test-tick":
 			tick(os.Args[2])
+		case "test-shell":
+			testShell(os.Args[2])
 		case "test-run":
 			run(os.Args[2], os.Args[3:])
 		}

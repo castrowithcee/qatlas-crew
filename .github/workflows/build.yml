@@ -86,9 +86,16 @@ jobs:
           name: ${{ matrix.artifact }}
           path: build/dist
 
+      - name: Install sshd
+        if: runner.os == 'Linux'
+        run: test -x /usr/sbin/sshd || { sudo apt-get update && sudo apt-get install -y openssh-server; }
+        shell: bash
+
       - name: Scenarios
         run: just scenarios ${{ matrix.target }}
         shell: bash
         env:
           # One scenario then creates a user and uses the real sudo, which only a throwaway runner is for.
           QCREW_SUDO_SCENARIO: ${{ runner.os != 'Windows' && '1' || '' }}
+          # One scenario runs an sshd of its own and must not be skipped here.
+          QCREW_SSH_SCENARIO: '1'
