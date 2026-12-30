@@ -32,7 +32,7 @@
 |baggggggggggggggggggggggggggggggggggggab|
 |bageeehhhhhhhhhhhhhheeeeeeeeeeeeeeeeegab|
 |baggggggggggggggggggggggggggggggggggggab|
-|baiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiab|
+|baiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijab|
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadab|
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
@@ -45,17 +45,18 @@
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj|
-|jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj|
+|kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk|
+|kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk|
 
-a "\x1b[38;2;76;79;105;48;2;239;241;245m"
-b "\x1b[38;2;27;92;221;48;2;239;241;245m"
-c "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
-d "\x1b[38;2;128;131;150;48;2;239;241;245m"
-e "\x1b[38;2;76;79;105;48;2;219;222;228m"
-f "\x1b[38;2;193;196;206;48;2;239;241;245m"
-g "\x1b[1;38;2;27;92;221;48;2;239;241;245m"
-h "\x1b[1;3;38;2;27;92;221;48;2;219;222;228m"
-i "\x1b[38;2;76;79;105;48;2;206;209;217m"
-j "\x1b[1;38;2;239;241;245;48;2;27;92;221m"
+a "\x1b[38;2;20;32;46;48;2;246;248;251m"
+b "\x1b[38;2;29;95;214;48;2;246;248;251m"
+c "\x1b[1;38;2;20;32;46;48;2;246;248;251m"
+d "\x1b[38;2;86;103;120;48;2;246;248;251m"
+e "\x1b[38;2;20;32;46;48;2;224;231;239m"
+f "\x1b[38;2;184;196;210;48;2;246;248;251m"
+g "\x1b[1;38;2;29;95;214;48;2;246;248;251m"
+h "\x1b[1;3;38;2;29;95;214;48;2;224;231;239m"
+i "\x1b[38;2;20;32;46;48;2;207;224;251m"
+j "\x1b[38;2;86;103;120;48;2;207;224;251m"
+k "\x1b[1;38;2;246;248;251;48;2;29;95;214m"
 cursor 6,7 shape 0 blink true

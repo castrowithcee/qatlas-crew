@@ -1678,9 +1678,9 @@ file changed in the meantime is read again, not overwritten. Keys are set under 
 sound files and `agent_rules_url` are edited in the file.
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
-the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
-colors of `terminal` show, which are those of your terminal. The other values are `qatlas dark`, `qatlas light`,
-`terminal`, `catppuccin mocha`, `catppuccin latte`, `nord`, `atom one dark`, `atom one light`, `rose pine`,
+the terminal with `qatlas light` or `qatlas dark` and changes with it; until a terminal says which it is, `qatlas dark`
+shows. `qatlas pastel` is a softer dark theme. `terminal` takes the colors of your terminal. The other values are
+`catppuccin mocha`, `catppuccin latte`, `nord`, `atom one dark`, `atom one light`, `rose pine`,
 `rose pine dawn`, `selenized dark`, `selenized light`, `tomorrow night`, `tokyo night`, `tokyo night day`, `dracula`,
 `gruvbox`, `gruvbox light`, `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the
 settings page shows at once, one made in the file after `Reload config`.

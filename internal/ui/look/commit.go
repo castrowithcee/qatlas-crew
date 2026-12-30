@@ -3,6 +3,7 @@ package look
 import (
 	"image/color"
 
+	"github.com/castrowithcee/qatlas-kit/tui"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -40,9 +41,9 @@ func (t Theme) Commit(selected bool) CommitStyles {
 		return s
 	}
 	out := CommitStyles{
-		Text: on(nil), Hash: on(t.Working), Date: on(t.Quiet.Fg), Author: on(t.Done), Merge: on(t.Quiet.Fg),
-		Number: on(t.Accent.Fg), Branch: field(t.Idle), Remote: field(t.Quiet.Fg), Tag: field(t.Working),
-		Colorless: t.Idle == nil,
+		Text: on(nil), Hash: on(t.Element(tui.ElementOrange).Fg), Date: on(t.Quiet.Fg), Author: on(t.Element(tui.ElementViolet).Fg), Merge: on(t.Quiet.Fg),
+		Number: on(t.Accent.Fg), Branch: field(t.Element(tui.ElementGreen).Fg), Remote: field(t.Quiet.Fg),
+		Tag: field(t.Element(tui.ElementYellow).Fg), Colorless: t.Idle == nil,
 	}
 	switch {
 	case t.Button.Bg == nil:

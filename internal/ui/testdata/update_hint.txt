@@ -11,24 +11,25 @@
 |        « Collapse                                               │                                        |
 |                                                                                     Update 1.0.0 → 1.1.0 |
 
-|aaaaaaaaba.aaaaaaaaaaaaa.cddddddddaaaaaaaaaaaa...................ceeeeeeeeaaaaaaaaaaaa.....aaa.aaaaaaaaaaa|
-|ddddddddddddaaaaaaaaaaaaac.......................................c........................................|
-|eeefffeeeeeeeeeeeeeeeeeeec.......................................c........................................|
-|.........................c.......................................c........................................|
-|.........................c.......................................c........................................|
-|.........................c.......................................c........................................|
-|.........................c.......................................ceeeeeeeeaaaaaaaaaaaacccccccccccccccccccc|
-|.........................c.......................................c........................................|
-|.........................c.......................................c........................................|
-|.........................c.......................................c........................................|
-|aaaaaaaaaaaaaaaaaaaaaaaaaa.......................................c........................................|
-|....................................................................................gggggggggggggggggggggg|
+|aaaaaaaabacaaaaaaaaaaaaacdeeeeeeeeaaaaaaaaaaaacccccccccccccccccccdffffffffaaaaaaaaaaaacccccaaacaaaaaaaaaaa|
+|eeeeeeeeeeeeaaaaaaaaaaaaadcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
+|fffgggfffffffffffffffffffdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdffffffffaaaaaaaaaaaadddddddddddddddddddd|
+|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccchhhhhhhhhhhhhhhhhhhhhh|
 
-a "\x1b[2;7m"
-b "\x1b[1;2;7m"
-c "\x1b[90m"
-d "\x1b[1;7;34m"
-e "\x1b[7m"
-f "\x1b[1;7m"
-g "\x1b[1;34m"
+a "\x1b[2;7;97;40m"
+b "\x1b[1;2;7;97;40m"
+c "\x1b[97;40m"
+d "\x1b[90;40m"
+e "\x1b[1;7;96;40m"
+f "\x1b[7;97;40m"
+g "\x1b[1;7;97;40m"
+h "\x1b[1;96;40m"
 cursor none
