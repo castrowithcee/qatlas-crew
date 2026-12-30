@@ -133,6 +133,7 @@ func (c *client) handshake() error {
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
+			proto.CapFilesCopy,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
 			proto.CapTransfer, proto.CapFileSums, proto.CapFilesReadable, proto.CapPaneInset,
 			proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors,
@@ -150,7 +151,7 @@ func (c *client) handshake() error {
 func (c *client) leave() {
 	c.close()
 	_ = c.exchange.Close()
-	c.s.dropDownloads(c)
+	c.s.dropJobs(c)
 	c.endUsage()
 	c.takeSudo()()
 	c.endCopying()

@@ -36,7 +36,7 @@ var (
 // undoTime bounds the work on one entry, since a disk that does not answer would hold up all other changes.
 const undoTime = time.Minute
 
-// Change is what one call of Create, Rename, RenameMany, Move or Trash did, as far as it is not undone.
+// Change is what one call of Create, Rename, RenameMany, Move or Trash or a Transfer did, as far as it is not undone.
 type Change struct{ steps []*step }
 
 // Done reports whether everything is undone.
@@ -55,7 +55,8 @@ type step struct {
 	info     fs.FileInfo
 	record   fileops.Record
 	journal  *fileops.Journal
-	many     []*step // the entries of RenameMany, which go back together
+	many     []*step       // the entries of RenameMany, which go back together
+	transfer *transferUndo // of an entry of a Transfer, else nil
 }
 
 // Change returns what the last Create, Rename, Move or Trash of t did, nil if that cannot be undone.
@@ -117,29 +118,38 @@ type Undone struct {
 // its old place if that is free, and a new one goes into the trash. One that no trash takes stays with ErrNoTrash, or
 // with remove is deleted for good. What stays is left in c for another try. It overwrites nothing.
 func (t *Tree) Undo(ctx context.Context, c *Change, remove bool) []Undone {
-	writes.Lock()
-	defer writes.Unlock()
+	if !c.ofTransfer() {
+		writes.Lock()
+		defer writes.Unlock()
+	}
 	if len(c.steps) == 1 && c.steps[0].many != nil {
 		return t.undoMany(ctx, c, c.steps[0])
 	}
 	out := make([]Undone, len(c.steps))
 	var left []*step
+	var gone []Undone
 	for i, s := range slices.Backward(c.steps) { // the last may have moved what an earlier one goes back into
 		out[i] = Undone{Path: s.to, Replaced: s.replaced}
 		if out[i].Err = t.undo(ctx, s, remove); out[i].Err != nil {
 			left = append(left, s)
 		} else {
 			out[i].To = s.from
+			if s.transfer != nil {
+				gone = append(gone, s.transfer.gone...)
+			}
 		}
 	}
 	slices.Reverse(left)
 	c.steps = left
-	return out
+	return append(out, gone...)
 }
 
 func (t *Tree) undo(ctx context.Context, s *step, remove bool) error {
 	if err := t.asLeft(s); err != nil {
 		return err
+	}
+	if s.transfer != nil {
+		return t.takeTransferBack(ctx, s, remove)
 	}
 	aside, err := t.uncover(ctx, s)
 	if err != nil {
@@ -181,13 +191,31 @@ var errUnfinished = errors.New("it was stopped")
 
 // finished runs a job of the kit and returns how it ended.
 func finished(ctx context.Context, run func(context.Context, *jobs.Progress) error) jobs.Status {
+	return followed(ctx, run, func(jobs.Status) {})
+}
+
+// reportEvery is how often followed reports.
+const reportEvery = 100 * time.Millisecond
+
+// followed is finished, and tells report how the job stands meanwhile.
+func followed(ctx context.Context, run func(context.Context, *jobs.Progress) error, report func(jobs.Status)) jobs.Status {
 	var queue jobs.Queue
 	ended := make(chan jobs.Status, 1)
 	queue.Add(jobs.Spec{
 		Run:   func(_ context.Context, p *jobs.Progress) error { return run(ctx, p) },
 		Ended: func(s jobs.Status) { ended <- s },
 	})
-	return <-ended
+	tick := time.NewTicker(reportEvery)
+	defer tick.Stop()
+	for {
+		select {
+		case s := <-ended:
+			report(s)
+			return s
+		case <-tick.C:
+			report(queue.List()[0])
+		}
+	}
 }
 
 // asLeft checks what the kit does not: that the entry is the same one, and that no link has come into the way.
@@ -253,6 +281,7 @@ func WhyKept(err error) string {
 		ErrSince, ErrGone, ErrTaken, ErrNoFolder, ErrLink, ErrReadOnly, errUnfinished, ErrBinned, ErrNoOrigin, ErrApart,
 		ErrRoot, ErrOutside,
 		ErrTogether,
+		ErrNoRoom,
 		trash.ErrForeign, trash.ErrFileSystem, trash.ErrInTrash, trash.ErrOff, trash.ErrTooLarge,
 	} {
 		if errors.Is(err, known) {

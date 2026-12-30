@@ -76,7 +76,7 @@ func stays(o transfer.Order) bool {
 // packStand says how a job stands that packs or unpacks. ok is false where the words of a copy fit.
 func packStand(j transfer.Job) (text string, bad, ok bool) {
 	work := j.Order.Work
-	if work == transfer.WorkCopy {
+	if work == transfer.WorkCopy || work == transfer.WorkWithin {
 		return "", false, false
 	}
 	doing := "Packing"

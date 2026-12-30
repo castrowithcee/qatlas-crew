@@ -13,9 +13,12 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
+	"github.com/castrowithcee/qatlas-crew/internal/files/exchange"
 )
 
 const (
+	// maxLeftListed bounds how many entries of each list an answer holds, well below proto.MaxFrame.
+	maxLeftListed = 100
 	// maxNumber is how far a taken name is numbered.
 	maxNumber = 1000
 	// tempPrefix begins the folder in which something is made before it gets its name.
@@ -90,14 +93,14 @@ func (c *client) filesPack(p api.FilesPack) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		id, err := c.s.startArchive(nil, func(ctx context.Context, j *archiveJob) error {
+		id, err := c.s.startJob(&fileJob{run: func(ctx context.Context, j *fileJob) error {
 			defer func() { _ = local.Close() }()
 			name, err := c.s.pack(ctx, j, local, local, p, stem)
 			if err == nil {
 				j.made(root, path.Join(p.Path, name))
 			}
 			return err
-		})
+		}})
 		if err != nil {
 			_ = local.Close()
 			return nil, err
@@ -120,7 +123,7 @@ func (c *client) filesPackDownload(p api.FilesPack) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		id, err := c.s.startArchive(c, func(ctx context.Context, j *archiveJob) error {
+		id, err := c.s.startJob(&fileJob{owner: c, download: true, run: func(ctx context.Context, j *fileJob) error {
 			defer func() { _ = from.Close() }()
 			to, err := archive.OpenLocal(j.dir, archive.LocalOptions{TempPrefix: tempPrefix})
 			if err != nil {
@@ -132,7 +135,7 @@ func (c *client) filesPackDownload(p api.FilesPack) (any, error) {
 				j.made(j.dir, name)
 			}
 			return err
-		})
+		}})
 		if err != nil {
 			_ = from.Close()
 			return nil, err
@@ -142,7 +145,7 @@ func (c *client) filesPackDownload(p api.FilesPack) (any, error) {
 }
 
 // pack makes the archive and returns the name it got.
-func (s *Server) pack(ctx context.Context, j *archiveJob, from archive.Source, to archive.Target, p api.FilesPack,
+func (s *Server) pack(ctx context.Context, j *fileJob, from archive.Source, to archive.Target, p api.FilesPack,
 	stem string,
 ) (string, error) {
 	ending := "." + p.Format
@@ -216,14 +219,14 @@ func (c *client) filesUnpack(p api.FilesAt) (any, error) {
 			return nil, fileError(err)
 		}
 		done := func() { _ = file.Close(); _ = local.Close() }
-		id, err := c.s.startArchive(nil, func(ctx context.Context, j *archiveJob) error {
+		id, err := c.s.startJob(&fileJob{run: func(ctx context.Context, j *fileJob) error {
 			defer done()
 			made, err := c.s.unpack(ctx, j, file, local, name)
 			if err == nil {
 				j.made(root, path.Join(dir, made))
 			}
 			return err
-		})
+		}})
 		if err != nil {
 			done()
 			return nil, err
@@ -233,7 +236,7 @@ func (c *client) filesUnpack(p api.FilesAt) (any, error) {
 }
 
 // unpack makes a folder of the archive beside it, named after it, and returns the name it got.
-func (s *Server) unpack(ctx context.Context, j *archiveJob, file archive.File, to archive.Target, name string) (string, error) {
+func (s *Server) unpack(ctx context.Context, j *fileJob, file archive.File, to archive.Target, name string) (string, error) {
 	a, err := archive.Read(ctx, file, archive.Options{Progress: func(done, total int64) {
 		j.progress(archive.Progress{Bytes: done, TotalBytes: total})
 	}})
@@ -249,4 +252,61 @@ func (s *Server) unpack(ctx context.Context, j *archiveJob, file archive.File, t
 	}})
 	j.leftOut(out.Left, nil, out.Leftover)
 	return out.Name, err
+}
+
+func (j *fileJob) progress(p archive.Progress) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.state.Entry = clip(strings.ToValidUTF8(p.Entry, "?"), maxGitLine)
+	j.state.Files, j.state.TotalFiles, j.state.Bytes, j.state.TotalBytes = p.Files, p.TotalFiles, p.Bytes, p.TotalBytes
+}
+
+func (j *fileJob) made(root, path string) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.state.Root, j.state.Path = root, path
+}
+
+func (j *fileJob) leftOut(left, unread []archive.Left, leftover error) {
+	list := func(all []archive.Left) (out []api.FileLeft) {
+		for _, l := range all[:min(len(all), maxLeftListed)] {
+			out = append(out, fileLeft(l.Name, l.Err))
+		}
+		return out
+	}
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.state.Left, j.state.LeftCount = list(left), len(left)
+	j.state.Unread, j.state.UnreadCount = list(unread), len(unread)
+	j.state.Leftover = leftover != nil
+}
+
+func fileLeft(name string, err error) api.FileLeft {
+	return api.FileLeft{Name: clip(strings.ToValidUTF8(name, "?"), maxGitLine), Reason: jobReason(err)}
+}
+
+// jobReason says why, without what the system says, which may quote names.
+func jobReason(err error) string {
+	for _, known := range []error{
+		archive.ErrNoArchive, archive.ErrDamaged, archive.ErrTooLarge, archive.ErrChanged, archive.ErrEncrypted,
+		archive.ErrUnsafe, archive.ErrOutside, archive.ErrSpecial, archive.ErrReplaced, archive.ErrName,
+		archive.ErrIncomplete, archive.ErrNothing, files.ErrName,
+	} {
+		if errors.Is(err, known) {
+			return known.Error()
+		}
+	}
+	switch {
+	case errors.Is(err, context.Canceled):
+		return "Cancelled."
+	case files.IsNoRoom(err):
+		return files.ErrNoRoom.Error()
+	case errors.Is(err, fs.ErrExist):
+		return "the name is taken"
+	case errors.Is(err, fs.ErrInvalid):
+		return files.ErrName.Error()
+	case errors.Is(err, errors.ErrUnsupported):
+		return "this system cannot make it"
+	}
+	return exchange.Reason(err)
 }

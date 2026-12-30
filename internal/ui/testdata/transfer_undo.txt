@@ -1,0 +1,62 @@
+| ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split     │ ❯ 2  ×  +  ◫ Split            ▱ Files   ⤢   ↯ Actions |
+| ❖ Spaces 3  ⚇ Agents 0  │                        │                         │ ▱ Files           □   ⋯   × |
+| ▾ this machine          │                        │                         │                             |
+| · home                  │                        │                         │29x21 focused true           |
+| ▾ one                 ● │                        │                         │bold evil                    |
+| · on one                │                        │                         │                             |
+| ▾ two                 ● │                        │                         │                             |
+| · on two                │                        │                         │                             |
+|                         │                        │                         │                             |
+|                         │                        │                         │                             |
+|                         │                        │                         │                             |
+|                         │                        │                         │                             |
+|                         │                        │                         │                             |
+|                         │                        │                         │                             |
+|                         │                        │                         │                             |
+|                         │                        │                         │                             |
+|                         │                        │                         │                             |
+|                         │╭──────────────────────────────────────────────╮  │                             |
+|                         ││● 2 copied, paste in any folder on any machine│  │                             |
+|                         │╰──────────────────────────────────────────────╯  │                             |
+|                         │                  ▌ 2 entries copied to sub  Undo │                             |
+|                         │                        │                         │                             |
+|        « Collapse                                │                         │                             |
+| ◖                                                                                                        |
+
+|aaaaaaaabaaaaaaaaaaaaabbbcddddddddaaaaaaaaaaaabbbbcddddddddaaaaaaaaaaaabbbbbbbbbbeeeeeeeeebaaabaaaaaaaaaaa|
+|ffffffffffffaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcfffffffffbbbbbbbbbaaabaaabaaa|
+|bgghhhhhhhhhhhhbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bgghhhbbbbbbbbbbbbbbbbbibcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcjjjjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|dddkkkkkkddddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bgghhhbbbbbbbbbbbbbbbbbibcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiibbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbciiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjibbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiibbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbfddddddddddddddddddddddddddffffdcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+
+a "\x1b[2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[90;40m"
+d "\x1b[7;97;40m"
+e "\x1b[1;7;4;96;40m"
+f "\x1b[1;7;96;40m"
+g "\x1b[96;40m"
+h "\x1b[1;37;40m"
+i "\x1b[92;40m"
+j "\x1b[1;97;40m"
+k "\x1b[1;7;97;40m"
+cursor 78,3 shape 0 blink true

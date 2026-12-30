@@ -1045,11 +1045,12 @@ of the worktree.
   name by now, a file comes back beside it with a number in its name. If a folder is involved or the folder it was in is
   gone, it says so. It never replaces anything. `Delete for good` (`delete`) and `Empty` (`ctrl+e`) ask first.
   `Empty` takes only what the list has shown.
-- After creating, renaming, deleting or moving within a file system, a hint offers `Undo`, and `ctrl+z` in the list
+- After creating, renaming, deleting, moving or copying within a machine, a hint offers `Undo`, and `ctrl+z` in the list
   takes back one change after the other, also on another machine. What has changed since stays as it is, and `qcrew`
-  names it. A file that a move replaced does not come back. A new file or folder goes into the trash, and without one
-  `qcrew` asks before it deletes it. Undo ends with the connection, and is missing if the server there is too old. It
-  does not cover what was copied to another file system or deleted for good.
+  names it; a copied or moved folder then stays as a whole. A file that was replaced does not come back, which the hint
+  says too. New files, folders and copies go into the trash, and without one `qcrew` asks before it deletes them. Undo
+  ends with the connection, and is missing if the server there is too old. It does not cover what was copied from
+  another machine or deleted for good.
 - `Select` (`x`), `space` or `ctrl`+click select several entries, also of several open folders. Then `Move` (`ctrl+x`),
   `Copy` (`ctrl+c`), `Copy paths` and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. What a
   selected folder holds goes with it. Closing a folder with selected entries, going to another one with `..`, filtering
@@ -1064,6 +1065,11 @@ of the worktree.
 - `Copy` (`ctrl+c`) takes the selected entries, or else the marked one, folders with all they hold, and `Paste here`
   (`ctrl+v`) puts them into the marked folder, or beside the marked file. That works on the same and
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.
+  A copy beside its original gets a number, and if another name is taken, `qcrew` asks first. Within a machine its
+  server copies by itself, so nothing of the files goes over the network, and owner, rights and times are kept as far as
+  your rights allow. The progress shows under [`Transfers`](#copying-files-between-machines). If you stop or disconnect,
+  the copying ends and leaves no half file. If the server there is too old, the files go through the `qcrew` you use, and
+  there is no `Undo`.
 - In a space on another machine, `Upload` brings files from the machine `qcrew` runs on into the marked folder, or beside
   the marked file. `Download` puts the selected entries, or else the marked one, there. See
   [Upload and download](#upload-and-download). `Download as ZIP`, in the menu, packs them into one zip file on the way
@@ -1083,7 +1089,8 @@ of the worktree.
   If the folder is on another file system, such as a second disk or a USB drive, the entries are copied there first, with
   the progress under [`Transfers`](#copying-files-between-machines). Each original is removed only once its copy is
   complete and on the disk, and a folder stays as a whole if something in it cannot be copied. What changes meanwhile
-  stays too, and `Try again` copies it anew. Rights that the other file system does not know are lost, and rights that
+  stays too. `Try again` goes on with what is missing, and `Undo` brings everything back. Rights that the other file
+  system does not know are lost, and rights that
   follow from the folder, as on Windows, are those of the new one. On another machine nothing of it goes over the network.
 - `Compare with...`, in the menu of an entry, compares a folder with a folder or a file with a file, on this or another
   machine, the same path being offered first. With two entries selected it compares these two, also from above the
@@ -1550,8 +1557,9 @@ neither has to be the one you sit at. On your own machine, `Send to` picks anoth
 - A file gets its name only once it is complete, and nothing half copied is left when you stop or a connection breaks
   off. If the line only falls silent, the target gives the unfinished file up after five minutes. What a crash has left
   there, a `.qcrew-copy-*.tmp` file, goes with a later copy of files into that folder, once it is a day old.
-- The files go through the `qcrew` you use, on a connection of their own that ends with the last transfer. Detaching,
-  switching off a machine or closing the last space asks first while files are being copied.
+- The files go through the `qcrew` you use, on a connection of their own that ends with the last transfer. Only within one
+  machine they stay there, see [`Files`](#files). Detaching, switching off a machine or closing the last space asks
+  first while files are being copied.
 - Both machines need a version of `qcrew` that can copy files. If one is too old, `qcrew` names it and offers the update,
   see [In the user interface](#in-the-user-interface).
 - With `--remote`, files can be copied within the target, uploaded to it and downloaded from it.

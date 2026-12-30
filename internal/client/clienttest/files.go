@@ -24,6 +24,7 @@ type Files struct {
 	all    map[string]string
 	refuse map[string]string
 	hold   chan struct{}
+	copies map[string]*copying
 }
 
 // Folder stands for the content of a folder.
@@ -78,6 +79,7 @@ func (f *Files) Hold() (release func()) {
 // Serve lets s answer about these files.
 func (f *Files) Serve(s *Server) {
 	f.serveJobs(s)
+	f.serveCopies(s)
 	s.Answer(api.MethodFilesList, serving(f, f.list))
 	s.Answer(api.MethodPathOf, serving(f, func(p api.PathAt) any { return api.FullPath{Path: f.at(p.FilesAt, "")} }))
 	s.Answer(api.MethodTransferList, serving(f, f.tree))

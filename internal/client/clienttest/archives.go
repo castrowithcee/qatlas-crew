@@ -59,25 +59,27 @@ func (f *Files) serveJobs(s *Server) {
 		stem, _, _ := strings.Cut(p.Path, ".")
 		return f.start("unpack "+p.Path, f.root(p), stem, Folder)
 	}))
-	s.Answer(api.MethodFilesJobRead, serving(f, func(p api.FileJobRef) any {
-		if f.Jobs.Busy {
-			return api.FileJob{Files: 1, TotalFiles: 4, Bytes: 25, TotalBytes: 100}
-		}
-		out := f.Jobs.End
-		out.Done = true
-		if !out.Failed {
-			out.Root, out.Path = f.Jobs.roots[p.Job], f.Jobs.made[p.Job]
-		}
-		return out
-	}))
-	s.Answer(api.MethodFilesJobEnd, serving(f, func(p api.FileJobRef) any {
-		f.Jobs.calls = append(f.Jobs.calls, "end "+p.Job)
-		if root := f.Jobs.roots[p.Job]; strings.HasPrefix(root, downloadRoot) {
-			delete(f.all, path.Join(root, f.Jobs.made[p.Job]))
-			delete(f.all, root)
-		}
-		return struct{}{}
-	}))
+}
+
+func (f *Files) readJob(p api.FileJobRef) any {
+	if f.Jobs.Busy {
+		return api.FileJob{Files: 1, TotalFiles: 4, Bytes: 25, TotalBytes: 100}
+	}
+	out := f.Jobs.End
+	out.Done = true
+	if !out.Failed {
+		out.Root, out.Path = f.Jobs.roots[p.Job], f.Jobs.made[p.Job]
+	}
+	return out
+}
+
+func (f *Files) endJob(p api.FileJobRef) any {
+	f.Jobs.calls = append(f.Jobs.calls, "end "+p.Job)
+	if root := f.Jobs.roots[p.Job]; strings.HasPrefix(root, downloadRoot) {
+		delete(f.all, path.Join(root, f.Jobs.made[p.Job]))
+		delete(f.all, root)
+	}
+	return struct{}{}
 }
 
 // start begins a job that makes content at p below root. The caller holds mu.

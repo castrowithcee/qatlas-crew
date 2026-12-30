@@ -92,6 +92,9 @@ const (
 	CapFilesUsage = "files.usage"
 	// CapFilesRenameMany means that the server knows the method "files.rename.many".
 	CapFilesRenameMany = "files.rename.many"
+	// CapFilesCopy means that the server copies and moves files within its machine
+	// by itself, see the method "files.copy" of package api.
+	CapFilesCopy = "files.copy"
 	// CapGitBlame means that the server tells who changed each line of a file, see
 	// the methods "git.blame" of package api.
 	CapGitBlame = "git.blame"
