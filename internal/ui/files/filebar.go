@@ -35,6 +35,9 @@ func (f *File) headButtons() (out []look.Action) {
 	if f.needsSudo() {
 		out = append(out, look.Action{Key: barUseSudo, Label: "Use sudo"})
 	}
+	if f.doc.content.ReadOnly {
+		return f.sudoButtons(append(out, look.Action{Key: barCopyPath, Label: "Copy path"}))
+	}
 	out = f.blameButtons(out)
 	out = append(out, f.previewButtons()...)
 	return f.sudoButtons(append(out, look.Action{Key: barCopyPath, Label: "Copy path"},
@@ -80,6 +83,9 @@ func (f *File) buttons() []look.Action { return slices.Concat(f.headButtons(), f
 // Actions implements ui.ActionLister.
 func (f *File) Actions() []look.Action {
 	out := f.buttons()
+	if f.doc.content.ReadOnly {
+		return f.described(out)
+	}
 	if !f.Editing() && canPreview(f.path) { // above the file there is one button for the preview
 		out = append(out, look.Action{ID: doSafePreview, Label: previewLabels[doSafePreview]})
 	}
@@ -159,6 +165,10 @@ func (f *File) previewButtons() (out []look.Action) {
 
 // withPath copies the path of the file, or inserts it into the terminal used last.
 func (f *File) withPath(insert bool) {
+	if insert && f.doc.content.ReadOnly {
+		f.doc.note = archiveNote // a terminal cannot go there
+		return
+	}
 	at := f.at()
 	at.Space = f.space
 	if !insert {

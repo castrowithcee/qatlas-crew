@@ -91,7 +91,7 @@ func (f *fixture) rows() (out []string) {
 			break
 		}
 		name := sized.ReplaceAllString(string(cells[x-2:]), "")
-		if name = strings.TrimSpace(strings.NewReplacer("▱ ", "", "▯ ", "").Replace(name)); name != "" {
+		if name = strings.TrimSpace(strings.NewReplacer("▱ ", "", "▯ ", "", "▤ ", "").Replace(name)); name != "" {
 			out = append(out, name)
 		}
 	}

@@ -351,7 +351,7 @@ func (p *place) prune(l *listing) {
 	key := keyOf(l.dir)
 	folders := map[string]bool{}
 	for _, e := range l.entries {
-		if e.Kind == api.FileKindDir || e.OpenDir {
+		if e.Kind == api.FileKindDir || e.OpenDir || expandable(e) {
 			folders[e.Name] = true
 		}
 	}

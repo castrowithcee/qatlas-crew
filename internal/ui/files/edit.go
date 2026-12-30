@@ -82,12 +82,16 @@ func isMarkdown(name string) bool {
 // editable reports that the editor can open: for a text, or for a draft whose file is gone.
 func (f *File) editable() bool {
 	d := f.doc
-	return d.view != nil && d.message == "" || d.gone && f.kept
+	return d.view != nil && d.message == "" && !d.content.ReadOnly || d.gone && f.kept
 }
 
 // startEdit asks who edits the file.
 func (f *File) startEdit() {
 	d := f.doc
+	if d.content.ReadOnly {
+		d.note = archiveNote
+		return
+	}
 	switch {
 	case f.Editing() || f.opening || !f.editable() || f.host.EditedElsewhere():
 		return

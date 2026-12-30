@@ -63,6 +63,7 @@ func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
 		lines = lines[:height]
 	}
 	targets = slices.DeleteFunc(append(targets, controls...), func(t tui.Target) bool { return t.Rect.Y >= height })
+	dressArchives(p, lines, targets, a.styles.Glyph(tui.GlyphExpanded))
 	if p == a.at {
 		a.sayOnlyGit(p, lines, targets, width)
 	}

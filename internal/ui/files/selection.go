@@ -170,7 +170,7 @@ func (a *Area) selectedKey(p *place, msg tea.KeyPressMsg) bool {
 
 func (a *Area) selectionChoice(msg selectionMsg) {
 	p := msg.place
-	if !p.browsing() {
+	if a.barred(msg) {
 		return
 	}
 	switch msg.what {
@@ -203,8 +203,31 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 	}
 }
 
+// barred reports that the choice cannot be taken now.
+func (a *Area) barred(msg selectionMsg) bool {
+	p := msg.place
+	if !p.browsing() {
+		return true
+	}
+	switch msg.what {
+	case barMove, barRename, opPermit, barDeleteMany:
+		return a.refused(p, p.holdsArchived(p.picked()))
+	}
+	return false
+}
+
 func (a *Area) selectionChoices(p *place) []ui.Choice {
 	choice := func(label, what string) ui.Choice { return ui.Choice{Label: label, Msg: selectionMsg{p, what}} }
+	if p.holdsArchived(p.picked()) {
+		out := []ui.Choice{choice("Copy", keyCopy)}
+		if a.host.CanSend() {
+			out = append(out, choice("Send to", doSend))
+		}
+		if a.host.Elsewhere() != "" {
+			out = append(out, choice("Download", doDownload))
+		}
+		return append(out, choice("Copy paths", doCopyPaths), ui.Choice{}, choice("Done", barDone))
+	}
 	out := []ui.Choice{choice("Move", barMove), choice("Rename", barRename)}
 	if a.permittable() {
 		out = append(out, choice("Permissions", opPermit))

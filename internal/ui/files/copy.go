@@ -35,6 +35,8 @@ func (a *Area) copyKey(p *place, msg tea.KeyPressMsg) bool {
 		a.copyEntries(p)
 	case keyPaste:
 		a.pasteEntries(p.marked())
+	case barMove: // one entry is cut nowhere, in an archive that has a reason
+		return p.count() == 0 && a.refused(p, p.inArchive(p.marked().dir))
 	default:
 		return false
 	}
@@ -97,11 +99,17 @@ func (t target) into() (in api.FilesAt, marked string) {
 
 // pasteEntries puts what was copied into the folder t is about, or else beside it.
 func (a *Area) pasteEntries(t target) {
+	if a.refusedInto(t) {
+		return
+	}
 	in, marked := t.into()
 	a.host.PasteFiles(in, marked)
 }
 
 func (a *Area) upload(t target, folder bool) {
+	if a.refusedInto(t) {
+		return
+	}
 	in, marked := t.into()
 	a.host.UploadFiles(in, marked, folder)
 }

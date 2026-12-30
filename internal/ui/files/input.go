@@ -208,6 +208,9 @@ func (a *Area) pasteList(p *place, text string) {
 		a.pasteEntries(t)
 		return
 	}
+	if a.refusedInto(t) {
+		return
+	}
 	in, marked := t.into()
 	a.host.DropFiles(in, marked, text)
 }
