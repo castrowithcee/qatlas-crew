@@ -151,7 +151,7 @@ func (m *Model) showClone(j *cloneJob) {
 	}
 	name := j.form.machine
 	if v, ok := m.viewOf(name); ok {
-		name = machineName(v.Machine)
+		name = m.placeName(v)
 	}
 	lines := []string{"On " + name + " into " + j.form.dir.String(), j.label()}
 	if len(j.lines) > 0 {
