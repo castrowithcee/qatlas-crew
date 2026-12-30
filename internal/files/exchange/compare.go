@@ -62,7 +62,16 @@ func millis(t time.Time) int64 {
 }
 
 // Sum computes the checksums of files of this machine.
-func (f *Files) Sum(ctx context.Context, p api.FilesSum) (out api.FileSums, err error) {
+func (f *Files) Sum(ctx context.Context, p api.FilesSum) (api.FileSums, error) {
+	return f.each(ctx, p, func(tree *files.Tree, rel string) (string, error) { return tree.Sum(ctx, rel) })
+}
+
+// Readable says which files of this machine can be read, without reading them.
+func (f *Files) Readable(ctx context.Context, p api.FilesSum) (api.FileSums, error) {
+	return f.each(ctx, p, func(tree *files.Tree, rel string) (string, error) { return "", tree.Readable(rel) })
+}
+
+func (f *Files) each(ctx context.Context, p api.FilesSum, of func(*files.Tree, string) (string, error)) (out api.FileSums, err error) {
 	if len(p.Paths) == 0 || len(p.Paths) > api.MaxTransferEntries {
 		return out, invalid("between 1 and %d paths", api.MaxTransferEntries)
 	}
@@ -73,7 +82,7 @@ func (f *Files) Sum(ctx context.Context, p api.FilesSum) (out api.FileSums, err 
 	defer func() { _ = tree.Close() }()
 	out = api.FileSums{Root: root, Sums: make([]api.FileSum, len(p.Paths))}
 	for i, rel := range p.Paths {
-		sum, err := tree.Sum(ctx, rel)
+		sum, err := of(tree, rel)
 		switch {
 		case ctx.Err() != nil: // nobody waits for the rest
 			return out, ctx.Err()

@@ -33,6 +33,7 @@ type host interface {
 	transfer.Side
 	Folder(context.Context, api.FilesList) (api.FileList, error)
 	Sum(context.Context, api.FilesSum) (api.FileSums, error)
+	Readable(context.Context, api.FilesSum) (api.FileSums, error)
 }
 
 // view is one side as a read-only fsys.FS. Its "/" is the compared folder, so no path of the machine shows, however
@@ -213,15 +214,46 @@ func (v *view) List(ctx context.Context, name string) (fsys.Listing, error) {
 	}
 }
 
-// Sums has the machine of the files compute their checksums.
-func (v *view) Sums(ctx context.Context, names []string) ([]fsys.Sum, error) {
-	ask := api.FilesSum{FilesAt: v.at, Paths: make([]string, len(names))}
+// ask names the files to the machine that has them.
+func (v *view) ask(names []string) (api.FilesSum, error) {
+	out := api.FilesSum{FilesAt: v.at, Paths: make([]string, len(names))}
 	for i, name := range names {
 		rel, err := v.rel(name)
 		if err != nil {
-			return nil, err
+			return out, err
 		}
-		ask.Paths[i] = rel
+		out.Paths[i] = rel
+	}
+	return out, nil
+}
+
+// readable asks the machine of the files which of them it can read, and gives an error for each that it cannot.
+func (v *view) readable(ctx context.Context, names []string) ([]error, error) {
+	ask, err := v.ask(names)
+	if err != nil {
+		return nil, err
+	}
+	got, err := v.host.Readable(ctx, ask)
+	if err == nil && len(got.Sums) != len(names) {
+		err = errAnswer
+	}
+	if err != nil {
+		return nil, failed(fsys.OpOpen, names[0], err)
+	}
+	out := make([]error, len(names))
+	for i, s := range got.Sums {
+		if s.Reason != "" {
+			out[i] = refused(fsys.OpOpen, names[i], s.Reason)
+		}
+	}
+	return out, nil
+}
+
+// Sums has the machine of the files compute their checksums.
+func (v *view) Sums(ctx context.Context, names []string) ([]fsys.Sum, error) {
+	ask, err := v.ask(names)
+	if err != nil {
+		return nil, err
 	}
 	got, err := v.host.Sum(ctx, ask)
 	if err == nil && len(got.Sums) != len(names) {

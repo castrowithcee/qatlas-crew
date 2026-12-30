@@ -1089,10 +1089,11 @@ of the worktree.
   machine, the same path being offered first. With two entries selected it compares these two, also from above the
   selection. The result shows in `Files` with the sizes of both sides and filters for `changes`, `different` (`≠`),
   `only left` (`←`), `only right` (`→`) and `same` (`=`); `?` marks what cannot be read, which never counts as the
-  same. Files of the same size and time count as the same without being read, those of the same size with other times
-  are compared by their content. A click or `Enter` on a changed file shows its diff in the tab for diffs, unless it
-  is too large or not text. `Stop` ends the comparison, `Refresh` repeats it, and `Back` or `esc` returns to the list.
-  Comparing only reads and never uses `sudo`.
+  same. Files of the same size and time count as the same without their content being read, once both machines have
+  said that they can read them. Those of the same size with other times are compared by their content. A click or
+  `Enter` on a changed file shows its diff in the tab for diffs, unless it is too large or not text. `Stop` ends the
+  comparison, `Refresh` repeats it, and `Back` or `esc` returns to the list. Comparing only reads and never uses
+  `sudo`.
 - `Preview in browser`, in the menu of a file and over the open one, shows an HTML, SVG or PDF file or a picture
   [in your browser](#preview-in-the-browser), `Safe preview` in the menu does so without scripts and Internet.
 - `Disk usage`, in the menu of a folder or of the list and among the actions, shows what takes the room in the marked

@@ -40,6 +40,7 @@ func init() {
 	methods[api.MethodFilesGrep] = handle((*client).filesGrep)
 	methods[api.MethodFilesMarks] = handle((*client).filesMarks)
 	methods[api.MethodFilesSum] = exchanged((*exchange.Files).Sum)
+	methods[api.MethodFilesReadable] = exchanged((*exchange.Files).Readable)
 }
 
 // fileLater answers from a goroutine of its own, so a slow disk or a long search holds up no key press. ctx ends

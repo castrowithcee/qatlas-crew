@@ -9,8 +9,11 @@ import (
 
 // Besides Side, the Sides of this package have what it takes to compare folders.
 
-// CanSum reports that the server computes checksums.
-func (s *server) CanSum() bool { return s.conn.Agreed().Has(proto.CapFileSums) }
+// CanCompare reports that the server has all that comparing needs.
+func (s *server) CanCompare() bool {
+	agreed := s.conn.Agreed()
+	return agreed.Has(proto.CapFileSums) && agreed.Has(proto.CapFilesReadable)
+}
 
 // Folder lists a folder.
 func (s *server) Folder(ctx context.Context, p api.FilesList) (api.FileList, error) {
@@ -20,4 +23,9 @@ func (s *server) Folder(ctx context.Context, p api.FilesList) (api.FileList, err
 // Sum asks for the checksums of files.
 func (s *server) Sum(ctx context.Context, p api.FilesSum) (api.FileSums, error) {
 	return request[api.FileSums](ctx, s, api.MethodFilesSum, p)
+}
+
+// Readable asks which files can be read.
+func (s *server) Readable(ctx context.Context, p api.FilesSum) (api.FileSums, error) {
+	return request[api.FileSums](ctx, s, api.MethodFilesReadable, p)
 }

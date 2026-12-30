@@ -86,6 +86,7 @@ func (f *Files) Serve(s *Server) {
 	s.Answer(api.MethodTransferFinish, serving(f, f.finish))
 	s.Answer(api.MethodFilesMove, serving(f, f.move))
 	s.Answer(api.MethodFilesSum, serving(f, f.sum))
+	s.Answer(api.MethodFilesReadable, serving(f, f.readable))
 	s.Answer(api.MethodTransferPut, func(raw json.RawMessage) (any, string) {
 		f.mu.Lock()
 		hold := f.hold
@@ -183,6 +184,10 @@ func (f *Files) sum(p api.FilesSum) any {
 		out.Sums = append(out.Sums, api.FileSum{Sum: fmt.Sprintf("%x", sha256.Sum256([]byte(f.all[f.at(p.FilesAt, name)])))})
 	}
 	return out
+}
+
+func (f *Files) readable(p api.FilesSum) any {
+	return api.FileSums{Sums: make([]api.FileSum, len(p.Paths))}
 }
 
 func (f *Files) check(p api.TransferCheck) any {
