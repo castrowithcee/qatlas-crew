@@ -20,6 +20,8 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 		a.host.Paste()
 	case msg.String() == keyEndSudo && a.sudoOpen():
 		a.stopSudo()
+	case p.cmp != nil:
+		a.cmpKey(p, msg)
 	case p.pick != nil:
 		a.pickKey(p, msg)
 	case p.grep != nil:
@@ -168,6 +170,7 @@ func (a *Area) closeGrep(p *place) {
 func (a *Area) paste(text string) {
 	p := a.at
 	switch {
+	case p.cmp != nil:
 	case p.pick != nil:
 		a.pickPaste(p.pick, text)
 	case p.grep != nil && p.grep.typing:
@@ -222,6 +225,8 @@ func (a *Area) gesture(g ui.Gesture) {
 
 func (a *Area) wheel(p *place, steps int) {
 	switch {
+	case p.cmp != nil:
+		p.cmp.move(p.cmp.at + steps*tui.WheelTextLines)
 	case p.pick != nil:
 		p.pick.browser.Wheel(steps)
 	case p.grep != nil:
@@ -235,6 +240,8 @@ func (a *Area) click(p *place, g ui.Gesture) {
 	r := tui.NewMouseMap(a.targets, true, nil).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: g.LX, Y: g.LY})
 	r.Double = g.Kind == ui.DoubleClick // the map is new for each click and knows none
 	switch {
+	case p.cmp != nil:
+		a.cmpClick(p.cmp, r)
 	case p.pick != nil:
 		a.pickClick(p, r)
 	case p.grep != nil:

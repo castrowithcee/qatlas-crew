@@ -1050,6 +1050,14 @@ of the worktree.
   complete and on the disk, and a folder stays as a whole if something in it cannot be copied. What changes meanwhile
   stays too, and `Try again` copies it anew. Rights that the other file system does not know are lost, and rights that
   follow from the folder, as on Windows, are those of the new one. On another machine nothing of it goes over the network.
+- `Compare with...`, in the menu of an entry, compares a folder with a folder or a file with a file, on this or another
+  machine, the same path being offered first. With two entries selected it compares these two, also from above the
+  selection. The result shows in `Files` with the sizes of both sides and filters for `changes`, `different` (`≠`),
+  `only left` (`←`), `only right` (`→`) and `same` (`=`); `?` marks what cannot be read, which never counts as the
+  same. Files of the same size and time count as the same without being read, those of the same size with other times
+  are compared by their content. A click or `Enter` on a changed file shows its diff in the tab for diffs, unless it
+  is too large or not text. `Stop` ends the comparison, `Refresh` repeats it, and `Back` or `esc` returns to the list.
+  Comparing only reads and never uses `sudo`.
 - `Preview in browser`, in the menu of a file and over the open one, shows an HTML, SVG or PDF file or a picture
   [in your browser](#preview-in-the-browser), `Safe preview` in the menu does so without scripts and Internet.
 - List and files follow changes on their own.
@@ -1469,6 +1477,12 @@ neither has to be the one you sit at. On your own machine, `Send to` picks anoth
 - Both machines need a version of `qcrew` that can copy files. If one is too old, `qcrew` names it and offers the update,
   see [In the user interface](#in-the-user-interface).
 - With `--remote`, files can be copied within the target, uploaded to it and downloaded from it.
+
+#### Comparing between machines
+
+`Compare with...` in [`Files`](#files) also takes a folder or file of another connected machine. Each machine computes
+the checksums of its own files, so contents go over the network only for a diff you open. If `qcrew` on one of them is
+too old for this, it is named and offered the update.
 
 #### Upload and download
 

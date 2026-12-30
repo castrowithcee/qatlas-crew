@@ -280,6 +280,17 @@ func (v *view) look(ctx context.Context, at api.FilesAt) error {
 	return nil
 }
 
+// PathOf is the path below the root of a side that the path of an entry means, "" while that is not known.
+func (c *Comparison) PathOf(side int, name string) string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	rel, err := c.views[side].rel("/" + name)
+	if err != nil { // the right one of two files has another name
+		return ""
+	}
+	return rel
+}
+
 // Content reads the file of an entry on one side, to show how the two differ. It connects anew and waits, so it must
 // not be called where keys are handled.
 func (c *Comparison) Content(ctx context.Context, side int, name string) ([]byte, error) {

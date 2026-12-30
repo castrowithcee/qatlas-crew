@@ -183,6 +183,8 @@ func (a *Area) do(id string) bool {
 		a.sendEntries(p)
 	case doCopyPaths:
 		a.copyPaths(p)
+	case doCompareWith:
+		a.compareSelected(p)
 	case doUpload:
 		a.upload(p.marked(), false)
 	case doDownload:

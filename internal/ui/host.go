@@ -61,6 +61,11 @@ type Host interface {
 	// SendFiles asks for a folder of another machine and copies the entries of one root there. The area then gets
 	// sent.
 	SendFiles(at []api.FilesAt, sent tea.Msg)
+	// Compare compares two entries of the machine, or asks for the other folder, or file if file says so, of any
+	// machine to compare one with. The area then gets CompareStarted.
+	Compare(at []api.FilesAt, file bool)
+	// CompareOutdated says that the server of a machine cannot compare yet and offers the update.
+	CompareOutdated(machine string)
 	// Elsewhere names the machine qcrew runs on if the area shows the files of another one, else it is "". Only then
 	// UploadFiles, DownloadFiles and DownloadZip do something.
 	Elsewhere() string

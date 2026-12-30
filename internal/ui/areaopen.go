@@ -131,7 +131,9 @@ func (m *Model) leaveArea(a *areaTab) {
 	if a.unsaved() != WorkNone && !a.forgone {
 		m.areas.left = append(m.areas.left, a)
 		m.storeArea(a)
+		return
 	}
+	m.endArea(a)
 }
 
 // settleLeft ends the areas that are left once their work is kept, and says what became of it. Whatever closed the tab,
@@ -217,6 +219,7 @@ func (m *Model) reopenView(a *areaTab) {
 		}
 		m.hideArea(now)
 		m.areas.tabs = slices.DeleteFunc(m.areas.tabs, func(b *areaTab) bool { return b == now })
+		m.endArea(now)
 		m.adoptView(a, at)
 	}
 	m.openArea(a.Kind)

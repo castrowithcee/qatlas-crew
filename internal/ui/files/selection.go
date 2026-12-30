@@ -170,6 +170,8 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 		a.packAction(packMsg{p.selected(), msg.what})
 	case doCopyPaths:
 		a.copyPaths(p)
+	case doCompareWith:
+		a.compareSelected(p)
 	case barMove:
 		a.startPick(p.selected())
 	case barDeleteMany:
@@ -189,6 +191,9 @@ func (a *Area) selectionChoices(p *place) []ui.Choice {
 			out = append(out, choice("Upload folder here", opUploadFolder))
 		}
 		out = append(out, choice("Download", doDownload), choice("Download as ZIP", doZip))
+	}
+	if p.count() <= 2 {
+		out = append(out, choice("Compare with...", doCompareWith))
 	}
 	return append(out, choice("Copy paths", doCopyPaths), ui.Choice{}, choice("Done", barDone),
 		ui.Choice{}, choice("Delete", barDeleteMany))

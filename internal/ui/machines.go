@@ -245,6 +245,11 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	m.side.Host = remote.Host(sel.Target)
 	m.findHome()
 
+	for _, a := range slices.Concat(m.areas.tabs, m.areas.left) {
+		if !a.docked() {
+			m.endArea(a)
+		}
+	}
 	parked, back := m.parkViews(before)
 	m.areas = areaState{make: m.areas.make, tabs: back, parked: parked}
 	m.noteLarge()
