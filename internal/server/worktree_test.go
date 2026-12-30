@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
@@ -88,7 +88,7 @@ func TestWorktreeCreateAndOpen(t *testing.T) {
 		if p.ID != tab.Pane && p.ID != split.Pane {
 			continue
 		}
-		if !git.SamePath(p.Dir, fresh) {
+		if !githost.SamePath(p.Dir, fresh) {
 			t.Errorf("pane %s starts in %q", p.ID, p.Dir)
 		}
 	}
@@ -197,7 +197,7 @@ func TestWorktreeGroupSurvivesRestart(t *testing.T) {
 	made := addTree(t, c, at, "topic", true, filepath.Join(trees, "topic"))
 	s.stop()
 	c, _ = startSaved(t, newFake(), data, 0).attach(80, 24)
-	if all := groups(c); len(all) != 1 || all[0].ID != made.Group || !git.SamePath(all[0].Path, made.Path) {
+	if all := groups(c); len(all) != 1 || all[0].ID != made.Group || !githost.SamePath(all[0].Path, made.Path) {
 		t.Fatalf("groups: %+v", all)
 	}
 	var status api.GitStatus
@@ -237,7 +237,7 @@ func TestWorktreeSplitStartsBesidePane(t *testing.T) {
 		var st api.State
 		c.must(api.MethodStateGet, nil, &st)
 		for _, p := range st.Panes {
-			if p.ID == split.Pane && !git.SamePath(p.Dir, want) {
+			if p.ID == split.Pane && !githost.SamePath(p.Dir, want) {
 				t.Errorf("split of a pane in %q starts in %q, want %q", start, p.Dir, want)
 			}
 		}
