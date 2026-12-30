@@ -6,7 +6,7 @@ const (
 	MethodGitStage        = "git.stage"         // GitFiles
 	MethodGitUnstage      = "git.unstage"       // GitFiles
 	MethodGitLines        = "git.lines"         // GitLines
-	MethodGitDiscard      = "git.discard"       // GitDiscard
+	MethodGitDiscard      = "git.discard"       // GitDiscard, GitDiscarded
 	MethodGitCommitLast   = "git.commit.last"   // GitAt, GitLast
 	MethodGitCommitCreate = "git.commit.create" // GitCommitCreate, GitCommitted
 )
@@ -35,12 +35,19 @@ type GitPick struct {
 	Line int `json:"line"`
 }
 
-// GitDiscard gives up what the working tree changes beyond the index. It needs Confirm.
+// GitDiscard gives up what the working tree changes beyond the index. What it holds
+// goes into the trash, and nothing changes if no trash takes it. A server without proto.CapFilesTrash keeps a copy in its
+// state folder. It needs Confirm.
 type GitDiscard struct {
 	GitAt
 	Path     string `json:"path"`
 	Revision string `json:"revision"`
 	Confirm  bool   `json:"confirm,omitempty"`
+}
+
+// GitDiscarded says how to take a discard back.
+type GitDiscarded struct {
+	Undo string `json:"undo,omitempty"` // for FilesUndo.Undo
 }
 
 // GitLast is the last commit, as a start for changing it.

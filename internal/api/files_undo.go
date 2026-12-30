@@ -14,7 +14,7 @@ const (
 	FileNoTrash = "no_trash"
 )
 
-// FilesUndo takes back what files.create, files.rename, files.move or files.trash has done on this connection. It
+// FilesUndo takes back what files.create, files.rename, files.move, files.trash or git.discard has done on this connection. It
 // overwrites nothing and leaves an entry that has changed since. A new entry goes into the trash.
 type FilesUndo struct {
 	Undo string `json:"undo"`

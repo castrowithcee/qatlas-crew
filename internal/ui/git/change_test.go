@@ -1,12 +1,15 @@
 package git
 
 import (
+	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
@@ -71,12 +74,42 @@ func TestDiscardAsks(t *testing.T) {
 	f := opened(t, 120, 24, staged())
 	f.click("M docs/guide.md")
 	f.click(" Discard ")
-	f.see("Discard changes?", "docs/guide.md", "Everything changed in docs/guide.md")
+	f.see("Discard changes?", "docs/guide.md", "Everything changed in docs/guide.md", "goes to the trash")
 	f.click("Cancel")
 	f.sent()
 	f.press(letter('d'))
 	f.press(enter)
 	f.sent(`"confirm":true`)
+}
+
+func TestDiscardOffersUndo(t *testing.T) {
+	f := opened(t, 120, 24, staged())
+	f.server.Answer(api.MethodGitDiscard, func(json.RawMessage) (any, string) { return api.GitDiscarded{Undo: "u1"}, "" })
+	var asked api.FilesUndo
+	f.server.Answer(api.MethodFilesUndo, func(raw json.RawMessage) (any, string) {
+		_ = json.Unmarshal(raw, &asked)
+		return api.FilesUndone{Entries: []api.EntryUndone{{Path: "a", To: "a", Status: api.FileUndone}}}, ""
+	})
+	f.click("M docs/guide.md")
+	f.click(" Discard ")
+	f.press(enter)
+	f.see("guide.md discarded")
+	f.server.Requests()
+	f.click("Undo")
+	f.see("Undone")
+	if asked.Undo != "u1" {
+		t.Errorf("%+v", asked)
+	}
+	if got := f.methods(); !slices.Contains(got, api.MethodGitStatus) {
+		t.Errorf("the changes are not read again: %v", got)
+	}
+}
+
+func TestDiscardOnAnOldServerSaysWhereTheCopyIs(t *testing.T) {
+	f := opened(t, 120, 24, staged(), proto.CapFilesTrash)
+	f.click("M docs/guide.md")
+	f.click(" Discard ")
+	f.see("A copy stays in the state folder of the server.")
 }
 
 func TestRefusedChangeIsSaid(t *testing.T) {

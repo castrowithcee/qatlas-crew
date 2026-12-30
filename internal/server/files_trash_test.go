@@ -21,6 +21,10 @@ func ownTrash(t *testing.T) string {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_DATA_HOME", "")
+	return trashOf(home)
+}
+
+func trashOf(home string) string {
 	if runtime.GOOS == "darwin" {
 		return filepath.Join(home, ".Trash")
 	}
