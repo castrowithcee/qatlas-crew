@@ -320,6 +320,6 @@ func (m *Model) drawUndo(c *canvas, area Rect) Rect {
 
 func (m *Model) placeUndo(area Rect, add func(Surface, target)) {
 	if r, _, button := m.undoBox(area); button {
-		add(Surface{ID: "undo", Rect: r}, target{kind: onUndo, tip: "Take back the last change (ctrl+z)"})
+		add(Surface{ID: "undo", Rect: r}, target{kind: onUndo, tip: "Take back this change", tipKey: "ctrl+z"})
 	}
 }
