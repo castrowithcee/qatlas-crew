@@ -95,10 +95,11 @@ func (a *areaTab) followFolder(at viewFolder, kind state.Kind) {
 	a.space, a.group, a.asks, a.dir = at.space, at.group, at.asks, at.dir
 }
 
-// areaView is the view of a kind for the folder of the active tab, which it makes for a new one. It is nil without a tab.
+// areaView is the view of a kind for the folder of the active tab, which it makes for a new one. It is nil without a tab
+// and for the prompt, which has no folder.
 func (m *Model) areaView(kind state.Kind) *areaTab {
 	at, ok := m.viewFolder()
-	if !ok || m.areas.make == nil {
+	if !ok || m.areas.make == nil || kind == kindPrompt {
 		return nil
 	}
 	shows := at.content(kind)
@@ -169,6 +170,9 @@ func (m *Model) viewWithKeys() state.Kind {
 	if !m.narrow() && (m.side.Dock.Folded || !m.side.Dock.front(k)) {
 		return ""
 	}
+	if k == kindPrompt && (m.herePrompt() == nil || !m.promptRoom()) {
+		return ""
+	}
 	return k
 }
 
@@ -201,13 +205,21 @@ func (m *Model) openView(kind state.Kind, ask func(Area)) {
 	if tab == nil || m.away() {
 		return
 	}
+	if kind == kindPrompt && !m.promptRoom() { // a line in the terminal stands for it
+		m.leaveView()
+		return
+	}
 	m.leaveMode()
 	m.full = false
 	large, beside := m.dock.large, m.dock.beside
 	if !m.large() {
 		large, beside = m.opensLarge(kind), len(m.side.Dock.Columns) > 0
 	}
-	if !m.narrow() {
+	switch {
+	case kind == kindPrompt:
+		large = false // the editor has a layout of its own for that
+		m.dockPrompt()
+	case !m.narrow():
 		m.side.Dock.open(kind, m.dock.keys)
 		m.side.save()
 	}
@@ -221,6 +233,10 @@ func (m *Model) openView(kind state.Kind, ask func(Area)) {
 
 // closeView takes a view out of the second sidebar. What it holds stays for the next time.
 func (m *Model) closeView(kind state.Kind) {
+	if kind == kindPrompt {
+		m.closePromptView()
+		return
+	}
 	if a := m.areaView(kind); a != nil && a.unsaved() != WorkNone {
 		m.hintSay("Unsaved changes in " + a.name() + " are kept, open it to go on")
 	}
@@ -268,16 +284,21 @@ func (m *Model) leaveView() {
 // enterDock gives the keyboard to the second sidebar if it stands beside the groups in that direction.
 func (m *Model) enterDock(d state.Direction) {
 	if l := m.layout(); l.dockAt.Width > 0 && d == dockDirections[m.side.Dock.Side] {
-		if b := nextBox(l.dock, l.here(), d, m.side.Dock.last); b != nil {
+		if b := nextBox(m.keyBoxes(l), l.here(), d, m.side.Dock.last); b != nil {
 			m.openArea(b.Front)
 		}
 	}
 }
 
+// keyBoxes are the groups whose view in front takes the keyboard: that of the prompt only with a window.
+func (m *Model) keyBoxes(l layout) []dockBox {
+	return slices.DeleteFunc(l.dock, func(b dockBox) bool { return b.Front == kindPrompt && m.herePrompt() == nil })
+}
+
 // focusFromView goes from the view with the keyboard to the next one in a direction, or back to the active tab where
 // that lies there.
 func (m *Model) focusFromView(d state.Direction) {
-	boxes := m.layout().dock
+	boxes := m.keyBoxes(m.layout())
 	i := slices.IndexFunc(boxes, func(b dockBox) bool { return b.Front == m.dock.keys })
 	if i < 0 {
 		return

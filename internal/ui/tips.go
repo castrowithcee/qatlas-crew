@@ -228,6 +228,7 @@ var areaTips = map[string]string{
 	"Overview": "How the repositories of this space stand",
 	"Files":    "Browse and edit the files of this space",
 	"Git":      "Changes, commits and branches",
+	"Prompt":   "Write the input of the agent in the active tab",
 }
 
 func (m *Model) statusTip(action string, width int) (text, key string) {

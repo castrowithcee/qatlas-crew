@@ -18,11 +18,12 @@ const (
 	promptOutput   = 5 // rows that stay for the terminal above it
 )
 
-// promptPlace is where a window is: in the room of its terminal, of which it leaves a part or nothing.
+// promptPlace is where a window is: in the room of its terminal, of which it leaves a part or nothing, or in the second
+// sidebar.
 type promptPlace struct {
 	w      *promptWindow
 	box    Rect
-	room   Rect     // of its terminal, which it never leaves
+	room   Rect     // of its terminal or view, which it never leaves
 	as     string   // a value of prompt_layout, "" if the user cannot choose
 	fits   []string // the layouts there is room for
 	inset  int      // the columns it takes from the program
@@ -34,8 +35,8 @@ type promptPlace struct {
 type promptChoice struct{ over, as string }
 
 func promptLayouts() []settingChoice {
-	return []settingChoice{{"line", config.PromptLine}, {"below", config.PromptBelow}, {"beside", config.PromptBeside}, {"free", config.PromptFree},
-		{"large", config.PromptLarge}}
+	return []settingChoice{{"line", config.PromptLine}, {"below", config.PromptBelow}, {"beside", config.PromptBeside},
+		{"sidebar", config.PromptSidebar}, {"free", config.PromptFree}, {"large", config.PromptLarge}}
 }
 
 func (m *Model) savedPromptLayout() string {
@@ -56,6 +57,18 @@ func (m *Model) promptLayout() string {
 
 // choosePromptLayout moves a window and has the settings file remember it for the next ones.
 func (m *Model) choosePromptLayout(w *promptWindow, as string) {
+	if m.narrow() && m.promptLayout() == config.PromptSidebar { // which the narrow view only stands in for
+		if w.as == config.PromptSidebar {
+			w.whole = as == config.PromptLarge
+		} else {
+			w.as = as
+		}
+		m.relayout()
+		return
+	}
+	if as != config.PromptSidebar {
+		m.leaveSidebar(w)
+	}
 	w.as = as
 	if as != config.PromptLine {
 		m.standing.larger = as
@@ -72,6 +85,9 @@ func (m *Model) choosePromptLayout(w *promptWindow, as string) {
 			m.restyle()
 			m.promptAs = promptChoice{}
 		}
+	}
+	if as == config.PromptSidebar {
+		m.enterPrompt(w)
 	}
 	m.relayout()
 }
@@ -101,6 +117,7 @@ func (m *Model) fitPrompts(l layout) (tiles []tile, places []promptPlace) {
 	if l.covered {
 		return nil, nil
 	}
+	view := m.promptRoom()
 	for _, g := range l.groups {
 		if g.tab == nil || g.tab.Terminal() == "" {
 			continue
@@ -109,6 +126,10 @@ func (m *Model) fitPrompts(l layout) (tiles []tile, places []promptPlace) {
 		w := m.promptIn(t, g.at)
 		if w == nil {
 			tiles = append(tiles, t)
+			continue
+		}
+		if view && w.as == config.PromptSidebar {
+			tiles, places = append(tiles, t), append(places, m.placeInView(w, l, g, t)...)
 			continue
 		}
 		alone := t
@@ -133,11 +154,10 @@ func (m *Model) fitPrompts(l layout) (tiles []tile, places []promptPlace) {
 // the agent draw everything again. A tab with the size of another client may reach out of area, but no window does.
 func (m *Model) placePrompt(w *promptWindow, t *tile, area Rect) promptPlace {
 	r := roomIn(*t, area)
-	line := r.Width >= promptLineCols && r.Height >= promptLineRoom
-	if m.narrow() || r.Width < promptCols || r.Height < promptRows {
-		return m.placeSmall(w, t, r, line)
+	if m.tooSmall(r) {
+		return m.placeSmall(w, t, r)
 	}
-	p := promptPlace{w: w, room: r, as: w.as, fits: m.layoutsFor(r, line)}
+	p := promptPlace{w: w, room: r, as: m.standIn(w), fits: m.layoutsAt(r)}
 	if !slices.Contains(p.fits, p.as) {
 		p.as = config.PromptLarge
 		if slices.Contains(p.fits, config.PromptBelow) {
@@ -197,23 +217,35 @@ func (m *Model) lastingRows(w *promptWindow, t tile, area Rect) int {
 }
 
 // placeSmall places a window where only the line, if that, has room beside the whole screen.
-func (m *Model) placeSmall(w *promptWindow, t *tile, r Rect, line bool) promptPlace {
-	p := promptPlace{w: w, box: r, room: r, covers: true}
-	if !line {
-		return p
-	}
-	p.fits = []string{config.PromptLine, config.PromptLarge}
-	if w.as == config.PromptLine {
-		p.as, p.covers = w.as, false
+func (m *Model) placeSmall(w *promptWindow, t *tile, r Rect) promptPlace {
+	p := promptPlace{w: w, box: r, room: r, covers: true, fits: m.layoutsAt(r)}
+	if as := m.standIn(w); as == config.PromptLine && len(p.fits) > 0 {
+		p.as, p.covers = as, false
 		m.placeLine(&p, t)
 	}
 	return p
 }
 
-// layoutsFor are the layouts there is room for in the terminal at r.
-func (m *Model) layoutsFor(r Rect, line bool) (fits []string) {
-	if line {
+func fitsLine(r Rect) bool { return r.Width >= promptLineCols && r.Height >= promptLineRoom }
+
+// tooSmall reports a terminal at r that has room for nothing but the line, if that.
+func (m *Model) tooSmall(r Rect) bool {
+	return m.narrow() || r.Width < promptCols || r.Height < promptRows
+}
+
+// layoutsAt are the layouts there is room for with the terminal at r, none if the window can only cover it.
+func (m *Model) layoutsAt(r Rect) (fits []string) {
+	if fitsLine(r) {
 		fits = append(fits, config.PromptLine)
+	}
+	if m.promptRoom() && (len(fits) > 0 || !m.tooSmall(r)) {
+		fits = append(fits, config.PromptSidebar)
+	}
+	if m.tooSmall(r) {
+		if len(fits) > 0 {
+			fits = append(fits, config.PromptLarge)
+		}
+		return fits
 	}
 	if r.Height >= promptRows+promptOutput {
 		fits = append(fits, config.PromptBelow)

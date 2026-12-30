@@ -254,7 +254,7 @@ func (m *Model) runAction(s commandScope, t config.Target) {
 	case m.away():
 	case seen != nil:
 		m.selectTab(s.mirror)
-	case tab != nil && s.mirror == "": // without its mirror the pane is not what the user meant
+	case tab != nil && s.mirror == "" && s.view == "": // without its mirror the pane is not what the user meant
 		m.goToPane(s.pane)
 	}
 	m.client.Ordered(func() {

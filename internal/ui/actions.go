@@ -160,7 +160,7 @@ func (m *Model) clearPane(id state.ID) {
 }
 
 func (m *Model) closePane() {
-	if m.viewWithKeys() != "" {
+	if k := m.viewWithKeys(); k != "" && k != kindPrompt { // which is about the pane
 		m.closeTab()
 		return
 	}

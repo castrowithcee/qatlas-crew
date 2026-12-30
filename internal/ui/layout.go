@@ -116,13 +116,14 @@ func (m *Model) relayout() {
 	m.checkMode()
 	m.checkFloat()
 	m.followAlways()
+	m.followPromptView()
 	look.Narrow = m.narrow()
 	l := m.layout()
 	m.checkViewDrag(l)
 	m.followAreas(l)
 	room := l.room
 	room.Cell, room.OneTab = m.cell.size, m.narrow()
-	if m.width > 0 && room != m.room {
+	if m.width > 0 && room != m.room && !m.readsForView() {
 		m.room = room
 		m.sendRoom()
 	}

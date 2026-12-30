@@ -38,7 +38,7 @@
 |                         │                                                                                      │row 19                                                                                ▐|
 |                         │                                                                                      │row 20                                                                                ▐|
 |                         │                                                                                      │end                                                                                   ▐|
-|                         │                                                                                      │╭ Edit prompt claude ────────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ╮|
+|                         │                                                                                      │╭ Edit prompt claude ────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ◨   ❏   □  × ╮|
 |                         │                                                                                      ││one                                                                                  │|
 |                         │                                                                                      ││two                                                                                  │|
 |                         │                                                                                      ││                                                                                     │|
@@ -89,7 +89,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................be......................................................................................e|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................be......................................................................................e|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................be......................................................................................e|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................beikkkkkkkkkkkkkllllllliiiiiiiiiiiiiiiiiicccbcccbcccbccccccccccccbcccbdddbcccbcccbcccccci|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................beikkkkkkkkkkkkkllllllliiiiiiiiiiiiiicccbcccbcccbccccccccccccbcccbdddbcccbcccbcccbcccccci|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................beibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbi|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................beibbbmbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbi|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................................................beibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbi|

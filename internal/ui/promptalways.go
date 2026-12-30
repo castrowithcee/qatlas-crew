@@ -17,6 +17,8 @@ type standingPrompts struct {
 	larger string // the layout that was chosen last but the line
 	home   home   // of the pane that had the focus last
 	pane   state.ID
+	// forView is the window that stands in its terminal for want of room in the second sidebar, nil for none.
+	forView *promptWindow
 }
 
 func (m *Model) alwaysPrompt() bool {
@@ -137,12 +139,12 @@ func (m *Model) goToPrompt(w *promptWindow, had bool) {
 	switch _, shown := m.placeOf(w); {
 	case !w.stays:
 	case had && w.as != config.PromptLine:
+		m.leaveSidebar(w)
 		w.as = config.PromptLine
 	case had, w.lasting() && !shown && w.pane == m.client.Focused(): // no room for the line
 		w.as = m.largerPrompt()
 	}
-	m.takeKeys(w)
-	m.relayout()
+	m.enterPrompt(w)
 }
 
 // takeKeys gives the keyboard from an agent to its window.
@@ -161,7 +163,7 @@ func (m *Model) giveKeys(w *promptWindow) {
 // largerPrompt is the layout the line changes to.
 func (m *Model) largerPrompt() string {
 	for _, as := range []string{m.standing.larger, m.promptLayout()} {
-		if as != "" && as != config.PromptLine {
+		if as != "" && as != config.PromptLine && (as != config.PromptSidebar || m.promptRoom()) {
 			return as
 		}
 	}
@@ -174,6 +176,7 @@ func (m *Model) handToAgent(w *promptWindow) {
 		w.as = config.PromptLine
 	}
 	w.idle, w.given = true, false
+	m.leaveView()
 	m.relayout()
 }
 

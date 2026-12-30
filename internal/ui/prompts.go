@@ -13,6 +13,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -38,8 +39,11 @@ func (m *Model) prompt() *promptWindow {
 	if m.picker != nil || m.rename != nil || m.mode.kind != noMode || m.areaHasKeys() {
 		return nil
 	}
+	if m.viewWithKeys() == kindPrompt {
+		return m.herePrompt()
+	}
 	for _, p := range m.promptPlaces() {
-		if p.w.pane == m.client.Focused() && (p.covers || !p.w.idle && !m.answers(p.w)) {
+		if p.as != config.PromptSidebar && p.w.pane == m.client.Focused() && (p.covers || !p.w.idle && !m.answers(p.w)) {
 			return p.w
 		}
 	}
@@ -59,6 +63,9 @@ func (m *Model) promptClient(w *promptWindow) *client.Client {
 func (m *Model) addPrompt(id state.ID) *promptWindow {
 	at := homeOf(m.machine.now)
 	w := &promptWindow{pane: id, home: at, as: m.promptLayout(), size: m.promptSizeOf(at, id)}
+	if m.side.Dock.holds(kindPrompt) && m.promptRoom() {
+		w.as = config.PromptSidebar
+	}
 	m.prompts = append(m.prompts, w)
 	return w
 }
