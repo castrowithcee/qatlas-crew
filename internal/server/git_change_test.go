@@ -28,6 +28,12 @@ func gitOut(t *testing.T, dir string, args ...string) string {
 // changeSpace is gitSpace on a server that keeps state, in a repository with its own identity and no global settings.
 func changeSpace(t *testing.T, change ...func(*Options)) (c *testClient, at api.GitAt, repo, state string) {
 	t.Helper()
+	_, c, at, repo, state = changeServer(t, change...)
+	return c, at, repo, state
+}
+
+func changeServer(t *testing.T, change ...func(*Options)) (s *testServer, c *testClient, at api.GitAt, repo, state string) {
+	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
@@ -44,14 +50,14 @@ func changeSpace(t *testing.T, change ...func(*Options)) (c *testClient, at api.
 	put(t, filepath.Join(repo, "kept"), "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n")
 	commitAll(t, repo, "first")
 	state = t.TempDir()
-	s := startServerWithOptions(t, func(o *Options) {
+	s = startServerWithOptions(t, func(o *Options) {
 		o.StateDir = state
 		for _, fn := range change {
 			fn(o)
 		}
 	})
 	c, _ = s.attach(80, 24)
-	return c, api.GitAt{Space: c.space(api.Launch{Dir: dir}).Space, Repo: "a"}, repo, state
+	return s, c, api.GitAt{Space: c.space(api.Launch{Dir: dir}).Space, Repo: "a"}, repo, state
 }
 
 func statusOf(c *testClient, at api.GitAt) api.GitStatus {
@@ -156,27 +162,6 @@ func TestGitStageAllAndBack(t *testing.T) {
 	c.must(api.MethodGitUnstage, api.GitFiles{GitAt: at, All: true, Revision: statusOf(c, at).Staged}, nil)
 	if out := gitOut(t, repo, "diff", "--cached", "--name-only"); out != "" {
 		t.Errorf("staged: %q", out)
-	}
-}
-
-func TestGitDiscardNeedsConfirm(t *testing.T) {
-	c, at, repo, state := changeSpace(t)
-	put(t, filepath.Join(repo, "kept"), "lost\n")
-	put(t, filepath.Join(repo, "new"), "also\n")
-	ch := changeOf(t, c, at, "kept")
-	c.wantCode(api.CodeInvalid, api.MethodGitDiscard, api.GitDiscard{GitAt: at, Path: "kept", Revision: ch.Revision})
-	if b, _ := os.ReadFile(filepath.Join(repo, "kept")); string(b) != "lost\n" {
-		t.Fatalf("discarded without confirm: %q", b)
-	}
-	for _, path := range []string{"kept", "new"} {
-		c.must(api.MethodGitDiscard, api.GitDiscard{GitAt: at, Path: path, Revision: changeOf(t, c, at, path).Revision, Confirm: true}, nil)
-	}
-	if out := gitOut(t, repo, "status", "--porcelain"); out != "" {
-		t.Errorf("status: %q", out)
-	}
-	copies, _ := filepath.Glob(filepath.Join(state, discardedFolder, "*", "*"))
-	if len(copies) != 2 {
-		t.Errorf("copies: %q", copies)
 	}
 }
 

@@ -25,7 +25,7 @@ var meanings = map[tui.Meaning][]string{
 
 	tui.MeaningActions:    {"Actions"},
 	tui.MeaningApply:      {"Apply", "Apply and keep"},
-	tui.MeaningBack:       {"Back to space", "Back to the list"},
+	tui.MeaningBack:       {"Back", "Back to space", "Back to the list"},
 	tui.MeaningCheck:      {"Check server key"},
 	tui.MeaningClear:      {"Clear filter", "Clear the screen", "Clear pane name", "Clear screen"},
 	tui.MeaningClose:      {"Close", "Close the pane", "Close the tab", "Close the view", "Close the space", "Close pane", "Close tab", "Close space"},
@@ -33,7 +33,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningColumns:    {"Columns"},
 	tui.MeaningCommit:     {"Commit", "Amend last commit"},
 	tui.MeaningCopy:       {"Copy", "Copy path", "Copy paths", "Copy hash", "Copy all", "Copy report", "Copy mode", "Copy name"},
-	tui.MeaningDelete:     {"Delete", "Drop", "Remove", "Delete the worktree checkout"},
+	tui.MeaningDelete:     {"Delete", "Drop", "Remove", "Delete the worktree checkout", "Delete for good"},
 	tui.MeaningDetails:    {"Details", "Show commit"},
 	tui.MeaningDiff:       {"Diff", "Show diff"},
 	tui.MeaningDiscard:    {"Discard", "Discard changes", "Discard message"},
@@ -58,7 +58,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningNext:         {"Next change"},
 	tui.MeaningOpenExternal: {"Open entry"},
 	tui.MeaningPack:         {"Pack"},
-	tui.MeaningParent:       {"Parent folder"},
+	tui.MeaningParent:       {"Parent folder", "Up"},
 	tui.MeaningPin:          {"Pin to top", "Unpin"},
 	tui.MeaningPreview:      {"Preview in browser", "Safe preview"},
 	tui.MeaningPull:         {"Pull"},
@@ -103,11 +103,11 @@ var meanings = map[tui.Meaning][]string{
 // ownLabels are the labels of actionIcons that mean nothing the table of the kit has, though the words of some are
 // close to one of it.
 var ownLabels = []string{
-	"Generate", "Generate a password or key", "Fill values",
+	"Generate", "Generate a password or key", "Fill values", "Disk usage", "Trash", "Restore", "Empty",
 	"Blame", "Hide blame", "Newer version",
 	"Spaces", "Agents", "Session", "Leftover processes", "What's new", "Detach, programs go on",
 	"Folders first", "Hidden", "git", "All files", "Current branch", "Cards", "Table", "Side by side", "Below each other",
-	"Open as space", "Open beside", "Open a worktree", "Full width", "Show both lists", "Show as tabs", "Even out the row",
+	"Compare with", "Open as space", "Open beside", "Open a worktree", "Full width", "Show both lists", "Show as tabs", "Even out the row",
 	"Give access", "Show deploy key", "Save as snippet", "Type in the agent", "Send right-clicks to pane", "Use qcrew right-click menu",
 	"Layout", "Line", "Below", "Beside", "Free", "Large",
 	"Focus the group on the left", "Focus the group below", "Focus the group above", "Focus the group on the right",

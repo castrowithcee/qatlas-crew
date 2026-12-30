@@ -11,7 +11,7 @@
 |                         │                            ╭─────────────────────╮                             |
 |                         │                            │● Copied to clipboard│    ▲ claude needs attention |
 |        « Collapse                                    ╰─────────────────────╯      work · 2               |
-|                                                                                                          |
+| ◖                                                                                                        |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaabaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

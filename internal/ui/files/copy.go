@@ -22,6 +22,7 @@ const (
 const (
 	keyCopy  = "ctrl+c"
 	keyPaste = "ctrl+v"
+	keyUndo  = "ctrl+z"
 )
 
 // copyKey takes the keys that copy and paste entries.
@@ -183,6 +184,8 @@ func (a *Area) do(id string) bool {
 		a.sendEntries(p)
 	case doCopyPaths:
 		a.copyPaths(p)
+	case doCompareWith:
+		a.compareSelected(p)
 	case doUpload:
 		a.upload(p.marked(), false)
 	case doDownload:
@@ -197,9 +200,7 @@ func (a *Area) do(id string) bool {
 
 // arrived reads the folder again that a transfer may have changed.
 func (a *Area) arrived(msg ui.FilesArrived) {
-	for _, m := range msg.Moved {
-		a.moved(msg.Root, m.From, m.To)
-	}
+	a.movedAll(msg.Root, msg.Moved)
 	a.showMade(msg)
 	if a.shown && a.at.browsing() {
 		a.refresh(a.at)

@@ -22,6 +22,9 @@ type batch struct {
 	entries []batched
 	unnamed int // selected entries whose names the server cannot take back
 	linked  int // selected entries that are only seen through a selected link
+	// noTrash is why no trash takes the entries, which are then deleted for good, and failed what else stays.
+	noTrash string
+	failed  []string
 }
 
 func (b batch) path(name string) string { return entryPath(b.dir, name) }
@@ -138,9 +141,22 @@ func (a *Area) selectionKey(p *place, msg tea.KeyPressMsg) bool {
 		}
 	case (p.selecting || p.count() > 0) && a.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
 		p.unselect()
-	case p.count() > 0 && msg.Keystroke() == barMove:
-		a.selectionChoice(selectionMsg{p, msg.Keystroke()})
-	case p.count() > 0 && a.isOp(msg, tui.ActionDelete):
+	case p.count() > 0:
+		return a.selectedKey(p, msg)
+	default:
+		return false
+	}
+	return true
+}
+
+// selectedKey takes the keys of the actions on the selected entries.
+func (a *Area) selectedKey(p *place, msg tea.KeyPressMsg) bool {
+	switch {
+	case msg.Keystroke() == barMove:
+		a.selectionChoice(selectionMsg{p, barMove})
+	case a.isOp(msg, tui.ActionRename):
+		a.selectionChoice(selectionMsg{p, barRename})
+	case a.isOp(msg, tui.ActionDelete):
 		a.selectionChoice(selectionMsg{p, barDeleteMany})
 	default:
 		return false
@@ -170,16 +186,20 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 		a.packAction(packMsg{p.selected(), msg.what})
 	case doCopyPaths:
 		a.copyPaths(p)
+	case doCompareWith:
+		a.compareSelected(p)
 	case barMove:
 		a.startPick(p.selected())
+	case barRename:
+		a.renameSelected(p)
 	case barDeleteMany:
-		a.askRemoveMany(p.selected())
+		a.deleteEntries(p.selected())
 	}
 }
 
 func (a *Area) selectionChoices(p *place) []ui.Choice {
 	choice := func(label, what string) ui.Choice { return ui.Choice{Label: label, Msg: selectionMsg{p, what}} }
-	out := []ui.Choice{choice("Move", barMove), choice("Copy", keyCopy), choice("Pack", doPack)}
+	out := []ui.Choice{choice("Move", barMove), choice("Rename", barRename), choice("Copy", keyCopy), choice("Pack", doPack)}
 	if a.host.CanSend() {
 		out = append(out, choice("Send to", doSend))
 	}
@@ -190,8 +210,11 @@ func (a *Area) selectionChoices(p *place) []ui.Choice {
 		}
 		out = append(out, choice("Download", doDownload), choice("Download as ZIP", doZip))
 	}
+	if p.count() <= 2 {
+		out = append(out, choice("Compare with...", doCompareWith))
+	}
 	return append(out, choice("Copy paths", doCopyPaths), ui.Choice{}, choice("Done", barDone),
-		ui.Choice{}, choice("Delete", barDeleteMany))
+		ui.Choice{}, a.host.TrashChoice(), choice("Delete", barDeleteMany))
 }
 
 func (a *Area) copyPaths(p *place) {

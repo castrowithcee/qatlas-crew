@@ -1,11 +1,13 @@
 package ui
 
 import (
+	"cmp"
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/diffview"
 )
 
 // A space, and each of its worktrees, has one tab for diffs. The server knows no more of it than its folder. What it
@@ -45,7 +47,8 @@ func (m *Model) tellApart(a *areaTab) {
 
 func (h areaHost) ShowDiff(what any, open bool) {
 	m := h.m
-	if h.gone() || m.away() || !m.diffsApart(h.of) {
+	_, compared := what.(diffview.Compared) // which also a tab with the files shows
+	if h.gone() || m.away() || !m.diffsApart(h.of) && !(compared && m.client.Diffs()) {
 		return
 	}
 	h.of.diff = what
@@ -76,7 +79,7 @@ func (m *Model) giveDiff(a *areaTab, what any) {
 // fillDiff gives a new area of a tab for diffs what was chosen last in the view for its folder.
 func (m *Model) fillDiff(a *areaTab) {
 	i := slices.IndexFunc(m.areas.tabs, func(v *areaTab) bool {
-		return v.docked() && v.diff != nil && v.space == a.space && v.group == a.group && v.diffContent().Same() == a.Same()
+		return v.diff != nil && v.space == a.space && v.group == a.group && v.diffContent().Same() == a.Same()
 	})
 	if d, ok := a.Area.(DiffShower); ok && i >= 0 {
 		d.ShowDiff(m.areas.tabs[i].diff)
@@ -88,7 +91,7 @@ func (m *Model) fillDiff(a *areaTab) {
 func (m *Model) openDiff(view *areaTab) {
 	p := api.TabOpen{Kind: state.KindDiff, Space: view.space, Group: view.group, Stack: m.client.Stack()}
 	if view.Away {
-		p.Of = view.asks
+		p.Of = cmp.Or(view.asks, view.tab)
 	}
 	on := m.client
 	m.dock.follows = m.viewWithKeys() != ""

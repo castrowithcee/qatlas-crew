@@ -1,0 +1,20 @@
+  d▌ notes.txt moved to the trash  Undo
+ + New   ⌕ Find   ☐ Select   ⋯ More
+────────────────────────────────────────
+    NAME ▲               SIZE  MODIFIED
+    ───────────────────────────────────
+      ..
+  ▸ ▱ current -> docs
+  ▸ ▱ docs/           •
+    ▯ logo.png           12 B
+>   ▯ main.go         M  12 B
+
+
+
+
+
+
+ ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦
+ ‹ Terminal
+ ≡ Switch   demo · ▱ Files
+ 0 waiting · 0 working

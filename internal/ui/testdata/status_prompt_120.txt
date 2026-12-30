@@ -5,7 +5,7 @@
 |                         │                                                                                              |
 |                         │                                                                                              |
 |        « Collapse                                                                                                      |
-| ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull  ~/repos/shop-api                                ✎ Edit prompt  1.0.0 |
+| ◖  ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull  ~/repos/shop-api                             ✎ Edit prompt  1.0.0 |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaabaaaaaaaaabaaaaaaabaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
@@ -14,7 +14,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bhhiiiibbjjjjjjjjjbkkkbllbbkkkkkkkkkkbbllllllllllbbhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhh|
+|bbbbhhiiiibbjjjjjjjjjbkkkbllbbkkkkkkkkkkbbllllllllllbbhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhh|
 
 a "\x1b[2;7;97;40m"
 b "\x1b[97;40m"

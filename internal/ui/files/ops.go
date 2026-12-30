@@ -4,12 +4,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -32,6 +34,7 @@ const (
 	opSend      = "send"
 	opCopyPath  = "copy path"
 	opUpload    = "upload"
+	opUsage     = "disk usage"
 	opDownload  = "download"
 	// opUploadFolder is for dialogs of a system that ask either for files or for a folder.
 	opUploadFolder = "upload folder"
@@ -70,7 +73,7 @@ type deleteMsg struct {
 
 // browsing reports that the list shows the entries of a folder, to act on.
 func (p *place) browsing() bool {
-	return p.grep == nil && p.pick == nil && p.browser != nil && !p.searching() && p.list.failed == ""
+	return p.grep == nil && p.pick == nil && p.cmp == nil && p.usage == nil && p.browser != nil && !p.searching() && p.list.failed == ""
 }
 
 // marked is the marked entry, as far as the server can take its name back.
@@ -108,13 +111,16 @@ func (a *Area) choices(t target) []ui.Choice {
 		paths = a.host.PathChoices(t.at())
 		paths[0].Msg = opMsg{t, opCopyPath} // so that the entry can be pasted too
 	}
-	groups := [][]ui.Choice{append(a.entryChoices(t), p.viewChoices(t)...), nil, paths, nil}
+	groups := [][]ui.Choice{append(a.entryChoices(t), p.viewChoices(t)...), nil, paths, {a.host.TrashChoice()}}
 	if t.name != "" {
 		groups[1] = []ui.Choice{{Label: "Move", Msg: opMsg{t, opMove}}, {Label: "Rename", Msg: opMsg{t, opRename}}}
-		groups[3] = []ui.Choice{{Label: "Delete", Msg: opMsg{t, opDelete}}}
+		groups[3] = append(groups[3], ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
 	}
 	if p.browsing() {
-		groups[1] = append(groups[1], a.copyChoices(t)...)
+		groups[1] = append(append(groups[1], a.copyChoices(t)...), compareChoice(t))
+	}
+	if a.host.CanUndo() {
+		groups[0] = append(groups[0], ui.Choice{Label: "Undo", Msg: undoMsg{}})
 	}
 	var out []ui.Choice
 	for _, group := range groups {
@@ -150,6 +156,9 @@ func (p *place) viewChoices(t target) (out []ui.Choice) {
 		add("Filter", opFilter)
 	}
 	add("Find text", opFindText)
+	if p.browsing() {
+		add("Disk usage", opUsage) // of the marked folder, else of the shown one
+	}
 	if p.canGoUp() {
 		add("Parent folder", opParent)
 	}
@@ -241,6 +250,12 @@ func (a *Area) operate(msg opMsg) {
 		a.findText(p)
 	case opParent:
 		a.up(p)
+	case opUsage:
+		dir := t.dir
+		if t.kind == api.FileKindDir {
+			dir = append(slices.Clone(dir), t.name)
+		}
+		a.openUsage(p, dir)
 	case opTop:
 		p.browser = nil
 		a.open(p, nil)
@@ -258,15 +273,7 @@ func (a *Area) operate(msg opMsg) {
 	case opCopy, opCopyPath, opPaste, opSend, opUpload, opUploadFolder, opDownload:
 		a.copyOp(msg)
 	case opDelete:
-		if t.kind == api.FileKindDir {
-			a.countAndAsk(t)
-			return
-		}
-		lines := []string{"Delete " + t.path(t.name) + "?"}
-		if t.kind == api.FileKindLink {
-			lines = append(lines, "Only the link is removed.")
-		}
-		a.confirmDelete(t, lines, false)
+		a.deleteEntry(t)
 	default:
 		a.previewOp(msg)
 	}
@@ -338,20 +345,28 @@ func (a *Area) named(msg namedMsg) {
 	}
 	if msg.what == opRename {
 		req := api.FilesRename{FilesAt: api.FilesAt{Root: t.root, Path: t.path(t.name)}, Name: name}
-		act(a, t, api.MethodFilesRename, req, func(api.FileRenamed) {
+		c := a.client
+		act(a, t, api.MethodFilesRename, req, func(res api.FileRenamed) {
+			a.offerUndo(c, res.Undo, t.name+" renamed to "+name)
 			a.moved(t.root, t.path(t.name), t.path(name))
 			a.expose(t.place, t.path(name))
 		})
 		return
 	}
 	req := api.FilesCreate{FilesAt: api.FilesAt{Root: t.root, Path: t.path(name)}, Folder: msg.what == opNewFolder}
-	act(a, t, api.MethodFilesCreate, req, func(api.FileCreated) { a.expose(t.place, t.path(name)) })
+	c := a.client
+	act(a, t, api.MethodFilesCreate, req, func(res api.FileCreated) {
+		a.offerUndo(c, res.Undo, name+" created")
+		a.expose(t.place, t.path(name))
+	})
 }
 
 // moved keeps open in the tree what has another place now.
-func (a *Area) moved(root, from, to string) {
+func (a *Area) moved(root, from, to string) { a.movedAll(root, []transfer.Moved{{From: from, To: to}}) }
+
+func (a *Area) movedAll(root string, moved []transfer.Moved) {
 	if p := a.at; p.root == root {
-		p.reopenAs(from, to)
+		p.reopen(moved)
 	}
 }
 

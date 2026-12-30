@@ -5,7 +5,9 @@ import (
 	"errors"
 	"os"
 	"slices"
+	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/secretfill"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
@@ -46,6 +48,8 @@ type Sidebar struct {
 	Renewed, NotRenewed string `json:"-"`
 	// Renewals are the same about other machines, nil if there are none.
 	Renewals *Renewals `json:"-"`
+	// UndoAfter replaces the timer that ends the hint with Undo, nil for tea.Tick.
+	UndoAfter func(time.Duration, func(time.Time) tea.Msg) tea.Cmd `json:"-"`
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`

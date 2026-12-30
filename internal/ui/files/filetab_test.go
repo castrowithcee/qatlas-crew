@@ -8,6 +8,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
@@ -152,6 +153,7 @@ func TestAnOpenFileIsRenamedOrDeleted(t *testing.T) {
 	for name, remove := range map[string]func(f *fixture){
 		"renamed": func(f *fixture) { f.press(f2, tea.Key{Code: 'x', Text: "x"}, enter) },
 		"deleted": func(f *fixture) { f.press(delKey, enter) },
+		"trashed": func(f *fixture) { f.press(delKey) },
 		"moved": func(f *fixture) {
 			f.press(tea.Key{Code: 'm', Text: "m"})
 			f.choose("Move")
@@ -161,7 +163,11 @@ func TestAnOpenFileIsRenamedOrDeleted(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			d := demo()
-			f := editing(t, 100, 30, d, mainGo)
+			var lacks []string
+			if name == "deleted" {
+				lacks = append(lacks, proto.CapFilesTrash)
+			}
+			f := editing(t, 100, 30, d, mainGo, lacks...)
 			f.type_("mine ")
 			f.pause()
 			f.listed()

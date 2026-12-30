@@ -3,20 +3,24 @@ package server
 import (
 	"context"
 	"errors"
-	"io"
-	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"time"
+
+	"github.com/castrowithcee/qatlas-kit/git"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/files"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 )
 
-// discardedFolder of the state folder holds what was discarded, for discardedAge.
+// discardedFolder of the state folder holds what earlier versions have discarded, for discardedAge.
 const (
 	discardedFolder = "discarded"
 	discardedAge    = 30 * 24 * time.Hour
 )
-
-var errNoKeep = errors.New("the server keeps no state, so no copy of the file could be kept")
 
 // dropOldDiscarded removes the copies in dir that are older than discardedAge. Each lies in a folder of its own,
 // which keeps the time of the discard.
@@ -33,54 +37,60 @@ func dropOldDiscarded(dir string, now time.Time) {
 	}
 }
 
-// keepDiscarded moves the file or link name into the state folder.
-func (s *Server) keepDiscarded(_ context.Context, name string) error {
-	if s.opts.StateDir == "" {
-		return errNoKeep
+func (c *client) gitDiscard(p api.GitDiscard) (any, error) {
+	if !p.Confirm {
+		return nil, invalid("discarding loses changes and needs confirm")
 	}
-	dir := filepath.Join(s.opts.StateDir, discardedFolder)
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return err
-	}
-	dir, err := os.MkdirTemp(dir, time.Now().UTC().Format("20060102-150405-*"))
-	if err != nil {
-		return err
-	}
-	to := filepath.Join(dir, filepath.Base(name))
-	if os.Rename(name, to) == nil {
-		return nil
-	}
-	// The state folder may lie on another file system.
-	if err := copyEntry(name, to); err != nil {
-		return err
-	}
-	return os.Remove(name)
-}
-
-func copyEntry(from, to string) error {
-	info, err := os.Lstat(from)
-	if err != nil {
-		return err
-	}
-	if info.Mode()&fs.ModeSymlink != 0 {
-		target, err := os.Readlink(from)
+	var out api.GitDiscarded
+	return c.alterLater(p.GitAt, &out, func(ctx context.Context, root string, n now) error {
+		change, err := n.shown(ctx, root, p.Path, p.Revision)
 		if err != nil {
 			return err
 		}
-		return os.Symlink(target, to)
-	}
-	if !info.Mode().IsRegular() {
-		return errors.New("only a file or a link can be discarded")
-	}
-	in, err := os.Open(from)
-	if err != nil {
+		if strings.HasSuffix(change.Path, "/") {
+			return invalid("the path is a repository of its own, remove it in a pane")
+		}
+		tree, err := files.Open(root)
+		if err != nil {
+			return fileError(err)
+		}
+		defer func() { _ = tree.Close() }()
+		if err := discard(ctx, tree, root, change); err != nil {
+			return err
+		}
+		out.Undo = c.undoable(root, tree)
+		return nil
+	})
+}
+
+// discard gives up change, and puts what the working tree holds of it into the trash.
+func discard(ctx context.Context, tree *files.Tree, root string, change git.Change) error {
+	var kept error
+	err := git.Discard(ctx, githost.Local, githost.Path(root), change, func(ctx context.Context, _ string) error {
+		kept = tree.Trash(ctx, []string{change.Path})[0].Err
+		return kept
+	})
+	binned := tree.Change()
+	switch {
+	case errors.Is(kept, files.ErrNoTrash):
+		return invalid("no trash takes the file: %s", files.WhyKept(kept))
+	case kept != nil:
+		return invalid("the file stays: %s", files.WhyKept(kept))
+	case errors.Is(err, git.ErrKeeps), errors.Is(err, git.ErrBlocked):
+		return invalid("%v", err)
+	case binned == nil:
 		return err
-	}
-	defer func() { _ = in.Close() }()
-	out, err := os.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL, info.Mode().Perm()&0o700|0o600)
-	if err != nil {
+	case err != nil: // git could not put back what is staged
+		if tree.Undo(context.WithoutCancel(ctx), binned, false)[0].Err != nil {
+			return invalid("git could not put the file back, what was discarded is in the trash")
+		}
 		return err
+	case !change.Untracked:
+		// Undo may delete the file for good only while the index has its content.
+		tree.Covered(ctx, binned, func(ctx context.Context) bool {
+			w, err := git.Status(ctx, githost.Local, githost.Path(root))
+			return err == nil && !slices.ContainsFunc(w.Changes, func(c git.Change) bool { return c.Path == change.Path && c.Open() })
+		})
 	}
-	_, err = io.Copy(out, in)
-	return errors.Join(err, out.Close())
+	return nil
 }

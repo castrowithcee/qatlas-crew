@@ -121,6 +121,7 @@ var fixedHelps = []keyHelp{
 	{inFiles, "Select several, start or end it", "space x"},
 	{inFiles, "Move the selected entries", "ctrl+x"},
 	{inFiles, "Copy, paste on any machine", "ctrl+c ctrl+v"},
+	{inFiles, "Undo the last change", "ctrl+z"},
 	{inFiles, "Move to the shown folder", "h"},
 	{inFiles, "Filter, find text in all files", "/ f"},
 	{inFiles, "Copy, insert the path of a file", "c i"},

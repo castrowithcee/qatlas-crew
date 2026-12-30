@@ -21,7 +21,7 @@
 |                 │ Crew runs on web-1, so these are its files. For the files of the     │                 |
 |                 │ computer you sit at, run qcrew there and add this machine.           │                 |
 |        « Collaps│                                                     Cancel   Upload  │                 |
-|                 ╰──────────────────────────────────────────────────────────────────────╯                 |
+| ◖               ╰──────────────────────────────────────────────────────────────────────╯                 |
 
 |aaaaaaaabaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccabaaabaaaaaaaaaaa|
 |ddddddddddddaaaaacbeeeeeeeeeeeeeeeeeeeeeeeefbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|

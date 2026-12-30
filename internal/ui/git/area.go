@@ -137,6 +137,8 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		if c, ok := a.current().(*changes); ok && a.at.job == nil {
 			c.paste(msg.Content)
 		}
+	case ui.FilesArrived:
+		a.askAnew()
 	case ui.Gesture:
 		a.gesture(msg)
 	default:

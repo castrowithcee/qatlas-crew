@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
 
 var (
@@ -13,7 +15,7 @@ var (
 )
 
 func TestDesktopKeysOfTheList(t *testing.T) {
-	f := opened(t, 90, 24, demo())
+	f := opened(t, 90, 24, demo(), proto.CapFilesTrash)
 	f.click("notes.txt")
 	f.press(f2)
 	f.see("Rename")

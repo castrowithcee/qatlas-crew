@@ -12,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
 )
 
 // The items of the rows of the browser, which names an entry by the quoted names of its path.
@@ -366,13 +367,26 @@ func (p *place) close(key string) {
 	delete(p.below, key)
 }
 
-// reopenAs opens the folder from, and those in it, under its new path.
-func (p *place) reopenAs(from, to string) {
-	for _, key := range slices.Collect(maps.Keys(p.open)) {
-		if key == from || below(key, from) {
-			p.close(key)
-			p.open[to+strings.TrimPrefix(key, from)] = false
+// reopen opens the folders that moved, and those in them, under their new paths. All move at once, so that two may
+// swap their names, and the closest move counts.
+func (p *place) reopen(moved []transfer.Moved) {
+	now := map[string]string{}
+	for key := range p.open {
+		var from, to string
+		for _, m := range moved {
+			if (key == m.From || below(key, m.From)) && len(m.From) > len(from) {
+				from, to = m.From, m.To
+			}
 		}
+		if from != "" {
+			now[key] = to + strings.TrimPrefix(key, from)
+		}
+	}
+	for key := range now {
+		p.close(key)
+	}
+	for _, key := range now {
+		p.open[key] = false
 	}
 }
 

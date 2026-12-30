@@ -38,6 +38,7 @@ type picker struct {
 	first   int // the first one that shows
 	asked   int // counts questions, so that a late answer is dropped
 	send    *sending
+	files   []api.FileEntry // of the folder, while a file is looked for
 }
 
 type pickKind int
@@ -46,6 +47,7 @@ const (
 	pickHere pickKind = iota
 	pickUp
 	pickInto
+	pickFile // the file to compare with
 )
 
 type pickRow struct {
@@ -64,14 +66,18 @@ func (m *Model) newSpace() {
 // pickable are the machines the picker offers.
 func (m *Model) pickable() []*machineView {
 	return slices.DeleteFunc(m.views(), func(v *machineView) bool {
-		return v.State != machines.Connected || m.picker != nil && m.picker.send != nil && v.ID == machines.Own
+		return v.State != machines.Connected || m.picker != nil && m.picker.send.sends() && v.ID == machines.Own
 	})
 }
 
 // pickOn shows the folders of another machine.
 func (m *Model) pickOn(v *machineView) {
 	m.picker.machine, m.picker.dirs = v.ID, api.Dirs{}
-	m.pickFrom(v.c.Pane(v.c.Focused()).Dir)
+	dir := v.c.Pane(v.c.Focused()).Dir
+	if s := m.picker.send; s != nil && s.start != "" {
+		dir = s.start
+	}
+	m.pickFrom(dir)
 	m.relayout()
 }
 
@@ -112,7 +118,7 @@ func (m *Model) pickFrom(path string) {
 	p := m.picker
 	p.asked++
 	n := p.asked
-	p.waiting, p.problem, p.filter, p.at, p.first = true, "", renaming{}, 0, 0
+	p.waiting, p.problem, p.filter, p.at, p.first, p.files = true, "", renaming{}, 0, 0, nil
 	v, ok := m.viewOf(p.machine)
 	if !ok || v.State != machines.Connected {
 		p.waiting, p.problem = false, "the machine is not connected"
@@ -127,6 +133,10 @@ func (m *Model) pickFrom(path string) {
 		switch {
 		case err == nil:
 			p.dirs = dirs
+			if p.seeksFile() && dirs.Path != api.DirDrives {
+				p.waiting = true
+				m.pickFiles(v, n, 0)
+			}
 		case p.dirs.Path == "" && path != "":
 			m.pickFrom("")
 		case errors.As(err, &refused):
@@ -150,10 +160,13 @@ func (p *picker) rows() []pickRow {
 	var out []pickRow
 	filter := strings.ToLower(p.filter.String())
 	if filter == "" {
-		if p.canPick() {
+		if p.canPick() && !p.seeksFile() {
 			label := "Open this folder"
-			if p.send != nil {
+			switch {
+			case p.send.sends():
 				label = "Send into this folder"
+			case p.send != nil:
+				label = "Compare with this folder"
 			}
 			out = append(out, pickRow{pickHere, label, p.dirs.Path, p.dirs.Repo})
 		}
@@ -163,7 +176,16 @@ func (p *picker) rows() []pickRow {
 	}
 	for _, d := range p.dirs.Dirs {
 		if strings.Contains(strings.ToLower(d.Name), filter) {
-			out = append(out, pickRow{pickInto, clean(d.Name, false), d.Path, d.Repo})
+			name := clean(d.Name, false)
+			if p.seeksFile() {
+				name += "/"
+			}
+			out = append(out, pickRow{pickInto, name, d.Path, d.Repo})
+		}
+	}
+	for _, f := range p.files {
+		if strings.Contains(strings.ToLower(f.Name), filter) {
+			out = append(out, pickRow{pickFile, clean(f.Name, false), f.Name, false})
 		}
 	}
 	return out
@@ -201,7 +223,7 @@ func (m *Model) pickerLayout() pickerLayout {
 }
 
 func (p *picker) label() string {
-	if p.send != nil {
+	if p.send.sends() {
 		return pickerTo
 	}
 	return pickerOn
@@ -232,7 +254,12 @@ func (m *Model) pick(i int) {
 	if i >= len(rows) {
 		return
 	}
-	if row := rows[i]; row.kind != pickHere {
+	switch row := rows[i]; row.kind {
+	case pickHere:
+	case pickFile:
+		m.pickedFile(row.path)
+		return
+	default:
 		m.pickFrom(row.path)
 		return
 	}
@@ -366,6 +393,8 @@ func (m *Model) pickerPress(action string, g Gesture) {
 	switch p := m.picker; {
 	case action == actPickMachine:
 		m.pickMachine(g.X, g.Y+1)
+	case action == actPickSend && !p.waiting && p.seeksFile():
+		m.pick(p.at)
 	case action == actPickSend && !p.waiting && p.canPick():
 		m.sendInto(p.machine, p.dirs.Path)
 	}
@@ -404,6 +433,8 @@ func (p *picker) note(rows int) formMessage {
 	switch {
 	case p.problem != "":
 		return formMessage{look.LevelCritical, "Not possible: " + p.problem}
+	case rows == 0 && !p.waiting && p.seeksFile():
+		return formMessage{look.LevelHint, "Nothing matches"}
 	case rows == 0 && !p.waiting:
 		return formMessage{look.LevelHint, "No folder matches"}
 	case p.dirs.Truncated:

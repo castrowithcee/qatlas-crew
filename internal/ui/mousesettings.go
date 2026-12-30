@@ -44,7 +44,7 @@ func (m *Model) mouseMode() tea.MouseMode {
 func withoutControls(add func(Surface, target)) func(Surface, target) {
 	return func(s Surface, t target) {
 		switch t.kind {
-		case onFrame, onScreen, onBar, onRetry, onSideToggle, onNotice, onToast, onMode, onUnfull, onPrompt,
+		case onFrame, onScreen, onBar, onRetry, onSideToggle, onNotice, onToast, onUndo, onMode, onUnfull, onPrompt,
 			onSwitch, onBack, onModeKey:
 			add(s, t)
 		}

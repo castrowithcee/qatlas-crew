@@ -65,6 +65,7 @@ type FilesCreate struct {
 type FileCreated struct {
 	Root     string `json:"root"`
 	Revision string `json:"revision,omitempty"`
+	Undo     string `json:"undo,omitempty"` // for FilesUndo.Undo
 }
 
 // FilesRename gives an entry another name in its folder.
@@ -77,6 +78,7 @@ type FilesRename struct {
 type FileRenamed struct {
 	Root string `json:"root"`
 	Path string `json:"path"`
+	Undo string `json:"undo,omitempty"` // for FilesUndo.Undo
 }
 
 // FileCount is how much a folder holds, at all depths.
@@ -122,6 +124,7 @@ type FilesMove struct {
 type FilesMoved struct {
 	Root    string       `json:"root"`
 	Entries []EntryMoved `json:"entries"`
+	Undo    string       `json:"undo,omitempty"` // for FilesUndo.Undo
 }
 
 // EntryMoved is what became of one entry.

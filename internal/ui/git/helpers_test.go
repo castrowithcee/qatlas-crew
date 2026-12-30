@@ -300,6 +300,7 @@ func start(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 	quiet := config.Default().Notify
 	quiet.Copied = false // a test would wait for the end of its hint
 	side := &ui.Sidebar{Alerts: &ui.Alerts{Settings: func() config.Notify { return quiet }}}
+	side.UndoAfter = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	room := ui.PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
 	if err != nil {
@@ -331,9 +332,9 @@ func start(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 }
 
 // opened starts with the area on the screen.
-func opened(t *testing.T, width, height int, d *disk) *fixture {
+func opened(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 	t.Helper()
-	f := start(t, width, height, d)
+	f := start(t, width, height, d, lacks...)
 	f.tabbed()
 	return f
 }

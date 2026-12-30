@@ -51,6 +51,7 @@ const (
 	onUnfull   // the way out of full screen
 	onNotice
 	onToast
+	onUndo
 	onEdge // of the sidebar, up to onAgentBar
 	onSideToggle
 	onNewSpace
@@ -162,6 +163,7 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 		}
 		add(Surface{ID: "toast", Rect: r}, target{kind: onToast, tip: tip})
 	}
+	m.placeUndo(l.panes, add)
 	m.placeFoot(l, add) // over what reaches below the terminal
 	m.placeMode(l, add)
 	if l.side.Width > 0 {
@@ -330,7 +332,7 @@ func (m *Model) gesture(g Gesture) {
 		m.areaGesture(t, g)
 	case onView, onViewClose, onViewSize, onViewOptions, onDockEdge, onDockCut:
 		m.dockGesture(t, g)
-	case onUnfull, onNotice, onToast, onButton, onRetry, onMode, onStatus:
+	case onUnfull, onNotice, onToast, onUndo, onButton, onRetry, onMode, onStatus:
 		if clicked(g) {
 			m.pushed(t)
 		}
@@ -358,6 +360,8 @@ func (m *Model) pushed(t target) {
 		m.closeNotice()
 	case onToast:
 		m.openToast()
+	case onUndo:
+		m.clickUndo()
 	case onMode:
 		if t.action == actSpaceList {
 			m.client.Ordered(m.pickSpace)
