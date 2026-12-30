@@ -7,7 +7,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -162,7 +162,7 @@ func (c *client) folderContent(p api.TabOpen) (shows state.Content, group state.
 	}
 	shows.Dir = filepath.Clean(shows.Dir)
 	for _, h := range homes {
-		if own := h.read(); validDir(own) && git.SamePath(own, shows.Dir) {
+		if own := h.read(); validDir(own) && githost.SamePath(own, shows.Dir) {
 			return shows, h.group, nil
 		}
 	}

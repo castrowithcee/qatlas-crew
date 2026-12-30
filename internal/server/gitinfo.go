@@ -11,8 +11,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -184,7 +186,7 @@ func (s *Server) readGit(ctx context.Context, spaces map[state.ID]string, panes 
 		case root != "":
 			roots[dir] = root
 			if known[root] = before[root]; known[root] == nil {
-				known[root] = git.NewCounter(root)
+				known[root] = git.NewCounter(githost.Local, githost.Path(root))
 			}
 		case !validDir(dir):
 			read[dir] = gitStand{}
@@ -257,7 +259,7 @@ func repoRoot(dir string) string {
 	if !validDir(dir) {
 		return ""
 	}
-	for dir = filepath.Clean(dir); !git.IsRoot(dir); dir = filepath.Dir(dir) {
+	for dir = filepath.Clean(dir); !githost.IsRoot(dir); dir = filepath.Dir(dir) {
 		if dir == filepath.Dir(dir) {
 			return ""
 		}

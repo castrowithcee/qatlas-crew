@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
@@ -226,7 +226,7 @@ func TestWorktreeRemoveNamesPrograms(t *testing.T) {
 	if _, err := os.Stat(checkout); !os.IsNotExist(err) {
 		t.Errorf("the folder is still there: %v", err)
 	}
-	if list, err := git.Worktrees(t.Context(), repo); err != nil || len(list) != 1 {
+	if list, err := githost.Worktrees(t.Context(), repo); err != nil || len(list) != 1 {
 		t.Errorf("worktrees: %+v, %v", list, err)
 	}
 }
