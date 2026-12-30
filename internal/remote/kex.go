@@ -5,8 +5,6 @@ import (
 	"errors"
 	"os"
 	"os/exec"
-	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -40,7 +38,8 @@ func (s SSH) KeyExchange(ctx context.Context) (KeyExchange, error) {
 	if err != nil {
 		return KeyExchange{}, errors.New("ssh cannot be started for it")
 	}
-	config, err := s.quietConfig()
+	// Only the target is to tell its key exchange.
+	config, err := s.quietConfig("LogLevel ERROR")
 	if err != nil {
 		return KeyExchange{}, errors.New("qcrew cannot write a temporary file")
 	}
@@ -59,42 +58,6 @@ func (s SSH) KeyExchange(ctx context.Context) (KeyExchange, error) {
 	return k, err
 }
 
-// quietConfig writes a configuration that puts what must not happen before that of the user. Unlike options on the
-// command line, it also holds for the ssh that ssh starts for a jump host.
-func (s SSH) quietConfig() (string, error) {
-	lines := []string{"BatchMode yes", "NumberOfPasswordPrompts 0", "StrictHostKeyChecking yes", "UpdateHostKeys no",
-		"ControlMaster no", "ControlPath none", "AddKeysToAgent no", "PermitLocalCommand no", "ForwardAgent no",
-		// Only the target is to tell its key exchange.
-		"LogLevel ERROR"}
-	if s.Config != "" {
-		// Not included: ssh is stricter about the rights of an included file than about one named with -F, and that of
-		// Git for Windows takes a path with a drive letter for a relative one.
-		data, err := os.ReadFile(s.Config)
-		if err != nil {
-			return "", err
-		}
-		lines = append(lines, string(data))
-	} else {
-		// shortcut: the file of the system is taken to be in the usual place, add others if an ssh reads another.
-		lines = append(lines, `Include "~/.ssh/config"`, `Include "/etc/ssh/ssh_config"`)
-		if data := os.Getenv("ProgramData"); runtime.GOOS == "windows" && data != "" {
-			lines = append(lines, `Include "`+filepath.ToSlash(filepath.Join(data, "ssh", "ssh_config"))+`"`)
-		}
-	}
-	f, err := os.CreateTemp("", "qcrew-kex-*.conf")
-	if err != nil {
-		return "", err
-	}
-	_, err = f.WriteString(strings.Join(lines, "\n") + "\n")
-	if err = errors.Join(err, f.Close()); err != nil {
-		_ = os.Remove(f.Name())
-		return "", err
-	}
-	// ssh hands the path to a shell for a jump host, without quotes.
-	// shortcut: a temporary folder with a space in its path hides targets behind a jump host.
-	return filepath.ToSlash(f.Name()), nil
-}
-
 // probe returns what ssh logs until it refuses the host key.
 func (s SSH) probe(ctx context.Context, program, config string, knownHostsCommand bool) string {
 	args := []string{"-F", config, "-S", "none"}
@@ -108,6 +71,7 @@ func (s SSH) probe(ctx context.Context, program, config string, knownHostsComman
 		args = append(args, "-o", o)
 	}
 	cmd := exec.CommandContext(ctx, program, append(args, "-T", "--", s.Target, "exit")...)
+	readBy(cmd, config)
 	said := head{max: maxAnswer}
 	cmd.Env, cmd.Stderr, cmd.WaitDelay = environ(), &said, pipeGrace
 	background(cmd)
