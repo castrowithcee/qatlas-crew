@@ -141,9 +141,22 @@ func (a *Area) selectionKey(p *place, msg tea.KeyPressMsg) bool {
 		}
 	case (p.selecting || p.count() > 0) && a.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
 		p.unselect()
-	case p.count() > 0 && msg.Keystroke() == barMove:
-		a.selectionChoice(selectionMsg{p, msg.Keystroke()})
-	case p.count() > 0 && a.isOp(msg, tui.ActionDelete):
+	case p.count() > 0:
+		return a.selectedKey(p, msg)
+	default:
+		return false
+	}
+	return true
+}
+
+// selectedKey takes the keys of the actions on the selected entries.
+func (a *Area) selectedKey(p *place, msg tea.KeyPressMsg) bool {
+	switch {
+	case msg.Keystroke() == barMove:
+		a.selectionChoice(selectionMsg{p, barMove})
+	case a.isOp(msg, tui.ActionRename):
+		a.selectionChoice(selectionMsg{p, barRename})
+	case a.isOp(msg, tui.ActionDelete):
 		a.selectionChoice(selectionMsg{p, barDeleteMany})
 	default:
 		return false
@@ -177,6 +190,8 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 		a.compareSelected(p)
 	case barMove:
 		a.startPick(p.selected())
+	case barRename:
+		a.renameSelected(p)
 	case barDeleteMany:
 		a.deleteEntries(p.selected())
 	}
@@ -184,7 +199,7 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 
 func (a *Area) selectionChoices(p *place) []ui.Choice {
 	choice := func(label, what string) ui.Choice { return ui.Choice{Label: label, Msg: selectionMsg{p, what}} }
-	out := []ui.Choice{choice("Move", barMove), choice("Copy", keyCopy), choice("Pack", doPack)}
+	out := []ui.Choice{choice("Move", barMove), choice("Rename", barRename), choice("Copy", keyCopy), choice("Pack", doPack)}
 	if a.host.CanSend() {
 		out = append(out, choice("Send to", doSend))
 	}
