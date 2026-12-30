@@ -5,7 +5,7 @@
 |                         │                                                                          |
 |                         │                                                                          |
 |        « Collapse                                                                                  |
-| ~/repos/shop-api                                                                     ✎ Edit prompt |
+| ◖  ~/repos/shop-api                                                                  ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbaaaaaaaaaaaabaaaaaaaaabaaaaaaabaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
@@ -14,7 +14,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
 a "\x1b[2;7;97;40m"
 b "\x1b[97;40m"

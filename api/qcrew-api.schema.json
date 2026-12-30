@@ -67,6 +67,14 @@
         "summary": "the server copies files and folders to and from other machines"
       },
       {
+        "name": "files.sum",
+        "summary": "the server computes checksums of its files, to compare folders"
+      },
+      {
+        "name": "files.readable",
+        "summary": "the server says which of its files can be read, to compare folders"
+      },
+      {
         "name": "script.keep",
         "summary": "the server keeps scripts of another machine as files that its panes can run"
       },
@@ -81,6 +89,22 @@
       {
         "name": "tab.diffs",
         "summary": "a tab can show the diff or commit that is chosen in git"
+      },
+      {
+        "name": "files.undo",
+        "summary": "creating, renaming and moving files can be undone on the connection that did it"
+      },
+      {
+        "name": "files.trash",
+        "summary": "files can be put into the trash, which can be listed, restored from and emptied"
+      },
+      {
+        "name": "files.usage",
+        "summary": "what takes the room in a folder can be counted"
+      },
+      {
+        "name": "files.rename.many",
+        "summary": "several files can be renamed at once"
       },
       {
         "name": "git.blame",
@@ -353,9 +377,15 @@
             "files.sudo.stop",
             "files.create",
             "files.rename",
+            "files.rename.many",
             "files.count",
             "files.remove",
             "files.move",
+            "files.undo",
+            "files.trash",
+            "files.trash.list",
+            "files.trash.restore",
+            "files.trash.erase",
             "files.remove.many",
             "files.transfer.list",
             "files.transfer.read",
@@ -364,11 +394,16 @@
             "files.transfer.part",
             "files.transfer.finish",
             "files.transfer.end",
+            "files.sum",
+            "files.readable",
             "files.pack",
             "files.unpack",
             "files.pack.download",
             "files.job.read",
             "files.job.end",
+            "files.usage.start",
+            "files.usage.read",
+            "files.usage.end",
             "files.draft.write",
             "files.draft.read",
             "files.draft.drop",
@@ -5711,12 +5746,12 @@
     },
     {
       "name": "git.discard",
-      "summary": "Discard the unstaged changes of a file",
+      "summary": "Put the unstaged changes of a file into the trash",
       "protocol_only": true,
       "args": {
         "properties": {
           "confirm": {
-            "description": "needed: what the working tree changes is lost, a copy stays on the server",
+            "description": "needed: the working tree loses the changes, the file with them goes into the trash",
             "type": "boolean"
           },
           "path": {
@@ -5741,6 +5776,15 @@
           "path",
           "revision"
         ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "undo": {
+            "description": "names the change for files.undo, only with the capability files.undo and if something went into the trash",
+            "type": "string"
+          }
+        },
         "type": "object"
       }
     },
@@ -6784,6 +6828,10 @@
           "root": {
             "description": "folder the path is relative to",
             "type": "string"
+          },
+          "undo": {
+            "description": "names the change for files.undo, only with the capability files.undo",
+            "type": "string"
           }
         },
         "required": [
@@ -6829,11 +6877,122 @@
           "root": {
             "description": "folder the path is relative to",
             "type": "string"
+          },
+          "undo": {
+            "description": "names the change for files.undo, only with the capability files.undo",
+            "type": "string"
           }
         },
         "required": [
           "root",
           "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.rename.many",
+      "summary": "Rename several files or folders at once",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "name": {
+                      "description": "name it gets in its folder",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "entry relative to the root",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "entries and the names they get"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "path": {
+                      "description": "path as asked for",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "why the entry does not have the new name",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "renamed or failed",
+                      "type": "string"
+                    },
+                    "to": {
+                      "description": "path of the entry now, also after a failure",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "status",
+                    "to"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each entry"
+          },
+          "root": {
+            "description": "folder the paths are relative to",
+            "type": "string"
+          },
+          "undo": {
+            "description": "names the change for files.undo, only with the capability files.undo and if a name changed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "entries"
         ],
         "type": "object"
       }
@@ -7026,10 +7185,394 @@
           "root": {
             "description": "folder the paths are relative to",
             "type": "string"
+          },
+          "undo": {
+            "description": "names the change for files.undo, only with the capability files.undo and if an entry was moved",
+            "type": "string"
           }
         },
         "required": [
           "root",
+          "entries"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.undo",
+      "summary": "Take back a create, rename, move or trash of this connection",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "delete": {
+            "description": "delete a new entry for good if no trash takes it; ask the person first",
+            "type": "boolean"
+          },
+          "undo": {
+            "description": "change to take back, from an answer on this connection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "undo"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "path": {
+                      "description": "path the change gave the entry, or the one it had before it went into the trash",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "why the entry stays",
+                      "type": "string"
+                    },
+                    "replaced": {
+                      "description": "the change had replaced an entry, which does not come back",
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "description": "undone, kept, or no_trash for a new entry that stays because no trash takes it",
+                      "enum": [
+                        "undone",
+                        "kept",
+                        "no_trash"
+                      ],
+                      "type": "string"
+                    },
+                    "to": {
+                      "description": "path the entry has again, none for a new entry, which is gone",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each entry that was created, renamed, moved or put into the trash by itself and is not undone yet"
+          },
+          "root": {
+            "description": "folder the paths are relative to",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "entries"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.trash",
+      "summary": "Put files, links or folders into the trash",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "entries to put into the trash, relative to the root"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "path": {
+                      "description": "path as asked for",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "why the entry stays",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "trashed, failed, or no_trash for an entry that stays because no trash takes it",
+                      "enum": [
+                        "trashed",
+                        "no_trash",
+                        "failed"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each path"
+          },
+          "root": {
+            "description": "folder the paths are relative to",
+            "type": "string"
+          },
+          "undo": {
+            "description": "names the change for files.undo, only with the capability files.undo and if an entry went",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "entries"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.trash.list",
+      "summary": "List what the trash holds",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "offset": {
+            "description": "entries to leave out at the start",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "deleted": {
+                      "description": "when it was deleted, Unix time in milliseconds",
+                      "type": "integer"
+                    },
+                    "from": {
+                      "description": "where it was, as files.trash.list gave it",
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "names the entry until it changes, from files.trash.list",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "description": "file, dir, link or other",
+                      "enum": [
+                        "file",
+                        "dir",
+                        "link",
+                        "other"
+                      ],
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "name the entry had",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the newest first"
+          },
+          "next": {
+            "description": "offset of the following part",
+            "type": "integer"
+          },
+          "total": {
+            "description": "how many entries the trash holds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entries",
+          "total"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.trash.restore",
+      "summary": "Put an entry of the trash back where it was",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "from": {
+            "description": "where it was, as files.trash.list gave it",
+            "type": "string"
+          },
+          "id": {
+            "description": "names the entry until it changes, from files.trash.list",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "beside": {
+            "description": "path of a restored file beside its old place, only if another file is there",
+            "type": "string"
+          },
+          "reason": {
+            "description": "why the entry stays in the trash",
+            "type": "string"
+          },
+          "status": {
+            "description": "restored, removed, or kept for an entry that stays in the trash",
+            "enum": [
+              "restored",
+              "removed",
+              "kept"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.trash.erase",
+      "summary": "Delete entries of the trash for good",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "from": {
+                      "description": "where it was, as files.trash.list gave it",
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "names the entry until it changes, from files.trash.list",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "entries to delete for good, as files.trash.list gave them; ask the person first"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "beside": {
+                      "description": "path of a restored file beside its old place, only if another file is there",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "why the entry stays in the trash",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "restored, removed, or kept for an entry that stays in the trash",
+                      "enum": [
+                        "restored",
+                        "removed",
+                        "kept"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each entry"
+          }
+        },
+        "required": [
           "entries"
         ],
         "type": "object"
@@ -7873,6 +8416,158 @@
       }
     },
     {
+      "name": "files.sum",
+      "summary": "Compute the checksums of files, to compare them without their contents",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "paths of the files below the root, 1000 at most"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "root": {
+            "description": "folder the paths are relative to",
+            "type": "string"
+          },
+          "sums": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "reason": {
+                      "description": "why there is no checksum, or why the file cannot be read",
+                      "type": "string"
+                    },
+                    "sum": {
+                      "description": "SHA-256 of the content in hexadecimal digits, none with a reason or from files.readable",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each path, in the order asked for"
+          }
+        },
+        "required": [
+          "root",
+          "sums"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.readable",
+      "summary": "Find which files can be read, without reading them",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "paths of the files below the root, 1000 at most"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "root": {
+            "description": "folder the paths are relative to",
+            "type": "string"
+          },
+          "sums": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "reason": {
+                      "description": "why there is no checksum, or why the file cannot be read",
+                      "type": "string"
+                    },
+                    "sum": {
+                      "description": "SHA-256 of the content in hexadecimal digits, none with a reason or from files.readable",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each path, in the order asked for"
+          }
+        },
+        "required": [
+          "root",
+          "sums"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "files.pack",
       "summary": "Start packing files and folders into an archive",
       "protocol_only": true,
@@ -8150,6 +8845,147 @@
         "properties": {
           "job": {
             "description": "job of files.pack, files.unpack or files.pack.download",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.usage.start",
+      "summary": "Start counting what takes the room in a folder",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "job": {
+            "description": "count to read with files.usage.read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.usage.read",
+      "summary": "Read how counting a folder stands",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "job": {
+            "description": "count of files.usage.start on this connection",
+            "type": "string"
+          },
+          "path": {
+            "description": "folder to show, relative to the counted one",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "counted": {
+            "description": "entries counted so far",
+            "type": "integer"
+          },
+          "done": {
+            "description": "the count has ended",
+            "type": "boolean"
+          },
+          "entries": {
+            "description": "the entries of the folder, the largest first",
+            "items": {
+              "properties": {
+                "count": {
+                  "description": "how many entries an empty name stands for",
+                  "type": "integer"
+                },
+                "dir": {
+                  "description": "a folder",
+                  "type": "boolean"
+                },
+                "name": {
+                  "description": "name of the entry, untrusted, empty for the smaller ones together",
+                  "type": "string"
+                },
+                "partly": {
+                  "description": "something in it cannot be read",
+                  "type": "boolean"
+                },
+                "unreadable": {
+                  "description": "the entry itself cannot be read",
+                  "type": "boolean"
+                },
+                "used": {
+                  "description": "bytes it takes with all it holds",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "used"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "failed": {
+            "description": "the folder could not be counted",
+            "type": "boolean"
+          },
+          "partly": {
+            "description": "something cannot be read, so the sizes are only the least",
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "why it failed",
+            "type": "string"
+          },
+          "sizes": {
+            "description": "for some files only their size is known, not the room they take",
+            "type": "boolean"
+          },
+          "used": {
+            "description": "bytes the folder takes with all it holds",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.usage.end",
+      "summary": "Stop counting a folder",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "job": {
+            "description": "count of files.usage.start on this connection",
             "type": "string"
           }
         },

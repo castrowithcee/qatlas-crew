@@ -1,0 +1,30 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │2 selected
+ · demo                  │ ➜ Move   ✐ Rename   ▤ Pack   ± Compare with   ❐ Copy paths   ⌫   ✓
+                         │──────────────────────────────────────────────────────────────────────────
+                         │        NAME ▲               SIZE  MODIFIED  OWNER
+                         │        ──────────────────────────────────────────
+                         │          ..
+                         │  [ ] ▸ ▱ current -> docs
+                         │  [ ] ▸ ▱ docs/           •
+                         │  [ ]   ▯ logo.png           12 B
+                  ╭──────────────────────────────────────────────────────────────╮
+                  │ Rename 2 entries                                           × │
+                  │ ──────────────────────────────────────────────────────────── │
+                  │ One name per line, in the order of the list.                 │
+                  │ main.go                                                      │
+                  │ notes.txt                                                    │
+                  │                                                              │
+                  │                                                              │
+                  │ Nothing is replaced                         Cancel   Rename  │
+                  ╰──────────────────────────────────────────────────────────────╯
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+

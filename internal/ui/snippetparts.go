@@ -131,6 +131,12 @@ func (b *formBuild) text() {
 
 func (f *snippetForm) drawText(c *canvas, r Rect) *tea.Cursor {
 	lines, _ := f.textView(r)
+	drawEditorRows(c, r, lines)
+	return nil
+}
+
+// drawEditorRows draws the rows of an editor into r, filled as a field.
+func drawEditorRows(c *canvas, r Rect, lines []string) {
 	drawStyled(c, r, strings.Join(lines, "\n"))
 	fill := look.Current().Field.Bg
 	for y := r.Y; y < r.Y+r.Height; y++ {
@@ -142,7 +148,6 @@ func (f *snippetForm) drawText(c *canvas, r Rect) *tea.Cursor {
 			}
 		}
 	}
-	return nil
 }
 
 // vars are the fields about each {{name}} of the text.

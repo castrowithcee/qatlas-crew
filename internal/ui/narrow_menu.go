@@ -50,7 +50,7 @@ var narrowMenus = []narrowMenu{
 var narrowDirect = []narrowAction{
 	{"goto", "Go to"}, {"snippets", "Snippets"}, {"previous_agent", "Previous agent"}, {"next_agent", "Next agent"},
 	{"open_notification_target", "Go to notification"}, {"transfers", "Transfers"}, {actClone, "Clone repository…"}, {"clones", "Clones"}, {"fullscreen", "Full screen"},
-	{"help", "Keys"}, {"reload_config", "Reload config"}, {"doctor", doctorTitle}, {"leftovers", leftoversTitle}, {"update", ""}, {actSession, sessionTitle}, {actDetach, "Detach"},
+	{"help", "Keys"}, {"reload_config", "Reload config"}, {"doctor", doctorTitle}, {"leftovers", leftoversTitle}, {trashAct, trashTitle}, {"update", ""}, {actSession, sessionTitle}, {actDetach, "Detach"},
 }
 
 func (m *Model) openSubmenu(menu narrowMenu) {

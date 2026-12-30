@@ -1,0 +1,20 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │‹ Back  Compare                                                 ↻ Refresh
+ · demo                  │──────────────────────────────────────────────────────────────────────────
+                         │left  one:/srv/app
+                         │right two:/srv/app
+                         │● changes 4  ○ different 2  ○ only left 1  ○ only right 1  ○ same 1
+                         │  name                                                       left    right
+                         │→ deploy.log                                                    –      5 B
+                         │≠ logo.bin                                                    2 B      3 B
+                         │≠ service.conf                                               15 B     17 B
+                         │← only_left.go  sub                                          12 B        –
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse
+

@@ -1,6 +1,7 @@
 package files
 
 import (
+	"context"
 	"errors"
 	"io/fs"
 	"os"
@@ -8,8 +9,12 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"syscall"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/castrowithcee/qatlas-kit/fileops"
+	"github.com/castrowithcee/qatlas-kit/fsys"
 )
 
 var (
@@ -72,24 +77,40 @@ func (t *Tree) Create(rel string, dir bool) (string, error) {
 	}
 	writes.Lock()
 	defer writes.Unlock()
-	if dir {
-		return "", changeError(t.root.Mkdir(name, 0o777))
-	}
-	f, err := t.root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
+	ctx := context.Background()
+	host, at, err := t.host(ctx, name)
 	if err != nil {
-		if _, there := t.root.Lstat(name); there == nil { // Windows says something else about a folder
-			return "", ErrExists
-		}
+		return "", err
+	}
+	create := host.CreateFile
+	if dir {
+		create = host.CreateFolder
+	}
+	if err := create(ctx, path.Dir(at), path.Base(at)); err != nil {
 		return "", changeError(err)
 	}
-	return hashOf(nil), f.Close()
+	t.note(host, "", rel)
+	if dir {
+		return "", nil
+	}
+	return hashOf(nil), nil
+}
+
+// host is what the kit makes one change with, and the path of the entry name for it.
+func (t *Tree) host(ctx context.Context, name string) (fileops.Host, string, error) {
+	a, err := t.Access(ctx, false)
+	if err != nil {
+		return fileops.Host{}, "", err
+	}
+	at, err := a.Path(name)
+	return fileops.Host{Files: a, Journal: &fileops.Journal{}}, at, changeError(err)
 }
 
 func changeError(err error) error {
 	switch {
-	case errors.Is(err, fs.ErrExist):
+	case errors.Is(err, fs.ErrExist), errors.Is(err, fsys.ErrExist):
 		return ErrExists
-	case errors.Is(err, fs.ErrPermission):
+	case errors.Is(err, fs.ErrPermission), errors.Is(err, fsys.ErrPermission):
 		return ErrReadOnly
 	case errors.Is(err, otherDevice):
 		return ErrApart
@@ -114,44 +135,51 @@ func (t *Tree) Rename(rel, newName string) (string, error) {
 	to := path.Join(path.Dir(from), newName)
 	writes.Lock()
 	defer writes.Unlock()
-	info, err := t.root.Lstat(from)
-	if err != nil || to == from {
+	if _, err := t.root.Lstat(from); err != nil || to == from {
 		return to, err
+	}
+	ctx := context.Background()
+	host, at, err := t.host(ctx, from)
+	if err != nil {
+		return "", err
+	}
+	if err := host.Rename(ctx, at, newName); err != nil {
+		return "", changeError(err)
+	}
+	t.note(host, from, to)
+	return to, nil
+}
+
+// rename gives the entry from the path to and replaces nothing. A change of only the case is the same entry where the
+// system does not tell the two apart.
+func (t *Tree) rename(from, to string) error {
+	info, err := t.root.Lstat(from)
+	if err != nil {
+		return err
+	}
+	if info.IsDir() && from != to && under(to, from) {
+		return syscall.EINVAL
 	}
 	there, err := t.root.Lstat(to)
 	switch {
-	case errors.Is(err, fs.ErrNotExist):
-	case err != nil:
-		return "", err
-	case !strings.EqualFold(path.Base(from), newName) || !os.SameFile(info, there) || t.hasEntry(path.Dir(to), newName):
-		return "", ErrExists
-	default:
-		return to, changeError(t.root.Rename(from, to))
+	case err == nil && (!os.SameFile(info, there) || t.hasEntry(path.Dir(to), path.Base(to))):
+		return fs.ErrExist
+	case err == nil:
+		return t.root.Rename(from, to)
+	case !errors.Is(err, fs.ErrNotExist):
+		return err
 	}
-	return to, t.move(from, to, info)
-}
-
-// move renames to a free name. For a file, a link to it takes the name first where the system can: that fails
-// if another program has taken the name meanwhile, which a rename would replace.
-// shortcut: folders and links, and file systems without hard links, keep that moment.
-func (t *Tree) move(from, to string, info fs.FileInfo) error {
-	if info.Mode().IsRegular() {
-		err := t.root.Link(from, to)
-		if errors.Is(err, fs.ErrExist) {
-			return ErrExists
-		}
-		if err == nil {
-			if err = t.root.Remove(from); err != nil {
-				_ = t.root.Remove(to)
-			}
-			return changeError(err)
-		}
+	if err := fault("kit rename"); err != nil {
+		return err
 	}
-	return changeError(t.root.Rename(from, to))
+	return t.shift(from, to, info)
 }
 
 // hasEntry reports whether the folder lists exactly this name.
 func (t *Tree) hasEntry(dir, name string) bool {
+	if dir == "." {
+		dir = ""
+	}
 	f, _, err := t.open(dir, true)
 	if err != nil {
 		return true // unknown: refuse
@@ -159,6 +187,30 @@ func (t *Tree) hasEntry(dir, name string) bool {
 	defer func() { _ = f.Close() }()
 	names, err := f.Readdirnames(-1)
 	return err != nil || slices.Contains(names, name)
+}
+
+// move is shift with the errors of this package.
+func (t *Tree) move(from, to string, info fs.FileInfo) error {
+	return changeError(t.shift(from, to, info))
+}
+
+// shift renames to a free name. For a file, a link to it takes the name first where the system can: that fails
+// if another program has taken the name meanwhile, which a rename would replace.
+// shortcut: folders and links, and file systems without hard links, keep that moment.
+func (t *Tree) shift(from, to string, info fs.FileInfo) error {
+	if info.Mode().IsRegular() {
+		err := t.root.Link(from, to)
+		if errors.Is(err, fs.ErrExist) {
+			return err
+		}
+		if err == nil {
+			if err = t.root.Remove(from); err != nil {
+				_ = t.root.Remove(to)
+			}
+			return err
+		}
+	}
+	return t.root.Rename(from, to)
 }
 
 // Inside is how much a folder holds, at all depths.

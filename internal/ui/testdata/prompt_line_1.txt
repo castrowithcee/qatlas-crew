@@ -21,7 +21,7 @@
 |                         │────────────────────────────────────────────────────────────────────────────────|
 |                         │  Write to claude                                                     ❏   ➤   ✕ |
 |        « Collapse        ────────────────────────────────────────────────────────────────────────────────|
-|                                                                                            ✎ Edit prompt |
+| ◖                                                                                          ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaac...............................................................................e|

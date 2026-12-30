@@ -264,7 +264,7 @@ func (t *Tree) Free(names []string) []Taken {
 		info, err := t.root.Lstat(name)
 		folder := err == nil && info.IsDir()
 		if err == nil {
-			out[i].Kind = kindOf(info)
+			out[i].Kind = kindOf(info.Mode())
 		}
 		for n := 2; n < maxNumbers; n++ {
 			try := numbered(name, n, folder)
@@ -277,8 +277,8 @@ func (t *Tree) Free(names []string) []Taken {
 	return out
 }
 
-func kindOf(info fs.FileInfo) Kind {
-	switch mode := info.Mode(); {
+func kindOf(mode fs.FileMode) Kind {
+	switch {
 	case mode.IsDir():
 		return KindDir
 	case mode.IsRegular():

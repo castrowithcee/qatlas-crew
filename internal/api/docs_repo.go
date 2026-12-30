@@ -46,7 +46,8 @@ var repoDocs = map[string]string{
 	"api.GitPick.line":        "number of the line in the hunk, from 0",
 	"api.GitDiscard.path":     "path of a change of git.status",
 	"api.GitDiscard.revision": "of the file in git.status",
-	"api.GitDiscard.confirm":  "needed: what the working tree changes is lost, a copy stays on the server",
+	"api.GitDiscard.confirm":  "needed: the working tree loses the changes, the file with them goes into the trash",
+	"api.GitDiscarded.undo":   "names the change for files.undo, only with the capability files.undo and if something went into the trash",
 
 	"api.GitBranchCreate.name":    "name of the new branch",
 	"api.GitBranchSwitch.name":    "name of a branch of git.branches",

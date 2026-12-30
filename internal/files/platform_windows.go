@@ -8,6 +8,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/castrowithcee/qatlas-kit/fsys"
 	"golang.org/x/sys/windows"
 )
 
@@ -119,4 +120,27 @@ var (
 	noRoom   = []error{windows.ERROR_DISK_FULL, windows.ERROR_HANDLE_DISK_FULL, windows.ERROR_DISK_QUOTA_EXCEEDED}
 	tooLarge = []error{windows.ERROR_FILE_TOO_LARGE}
 	badName  = []error{windows.ERROR_INVALID_NAME, windows.ERROR_FILENAME_EXCED_RANGE}
+	notEmpty = []error{windows.ERROR_DIR_NOT_EMPTY, syscall.ENOTEMPTY}
+	inUse    = []error{windows.ERROR_SHARING_VIOLATION, windows.ERROR_LOCK_VIOLATION, windows.ERROR_USER_MAPPED_FILE}
 )
+
+// describe gives info the form it has for the kit on Windows: the permissions say only whether a file may be changed.
+func describe(info *fsys.Info, st fs.FileInfo) {
+	attributes := uint32(0)
+	if sys, ok := st.Sys().(*syscall.Win32FileAttributeData); ok {
+		attributes = sys.FileAttributes
+	}
+	mode := info.Mode.Type() &^ fs.ModeIrregular
+	if mode == 0 && attributes&windows.FILE_ATTRIBUTE_DIRECTORY != 0 {
+		mode = fs.ModeDir
+	}
+	switch {
+	case mode.IsDir():
+		mode |= 0o755
+	case attributes&windows.FILE_ATTRIBUTE_READONLY != 0:
+		mode |= 0o444
+	default:
+		mode |= 0o644
+	}
+	info.Mode, info.Hidden = mode, hiddenAttr(st)
+}

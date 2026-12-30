@@ -22,7 +22,7 @@
 |                         ││                                     │││                                      │|
 |                         ││                                     │││                                      │|
 |        « Collapse        ╰─────────────────────────────────────╯│╰──────────────────────────────────────╯|
-|                                                                                                          |
+| ◖                                                                                                        |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbceeeeeeeeaaaaaaaaaaaabbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacfffffffffffffffffffffffffffffffbaaaaaafccccccccccccccccccccccccccccccccccccccccc|

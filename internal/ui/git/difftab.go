@@ -9,6 +9,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/diffview"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -33,6 +34,10 @@ func NewDiff(c *client.Client) *Area {
 
 // ShowDiff implements ui.DiffShower.
 func (a *Area) ShowDiff(what any) {
+	if two, ok := what.(diffview.Compared); ok && a.alone {
+		a.one, a.at.views, a.at.view = chosen{}, []view{a.newCompared(two)}, 0
+		return
+	}
 	one, ok := what.(chosen)
 	if c, commit := what.(ui.CommitShown); commit {
 		one, ok = chosen{repo: c.Repo, key: key{commit: c.ID}, info: api.GitCommit{ID: c.ID, Subject: c.Subject}}, true
@@ -84,6 +89,9 @@ func (a *Area) Title() string {
 	if a.one.span != "" {
 		return a.one.spec.title()
 	}
+	if c, ok := a.current().(*compared); ok {
+		return look.BaseName(c.shown.Name)
+	}
 	if a.one.commit != "" {
 		return short(a.one.commit)
 	}
@@ -92,6 +100,9 @@ func (a *Area) Title() string {
 
 // oneTitle is the head of the tab for diffs in room cells.
 func (a *Area) oneTitle(room int) string {
+	if c, ok := a.current().(*compared); ok {
+		return a.styles.Render(tui.StyleTitle, a.styles.TruncateLeft(tui.Escape(c.shown.Name), room))
+	}
 	var line string
 	if a.one.name != "" {
 		line = a.styles.Render(tui.StyleHint, a.styles.Truncate(tui.Escape(a.one.name), room)) + strings.Repeat(" ", look.HeadGap)

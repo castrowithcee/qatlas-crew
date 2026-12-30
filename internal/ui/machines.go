@@ -245,6 +245,11 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	m.side.Host = remote.Host(sel.Target)
 	m.findHome()
 
+	for _, a := range slices.Concat(m.areas.tabs, m.areas.left) {
+		if !a.docked() {
+			m.endArea(a)
+		}
+	}
 	parked, back := m.parkViews(before)
 	m.areas = areaState{make: m.areas.make, tabs: back, parked: parked}
 	m.noteLarge()
@@ -406,7 +411,7 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 			if other {
 				add(s, t)
 			}
-		case onPinned, onHost, onFull, onUnfull, onPrompt, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
+		case onPinned, onHost, onFull, onUnfull, onPrompt, onNotice, onToast, onUndo, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
 			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar:
 			add(s, t)
 		}

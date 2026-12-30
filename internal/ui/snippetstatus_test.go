@@ -109,8 +109,8 @@ func TestSnippetIconsGiveWayToTheBranch(t *testing.T) {
 		}
 		return out
 	}
-	text := f.model.spansWidth(f.model.statusText().spans)
-	for width, want := range map[int]string{text + 8: "repo sync snippets", text + 5: "repo sync", text + 2: "repo"} {
+	text := f.model.statusMousePart(false).at.Width + f.model.spansWidth(f.model.statusText().spans)
+	for width, want := range map[int]string{text + 8: "mouse repo sync snippets", text + 5: "mouse repo sync", text + 2: "mouse repo"} {
 		if got := strings.Join(shown(width), " "); got != want {
 			t.Errorf("at %d: %q, want %q", width, got, want)
 		}

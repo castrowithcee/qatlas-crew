@@ -6,7 +6,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/castrowithcee/qatlas-kit/fsys"
 	"github.com/castrowithcee/qatlas-kit/git"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -100,8 +99,8 @@ func (n now) files(ctx context.Context, root string, p api.GitFiles, staged bool
 	}), nil
 }
 
-// alterLater reads the repository and hands it to fn.
-func (c *client) alterLater(at api.GitAt, fn func(ctx context.Context, root string, n now) error) (any, error) {
+// alterLater reads the repository and hands it to fn. The answer is out, which fn may fill.
+func (c *client) alterLater(at api.GitAt, out any, fn func(ctx context.Context, root string, n now) error) (any, error) {
 	return c.repoLater(at, func(ctx context.Context, root string) (any, error) {
 		unlock, err := c.s.lockRepo(ctx, root)
 		if err != nil {
@@ -112,12 +111,12 @@ func (c *client) alterLater(at api.GitAt, fn func(ctx context.Context, root stri
 		if err != nil {
 			return nil, err
 		}
-		return nil, fn(ctx, root, n)
+		return out, fn(ctx, root, n)
 	})
 }
 
 func (c *client) gitStage(p api.GitFiles) (any, error) {
-	return c.alterLater(p.GitAt, func(ctx context.Context, root string, n now) error {
+	return c.alterLater(p.GitAt, nil, func(ctx context.Context, root string, n now) error {
 		changes, err := n.files(ctx, root, p, false)
 		if err != nil {
 			return err
@@ -127,7 +126,7 @@ func (c *client) gitStage(p api.GitFiles) (any, error) {
 }
 
 func (c *client) gitUnstage(p api.GitFiles) (any, error) {
-	return c.alterLater(p.GitAt, func(ctx context.Context, root string, n now) error {
+	return c.alterLater(p.GitAt, nil, func(ctx context.Context, root string, n now) error {
 		changes, err := n.files(ctx, root, p, true)
 		if err != nil {
 			return err
@@ -137,7 +136,7 @@ func (c *client) gitUnstage(p api.GitFiles) (any, error) {
 }
 
 func (c *client) gitLines(p api.GitLines) (any, error) {
-	return c.alterLater(p.GitAt, func(ctx context.Context, root string, n now) error {
+	return c.alterLater(p.GitAt, nil, func(ctx context.Context, root string, n now) error {
 		change, err := findChange(n.work.Changes, p.Path)
 		if err != nil {
 			return errMoved
@@ -161,27 +160,5 @@ func (c *client) gitLines(p api.GitLines) (any, error) {
 		default:
 			return err
 		}
-	})
-}
-
-func (c *client) gitDiscard(p api.GitDiscard) (any, error) {
-	if !p.Confirm {
-		return nil, invalid("discarding loses changes and needs confirm")
-	}
-	return c.alterLater(p.GitAt, func(ctx context.Context, root string, n now) error {
-		change, err := n.shown(ctx, root, p.Path, p.Revision)
-		if err != nil {
-			return err
-		}
-		if strings.HasSuffix(change.Path, "/") {
-			return invalid("the path is a repository of its own, remove it in a pane")
-		}
-		err = git.Discard(ctx, githost.Local, githost.Path(root), change, func(ctx context.Context, path string) error {
-			return c.s.keepDiscarded(ctx, fsys.Native("", path))
-		})
-		if errors.Is(err, git.ErrKeeps) || errors.Is(err, git.ErrBlocked) || errors.Is(err, errNoKeep) {
-			return invalid("%v", err)
-		}
-		return err
 	})
 }

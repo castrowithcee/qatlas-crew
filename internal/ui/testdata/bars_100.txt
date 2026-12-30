@@ -3,7 +3,7 @@
 | · one                   │                                                                          |
 |   1 repos               │                                                                          |
 |        « Collapse                                                                                  |
-|                                                                                              1.0.0 |
+| ◖                                                                                            1.0.0 |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaaabaaaaaaaaaaaaaaabaaabaaabbbbbaaabaaabaaabaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

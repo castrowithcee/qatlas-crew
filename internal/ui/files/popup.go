@@ -16,7 +16,8 @@ import (
 var about = map[string]look.Action{
 	"Edit": {Key: "e", Desc: "In the editor of Crew"}, "Use sudo": {Desc: "Read the file with the rights of root"}, "New": {Label: "New file", Desc: "In the marked folder"},
 	"New file": {Key: "n", Desc: "In the marked folder"}, "New folder": {Key: "N", Desc: "In the marked folder"},
-	"Rename": {Key: "f2", Desc: "The marked entry"}, "Delete": {Key: "delete", Desc: "What is marked or selected"},
+	"Rename": {Key: "f2", Desc: "The marked entry, or a line for each selected one"}, "Delete": {Key: "delete", Desc: "What is marked or selected"},
+	"Undo": {Key: keyUndo, Desc: "Take back the last change of files"}, "Trash": {Desc: "What was deleted on this machine"},
 	"Move": {Desc: "To another folder"}, "Move here": {Desc: "Into the shown folder"},
 	"Select": {Desc: "More than one entry"}, "Copy paths": {Desc: "Of the selected entries, one per line"},
 	"Copy": {Key: keyCopy, Desc: "To paste it in any folder"}, "Paste here": {Key: keyPaste, Desc: "Into the marked folder"},
@@ -24,6 +25,8 @@ var about = map[string]look.Action{
 	"Pack":    {Desc: "Into one archive"}, "Unpack": {Desc: "Into a new folder"},
 	"Download as ZIP": {Desc: "Packed on the way, nothing stays there"},
 	"Upload":          {}, "Upload here": {Label: "Upload"}, "Upload folder here": {Label: "Upload folder"}, "Download": {},
+	"Compare with": {Desc: "A folder or file here or on another machine"}, "Refresh": {Desc: "Read it again"},
+	"Disk usage": {Desc: "What takes the room in a folder"}, "Up": {Desc: "The folder above"},
 	"Copy path": {Desc: "The full path"}, "Insert path": {Desc: "Into the focused pane"},
 	"Open": {Key: "enter", Desc: "The marked entry"}, "Filter": {Key: "/", Desc: "By name, in this folder"},
 	"Find name": {Desc: "By name, in all folders"}, "Find text": {Key: barFindText, Desc: "In all files"},
@@ -52,7 +55,7 @@ func describe(a look.Action) look.Action {
 	}
 	d := about[uncounted(a.Label)]
 	a.Label, a.Key = cmp.Or(d.Label, a.Label), cmp.Or(a.Key, d.Key)
-	a.Desc = cmp.Or(d.Desc, "Of the marked entry") // the entries of the frame, about its path
+	a.Desc = cmp.Or(a.Desc, d.Desc, "Of the marked entry") // the entries of the frame, about its path
 	return a
 }
 
@@ -72,7 +75,7 @@ func opensMenu(a look.Action) bool { return a.Key == barMore }
 
 // buttons are all of the head and the foot, the way back first.
 func (a *Area) buttons() (out []look.Action) {
-	if p := a.at; p.pick == nil && (p.grep != nil || p.searching()) {
+	if p := a.at; p.cmp != nil || p.pick == nil && (p.grep != nil || p.searching()) {
 		out = append(out, look.Action{Key: "esc", Label: "Back"})
 	}
 	return append(append(out, a.headButtons()...), a.footButtons()...)

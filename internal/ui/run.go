@@ -55,6 +55,7 @@ func pump(p *tea.Program, clients, transfers, done <-chan struct{}) {
 func Run(m *Model) error {
 	defer m.transfers.all.Close() // no connection of a transfer outlives the user interface
 	defer m.previews.all.Close()  // no preview
+	defer m.endAreas()            // no comparison
 	defer m.hereNow.close()       // and no dialog of the system
 	defer m.stopSnippetSync()     // and no transfer of snippets
 	defer m.sessions.work.Wait()  // and no half of an action on a session

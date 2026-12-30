@@ -13,6 +13,7 @@ func init() {
 	methods[api.MethodFilesWrite] = handle((*client).filesWrite)
 	methods[api.MethodFilesCreate] = handle((*client).filesCreate)
 	methods[api.MethodFilesRename] = handle((*client).filesRename)
+	methods[api.MethodFilesRenameMany] = handle((*client).filesRenameMany)
 	methods[api.MethodFilesCount] = handle((*client).filesCount)
 	methods[api.MethodFilesRemove] = handle((*client).filesRemove)
 	methods[api.MethodFilesMove] = handle((*client).filesMove)
@@ -66,7 +67,7 @@ func (c *client) filesCreate(p api.FilesCreate) (any, error) {
 		if err != nil {
 			return nil, changeFailed(err)
 		}
-		return api.FileCreated{Root: root, Revision: rev}, nil
+		return api.FileCreated{Root: root, Revision: rev, Undo: c.undoable(root, tree)}, nil
 	})
 }
 
@@ -76,7 +77,38 @@ func (c *client) filesRename(p api.FilesRename) (any, error) {
 		if err != nil {
 			return nil, changeFailed(err)
 		}
-		return api.FileRenamed{Root: root, Path: path}, nil
+		return api.FileRenamed{Root: root, Path: path, Undo: c.undoable(root, tree)}, nil
+	})
+}
+
+func (c *client) filesRenameMany(p api.FilesRenameMany) (any, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	return c.fileLater(ctx, cancel, func(ctx context.Context) (any, error) {
+		tree, root, err := c.openFiles(p.FilesAt)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = tree.Close() }()
+		asked := make([]files.NewName, len(p.Entries))
+		for i, e := range p.Entries {
+			asked[i] = files.NewName(e)
+		}
+		named, err := tree.RenameMany(ctx, asked)
+		var refused files.RefusedNames
+		if errors.As(err, &refused) {
+			return nil, invalid("%s", refused)
+		}
+		if err != nil {
+			return nil, changeFailed(err)
+		}
+		out := api.FilesRenamed{Root: root, Entries: make([]api.EntryRenamed, len(named)), Undo: c.undoable(root, tree)}
+		for i, n := range named {
+			out.Entries[i] = api.EntryRenamed{Path: n.Path, Status: api.FileDoneRenaming, To: n.To}
+			if n.Err != nil {
+				out.Entries[i].Status, out.Entries[i].Reason = api.FileFailed, files.WhyKept(n.Err)
+			}
+		}
+		return out, nil
 	})
 }
 
@@ -109,7 +141,7 @@ func (c *client) filesMove(p api.FilesMove) (any, error) {
 		if err != nil {
 			return nil, changeFailed(err)
 		}
-		out := api.FilesMoved{Root: root, Entries: make([]api.EntryMoved, len(moved))}
+		out := api.FilesMoved{Root: root, Entries: make([]api.EntryMoved, len(moved)), Undo: c.undoable(root, tree)}
 		for i, m := range moved {
 			e := api.EntryMoved{Path: m.Path, Status: api.FileMoved, To: m.To}
 			switch {

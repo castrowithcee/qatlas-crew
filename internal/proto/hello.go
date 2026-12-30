@@ -58,6 +58,14 @@ const (
 	// CapTransfer means that the server copies files and folders to and from
 	// other machines, see the methods "files.transfer".
 	CapTransfer = "files.transfer"
+	// CapFileSums means that the server computes checksums of its files, so
+	// that folders can be compared without their contents, see the method
+	// "files.sum" of package api.
+	CapFileSums = "files.sum"
+	// CapFilesReadable means that the server says which of its files can be
+	// read, without reading them, see the method "files.readable" of package
+	// api. Comparing needs it, so that unread files do not count as the same.
+	CapFilesReadable = "files.readable"
 	// CapScripts means that the server keeps a script of a client on another
 	// machine as a file, see the methods "script" of package api.
 	CapScripts = "script.keep"
@@ -72,6 +80,18 @@ const (
 	// only the folder. For a client that only knows CapTabKinds it is a tab of an
 	// unknown kind.
 	CapTabDiffs = "tab.diffs"
+	// CapFilesUndo means that the server takes back changes of files that this
+	// connection made, see the method "files.undo" of package api. Without it no
+	// answer names one to take back.
+	CapFilesUndo = "files.undo"
+	// CapFilesTrash means that the server knows the trash of its machine, see the
+	// methods "files.trash" of package api.
+	CapFilesTrash = "files.trash"
+	// CapFilesUsage means that the server counts what takes the room in a folder,
+	// see the methods "files.usage" of package api.
+	CapFilesUsage = "files.usage"
+	// CapFilesRenameMany means that the server knows the method "files.rename.many".
+	CapFilesRenameMany = "files.rename.many"
 	// CapGitBlame means that the server tells who changed each line of a file, see
 	// the methods "git.blame" of package api.
 	CapGitBlame = "git.blame"

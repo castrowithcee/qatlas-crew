@@ -300,6 +300,10 @@ var ways = map[string]way{
 		f.line("do:leftovers")
 		f.asks(leftoversTitle)
 	},
+	"trash": func(f *fixture, _ state.ID) {
+		f.line("do:trash")
+		f.asks(trashTitle)
+	},
 	"session": func(f *fixture, _ state.ID) {
 		withSessions(f)
 		f.line("do:session")

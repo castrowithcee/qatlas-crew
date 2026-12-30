@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
 
 func (f *fixture) rightClick(label string) {
@@ -30,7 +32,7 @@ func (f *fixture) selection() string {
 
 func TestCreateRenameDelete(t *testing.T) {
 	d := demo()
-	f := opened(t, 90, 24, d)
+	f := opened(t, 90, 24, d, proto.CapFilesTrash)
 	f.click("main.go")
 	f.click("More")
 	f.see("New file", "New folder", "Rename", "Delete")
@@ -71,7 +73,7 @@ func TestCreateRenameDelete(t *testing.T) {
 
 func TestDeleteNamesWhatIsLost(t *testing.T) {
 	d := demo()
-	f := opened(t, 90, 24, d)
+	f := opened(t, 90, 24, d, proto.CapFilesTrash)
 	f.rightClick("docs/")
 	f.click("Delete")
 	f.see("It holds 1 files and 0 folders.")

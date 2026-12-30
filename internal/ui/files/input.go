@@ -20,8 +20,14 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 		a.host.Paste()
 	case msg.String() == keyEndSudo && a.sudoOpen():
 		a.stopSudo()
+	case p.cmp != nil:
+		a.cmpKey(p, msg)
+	case msg.Keystroke() == keyUndo && p.pick == nil && p.grep == nil && p.usage == nil && p.field() == nil:
+		a.host.Undo()
 	case p.pick != nil:
 		a.pickKey(p, msg)
+	case p.usage != nil:
+		a.usageKey(p, msg)
 	case p.grep != nil:
 		a.grepKey(p, msg)
 	default:
@@ -168,8 +174,10 @@ func (a *Area) closeGrep(p *place) {
 func (a *Area) paste(text string) {
 	p := a.at
 	switch {
+	case p.cmp != nil:
 	case p.pick != nil:
 		a.pickPaste(p.pick, text)
+	case p.usage != nil:
 	case p.grep != nil && p.grep.typing:
 		p.grep.input.Insert(text)
 	case p.field() != nil:
@@ -212,6 +220,8 @@ func (a *Area) gesture(g ui.Gesture) {
 		a.wheel(p, g.Steps)
 	case a.grip.Own(a.bars, g, g.LX, g.LY) || a.grip.Kit(a.targets, g, g.LX, g.LY):
 	case a.barClick(g):
+	case p.usage != nil:
+		a.usageClick(p, g)
 	case a.inSearch(p, g) || a.selects(g):
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		a.contextMenu(p, g.LX, g.LY)
@@ -222,8 +232,12 @@ func (a *Area) gesture(g ui.Gesture) {
 
 func (a *Area) wheel(p *place, steps int) {
 	switch {
+	case p.cmp != nil:
+		p.cmp.move(p.cmp.at + steps*tui.WheelTextLines)
 	case p.pick != nil:
 		p.pick.browser.Wheel(steps)
+	case p.usage != nil:
+		p.usage.cursor = max(min(p.usage.cursor+steps, len(p.usage.entries())-1), 0)
 	case p.grep != nil:
 		p.grep.list.Wheel(steps)
 	case p.browser != nil:
@@ -235,6 +249,8 @@ func (a *Area) click(p *place, g ui.Gesture) {
 	r := tui.NewMouseMap(a.targets, true, nil).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: g.LX, Y: g.LY})
 	r.Double = g.Kind == ui.DoubleClick // the map is new for each click and knows none
 	switch {
+	case p.cmp != nil:
+		a.cmpClick(p.cmp, r)
 	case p.pick != nil:
 		a.pickClick(p, r)
 	case p.grep != nil:

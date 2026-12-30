@@ -89,6 +89,7 @@ type Model struct {
 
 	clip     string    // text for the clipboard of the user's terminal
 	hint     copyHint  // says that it was copied
+	undos    undoState // changes of files that can be taken back
 	copySaid string    // instead of that, "" for the usual words
 	later    []tea.Cmd // waits to start
 	// textTicking says that the wait to scroll a selection in a window or an area runs.
@@ -470,7 +471,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at != nil && !m.away() {
 		cursor = at
 	}
-	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.here()), l.foot}
+	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawUndo(c, l.panes), m.drawMode(c, l.here()), l.foot}
 	cursor = uncovered(cursor, said[:]...)
 	if field != nil {
 		cursor = field
