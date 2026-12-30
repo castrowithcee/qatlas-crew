@@ -1,4 +1,5 @@
 main.go
+ 􌀸 Generate
 ────────────────────
 1 xpackage main
 2
@@ -6,7 +7,6 @@ main.go
 4     println("hi")
 5 }
 6
-
 
   Undo      +7 ›
       Cancel   Save
