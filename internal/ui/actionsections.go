@@ -31,6 +31,7 @@ var hereActions = []sectionEntry{
 	{id: "do:copy_mode", can: onPane},
 	{id: "do:edit_scrollback", can: onPane},
 	{id: "do:clear_pane", can: onPane},
+	{id: "do:" + actPutTerminal, can: putsText},
 	{id: "do:" + actSaveSnippet, can: savesSnippet},
 	{id: "do:" + actNewTab},
 	{id: "do:" + actNewAgent},
@@ -52,6 +53,7 @@ var alwaysActions = []sectionEntry{
 }
 
 func onPane(_ *Model, s commandScope) bool       { return s.area == nil && s.pane != "" }
+func putsText(m *Model, s commandScope) bool     { return onPane(m, s) && m.canPut(s.pane) }
 func inTabArea(_ *Model, s commandScope) bool    { return s.area != nil && s.view == "" }
 func namesTab(_ *Model, s commandScope) bool     { return s.mirror == "" && s.view == "" }
 func savesSnippet(m *Model, s commandScope) bool { return onPane(m, s) && s.book.writable() }

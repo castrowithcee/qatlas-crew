@@ -1275,6 +1275,15 @@ be staged. In a pane, hold the second click and drag to take whole words.
 In a pane the text stays marked after it was copied, until you click elsewhere or press a key, which reaches the
 program. Its menu can [save it as a snippet](#snippets).
 
+`Put in a terminal`, in the menu of the pane once text is selected there, and in the list of actions under `Here`, puts
+a command where you can read and send it. It is never sent. `qcrew` takes a terminal of the space whose shell waits at
+its prompt, preferably one in the same folder, the pane itself first, else it opens a new tab in the folder of the pane,
+and shows that terminal. A terminal where a program or an agent runs, or where `qcrew` cannot tell, gets nothing.
+Control characters are removed, and on a single line so are line breaks at its end and a leading `$ `. Several lines go
+in only if the shell takes bracketed pastes, otherwise `qcrew` says why not. As with a snippet, a program that selects
+by itself can be used too: the text it copied last counts, as long as nothing else was copied since. A `qcrew` on the
+machine of the terminal that is older has to be updated first.
+
 With `copy_on_select: false` letting go copies nothing, and `ctrl+c` (or `cmd+c`) copies the selection. Any other key
 drops it, and in a pane it reaches the program.
 

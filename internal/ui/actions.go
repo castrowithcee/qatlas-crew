@@ -27,11 +27,12 @@ const (
 	actFullWidth  = "full_width"
 
 	actSaveSnippet = "save_snippet"
+	actPutTerminal = "put_in_terminal"
 )
 
 // onTerminal are the actions on what a terminal shows. From a tab without one they go to the terminal used last.
 var onTerminal = map[string]bool{"copy_mode": true, "edit_scrollback": true, "clear_pane": true, "rename_pane": true,
-	actSaveSnippet: true}
+	actSaveSnippet: true, actPutTerminal: true}
 
 var (
 	actions map[string]func(*Model)
@@ -87,6 +88,7 @@ func makeActions() map[string]func(*Model) {
 		"snippets":  func(m *Model) { m.showSnippets(m.terminal()) },
 
 		actSaveSnippet: func(m *Model) { m.saveSelection(m.client.Focused()) },
+		actPutTerminal: func(m *Model) { m.putInTerminal(m.client.Focused()) },
 	}
 }
 

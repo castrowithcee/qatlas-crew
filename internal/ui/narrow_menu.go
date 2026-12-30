@@ -22,7 +22,7 @@ var narrowMenus = []narrowMenu{
 		{actSplitRight, "Split right"}, {actSplitLeft, "Split left"}, {actSplitUp, "Split up"},
 		{actSplitDown, "Split down"}, {actZoom, "Zoom"}, narrowLine,
 		{"copy_mode", "Copy mode"}, {"edit_scrollback", "Output in editor"},
-		{"clear_pane", "Clear screen"}, {actSaveSnippet, "Save as snippet"}, narrowLine,
+		{"clear_pane", "Clear screen"}, {actPutTerminal, putLabel}, {actSaveSnippet, "Save as snippet"}, narrowLine,
 		{"rename_pane", "Rename pane"}, narrowLine, {actClosePane, "Close pane"},
 	}},
 	{"Group", []narrowAction{
@@ -61,6 +61,9 @@ func (m *Model) openSubmenu(menu narrowMenu) {
 	for _, a := range menu.actions {
 		if a == narrowLine {
 			entries = append(entries, sep)
+			continue
+		}
+		if a.action == actPutTerminal && !m.canPut(m.client.Focused()) {
 			continue
 		}
 		entries = append(entries, entry{label: a.label, run: func(m *Model) { m.do(a.action) },
