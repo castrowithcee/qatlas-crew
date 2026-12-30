@@ -69,22 +69,6 @@ func accountID(typed string) (int, bool) {
 	return int(id), err == nil && id < 1<<32-1
 }
 
-// Accounts are the names of the users and groups of this machine, as far as it tells.
-func Accounts(ctx context.Context) (users, groups []string, err error) {
-	files, err := device()
-	if err != nil {
-		return nil, nil, err
-	}
-	names := func(all []fileops.Account) (out []string) {
-		for _, a := range all {
-			out = append(out, a.Name)
-		}
-		return out
-	}
-	all := fileops.ReadAccounts(ctx, files)
-	return names(all.Users), names(all.Groups), ctx.Err()
-}
-
 // PermissionsOrder says what to change of the entries Paths. Links are left out, and none is followed.
 type PermissionsOrder struct {
 	Paths []string

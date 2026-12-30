@@ -5,7 +5,7 @@ import "maps"
 // Methods that read and change owner, group and permissions on a machine with Linux or macOS. MethodFilesPermissionsSet
 // starts a job, which files.job.read follows and files.job.end stops. Only the connection that started it knows the
 // job, which ends with it. What it has changed stays. A server without proto.CapFilesPermissions lacks them, and one on
-// Windows refuses them.
+// Windows refuses all but MethodFilesPermissionsAccounts, which there names the users and local groups.
 const (
 	MethodFilesPermissionsRead     = "files.permissions.read"     // FilesPermissionsRead, FilesPermissions
 	MethodFilesPermissionsAccounts = "files.permissions.accounts" // FilesAccounts

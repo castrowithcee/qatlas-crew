@@ -91,13 +91,7 @@ func (a *Area) permissionsForm(b batch, res api.FilesPermissions) ui.Permissions
 		}
 	}
 	c := a.client
-	form.Accounts = func(done func(users, groups []string)) {
-		direct(a, api.MethodFilesPermissionsAccounts, nil, func(res api.FilesAccounts, err error) {
-			if err == nil { // without them nothing is suggested
-				done(res.Users, res.Groups)
-			}
-		})
-	}
+	form.Accounts = a.accounts
 	form.Send = func(change ui.PermissionsChange, done func(string) bool) {
 		s := &permitting{area: a, client: c, batch: b, about: form.About, request: func(sudo bool) (string, any) {
 			req := permissionsRequest(b, form, change)
@@ -107,6 +101,15 @@ func (a *Area) permissionsForm(b batch, res api.FilesPermissions) ui.Permissions
 		s.begin(done)
 	}
 	return form
+}
+
+// accounts asks for the users and groups of the machine of the files.
+func (a *Area) accounts(done func(users, groups []string)) {
+	direct(a, api.MethodFilesPermissionsAccounts, nil, func(res api.FilesAccounts, err error) {
+		if err == nil { // without them nothing is suggested
+			done(res.Users, res.Groups)
+		}
+	})
 }
 
 // begin starts the change for a window, which done tells how that went.

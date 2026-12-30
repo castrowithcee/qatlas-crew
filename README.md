@@ -1068,18 +1068,20 @@ or of the worktree.
   also one left with an interim name. `Undo` takes all names back together, or none if one of the entries has changed
   since. Names that a line cannot hold, such as with a line break, are renamed one at a time. If the server there is
   too old, `qcrew` offers to update it.
-- `Permissions`, in the menu of an entry or of a selection, changes owner, group and who may read, write and run it,
-  on machines with Linux or macOS. For a folder the last one is the right to open it. Names of users and groups are
-  suggested while you type, numbers work too. Where several entries differ, `▣` and the empty field stay as they are,
-  and only what you choose is written. `Also everything inside` takes in what the folders hold. Everything there
-  then stays as it is until you choose it, and files keep who may run them. The progress shows with `Stop`, which
-  leaves what is changed already. Setuid, setgid and the sticky bit are never changed. Links are left out and not
-  followed. There is no `Undo`, and what could not be changed is named. If your rights are not enough, `qcrew` asks for
-  [`sudo`](#files-that-need-sudo). If the server there is too old, `qcrew` offers to update it.
+- `Permissions`, in the menu of an entry or of a selection, changes owner, group and who may read, write and run it, on
+  machines with Linux or macOS. For a folder the last one is the right to open it. Type the rights as three digits such
+  as `755`, or click the boxes. A click into the owner or group field lists the accounts of the machine of the files,
+  typing filters them, and names or numbers that are not listed work too. Where several entries differ, `▣` and the
+  empty field stay as they are, and only what you choose is written. `Also everything inside` takes in what the folders
+  hold. Everything there then stays as it is until you choose it, and files keep who may run them. The progress shows
+  with `Stop`, which leaves what is changed already. Setuid, setgid and the sticky bit are never changed. Links are left
+  out and not followed. There is no `Undo`, and what could not be changed is named. If your rights are not enough,
+  `qcrew` asks for [`sudo`](#files-that-need-sudo). If the server there is too old, `qcrew` offers to update it.
 - On machines with Windows, `Permissions` shows and changes the owner, the attributes `Read-only`, `Hidden` and `System`,
   and the access list. Each entry of the list allows or denies an account `Read`, `Modify` or `Full`. `Special` is any
   other set of rights and stays until you choose a level. A line below an entry says so if it is for a part of a folder
   only. Entries marked `inherited` come from the folder above and change only there. Add a user or group by name or SID.
+  A click into the owner or `User or group` field lists the users and local groups of that machine, as far as it tells.
   Without `Inherit from the folder above`, what came from there stays as entries of its own. Of several entries the
   window shows what all of their lists have, and what you add, remove or switch goes to all of them. What lies in a folder
   and inherits from it follows at once, and `Also everything inside` changes all of it in the same way, with progress
