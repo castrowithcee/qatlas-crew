@@ -145,7 +145,8 @@ func (c *client) handshake() error {
 			proto.CapGitBlame,
 			proto.CapGitClone,
 			proto.CapGitClones,
-			proto.CapGitCompare},
+			proto.CapGitCompare,
+			proto.CapPanePaths},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn

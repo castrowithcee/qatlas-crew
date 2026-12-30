@@ -332,6 +332,7 @@ var Methods = []Method{
 	{Name: MethodPaneEditScrollback, Summary: "Open the output of a pane in the editor, in a tab of its own", Args: PaneScrollback{},
 		Result: ScrollbackEditing{}},
 	{Name: MethodPaneLink, Summary: "Read the link at a cell", Args: PaneCell{}, Result: Link{}},
+	{Name: MethodPanePaths, Summary: "Find the files and folders that the screen of a pane names", Args: Target{}, Result: PanePaths{}},
 	{Name: MethodClientFocus, Summary: "Report whether the client's terminal has the focus",
 		Args: ClientFocus{}, View: OwnView},
 	{Name: MethodClientTheme, Summary: "Report the colors of the client's terminal",

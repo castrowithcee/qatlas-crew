@@ -130,4 +130,5 @@ var Capabilities = []Entry{
 	{proto.CapGitClone, "the server clones repositories and opens them as spaces"},
 	{proto.CapGitClones, "the server says which clones run, so that a client that connects can follow them"},
 	{proto.CapGitCompare, "the server compares two commits or branches"},
+	{proto.CapPanePaths, "the server finds the files and folders that the screen of a pane names"},
 }

@@ -2,7 +2,7 @@
 |────────────────────────────────────────────────────|
 | · one                                             ▐|
 | tabs in one ──────────────────────────────────────▐|
-|  · ❯ 1                                            ▐|
+|  · ⚇ 1                                            ▐|
 |  · ❯ 2                                            ▐|
 |  · ❯ 3                                            ▕|
 |  + new tab                                        ▕|
@@ -12,7 +12,7 @@
 |  Edit prompt                                      ▕|
 |  Actions                                          ▕|
 |  Settings                                         ▕|
-| × Close   one · ❯ 1                                |
+| × Close   one · ⚇ 1                                |
 | 1 waiting · 0 working                              |
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbb|

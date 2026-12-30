@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  ❯ 1     ⊞ Overview ×   +   ◫   ⊞ Overview   ▱ Files   ⎇   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  ⚇ 1     ⊞ Overview ×   +   ◫   ⊞ Overview   ▱ Files   ⎇   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 1  │╭─────────────────────────────────────────────────╮   ⊞ Cards   ↻ Refresh
  ● demo                  ││ ⌕ filter by name, folder, branch, language      │
    main                  │╰─────────────────────────────────────────────────╯

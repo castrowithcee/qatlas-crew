@@ -1,4 +1,4 @@
-| ≡  │ ❯ 1  ×    ❯ 2      ❯ 3      ❯ 4     +   ◫ Split                                 ⤢   ↯ Actions |
+| ≡  │ ❯ 1  ×    ⚇ 2      ❯ 3      ❯ 4     +   ◫ Split                                 ⤢   ↯ Actions |
 |· a │                                                                                               |
 |· d │                                                                                               |
 |    │                                                                                               |
