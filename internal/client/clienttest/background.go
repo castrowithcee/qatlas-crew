@@ -17,7 +17,8 @@ func capabilities(lacks []string) []string {
 		proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors, proto.CapTabDiffs,
 		proto.CapFilesUndo, proto.CapFilesTrash, proto.CapFilesUsage, proto.CapFilesRenameMany,
 		proto.CapGitBlame,
-		proto.CapGitClone}
+		proto.CapGitClone,
+		proto.CapGitCompare}
 	return slices.DeleteFunc(all, func(c string) bool { return slices.Contains(lacks, c) })
 }
 

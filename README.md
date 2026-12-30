@@ -1198,10 +1198,21 @@ or a long press opens the menu of a row.
   the menu of a file shows only the commits that change it, `All files` (`esc`) shows all of them again.
 - `Branches` lists local and remote branches, `*` marks the current one, `↑` and `↓` count the commits ahead of and
   behind the upstream. `Enter` or `Show history` opens the history of the branch.
+  - `Compare`, or `Compare with …` in the menu of a branch, compares it with the current one, see below.
   - `Switch` (`s`) checks a branch out, a remote one with a local branch that follows it. `New branch` (`n`) starts one
     at the current commit. A switch that would overwrite changes is refused and changes nothing.
   - `Fetch` (`f`), `Pull` (`p`) and `Push` (`P`) show what Git says and can be cancelled (`Cancel` or `c`). There is no
     force push. Git and ssh cannot ask for input here: load keys with `ssh-add` or set up a credential helper.
+- `Compare` shows what differs between two states: the files with their added and removed lines and the diff of the
+  selected one. It opens in the tab for diffs, or in place of the view with a way back, and offers no staging or
+  discarding, since it shows committed states.
+  - In `History`, `Compare` asks for two commits one after the other. In the menu of a commit, `Compare with now`
+    compares it with the checked out commit, not the working tree, and `Compare with another...` asks for the second.
+  - Between branches it first shows only what the other branch changed since both split, as a merge would bring it.
+    `Full difference` shows everything that differs, `Since common base` goes back. A line names which applies, and
+    says so if there is no common base or the clone is shallow.
+  - `Swap sides` turns old and new around. The view stays with the commits it started from, also if a branch moves or
+    is deleted. `Compare` is missing with a server of an earlier version.
 - `Stashes` lists the stash. `Stash changes` (`z`, with new files `Z`) saves the changes, `Apply` (`a`) and `Pop` (`p`)
   bring them back, `Drop` (`delete` or `d`) deletes an entry after asking.
 - `Blame` shows who changed each line of a file last. It is above an open file, in the menu of a file in `Files` and
