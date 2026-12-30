@@ -231,6 +231,7 @@ func newRootHost(t *testing.T) *rootHost {
 	h.sudo("install", "-m", "0600", "-o", h.name, "-g", strconv.Itoa(h.gid),
 		filepath.Join(h.base, "config.yaml"), filepath.Join(home, "crew", "config.yaml"))
 	h.allowSudo()
+	h.sudo("chown", "0:0", h.base) // else the runner may write there too, and every action asks about that
 	t.Cleanup(h.tell)
 	t.Cleanup(h.kill)
 	return h

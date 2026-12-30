@@ -83,6 +83,7 @@ var values = map[string][]string{
 	"api.TrashOutcome.status":      {FileRestored, FileGone, FileKept},
 	"api.SudoStart.keep":           sudoKeeps,
 	"api.SudoState.keep":           sudoKeeps,
+	"api.SharedFolder.reason":      {SharedOwner, SharedEveryone, SharedGroup, SharedEntry, SharedUnknown},
 	"api.SudoState.status":         {SudoClosed, SudoAsksPassword, SudoAsksConsent, SudoOpen},
 	"api.GitDone.status":           actions,
 	"api.WorktreeOpened.status":    actions,

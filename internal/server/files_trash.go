@@ -23,7 +23,7 @@ func (c *client) filesTrash(p api.FilesTrash) (any, error) {
 			return nil, err
 		}
 		w.goesOn(p.Undo)
-		went, err := w.each(ctx, p.Paths,
+		went, err := w.each(ctx, p.Paths, entries(w.root, false, p.Paths...),
 			func(t *files.Tree) ([]files.Outcome, error) { return t.Trash(ctx, p.Paths), nil },
 			func(f *files.ElevatedFolder, left []string) ([]files.Outcome, error) { return f.Trash(ctx, left), nil })
 		if err != nil {
@@ -114,6 +114,9 @@ func (c *client) trashRestore(p api.TrashRestore) (any, error) {
 		default:
 			beside, err = w.g.files.Restore(ctx, which)
 		}
+		if errors.Is(err, files.ErrShared) {
+			return nil, err
+		}
 		out := w.trashOutcome(api.FileRestored, err)
 		out.Beside = beside
 		return out, nil
@@ -137,15 +140,19 @@ func (c *client) trashErase(p api.TrashErase) (any, error) {
 				out.Entries[at[n][i]] = w.trashOutcome(api.FileGone, err)
 			}
 		}
-		if len(which[0]) > 0 {
-			told(0, files.Erase(ctx, which[0]))
-		}
 		switch {
 		case len(which[1]) == 0:
 		case w.g == nil:
 			told(1, slices.Repeat([]error{errRootTrash}, len(which[1])))
-		default:
-			told(1, w.g.files.Erase(ctx, which[1]))
+		default: // first, as it may ask before anything goes
+			errs := w.g.files.Erase(ctx, which[1])
+			if nothing, ok := errs[0].(*files.SharedError); ok {
+				return nil, nothing
+			}
+			told(1, errs)
+		}
+		if len(which[0]) > 0 {
+			told(0, files.Erase(ctx, which[0]))
 		}
 		return out, nil
 	})

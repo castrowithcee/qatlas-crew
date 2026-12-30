@@ -43,8 +43,13 @@ func (c *client) filesRenameMany(p api.FilesRenameMany) (any, error) {
 // another name.
 func (w *fileChange) rename(ctx context.Context, asked []api.EntryName) (named []files.Named, err error) {
 	names := make([]files.NewName, len(asked))
+	var ways []files.Way
 	for i, e := range asked {
 		names[i] = files.NewName(e)
+		ways = append(ways, entries(w.root, false, e.Path)...)
+	}
+	if err := w.guard(ctx, ways...); err != nil {
+		return nil, err
 	}
 	begun := w.tree(func(t *files.Tree) (err error) { named, err = t.RenameMany(ctx, names); return err })
 	lacks := lacking(begun) || slices.ContainsFunc(named, func(n files.Named) bool { return lacking(n.Err) })

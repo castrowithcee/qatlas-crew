@@ -85,6 +85,8 @@ type Sidebar struct {
 	ImagePasteKey func() string `json:"-"`
 	// SudoKeep is the sudo_keep setting, nil for its default.
 	SudoKeep func() string `json:"-"`
+	// SudoAskShared is the sudo_ask_shared setting, nil for its default.
+	SudoAskShared func() bool `json:"-"`
 	// PreviewPort is the preview_port setting, nil for its default.
 	PreviewPort func() int `json:"-"`
 	// FileSwitches say which entries Files shows, nil if each list keeps its own choice.

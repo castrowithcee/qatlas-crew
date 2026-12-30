@@ -134,6 +134,7 @@ var Methods = []Method{
 	{Name: MethodSudoAnswer, Summary: "Agree to sudo, with the password if it wants one", Args: SudoAnswer{}, Result: SudoState{},
 		View: OwnView},
 	{Name: MethodSudoState, Summary: "Read how sudo stands on this connection", Result: SudoState{}},
+	{Name: MethodSudoConfirm, Summary: "Let sudo change files in folders where others may write", Args: SudoConfirm{}},
 	{Name: MethodSudoStop, Summary: "End sudo on this connection, or give up its question"},
 	{Name: MethodFilesCreate, Summary: "Create a file or a folder", Args: FilesCreate{}, Result: FileCreated{}},
 	{Name: MethodFilesRename, Summary: "Rename a file or a folder", Args: FilesRename{}, Result: FileRenamed{}},

@@ -1,0 +1,24 @@
+ ≡ Qatlas Crew ▾   + New space                                              ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ ● hosts ×   +   ◫ Split           ▱ Files
+ · demo                  │hosts                                                ✧ Generate
+                 ╭──────────────────────────────────────────────────────╮─────────────────
+                 │ Use sudo in a shared folder?                       × │
+                 │ ──────────────────────────────────────────────────── │
+                 │ Others may write in 7 folders on the way:            │
+                 │ /work: everyone may write there                      │
+                 │ /work/demo: the group staff may write there          │
+                 │ /work/demo/bob: it belongs to bob                    │
+                 │ /tmp: others may write there, and the entry belongs  │
+                 │ to eve                                               │
+                 │ /mnt: nobody knows who may write there               │
+                 │ and 2 more                                           │
+                 │ They could put a link there, so that sudo changes    │
+                 │ something else. Asked once while sudo is open.       │
+                 │ Machine: this machine                                │
+                 │                                                      │
+                 │                                      Cancel   Go on  │
+                 ╰──────────────────────────────────────────────────────╯
+                         │
+                         │  Undo      Search      +6 ›        ● modified  line 1, column 2
+        « Collapse                                               End sudo   Cancel   Save
+

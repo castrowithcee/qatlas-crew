@@ -75,6 +75,8 @@ type sudoGrant struct {
 	stream io.Closer
 	work   sync.WaitGroup // operations; added to only while client.sudo holds the grant
 	once   sync.Once
+	// asked are the questions for folders where others may write, by name. client.sudo.mu guards it.
+	asked map[string][]files.Shared
 	// over ends when the grant does, before the service, so that an operation that takes long can stop.
 	over context.Context
 	end  context.CancelFunc
@@ -407,8 +409,13 @@ func (c *client) withSudo(fn func(*files.Elevated) error) error {
 	if err != nil {
 		return err
 	}
-	defer c.releaseSudo(g)
-	if err = fn(g.files); errors.Is(err, files.ErrEnded) {
+	question, err := c.askShared(g, fn(g.files))
+	if question {
+		c.returnSudo(g)
+		return err
+	}
+	c.releaseSudo(g)
+	if errors.Is(err, files.ErrEnded) {
 		return because{errSudoClosed, "sudo ended before the file was done"}
 	}
 	return err

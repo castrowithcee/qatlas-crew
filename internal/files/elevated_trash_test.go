@@ -128,6 +128,7 @@ func TestElevatedTrashThatOthersPrepared(t *testing.T) {
 	symlink(t, "sub", bin)
 	refused("it is a link")
 	none(t, os.Remove(bin), os.Chmod(disk, 0o777))
+	e.Confirm([]string{disk})
 	refused("anybody can put another one there")
 	none(t, os.Chmod(disk, 0o755))
 

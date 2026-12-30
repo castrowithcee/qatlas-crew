@@ -312,7 +312,7 @@ func WhyKept(err error) string {
 	for _, known := range []error{
 		ErrSince, ErrGone, ErrTaken, ErrNoFolder, ErrLink, ErrReadOnly, ErrUnfinished, ErrBinned, ErrNoOrigin, ErrApart,
 		ErrRoot, ErrOutside,
-		ErrTogether,
+		ErrTogether, ErrShared,
 		ErrNoRoom, ErrEnded,
 		trash.ErrForeign, trash.ErrFileSystem, trash.ErrInTrash, trash.ErrOff, trash.ErrTooLarge,
 	} {

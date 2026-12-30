@@ -61,7 +61,7 @@ func Reason(err error) string {
 		files.ErrReadOnly, files.ErrRights, files.ErrHardLinked, files.ErrExists, files.ErrName, files.ErrOutside,
 		files.ErrRoot, files.ErrChanged, files.ErrSpecial, files.ErrOtherKind, files.ErrNoRoom, files.ErrLargeFile, files.ErrStalled,
 		files.ErrIncomplete, files.ErrMeanwhile, files.ErrUnfit, files.ErrLeft, files.ErrAside,
-		files.ErrStale, files.ErrNoCopy, files.ErrNotEmpty, files.ErrIntoItself, files.ErrSameFile, files.ErrLink, files.ErrSpecialBits,
+		files.ErrStale, files.ErrNoCopy, files.ErrNotEmpty, files.ErrIntoItself, files.ErrSameFile, files.ErrLink, files.ErrSpecialBits, files.ErrShared,
 		files.ErrSince, files.ErrNoAccessList, files.ErrOtherRights, winacl.ErrTooLong, winacl.ErrDamaged,
 	}) {
 		if errors.Is(err, known) {

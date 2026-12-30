@@ -46,6 +46,7 @@ func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func()
 	side.Mouse = func() config.Mouse { return settings.Config().Mouse }
 	side.Cursor = func() config.CursorSettings { return settings.Config().Cursor }
 	side.SudoKeep = func() string { return settings.Config().Sudo.Keep }
+	side.SudoAskShared = func() bool { return settings.Config().Sudo.AskShared }
 	side.PreviewPort = func() int { return settings.Config().Preview.Port }
 	side.FileSwitches = func() config.FileSwitches { return settings.Config().Files }
 	side.Theme = func() string { return settings.Config().Theme }

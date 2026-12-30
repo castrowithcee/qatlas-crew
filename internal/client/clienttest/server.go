@@ -300,6 +300,9 @@ func (s *Server) answer(m, out *proto.Message) {
 				message = "refused"
 			}
 			out.Error = &proto.Error{Code: code, Message: message}
+			if code == api.CodeSudoShared {
+				out.Error.Data = s.encode(result)
+			}
 			return
 		}
 		out.Result = s.encode(result)

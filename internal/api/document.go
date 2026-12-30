@@ -97,6 +97,7 @@ func messages() map[string]any {
 	}
 	failure := Schema(proto.Error{})
 	failure["properties"].(map[string]any)["code"].(map[string]any)["enum"] = codes
+	failure["properties"].(map[string]any)["data"] = Schema(SudoShared{}) // the only one so far
 
 	id := map[string]any{"type": "integer", "minimum": 1}
 	any_ := map[string]any{}
