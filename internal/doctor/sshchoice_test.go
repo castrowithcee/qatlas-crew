@@ -20,5 +20,5 @@ func TestChosenSSH(t *testing.T) {
 	write(t, chosen, "", 0o700)
 	d.Environ = []string{"PATH=" + t.TempDir()} // the chosen one needs none in PATH
 	one(t, d, "ssh", kit.SeverityOK)
-	one(t, d, "machines", kit.SeverityOK)
+	machine(t, d, kit.SeverityOK)
 }

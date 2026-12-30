@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -23,7 +24,11 @@ const envFake = "QCREW_TEST_DOCTOR_SSH"
 
 func TestMain(m *testing.M) {
 	if dir := os.Getenv(envFake); dir != "" {
-		os.Exit(fakeSSH(dir, os.Args[len(os.Args)-2]))
+		target := os.Args[len(os.Args)-2]
+		if slices.Contains(os.Args, "LogLevel=DEBUG2") {
+			os.Exit(fakeKex(dir, target))
+		}
+		os.Exit(fakeSSH(dir, target))
 	}
 	os.Exit(m.Run())
 }
@@ -70,6 +75,23 @@ func fakeSSH(dir, target string) int {
 	return 0
 }
 
+// machine is the finding about qcrew on the only machine.
+func machine(t *testing.T, d Deps, severity kit.Severity) kit.Finding {
+	t.Helper()
+	fs := run(t, d, "machines")
+	if len(fs) != 2 || fs[0].Severity != severity {
+		t.Fatalf("want %s and one about the key exchange, got %+v", severity, fs)
+	}
+	f := fs[0]
+	switch {
+	case severity == kit.SeverityUnchecked && f.Reason == "":
+		t.Error("no reason")
+	case severity != kit.SeverityOK && severity != kit.SeverityUnchecked && (f.Cause == "" || f.NextStep == ""):
+		t.Errorf("cause or next step missing: %+v", f)
+	}
+	return f
+}
+
 // machineDeps saves a machine for each target and reaches them with the fake.
 func machineDeps(t *testing.T, targets ...string) (Deps, string) {
 	t.Helper()
@@ -100,7 +122,7 @@ func TestMachines(t *testing.T) {
 		"odd.example": kit.SeverityUnchecked,
 	} {
 		d, _ := machineDeps(t, target)
-		f := one(t, d, "machines", want)
+		f := machine(t, d, want)
 		if f.Repair != nil {
 			t.Errorf("%s: nothing is repaired on other machines", target)
 		}
@@ -134,7 +156,7 @@ func TestHangingMachinesEndInTime(t *testing.T) {
 		t.Errorf("took %s", took)
 	}
 	for _, f := range report.Findings {
-		if f.Area == AreaMachines && (f.Severity != kit.SeverityError || f.Cause != "it cannot be reached") {
+		if f.Area == AreaMachines && !strings.HasSuffix(f.ID, "-kex") && (f.Severity != kit.SeverityError || f.Cause != "it cannot be reached") {
 			t.Errorf("%+v", f)
 		}
 	}
@@ -142,6 +164,9 @@ func TestHangingMachinesEndInTime(t *testing.T) {
 		for _, target := range targets {
 			targets = append(targets, "child."+target)
 		}
+	}
+	for _, target := range []string{"hang.a", "hang.b", "hang.c"} {
+		targets = append(targets, "kex."+target)
 	}
 	for _, target := range targets {
 		assertGone(t, filepath.Join(dir, target))
