@@ -8,7 +8,7 @@
 |                         │row 14                                                                         ▐|
 |                         │row 15                                                                         ▐|
 |                         │end                                                                            ▐|
-|                         │╭ Edit prompt claude ─────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ╮|
+|                         │╭ Edit prompt claude ─────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ❏   □  × ╮|
 |                         ││one                                                                           │|
 |                         ││two                                                                           │|
 |                         ││                                                                              │|
@@ -29,7 +29,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................e|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................e|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................e|
-|bbbbbbbbbbbbbbbbbbbbbbbbbeijjjjjjjjjjjjjkkkkkkkiiiiiiiiiiicccbcccbcccbccccccccccccbcccbdddbcccbcccbcccccci|
+|bbbbbbbbbbbbbbbbbbbbbbbbbeijjjjjjjjjjjjjkkkkkkkiiiiiiiiiiiiiiicccbcccbcccbccccccccccccbcccbdddbcccbcccccci|
 |bbbbbbbbbbbbbbbbbbbbbbbbbeibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbi|
 |bbbbbbbbbbbbbbbbbbbbbbbbbeibbblbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbi|
 |bbbbbbbbbbbbbbbbbbbbbbbbbeibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbi|

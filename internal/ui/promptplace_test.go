@@ -55,10 +55,6 @@ func (f *fixture) moveWindow(as string) {
 	f.settle()
 }
 
-func inset(id state.ID, cols int) string {
-	return fmt.Sprintf(`pane.inset {"pane":%q,"cols":%d}`, id, cols)
-}
-
 func (f *fixture) tile(id state.ID) tile {
 	f.t.Helper()
 	for _, t := range f.model.tiles(f.model.layout()) {
@@ -76,7 +72,7 @@ func TestPromptLayoutScreens(t *testing.T) {
 		setup         func(*state.Session)
 	}{"big": {150, 40, onePane}, "small": {wide, 20, onePane}, "split": {230, 40, panes}} {
 		t.Run(name, func(t *testing.T) {
-			f, id := writing(t, c.width, c.height, 0, c.setup)
+			f, _ := writing(t, c.width, c.height, 0, c.setup)
 			for _, other := range f.paneIDs()[1:] {
 				f.writeRows(other, 0)
 			}
@@ -86,9 +82,6 @@ func TestPromptLayoutScreens(t *testing.T) {
 			f.snapshot("prompt_free_" + name)
 			f.moveWindow(config.PromptLarge)
 			f.snapshot("prompt_large_" + name)
-			f.moveWindow(config.PromptBeside)
-			f.writeRows(id, 0)
-			f.snapshot("prompt_beside_" + name)
 		})
 	}
 }
@@ -100,23 +93,9 @@ func TestPromptBelowKeepsTheSizeOfThePane(t *testing.T) {
 	if at := f.tile(id); at.skip != 9 || at.inner.Height != 12 {
 		t.Errorf("%d rows above %d", at.skip, at.inner.Height)
 	}
-	f.moveWindow(config.PromptBeside)
-	f.want(inset(id, 40))
-	f.moveWindow(config.PromptBelow)
-	f.want(inset(id, 0))
 	f.moveWindow(config.PromptLarge)
 	f.press("esc")
 	f.want()
-}
-
-// Reading a prompt depends on where it wraps, so its pane becomes narrower only then.
-func TestPromptBesideIsReadAtTheOldSize(t *testing.T) {
-	f, id := writing(t, wide, 24, 0, onePane)
-	f.model.promptAs = promptChoice{config.PromptBelow, config.PromptBeside}
-	f.press("ctrl+e")
-	f.want(opened(id), inset(id, 40))
-	f.press("esc")
-	f.want(inset(id, 0))
 }
 
 func TestPromptOpensAtTheEndOfItsText(t *testing.T) {
@@ -147,7 +126,7 @@ func TestMovingThePromptWindowKeepsTextAndCursor(t *testing.T) {
 			t.Errorf("%s\n%s", what, f.screen())
 		}
 	}
-	for _, as := range []string{config.PromptBeside, config.PromptFree, config.PromptLarge, config.PromptBelow} {
+	for _, as := range []string{config.PromptFree, config.PromptLarge, config.PromptBelow} {
 		f.moveWindow(as)
 		keeps(as)
 	}
@@ -196,10 +175,10 @@ func TestPromptLayoutIsRemembered(t *testing.T) {
 		}
 	}
 	layout(config.PromptBelow)
-	f.moveWindow(config.PromptBeside)
+	f.moveWindow(config.PromptFree)
 	f.press("esc")
-	f.wantFile(path, "format: 1\nprompt_layout: beside\n")
-	layout(config.PromptBeside)
+	f.wantFile(path, "format: 1\nprompt_layout: free\n")
+	layout(config.PromptFree)
 
 	// A file that cannot be written: this client still goes on with the choice.
 	if err := os.WriteFile(path, []byte("format: 99\n"), 0o600); err != nil {

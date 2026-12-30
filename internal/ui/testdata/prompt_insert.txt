@@ -12,7 +12,7 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|                         │╭ Edit prompt ✎ gemini ───────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ╮|
+|                         │╭ Edit prompt ✎ gemini ───────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ❏   □  × ╮|
 |                         ││The input of this program cannot be read. Your text is pasted at its cursor,  │|
 |                         ││and Send also sends what its field already holds.                             │|
 |                         ││one                                                                           │|
@@ -37,7 +37,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbehiiiiiiiiiiiiijjkkkkkkkhhhhhhhhhcccbcccbcccbccccccccccccbcccbdddbcccbcccbcccccch|
+|bbbbbbbbbbbbbbbbbbbbbbbbbehiiiiiiiiiiiiijjkkkkkkkhhhhhhhhhhhhhcccbcccbcccbccccccccccccbcccbdddbcccbcccccch|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|

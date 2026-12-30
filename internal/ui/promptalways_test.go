@@ -522,10 +522,10 @@ func TestAlwaysOpenAndTheLargerLayouts(t *testing.T) {
 	f.press("enter", "b", "ctrl+e")
 	f.wantLine("the key again", "a\nb")
 	f.press("ctrl+e")
-	f.moveWindow(config.PromptBeside)
+	f.moveWindow(config.PromptFree)
 	f.press("ctrl+e", "ctrl+e")
-	is("the last choice", config.PromptBeside)
-	f.want(insets(id, 87, 3), insets(id, 0, 3), insets(id, 87, 3))
+	is("the last choice", config.PromptFree)
+	f.want()
 	f.press("esc")
 	if f.title() != "Discard changes?" {
 		t.Fatalf("no question\n%s", f.screen())
@@ -538,13 +538,13 @@ func TestAlwaysOpenAndTheLargerLayouts(t *testing.T) {
 	f.press("ctrl+e", "x")
 	f.server.Requests()
 	f.press("ctrl+enter")
-	f.want(opened(id), sent(id, "s", "x"), insets(id, 0, 3))
+	f.want(opened(id), sent(id, "s", "x"))
 	f.wantLine("sent from there", "")
 	if !f.model.promptButton() {
 		t.Error("no button to edit the prompt")
 	}
 	f.model.openPrompt(id, nil)
-	is("the button", config.PromptBeside)
+	is("the button", config.PromptFree)
 }
 
 // The way to the agent without a mouse.

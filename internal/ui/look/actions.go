@@ -14,7 +14,7 @@ import (
 // the menus read it, so that an action has the same icon everywhere. An action with a longer name there has both.
 var actionIcons = map[string]tui.IconName{
 	// the tab row
-	"Overview": IconOverview, "Files": IconFiles, "Git": IconGit, "Edit prompt": IconPrompt, "Split": IconSplit,
+	"Overview": IconOverview, "Files": IconFiles, "Git": IconGit, "Edit prompt": IconPrompt, "Prompt": IconPrompt, "Split": IconSplit,
 	"Terminal": IconTerminal, "Full screen": IconZoom, "Exit full screen": IconZoom, "Actions": IconActions,
 	"Split right": IconSplit, "Split left": IconSplit, "Split up": IconStack, "Split down": IconStack,
 	// the sidebar
@@ -65,7 +65,7 @@ var actionIcons = map[string]tui.IconName{
 	// the prompt editor
 	"Undo": IconUndo, "Redo": IconRedo, "Search": icons.Search, "Copy all": icons.Copy, "Copy report": icons.Copy,
 	"Type in the agent": IconAgent, "Layout": IconFree, "Send": icons.Send, "Close": icons.Cross,
-	"Line": IconLine, "Below": IconBelow, "Beside": IconBeside, "Free": IconFree, "Large": IconLarge,
+	"Line": IconLine, "Below": IconBelow, "Sidebar": IconBeside, "Free": IconFree, "Large": IconLarge,
 	// the other actions of the list, by their names there
 	"Focus the group on the left": icons.Location, "Focus the group below": icons.Location,
 	"Focus the group above": icons.Location, "Focus the group on the right": icons.Location,
@@ -115,7 +115,7 @@ var actionIcons = map[string]tui.IconName{
 }
 
 // iconOnly are the actions that show their icon alone, whatever room there is.
-var iconOnly = []string{"Undo", "Redo", "Search", "Line", "Below", "Beside", "Free", "Large"}
+var iconOnly = []string{"Undo", "Redo", "Search", "Line", "Below", "Sidebar", "Free", "Large"}
 
 // ActionIcon is the icon of the action with that label, "" for none. What a label counts or chooses, a sign before it
 // and the dots of one that asks more do not change it.

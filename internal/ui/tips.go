@@ -92,8 +92,9 @@ func sourceTip(item string) string {
 
 // layoutTips say where a button of the prompt editor puts it.
 var layoutTips = map[string]string{
-	"line": "A line below the terminal", "below": "Below the terminal", "beside": "Beside the terminal",
-	"free": "A window you move and size", "large": "Over the whole screen",
+	"line": "A line below the terminal", "below": "Below the terminal",
+	"sidebar": "A view beside Files and Git",
+	"free":    "A window you move and size", "large": "Over the whole screen",
 }
 
 // tipped is the target of b with its tooltip.
@@ -230,6 +231,7 @@ var areaTips = map[string]string{
 	"Overview": "How the repositories of this space stand",
 	"Files":    "Browse and edit the files of this space",
 	"Git":      "Changes, commits and branches",
+	"Prompt":   "Write the input of the agent in the active tab",
 }
 
 func (m *Model) statusTip(action string, width int) (text, key string) {
