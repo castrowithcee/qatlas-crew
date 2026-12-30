@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 )
@@ -61,7 +62,7 @@ func TestGitIsAskedSeldomAndWhenTheRepositoryChanges(t *testing.T) {
 	sp, _ := f.client.Tab()
 	f.server.SetGit(sp.ID, api.Git{Branch: "topic"})
 	f.settle()
-	f.see("!   ▯ notes.txt")
+	f.seeMark("▯ notes.txt", "!", tui.StyleFail)
 	if n := asked(); n != 1 {
 		t.Errorf("git was asked %d times after the event", n)
 	}
