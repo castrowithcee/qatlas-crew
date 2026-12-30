@@ -12301,6 +12301,106 @@
     }
   },
   {
+    "name": "pane.paths",
+    "summary": "Find the files and folders that the screen of a pane names",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "partial": {
+          "description": "some may be missing: just being drawn, a slow file system or too many",
+          "type": "boolean"
+        },
+        "paths": {
+          "description": "paths that exist on the server's machine",
+          "items": {
+            "properties": {
+              "column": {
+                "description": "column named behind the line, from 1",
+                "type": "integer"
+              },
+              "kind": {
+                "description": "dir, or file for anything else",
+                "enum": [
+                  "file",
+                  "dir"
+                ],
+                "type": "string"
+              },
+              "line": {
+                "description": "line named behind the path, from 1",
+                "type": "integer"
+              },
+              "path": {
+                "description": "full path, untrusted",
+                "type": "string"
+              },
+              "spans": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "properties": {
+                        "end": {
+                          "description": "last column",
+                          "type": "integer"
+                        },
+                        "row": {
+                          "description": "row of the screen",
+                          "type": "integer"
+                        },
+                        "start": {
+                          "description": "first column",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "row",
+                        "start",
+                        "end"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "cells of the path, one for each row it is on"
+              }
+            },
+            "required": [
+              "path",
+              "kind",
+              "spans"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "revision": {
+          "description": "revision of the screen frame that the cells belong to",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "client.focus",
     "summary": "Report whether the client's terminal has the focus",
     "view": "own",

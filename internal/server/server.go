@@ -98,6 +98,7 @@ type Options struct {
 	Now       func() time.Time
 	SaveEvery time.Duration
 	Sudo      SudoOptions // for tests
+	PathStat  PathStat    // replaces os.Lstat for the paths in panes, for tests
 	// WrapTarget changes where archives are made, for tests.
 	WrapTarget func(archive.Target) archive.Target
 }
@@ -159,13 +160,14 @@ type Server struct {
 	notice   string
 	loaded   string // notice from restoring, see tell
 
-	syncs    gitSyncs
-	fileJobs fileJobs
-	node     nodeDownload // of Sentinel
-	installs agentInstalls
-	notices  notices       // guarded by mu
-	counting chan struct{} // capacity 1: held while a repository is counted
-	onlySudo sync.Map      // see noteSudo
+	syncs      gitSyncs
+	fileJobs   fileJobs
+	node       nodeDownload // of Sentinel
+	installs   agentInstalls
+	notices    notices       // guarded by mu
+	counting   chan struct{} // capacity 1: held while a repository is counted
+	onlySudo   sync.Map      // see noteSudo
+	pathChecks atomic.Int32  // panes whose paths are looked up now
 }
 
 // New returns a server with an empty session.
