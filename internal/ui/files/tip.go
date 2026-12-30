@@ -30,7 +30,7 @@ func (a *base) buttonTip(key string, r tui.Rect) (text, tipKey string) {
 		return "", ""
 	}
 	d := a.describe(all[i])
-	if _, known := about[d.Label]; !known {
+	if _, known := about[uncounted(d.Label)]; !known {
 		return "", ""
 	}
 	return ui.Tip(all[i].Label, d.Desc, d.Key, r.Width)
