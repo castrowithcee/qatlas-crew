@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                                                                │ ❯ 2  ×   +   ◫ Split                                                                   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ⚇ 1  ×   +   ◫ Split                                                                                │ ❯ 2  ×   +   ◫ Split                                                                   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │row 0                                              ╭ Edit prompt claude ───────────────────────── × ╮│row 0                                                                                                 |
 | · one                   │row 1                                              │ ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □     ││row 1                                                                                                 |
 |                         │row 2                                              │one                                             ││row 2                                                                                                 |

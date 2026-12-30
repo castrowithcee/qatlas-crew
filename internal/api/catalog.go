@@ -130,4 +130,5 @@ var Capabilities = []Entry{
 	{proto.CapGitBlame, "the server tells who changed each line of a file"},
 	{proto.CapGitClone, "the server clones repositories and opens them as spaces"},
 	{proto.CapGitCompare, "the server compares two commits or branches"},
+	{proto.CapPanePaths, "the server finds the files and folders that the screen of a pane names"},
 }

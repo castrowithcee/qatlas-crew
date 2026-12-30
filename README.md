@@ -528,9 +528,10 @@ you pick.
   value can be typed. `enter` goes to the next field and from the last one does what you opened the page with, `Insert` or
   `Run`. `ctrl+enter` runs. An empty value goes in as it is, in a command as an empty argument. What you type is not saved.
 - In a command the values are quoted for the shell in front. Where `qcrew` cannot tell it, such as with `ssh` or an
-  agent in front, a snippet offered on Windows alone is quoted for PowerShell and every other for `sh`. `cmd.exe` cannot
-  take a value apart from the command, so such snippets are refused there, and `fish` refuses a value with a backslash
-  and a command with `\'`. Snippets with `{}`, which stands for chosen files, cannot be used here.
+  agent in front, a snippet offered on Windows alone is quoted for PowerShell and every other for `sh`. `cmd.exe`
+  cannot take a value apart from the command, and `nu`, `elvish`, `xonsh`, `csh` and `tcsh` read quotes in another way,
+  so such snippets are refused there. `fish` refuses a value with a backslash and a command with `\'`. Snippets with
+  `{}`, which stands for chosen files, cannot be used here.
 - A `{{name}}` of a command may stand in quotes, as in `"https://example.com/{{version}}/file"`, and the value is quoted
   for them. Where a shell could read a value as code, the snippet is refused and the window of `New` and `Edit` says what
   to change, such as quotes around the whole word, or single quotes around text with `!`, which a shell may take for its
@@ -1464,8 +1465,9 @@ qcrew doctor --output json   # the findings for scripts
 
 `qcrew doctor` checks the versions of `qcrew` and of the servers of your sessions, `config.yaml`, the rights and free
 space of the [data folder](#settings-and-data), what your terminal can do, `git`, `ssh`, the installed
-[integrations](#integrations), [Sentinel](#sentinel) and the saved [machines](#other-machines). Each finding says what
-is wrong and what to do next, and what cannot be determined is shown as `unknown`, in the other formats as `unchecked`.
+[integrations](#integrations), [Sentinel](#sentinel) and the saved [machines](#other-machines), with their
+[key exchange](#other-machines). Each finding says what is wrong and what to do next, and what cannot be determined is
+shown as `unknown`, in the other formats as `unchecked`.
 The report names the ID of everything there is to mend, and `qcrew doctor ID` limits the run to it.
 
 At a terminal it can then replace older servers, whose programs go on, update outdated integrations and set the rights
@@ -1529,6 +1531,12 @@ the reason shown, and no other file takes its place. Once such a machine is save
 another one for every connection to other machines, without changing your system: choose one of the programs found, with
 its version, or type a path. It is saved as `ssh_program`. If that program is missing, `qcrew` says so and takes no
 other one. On Windows, the `ssh` of Git for Windows cannot use the SSH agent service of Windows.
+
+**Post-quantum key exchange:** `qcrew doctor` names the key exchange of each saved machine that is on, and whether it is
+post-quantum, so that traffic recorded today cannot be read with a quantum computer later. If it is not, it says which
+side offers no such method: choose a newer `ssh` here, or update OpenSSH there. This is a hint, the connection works as
+before. It is about the key exchange only, not the signatures used to log in. For this, `ssh` connects once more and
+stops before any login.
 
 **Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
 missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and

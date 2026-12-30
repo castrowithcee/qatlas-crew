@@ -47,6 +47,11 @@ func (c *client) paneFolder(at api.PathAt) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	return p.folder()
+}
+
+// folder is the folder the pane is in now, an error if it is not known.
+func (p *pane) folder() (string, error) {
 	p.inMu.Lock()
 	term := p.term
 	p.inMu.Unlock()
