@@ -104,5 +104,5 @@ jobs:
           QCREW_SUDO_SCENARIO: ${{ runner.os != 'Windows' && '1' || '' }}
           # Another one then uses the Recycle Bin of Windows, on Linux the trash and file systems it mounts itself.
           QCREW_TRASH_SCENARIO: ${{ runner.os != 'macOS' && '1' || '' }}
-          # One scenario runs an sshd of its own and must not be skipped here.
-          QCREW_SSH_SCENARIO: '1'
+          # One scenario runs an sshd of its own and must not be skipped here. The image of Windows on arm64 has none.
+          QCREW_SSH_SCENARIO: ${{ matrix.target != 'windows/arm64' && '1' || '' }}
