@@ -92,6 +92,9 @@ const (
 	CapFilesUsage = "files.usage"
 	// CapFilesRenameMany means that the server knows the method "files.rename.many".
 	CapFilesRenameMany = "files.rename.many"
+	// CapGitBlame means that the server tells who changed each line of a file, see
+	// the methods "git.blame" of package api.
+	CapGitBlame = "git.blame"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

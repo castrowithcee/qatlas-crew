@@ -32,6 +32,7 @@ var actionIcons = map[string]tui.IconName{
 	"Paste here": IconInsert, "Delete": icons.Trash, "Trash": icons.Trash, "Restore": IconUndo, "Delete for good": icons.Trash,
 	"Empty": icons.CircleCross, "More": IconMore, "Back to space": icons.Stack,
 	"Disk usage": icons.ChartPie, "Up": IconUp, "Back": icons.SkipBack,
+	"Blame": icons.User, "Hide blame": icons.User, "Newer version": IconUndo,
 	"Use sudo": icons.Key, "End sudo": icons.CircleCross, "Preview in browser": icons.Globe, "Safe preview": icons.Shield, "Stop preview": icons.Stop,
 	// the options below the list of files
 	"Ascending": IconUp, "Descending": IconDown, "Folders first": IconFiles, "Hidden": icons.Eye,

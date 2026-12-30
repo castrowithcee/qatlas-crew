@@ -396,6 +396,7 @@ func (c *commit) choices() []ui.Choice {
 		if from := c.h.log; !c.h.a.alone {
 			choices = append(choices, ui.Choice{Label: "History of this file", Msg: historyMsg{c.h.at, from.from, from.label, path}})
 		}
+		choices = append(choices, c.h.a.blameChoices(c.h, c.files[c.sel])...)
 		choices = append(choices, ui.Choice{Label: "Copy path", Msg: action{c.h, actionCopy, path}})
 	}
 	choices = append(choices, ui.Choice{Label: "Copy hash", Msg: action{c.h, actionCopyHash, c.info.ID}})

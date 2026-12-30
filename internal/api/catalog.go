@@ -117,4 +117,5 @@ var Capabilities = []Entry{
 	{proto.CapFilesTrash, "files can be put into the trash, which can be listed, restored from and emptied"},
 	{proto.CapFilesUsage, "what takes the room in a folder can be counted"},
 	{proto.CapFilesRenameMany, "several files can be renamed at once"},
+	{proto.CapGitBlame, "the server tells who changed each line of a file"},
 }

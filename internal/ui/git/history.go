@@ -93,6 +93,8 @@ func (h *history) take(msg tea.Msg) {
 	switch m.do {
 	case actionCopy, actionCopyHash:
 		h.a.host.CopyPath(m.path)
+	case actionBlame:
+		h.a.blame(h.repo, m.path)
 	case actionCommit:
 		h.enter()
 	case actionShow:

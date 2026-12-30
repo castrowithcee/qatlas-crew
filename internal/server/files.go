@@ -31,6 +31,7 @@ type fileWork struct {
 	// count and counts belong to the goroutine that serves the connection.
 	count  *usageCount
 	counts uint64
+	blames map[string]*context.CancelFunc // the readings that run
 }
 
 func init() {

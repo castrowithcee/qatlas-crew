@@ -116,6 +116,13 @@ func (f *File) fill(msg fillMsg) {
 	b.say(strconv.Itoa(len(ranges))+what, false)
 }
 
+func (f *File) copyEdited(b *buffer) {
+	if f.buf == b {
+		res, _ := b.editor.Update(look.Press(keyCopy))
+		f.editResult(b, res)
+	}
+}
+
 // textMenu is the menu of the text of the editor.
 func (f *File) textMenu(b *buffer, x, y int) {
 	var choices []ui.Choice
@@ -134,6 +141,9 @@ func (f *File) textMenu(b *buffer, x, y int) {
 const touchWidth = 60
 
 // LongPressAt implements ui.LongPresser.
-func (f *File) LongPressAt(int, int) bool {
-	return f.Editing() && f.buf.compare == nil && f.width <= touchWidth
+func (f *File) LongPressAt(_, y int) bool {
+	if f.Editing() {
+		return f.buf.compare == nil && f.width <= touchWidth
+	}
+	return f.commitOfLine(f.lineAt(y)) != nil
 }

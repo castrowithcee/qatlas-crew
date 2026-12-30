@@ -23,6 +23,9 @@ func (c *Client) Mirrors() bool { return c.Can(proto.CapTabMirrors) }
 // Diffs reports whether tabs can show diffs.
 func (c *Client) Diffs() bool { return c.Can(proto.CapTabDiffs) }
 
+// Blames reports whether the server tells who changed the lines of a file.
+func (c *Client) Blames() bool { return c.Can(proto.CapGitBlame) }
+
 // Home returns the tab of a pane and its space, nil if there is none. For the pane of a
 // mirror they are not those in view.
 func (c *Client) Home(pane state.ID) (*state.Space, *state.Tab) {
