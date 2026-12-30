@@ -69,7 +69,7 @@ type deleteMsg struct {
 
 // browsing reports that the list shows the entries of a folder, to act on.
 func (p *place) browsing() bool {
-	return p.grep == nil && p.pick == nil && p.browser != nil && !p.searching() && p.list.failed == ""
+	return p.grep == nil && p.pick == nil && p.cmp == nil && p.browser != nil && !p.searching() && p.list.failed == ""
 }
 
 // marked is the marked entry, as far as the server can take its name back.
@@ -113,7 +113,7 @@ func (a *Area) choices(t target) []ui.Choice {
 		groups[3] = append(groups[3], ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
 	}
 	if p.browsing() {
-		groups[1] = append(groups[1], a.copyChoices(t)...)
+		groups[1] = append(append(groups[1], a.copyChoices(t)...), compareChoice(t))
 	}
 	if a.host.CanUndo() {
 		groups[0] = append(groups[0], ui.Choice{Label: "Undo", Msg: undoMsg{}})

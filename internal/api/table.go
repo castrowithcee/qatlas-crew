@@ -149,6 +149,8 @@ var Methods = []Method{
 	{Name: MethodTransferFinish, Summary: "Remove the originals of entries that were copied to move them", Args: TransferFinish{},
 		Result: TransferOutcomes{}},
 	{Name: MethodTransferEnd, Summary: "Give a copied file its name, or give it up", Args: TransferEnd{}, Result: TransferOutcome{}},
+	{Name: MethodFilesSum, Summary: "Compute the checksums of files, to compare them without their contents",
+		Args: FilesSum{}, Result: FileSums{}},
 	{Name: MethodFilesPack, Summary: "Start packing files and folders into an archive", Args: FilesPack{},
 		Result: FileJobStarted{}},
 	{Name: MethodFilesUnpack, Summary: "Start unpacking an archive into a new folder", Args: FilesAt{}, Result: FileJobStarted{}},

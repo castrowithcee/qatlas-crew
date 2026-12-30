@@ -45,14 +45,15 @@ type place struct {
 	stale      bool // something was read again that the browser does not show yet
 	unsure     bool // the user may have opened or closed a folder
 	grep       *grep
-	finding    bool      // a search for names is under way
-	markName   string    // the path of the entry to mark once it is listed
-	openMarked bool      // it is a match, to open then
-	wanted     *[]string // the folder ShowDir asked for
-	note       string    // above the list
-	selecting  bool      // the boxes show also while nothing is selected
-	git        bool      // the browser was given .git
-	pick       *picker   // of the folder to move to, in place of the list
+	finding    bool       // a search for names is under way
+	markName   string     // the path of the entry to mark once it is listed
+	openMarked bool       // it is a match, to open then
+	wanted     *[]string  // the folder ShowDir asked for
+	note       string     // above the list
+	selecting  bool       // the boxes show also while nothing is selected
+	git        bool       // the browser was given .git
+	pick       *picker    // of the folder to move to, in place of the list
+	cmp        *comparing // in place of the list
 }
 
 // New returns the area of the files.
@@ -83,6 +84,12 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		a.gesture(msg)
 	case ui.ActionMsg:
 		a.do(msg.ID)
+	case ui.CompareStarted:
+		a.startCompare(msg)
+	case comparedMsg:
+		a.compared(msg)
+	case contentMsg:
+		a.contentRead(msg)
 	case ui.FilesArrived:
 		a.arrived(msg)
 	default:
@@ -100,6 +107,8 @@ func (a *Area) answered(msg tea.Msg) {
 		a.named(msg)
 	case deleteMsg:
 		a.delete(msg)
+	case compareMsg:
+		a.host.Compare(msg.at, msg.file)
 	default:
 		a.answeredSeveral(msg)
 	}
@@ -111,6 +120,9 @@ func (a *Area) show(msg ui.AreaShown) {
 	p.space, p.tab = msg.Place, msg.Tab
 	a.git, _ = a.client.Git(p.space)
 	a.takeWanted(p)
+	if p.cmp != nil {
+		a.compared(comparedMsg{p.cmp}) // what came while the area was away is lost
+	}
 	if p.browser == nil {
 		a.open(p, p.dir())
 		return
@@ -132,6 +144,7 @@ func (a *Area) ShowDir(dir []string) { a.at.wanted = &dir }
 // takeWanted starts over in the folder ShowDir asked for.
 func (a *Area) takeWanted(p *place) {
 	if p.wanted != nil {
+		a.endCompare(p)
 		p.outside, p.root, p.browser, p.grep, p.note, p.pick = "", "", nil, nil, "", nil
 		p.open = nil
 		p.forget()
@@ -143,7 +156,7 @@ func (a *Area) takeWanted(p *place) {
 // tick asks again for what is on the screen.
 func (a *Area) tick(msg tickMsg) {
 	p := a.at
-	if !a.ticks(msg) || p.grep != nil || p.searching() {
+	if !a.ticks(msg) || p.grep != nil || p.searching() || p.cmp != nil {
 		return
 	}
 	a.refresh(p)

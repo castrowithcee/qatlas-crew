@@ -134,7 +134,7 @@ func (c *client) handshake() error {
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
-			proto.CapTransfer, proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors,
+			proto.CapTransfer, proto.CapFileSums, proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors,
 			proto.CapTabDiffs, proto.CapFilesUndo, proto.CapFilesTrash},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})

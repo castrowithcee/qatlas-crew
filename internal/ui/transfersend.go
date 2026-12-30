@@ -21,9 +21,16 @@ const (
 type sending struct {
 	at   []api.FilesAt
 	done func(*Model)
+	// with takes the folder or file to compare at[0] with, nil while sending. start is the folder the picker
+	// begins in, file the name of the file that is looked for, "" for a folder.
+	with        func(m *Model, machine string, at api.FilesAt)
+	start, file string
 }
 
 func (s *sending) title() string {
+	if s.with != nil {
+		return `Compare "` + clean(path.Base(s.start+"/"+s.file), false) + `" with`
+	}
 	if len(s.at) == 1 {
 		return `Send "` + clean(path.Base(s.at[0].Path), false) + `"`
 	}
@@ -49,6 +56,10 @@ func (h areaHost) SendFiles(at []api.FilesAt, sent tea.Msg) {
 func (m *Model) sendInto(machine, folder string) {
 	s := m.picker.send
 	m.closePicker()
+	if s.with != nil {
+		s.with(m, machine, api.FilesAt{Root: folder})
+		return
+	}
 	var paths []string
 	for _, one := range s.at {
 		paths = append(paths, one.Path)
@@ -64,8 +75,12 @@ func (p *picker) buttons() []windowButton {
 	if p.send == nil {
 		return nil
 	}
+	label := "Send"
+	if p.send.with != nil {
+		label = "Compare"
+	}
 	return []windowButton{
-		{label: "Send", surface: "picksend", target: target{kind: onPicker, action: actPickSend}, main: true},
+		{label: label, surface: "picksend", target: target{kind: onPicker, action: actPickSend}, main: true},
 		{label: "Cancel", surface: "pickcancel", target: target{kind: onAway}, cancel: true},
 	}
 }

@@ -31,6 +31,8 @@ const (
 func (a *Area) headButtons() []look.Action {
 	p := a.at
 	switch {
+	case p.cmp != nil:
+		return p.cmp.headButtons()
 	case p.pick != nil:
 		return nil // it has its buttons below
 	case p.grep != nil:
@@ -42,6 +44,8 @@ func (a *Area) headButtons() []look.Action {
 // footButtons confirm and cancel, at the bottom right. The main one is Active.
 func (a *Area) footButtons() []look.Action {
 	switch p := a.at; {
+	case p.cmp != nil:
+		return nil
 	case p.pick != nil:
 		return p.pick.footButtons()
 	case p.grep != nil:
@@ -84,6 +88,9 @@ func (p *place) headButtons(exchanges []look.Action) []look.Action {
 	if p.browsing() && p.count() > 0 {
 		out = append(out, look.Action{Key: barMove, Label: "Move"}, look.Action{ID: doPack, Label: "Pack"})
 		out = append(out, exchanges...)
+		if p.count() == 2 {
+			out = append(out, look.Action{ID: doCompareWith, Label: "Compare with", Desc: "These two"})
+		}
 		return append(out, look.Action{ID: doCopyPaths, Label: "Copy paths"},
 			look.Action{Key: barDeleteMany, Label: "Delete"}, look.Action{Key: barDone, Label: "Done"})
 	}
