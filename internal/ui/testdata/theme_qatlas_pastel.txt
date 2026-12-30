@@ -1,7 +1,7 @@
 | ≡ Qatlas Crew ▾   + New space   ▱ Files                                                     ↯ Actions  ⤢ |
 | ❖ Spaces 2  ⚇ Agents 0  │ ❯ 1  ×    ❯ 2      ❯ 3      ❯ 4     +   ◫ Split  │ ▱ Files  ×   ⊞   ⎇    □   ⋯ |
 | · app                  ▾│                                                  │                             |
-|   1 repos               │                                                  │29x13 focused true           |
+|   1 repos               │                                                  │29x12 focused true           |
 |   ├─ · login            ╭──────────────────────────────────────────────────────╮ evil                    |
 |   └─ · search           │ Close space?                                       × │                         |
 | · docs                  │ ──────────────────────────────────────────────────── │                         |
@@ -12,7 +12,7 @@
 |                         │                                                  │                             |
 |                         │                                                  │                             |
 |                         │                                                  │                             |
-|        « Collapse                                                          │                             |
+|        « Collapse                                                          │         Collapse »          |
 | ◖                                                                                                        |
 
 |aaaaaaaaaaaaaaabacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdddddddddddddd|
@@ -29,7 +29,7 @@
 |cccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccc|
 |cccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccc|
 |cccccccccccccccccccccccccfccccccccccccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccc|
-|ddddddddddddddddddddddddddccccccccccccccccccccccccccccccccccccccccccccccccccfccccccccccccccccccccccccccccc|
+|ddddddddddddddddddddddddddccccccccccccccccccccccccccccccccccccccccccccccccccfddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 
 a "\x1b[1;38;2;143;214;217;48;2;27;30;41m"

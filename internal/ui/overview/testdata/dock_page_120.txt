@@ -16,8 +16,8 @@
                          │                                                               │  ───────────────────────────▐
                          │                                                               │  Lines        42.3k         ▐
                          │                                                               │  Go           ██████ 71%    ▐
-                         │                                                               │  SQL          █ 12%         ▐
-                         │                                                               │  Shell        █ 7%          ▐
+                         │                                                               │  SQL          █ 12%         ▕
+                         │                                                               │  Shell        █ 7%          ▕
                          │                                                               │  YAML         █ 3%          ▕
                          │                                                               │  Markdown     █ 3%          ▕
                          │                                                               │  CSS          █ 2%          ▕
@@ -26,5 +26,5 @@
                          │                                                               │  Activity                   ▕
                          │                                                               │  ───────────────────────────▕
                          │                                                               │  12 weeks     ·▄·█▄▄·▄█▄▄▄  ▕
-        « Collapse                                                                       │  Commits      11 of 12      ▕
+        « Collapse                                                                       │          Collapse »
  ◖

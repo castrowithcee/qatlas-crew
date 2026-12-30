@@ -334,11 +334,12 @@ const oneGroup = "one group shows alone, so there is no border to move"
 
 // senseless are the actions the narrow view has nothing for.
 var senseless = map[string]string{
-	"toggle_sidebar": "there is no sidebar",
-	"cycle_area":     "the switcher lists the areas by name",
-	"full_width":     "a view fills the screen",
-	"all_files":      "there is no Files window",
-	"resize_mode":    oneGroup, "resize_pane_left": oneGroup, "resize_pane_down": oneGroup,
+	"toggle_sidebar":        "there is no sidebar",
+	"toggle_second_sidebar": "views show one at a time, in place of the terminal",
+	"cycle_area":            "the switcher lists the areas by name",
+	"full_width":            "a view fills the screen",
+	"all_files":             "there is no Files window",
+	"resize_mode":           oneGroup, "resize_pane_left": oneGroup, "resize_pane_down": oneGroup,
 	"resize_pane_up": oneGroup, "resize_pane_right": oneGroup,
 }
 

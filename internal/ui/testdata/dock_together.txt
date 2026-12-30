@@ -1,7 +1,7 @@
 | ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 0  │‹  ❯ 1  ×  › +  ◫    │ ❯ 2  ×  +  ◫ Split   │ ▱   ⎇   ⊞  ×          □   ⋯ |
 | · one                   │pane pn_5            │pane pn_8             │                             |
-|   1 repos               │$                    │$                     │29x37 focused true           |
+|   1 repos               │$                    │$                     │29x36 focused true           |
 |                         │012345678901234567890│0123456789012345678901│bold evil                    |
 |                         │                     │                      │                             |
 |                         │                     │                      │                             |
@@ -36,7 +36,7 @@
 |                         │                     │                      │                             |
 |                         │                     │                      │                             |
 |                         │                     │                      │                             |
-|        « Collapse                             │                      │                             |
+|        « Collapse                             │                      │         Collapse »          |
 | ◖                                                                                                  |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
@@ -77,7 +77,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................e......................ebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................e......................ebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.....................e......................ebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|cccccccccccccccccccccccccc.....................e......................ebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccc.....................e......................eccccccccccccccccccccccccccccc|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
 a "\x1b[1;2;7;97;40m"
