@@ -73,7 +73,7 @@ func (p *pane) lookAtAgent(term pty.Terminal, now time.Time) {
 func (p *pane) lookAtFront(term pty.Terminal, now time.Time, seq uint64) look {
 	seen := lookAtJob(term, p.s.opts.Agents)
 	front := seen.front
-	p.setInfo(func(i *api.Pane) { i.Program = cleanText(seen.leader.Name, maxName) })
+	p.setInfo(func(i *api.Pane) { i.Program = cleanText(shownProgram(seen.leader), maxName) })
 	var missing pty.ProcessID
 	p.withAgent(func(t *agent.Tracker) { missing = t.Missing(front) })
 	if missing != (pty.ProcessID{}) {
@@ -91,6 +91,23 @@ func (p *pane) lookAtFront(term pty.Terminal, now time.Time, seq uint64) look {
 		p.mu.Unlock()
 	}
 	return seen
+}
+
+// shownProgram is the name of p for clients. xonsh is a script of Python, and they have to know that shell: it reads
+// quotes in another way than sh.
+func shownProgram(p pty.Process) string {
+	if !strings.HasPrefix(strings.ToLower(p.Name), "python") || len(p.Args) < 2 {
+		return p.Name
+	}
+	args := p.Args[1:]
+	for len(args) > 1 && strings.HasPrefix(args[0], "-") && args[0] != "-c" {
+		args = args[1:]
+	}
+	script := strings.ToLower(args[0][strings.LastIndexAny(args[0], `/\\`)+1:])
+	if strings.TrimSuffix(script, ".exe") == "xonsh" {
+		return "xonsh"
+	}
+	return p.Name
 }
 
 // lookAtJob asks for the whole foreground job only if the first program is
