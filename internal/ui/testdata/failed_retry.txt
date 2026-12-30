@@ -1,5 +1,5 @@
-| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫     ≡   Actions |
-|                             │                              |
+| ≡ Qatlas Crew ▾   + New space                ↯ Actions   ⤢ |
+| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫ Split           |
 |                             │                              |
 |                             │                              |
 |                             │                              |
@@ -12,24 +12,24 @@
 |                             │ enter Try again              |
 | ◖                                                          |
 
-|aaaaaaaabbbbbbbbbbbbcccccccccdeeeeeeeebbbbbbcccbbbcbbbbbbbbb|
-|cccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccdeeeeeeeebbbbbbbbbbbbdddddddddd|
-|cccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccdffffffbbbbbbbbbbbccccccccccccc|
-|cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbcccccccccccbccc|
+|ddddddddccccccccccccbbbbbbbbbeffffffffccccccccccccbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbeffffffffcccccccccccceeeeeeeeee|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbeaaaaaacccccccccccbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[1;7;96;40m"
-b "\x1b[2;7;97;40m"
-c "\x1b[97;40m"
-d "\x1b[90;40m"
-e "\x1b[7;97;40m"
-f "\x1b[1;2;7;97;40m"
+a "\x1b[1;2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[90;40m"
+f "\x1b[7;97;40m"
 cursor none

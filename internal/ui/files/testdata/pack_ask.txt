@@ -1,13 +1,13 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │  demo
- · demo                  │ + New   ⌕ Find   ☐ Select   ⋯ More
+ ≡ Qatlas Crew ▾   + New space                                              ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                       ▱ Files
+ · demo                  │  demo
+                         │ + New   ⌕ Find   ☐ Select   ⋯ More
                          │────────────────────────────────────────────────────────────────
                          │    NAME ▲               SIZE  MODIFIED  OWNER
                          │    ──────────────────────────────────────────
                          │      ..
                          │  ▸ ▱ current -> docs
                          │  ▸ ▱ docs/           •
-                         │    ▯ logo.png           12 B
                  ╭──────────────────────────────────────────────────────╮
                  │ Pack "main.go"                                     × │
                  │ ──────────────────────────────────────────────────── │

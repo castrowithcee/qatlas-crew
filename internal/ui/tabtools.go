@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"cmp"
 	"slices"
 	"strconv"
 
@@ -23,7 +22,7 @@ type tool struct {
 // returns the cells it takes. need is what the tabs ask for, for which names go, the last one first, and least what they
 // get in any case.
 func (m *Model) toolItems(width, gap, need, least int) ([]barItem, int) {
-	tools := m.fittingTools(min(max(width-least, m.method.StringWidth(m.actionsLabel())+2), width), gap)
+	tools := m.fittingTools(min(max(width-least, 0), width), gap)
 	actions := toolActions(tools)
 	lines, targets := look.Toolbar(max(width-need, min(look.LeastWidth(actions), width)), actions)
 	var out []barItem
@@ -45,8 +44,7 @@ func (m *Model) toolItems(width, gap, need, least int) ([]barItem, int) {
 	return out, lipgloss.Width(lines[0])
 }
 
-// fittingTools are the tools that room has a place for, if only for their signs. An area does not go before "Actions"
-// is down to its sign too.
+// fittingTools are the tools that room has a place for, if only for their signs.
 func (m *Model) fittingTools(room, gap int) []tool {
 	tools := m.tools()
 	if gap > 0 {
@@ -54,7 +52,6 @@ func (m *Model) fittingTools(room, gap int) []tool {
 			tools[i].Gap = true
 		}
 	}
-	icon := m.iconStyles().Icon(look.IconActions)
 	for look.LeastWidth(toolActions(tools)) > room {
 		worst := 0
 		for i, t := range tools {
@@ -62,14 +59,10 @@ func (m *Model) fittingTools(room, gap int) []tool {
 				worst = i
 			}
 		}
-		switch last := &tools[len(tools)-1]; {
-		case tools[worst].drop == 0:
+		if tools[worst].drop == 0 {
 			return tools
-		case tools[worst].target.kind == onArea && last.Icon == "" && icon != "":
-			last.Icon, last.Label = icon, "Actions"
-		default:
-			tools = slices.Delete(tools, worst, worst+1)
 		}
+		tools = slices.Delete(tools, worst, worst+1)
 	}
 	return tools
 }
@@ -82,35 +75,19 @@ func toolActions(tools []tool) []look.Action {
 	return out
 }
 
-// actionsLabel names the button for all actions. Its icon is part of the name, so that this gives way last.
-func (m *Model) actionsLabel() string {
-	return look.Labeled(m.iconStyles(), "Actions")
-}
-
 // tools are the areas and the actions behind them. "Edit prompt" is one only without a status line. Where the row has no
-// room, it goes first, then the sign for full screen, then the areas from the last on, then the other signs.
+// room, it goes first, then the areas from the last on.
 func (m *Model) tools() []tool {
 	out := m.areaTools()
 	styles := m.iconStyles()
-	add := func(id, label, icon string, kind targetKind, drop int) {
-		out = append(out, tool{Action: look.Action{ID: id, Label: label, Icon: icon}, target: target{kind: kind}, drop: drop})
-	}
 	if m.promptButton() && !m.hasStatusLine() {
-		add("prompt", "Edit prompt", styles.Icon(look.IconPrompt), onEditPrompt, 200)
+		out = append(out, tool{Action: look.Action{ID: "prompt", Label: "Edit prompt", Icon: styles.Icon(look.IconPrompt)},
+			target: target{kind: onEditPrompt}, drop: 200})
 	}
 	if sp := m.space(); sp != nil && sp.Zoomed { // the way out of a zoom by mouse
 		out = append(out, tool{Action: look.Action{ID: "unzoom", Label: "Unzoom", Icon: styles.Icon(look.IconZoom)},
 			target: target{kind: onButton, action: actZoom}})
 	}
-	add("full", "", cmp.Or(styles.Icon(look.IconZoom), "⤢"), onFull, 150)
-	label := m.actionsLabel()
-	if m.sideWidth() == 0 && m.mouseSettings().Capture { // no sidebar to hold the menu
-		add("menu", "", cmp.Or(styles.Icon(look.IconMenu), "≡"), onMenu, 10)
-		label = "Actions"
-	}
-	// A click on it is taken as one on a part of the status line.
-	out = append(out, tool{Action: look.Action{ID: "actions", Label: label},
-		target: target{kind: onStatus, action: statusKeys}})
 	return out
 }
 

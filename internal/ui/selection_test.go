@@ -21,7 +21,7 @@ import (
 // has its cells from column 1 and row 1 on, 37 by 22.
 func shown(t *testing.T, edit func(*proto.Screen)) (*fixture, []state.ID) {
 	t.Helper()
-	f := start(t, wide, 25, panes).framed()
+	f := start(t, wide, 26, panes).framed()
 	ids := f.paneIDs()
 	for _, id := range ids {
 		s := clienttest.Screen(37, 22, "see https://example.invalid/x")
@@ -168,8 +168,8 @@ func TestSelectionScrollsAtTheEdges(t *testing.T) {
 
 func TestShiftDragGoesToTheProgram(t *testing.T) {
 	f, _ := shown(t, func(s *proto.Screen) { s.Mouse = proto.MouseMotion })
-	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, Mod: tea.ModShift, X: left + 3, Y: 4},
-		tea.MouseMotionMsg{Button: tea.MouseLeft, Mod: tea.ModShift, X: left + 6, Y: 4})
+	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, Mod: tea.ModShift, X: left + 3, Y: 5},
+		tea.MouseMotionMsg{Button: tea.MouseLeft, Mod: tea.ModShift, X: left + 6, Y: 5})
 	for _, r := range f.requests() {
 		if len(r) < len(api.MethodPaneMouse) || r[:len(api.MethodPaneMouse)] != api.MethodPaneMouse {
 			t.Errorf("got %s", r)
@@ -180,8 +180,8 @@ func TestShiftDragGoesToTheProgram(t *testing.T) {
 func TestCtrlClickOpensLinks(t *testing.T) {
 	ctrl := func(x, y int) []tea.Msg {
 		return []tea.Msg{
-			tea.MouseClickMsg{Button: tea.MouseLeft, Mod: tea.ModCtrl, X: left + x, Y: y + 1},
-			tea.MouseReleaseMsg{Button: tea.MouseLeft, Mod: tea.ModCtrl, X: left + x, Y: y + 1},
+			tea.MouseClickMsg{Button: tea.MouseLeft, Mod: tea.ModCtrl, X: left + x, Y: y + 2},
+			tea.MouseReleaseMsg{Button: tea.MouseLeft, Mod: tea.ModCtrl, X: left + x, Y: y + 2},
 		}
 	}
 	for name, mouse := range map[string]proto.MouseMode{"shell": proto.MouseOff, "program with mouse": proto.MouseMotion} {

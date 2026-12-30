@@ -123,7 +123,7 @@ func TestALinkStaysOneAcrossRows(t *testing.T) {
 		seq, _, _ := strings.Cut(after, "\x07")
 		return seq
 	}
-	if a, b := open(rows[1]), open(rows[2]); a != b || !strings.HasPrefix(a, "id=") || !strings.HasSuffix(a, ";"+linkA) {
+	if a, b := open(rows[2]), open(rows[3]); a != b || !strings.HasPrefix(a, "id=") || !strings.HasSuffix(a, ";"+linkA) {
 		t.Errorf("rows open %q and %q", a, b)
 	}
 }

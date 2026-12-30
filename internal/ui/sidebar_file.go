@@ -9,7 +9,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/secretfill"
-	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/doctor"
@@ -23,8 +22,7 @@ const sidebarFormat = 1
 // Sidebar is what a client remembers about its sidebar and its other views. The
 // zero value has the default looks and is not saved.
 type Sidebar struct {
-	file   string
-	styles func() tui.Styles // those of the model, with its icons
+	file string
 
 	// Alerts is not saved; it travels with what else the client is started with.
 	Alerts  *Alerts  `json:"-"`

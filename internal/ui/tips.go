@@ -153,7 +153,7 @@ func (m *Model) surfaceTip(id string, t target, r Rect) (text, key string) {
 	case onTab, onSpace, onAgent:
 		return m.fullName(t, r), ""
 	case onStatus:
-		return m.statusTip(t.action)
+		return m.statusTip(t.action, r.Width)
 	}
 	if t.kind == onMode && t.action == actSpaceList {
 		return "Pick a space from the list", ""
@@ -162,7 +162,7 @@ func (m *Model) surfaceTip(id string, t target, r Rect) (text, key string) {
 		return "", "" // a click signs in
 	}
 	at := frameTips[t.kind]
-	return Tip("", at.sentence, m.tipKey(t.kind, at.action), r.Width)
+	return Tip(menuNames[t.kind], at.sentence, m.tipKey(t.kind, at.action), r.Width)
 }
 
 // viewTip is that of the buttons and tabs of the views.
@@ -178,6 +178,9 @@ func (m *Model) viewTip(t target, width int) (text, key string) {
 	return Tip(title, areaTips[title], "", width)
 }
 
+// menuNames are those of the buttons of the menu row, for where that shows only their icons.
+var menuNames = map[targetKind]string{onMenu: "Menu", onNewSpace: newSpaceLabel, onFull: fullLabel}
+
 // frameTips are the sentences of the buttons of the frame and the actions whose keys do the same.
 var frameTips = map[targetKind]struct{ sentence, action string }{
 	onRetry: {"Start the program again", ""}, onClose: {"Close this tab", "close_tab"},
@@ -185,7 +188,7 @@ var frameTips = map[targetKind]struct{ sentence, action string }{
 	onNext:        {"Show the tabs after", ""},
 	onSplitButton: {"A new terminal left, right, above or below", ""},
 	onEditPrompt:  {"Write the input of this agent in an editor of its own", ""},
-	onFull:        {"Only the terminals, and back", "fullscreen"}, onUnfull: {"Exit full screen", "fullscreen"},
+	onFull:        {"Only the terminals and the status line", "fullscreen"}, onUnfull: {"Exit full screen", "fullscreen"},
 	onNotice: {"Close this notice", ""}, onToast: {"Go to the pane of the notification", "open_notification_target"},
 	onSideToggle: {"Collapse or expand the sidebar", "toggle_sidebar"},
 	onNewSpace:   {"Open a folder on this or another machine", "new_workspace"},
@@ -226,17 +229,17 @@ var areaTips = map[string]string{
 	"Git":      "Changes, commits and branches",
 }
 
-func (m *Model) statusTip(action string) (text, key string) {
+func (m *Model) statusTip(action string, width int) (text, key string) {
 	switch action {
 	case statusSync:
 		return Tip("", "Snippets. "+m.syncText()+" Click for the settings", "", 0)
 	case statusSnippets:
 		return Tip("", "Open your snippets", "", 0)
-	case statusKeys: // also the button "Actions" of the tab row
+	case statusKeys: // the button "Actions" of the menu row
 		if keys := m.actionsKeys(); len(keys) > 0 {
 			key = keys[0]
 		}
-		return Tip("", "Find everything you can do", key, 0)
+		return Tip("Actions", "Find everything you can do", key, width)
 	case statusMouse:
 		return m.mouseTip(), ""
 	case statusRepo:

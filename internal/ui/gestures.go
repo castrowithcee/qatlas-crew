@@ -166,6 +166,7 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	m.placeUndo(l.panes, add)
 	m.placeFoot(l, add) // over what reaches below the terminal
 	m.placeMode(l, add)
+	m.placeMenuBar(l.menu, add)
 	if l.side.Width > 0 {
 		m.placeSide(l.side, add)
 	}

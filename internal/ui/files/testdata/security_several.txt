@@ -1,11 +1,11 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │2 selected
- · demo                  │ ➜ Move   ✐ Rename   ▤ Pack   ± Compare with   ❐ Copy paths   ⌫   ✓
+ ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                 ▱ Files
+ · demo                  │2 selected
+                         │ ➜ Move   ✐ Rename   ▤ Pack   ± Compare with   ❐ Copy paths   ⌫   ✓
                          │──────────────────────────────────────────────────────────────────────────
                          │        NAME ▲               SIZE  MODIFIED  OWNER
                          │        ──────────────────────────────────────────
                          │          ..
-                         │  [ ] ▸ ▱ current -> docs
                  ╭────────────────────────────────────────────────────────────────╮
                  │ Permissions 2 entries                                        × │
                  │ ────────────────────────────────────────────────────────────── │

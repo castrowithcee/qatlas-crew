@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                            ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │                                                               │ ⊞ Overview         □   ⋯   ×
- · demo                  │                                                               │  demo  /work/demo
-   main                  │                                                               │ ⎇ Git   ▱ Files   ❖   ❐
+ ≡ Qatlas Crew ▾   + New space                                                                            ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                                            ⊞ Overview   ▱ Files   ⎇ Git
+ · demo                  │                                                               │ ⊞ Overview         □   ⋯   ×
+   main                  │                                                               │  demo  /work/demo
+                         │                                                               │ ⎇ Git   ▱ Files   ❖   ❐
                          │                                                               │──────────────────────────────
                          │                                                               │  State                      ▐
                          │                                                               │  ───────────────────────────▐
@@ -16,8 +17,8 @@
                          │                                                               │  ───────────────────────────▐
                          │                                                               │  Lines        42.3k         ▐
                          │                                                               │  Go           ██████ 71%    ▐
-                         │                                                               │  SQL          █ 12%         ▐
-                         │                                                               │  Shell        █ 7%          ▐
+                         │                                                               │  SQL          █ 12%         ▕
+                         │                                                               │  Shell        █ 7%          ▕
                          │                                                               │  YAML         █ 3%          ▕
                          │                                                               │  Markdown     █ 3%          ▕
                          │                                                               │  CSS          █ 2%          ▕
@@ -25,6 +26,5 @@
                          │                                                               │                             ▕
                          │                                                               │  Activity                   ▕
                          │                                                               │  ───────────────────────────▕
-                         │                                                               │  12 weeks     ·▄·█▄▄·▄█▄▄▄  ▕
-        « Collapse                                                                       │  Commits      11 of 12      ▕
+        « Collapse                                                                       │  12 weeks     ·▄·█▄▄·▄█▄▄▄  ▕
  ◖

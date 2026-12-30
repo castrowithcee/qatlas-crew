@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │  ❯ 1     ± 0000003 ×   +   ◫ Split              ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │0000003  Commit number 3           ⇥ Next change   ❐ Copy hash │ ⎇ Git              □   ⋯   ×
- · demo                  │───────────────────────────────────────────────────────────────│‹ Changes  demo  History  main
-   main                  │0000003 2026-01-04 Ada Example                                 │ ± Compare
+ ≡ Qatlas Crew ▾   + New space                                                                            ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ± 0000003 ×   +   ◫ Split                              ⊞ Overview   ▱ Files   ⎇ Git
+ · demo                  │0000003  Commit number 3           ⇥ Next change   ❐ Copy hash │ ⎇ Git              □   ⋯   ×
+   main                  │───────────────────────────────────────────────────────────────│‹ Changes  demo  History  main
+                         │0000003 2026-01-04 Ada Example                                 │ ± Compare
                          │Commit number 3                                                │──────────────────────────────
                          │                                                               │  0000003 2026-01-04 Ada Exam…
                          │Why it was done,                                               │     main  Commit number 3
@@ -16,7 +17,6 @@
                          │    1 + in main.go                                             │
                          │    2 + more                                                   │
                          │    3 + lines                                                  │
-                         │                                                               │
                          │                                                               │
                          │                                                               │
                          │                                                               │

@@ -1,13 +1,13 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ ● main.go ×   +   ◫ Split         │ ▯ guide.md ×   +   ◫ Split      ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │main.go                                      ✧ Generate │docs/guide.md                                 ✧ Generate
- · demo                  │────────────────────────────────────────────────────────│─────────────────────────────────────────────────────────
+ ≡ Qatlas Crew ▾   + New space                                                                                                ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ ● main.go ×   +   ◫ Split         │ ▯ guide.md ×   +   ◫ Split                      ▱ Files
+ · demo                  │main.go                                      ✧ Generate │docs/guide.md                                 ✧ Generate
+                         │────────────────────────────────────────────────────────│─────────────────────────────────────────────────────────
                          │1 one package main                                      │Saved.
                          │2                                                       │1 two # Guide
                          │3 func main() {                                         │2
                          │4     println("hi")                                     │
                          │5 }                                                     │
                          │6                                                       │
-                         │                                                        │
                          │                                                        │
                          │                                                        │
                          │                                                        │

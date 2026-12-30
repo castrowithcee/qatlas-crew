@@ -16,7 +16,7 @@ import (
 func (f *fixture) icons() map[int]image.Image {
 	out := map[int]image.Image{}
 	for _, im := range f.model.View().Images {
-		if im.Key == "" && im.Y == 0 {
+		if im.Key == "" && im.Y == 1 {
 			out[im.X] = im.Image
 		}
 	}
@@ -26,8 +26,7 @@ func (f *fixture) icons() map[int]image.Image {
 func (f *fixture) barRow() string {
 	f.t.Helper()
 	f.settle()
-	row, _, _ := strings.Cut(f.text(), "\n")
-	return row
+	return strings.Split(f.text(), "\n")[1]
 }
 
 func TestEveryNamedIconHasASymbol(t *testing.T) {
@@ -46,7 +45,7 @@ func TestEveryNamedIconHasASymbol(t *testing.T) {
 
 func TestIconsShowAsTheTerminalAndTheSettingAllow(t *testing.T) {
 	f, path := startSettings(t, wide, 24, "format: 1\n")
-	if row := f.barRow(); !strings.Contains(row, "◫ Split") || !strings.Contains(row, "↯ Actions") || len(f.icons()) != 0 {
+	if row := f.barRow(); !strings.Contains(row, "◫ Split") || len(f.icons()) != 0 {
 		t.Errorf("symbols: %q, %d pictures", row, len(f.icons()))
 	}
 	f.send(tea.ImageSupportMsg{Protocol: tea.ImageProtocolKitty, CellWidth: 10, CellHeight: 20})

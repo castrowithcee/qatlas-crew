@@ -25,7 +25,7 @@ func (f *fixture) docked(id string) Rect {
 
 func (f *fixture) toolbar() (out []Rect) {
 	f.t.Helper()
-	for _, id := range []string{"area:overview", "area:files", "area:git", "full", "actions"} {
+	for _, id := range []string{"area:overview", "area:files", "area:git"} {
 		out = append(out, f.docked(id))
 	}
 	return out
@@ -51,7 +51,7 @@ func TestButtonsOpenViewsAndNoTabs(t *testing.T) {
 	all := []state.Kind{state.KindOverview, state.KindFiles, state.KindGit}
 	for i, kind := range all {
 		f.on("area:" + string(kind))
-		f.want(map[bool][]string{true: {resize(89, 18)}}[i == 0]...)
+		f.want(map[bool][]string{true: {resize(89, 17)}}[i == 0]...)
 		f.isOpen(all[:i+1]...)
 		if f.shownKind() != kind || len(*made) != i+1 {
 			t.Errorf("%s shows of %d views", f.shownKind(), len(*made))
@@ -61,7 +61,7 @@ func TestButtonsOpenViewsAndNoTabs(t *testing.T) {
 		}
 	}
 	edge, body := f.docked("dockedge"), f.docked("areabody:git")
-	if want := (Rect{160 - 44, 2, 44, 17}); body != want || edge != (Rect{115, 1, 1, 18}) {
+	if want := (Rect{160 - 44, 3, 44, 16}); body != want || edge != (Rect{115, 2, 1, 17}) {
 		t.Errorf("the view is at %+v, want %+v, the line at %+v", body, want, edge)
 	}
 	f.snapshot("dock_160")
@@ -80,7 +80,7 @@ func TestButtonsOpenViewsAndNoTabs(t *testing.T) {
 	if f.shownKind() != state.KindTerminal || len(f.model.layout().dock) != 0 {
 		t.Error("something is left of the sidebar")
 	}
-	f.want(resize(134, 18))
+	f.want(resize(134, 17))
 	if now := f.toolbar(); !slices.Equal(now, at) || len(f.model.space().Tabs) != 1 || len(*made) != 3 {
 		t.Errorf("the buttons are at %v, %d tabs, %d views", now, len(f.model.space().Tabs), len(*made))
 	}
@@ -93,8 +93,8 @@ func TestToolbarStaysWithTheSecondSidebar(t *testing.T) {
 			f := startGroups(t, width, 30, name)
 			at := func() (out []Surface) {
 				for _, s := range f.model.router.surfaces {
-					if s.Rect.Y == 0 && f.model.targets[s.ID].stack == "" && f.model.targets[s.ID].kind != onBorder &&
-						slices.Contains([]targetKind{onArea, onFull, onStatus, onMenu}, f.model.targets[s.ID].kind) {
+					if s.Rect.Y == 1 && f.model.targets[s.ID].stack == "" && f.model.targets[s.ID].kind != onBorder &&
+						slices.Contains([]targetKind{onArea, onButton}, f.model.targets[s.ID].kind) {
 						out = append(out, s)
 					}
 				}
@@ -152,7 +152,7 @@ func TestSecondSidebarWithoutRoom(t *testing.T) {
 	f.on("area:files")
 	f.want()
 	f.took(files, "shown")
-	if at := f.docked("areabody:files"); at != (Rect{left, 2, 80 - left, 9}) {
+	if at := f.docked("areabody:files"); at != (Rect{left, 3, 80 - left, 8}) {
 		t.Errorf("the view is at %+v", at)
 	}
 	f.snapshot("dock_covers")
@@ -211,7 +211,7 @@ func TestKeyboardBetweenTerminalAndSecondSidebar(t *testing.T) {
 	for _, back := range []func(){
 		func() { f.tap(f.docked("pane:"+string(pane)).X+1, 3) },
 		func() { f.on("tab:" + string(tabOf(f))) },
-		func() { f.send(tea.MouseWheelMsg{Button: tea.MouseWheelUp, X: left + 2, Y: 3}) },
+		func() { f.send(tea.MouseWheelMsg{Button: tea.MouseWheelUp, X: left + 2, Y: 4}) },
 	} {
 		f.tap(f.docked("areabody:git").X+1, 5)
 		f.requests()
@@ -229,7 +229,7 @@ func TestKeyboardBetweenTerminalAndSecondSidebar(t *testing.T) {
 	f.want()
 	f.isOpen(state.KindFiles)
 	f.model.do("close_tab")
-	f.want(resize(174, 18))
+	f.want(resize(174, 17))
 	f.isOpen()
 	typed(typedInto(pane))
 }
@@ -348,7 +348,7 @@ func TestClientsHaveTheirOwnSecondSidebar(t *testing.T) {
 	a, _, _ := withAreas(t, 160, 12)
 	b, _, _ := withAreas(t, 160, 12)
 	a.on("area:files")
-	a.want(resize(89, 10))
+	a.want(resize(89, 9))
 	b.on("area:git")
 	b.on("dockedge")
 	b.drag(115, 5, [2]int{105, 5}, [2]int{100, 5})

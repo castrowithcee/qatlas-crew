@@ -1,8 +1,8 @@
-| ≡ Menu  + New space     │ ❯ 1  ×  ❯ build  +  ◫ Split        │ ❯ 2  ×  +  ◫  ⊞  ▱  ⎇  ⤢  ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │pane pn_5                           │╭───────╮╭─────────────────╮╭───────╮|
-| · one                   │$                                   ││       ││                 ││       │|
-|   1 repos               │01234567890123456789012345678901234 ││1234567││0123456 ↑ 0123456││9012345│|
-|                         │                                    ││       ││                 ││       │|
+| ≡ Qatlas Crew ▾   + New space                                                         ↯ Actions  ⤢ |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split        │ ❯ 2  ×  +  ◫       ⊞ Overview  ▱  ⎇ |
+| · one                   │pane pn_5                           │╭───────╮╭─────────────────╮╭───────╮|
+|   1 repos               │$                                   ││       ││                 ││       │|
+|                         │01234567890123456789012345678901234 ││1234567││0123456 ↑ 0123456││9012345│|
 |                         │                                    ││       │╰─────────────────╯│       │|
 |                         │                                    ││       │╭─────────────────╮│       │|
 |                         │                                    ││       ││                 ││       │|
@@ -11,39 +11,41 @@
 |                         │                                    ││   ←   ││   Add as tab    ││   →   │|
 |                         │                                    ││       ││                 ││       │|
 |                         │                                    ││       ││                 ││       │|
+|                         │                                    ││       ││                 ││       │|
 |                         │                                    ││       │╰─────────────────╯│       │|
 |                         │                                    ││       │╭─────────────────╮│       │|
 |                         │                                    ││       ││                 ││       │|
 |                         │                                    ││       ││        ↓        ││       │|
-|                         │                                    ││       ││                 ││       │|
 |        « Collapse                                            │╰───────╯╰─────────────────╯╰───────╯|
 | ◖                                                                                                  |
 
-|aaaaaaaaaaaaaaaaaaaaabbbbcddddddddaaaaaaaaaaaaaaaaaaaaabbbbbbbcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|ddddddddddddaaaaaaaaaaaaac...................................bcccccccccccccccccccccccccccccccccccccc|
-|aeafffaaaaaaaaaaaaaaaaaaac...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
-|aaaaaaaaaaaaaaaaaaaaaaaaac...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacccccccccccccccccccccaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacbbbbbbbbbbbbbbbbbbbcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacbaaaaaaaaaaaaaaaaabcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacbaaaaaaaaaaaaaaaaabcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacbaaaaaaaaaaaaaaaaabcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacbaaddddddddddddaaabcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacbaaaaaaaaaaaaaaaaabcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacbaaaaaaaaaaaaaaaaabcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacbbbbbbbbbbbbbbbbbbbcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacccccccccccccccccccccaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
-|aaaaaaaaaaaaaaaaaaaaaaaaaa...................................bcccccccccccccccccccccccccccccccccccccc|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaabacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdddddddddddddd|
+|eeeeeeeeeeeedddddddddddddfeeeeeeeedddddddddddddddddddddcccccccfddddddddddddddcccccdddddddddddddddddd|
+|dgdhhhdddddddddddddddddddf...................................cffffffffffffffffffffffffffffffffffffff|
+|dddddddddddddddddddddddddf...................................cffdddddddffdddddddddddddddddffdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddffdddddddddddddddddffdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfffffffffffffffffffffdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfcccccccccccccccccccfdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfcdddddddddddddddddcfdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfcdddddddddddddddddcfdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfcdddddddddddddddddcfdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfcddeeeeeeeeeeeedddcfdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfcdddddddddddddddddcfdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfcdddddddddddddddddcfdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfcdddddddddddddddddcfdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfcccccccccccccccccccfdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddfffffffffffffffffffffdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddffdddddddddddddddddffdddddddf|
+|cccccccccccccccccccccccccf...................................cffdddddddffdddddddddddddddddffdddddddf|
+|dddddddddddddddddddddddddd...................................cffffffffffffffffffffffffffffffffffffff|
+|dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 
-a "\x1b[34;107m"
-b "\x1b[34;103m"
-c "\x1b[97;103m"
-d "\x1b[1;93;44m"
-e "\x1b[97;107m"
-f "\x1b[1;34;107m"
-cursor 28,2 shape 0 blink false
+a "\x1b[1;34;103m"
+b "\x1b[1;37;103m"
+c "\x1b[34;103m"
+d "\x1b[34;107m"
+e "\x1b[1;93;44m"
+f "\x1b[97;103m"
+g "\x1b[97;107m"
+h "\x1b[1;34;107m"
+cursor 28,3 shape 0 blink false

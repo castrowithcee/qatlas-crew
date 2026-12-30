@@ -1,13 +1,13 @@
- ≡ Menu   + New space    │‹  ⎇ … ×  › +  ◫  ⊞   ▱   ⎇   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │‹ Branches  main → feat  +61 −3
- · demo                  │ ⇄ Swap sides   ± Full difference
-   main                  │────────────────────────────────────────────
+ ≡ Qatlas Crew ▾   + New space                          ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1    ⎇ Git ×  +  ◫   ⊞ Overview   ▱   ⎇
+ · demo                  │‹ Branches  main → feat  +61 −3
+   main                  │ ⇄ Swap sides   ± Full difference
+                         │────────────────────────────────────────────
                          │What feat changed since both split at
                          │0000001.
                          │  A export.go  internal/stock            +58
                          │  R old.md -> new.md  docs             +3 −3
                          │  M logo\u202e.png                    binary
-                         │
                          │
                          │
                          │

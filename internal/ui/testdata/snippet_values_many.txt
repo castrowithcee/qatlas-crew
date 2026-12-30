@@ -1,4 +1,4 @@
-| ≡ Menu   +╭──────────────────────────────────────────────────────────────────────────────────╮ ↯ Actions |
+| ≡ Qatlas C╭──────────────────────────────────────────────────────────────────────────────────╮ctions   ⤢ |
 | ❖ Spaces 1│ many                                                                           × │           |
 | · one     │ ──────────────────────────────────────────────────────────────────────────────── │           |
 |           │  --i {{i}}                                                                       │           |
@@ -17,34 +17,35 @@
 |        « C│ Enter goes to the next one                                Cancel   Run   Insert  │           |
 | ◖         ╰──────────────────────────────────────────────────────────────────────────────────╯         § |
 
-|aaaaaaaabaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaa|
-|dddddddddddcbeeeefbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|ggghhhgggggcbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiibcbbbbbbbbbbb|
-|bbbbbbbbbbbcbbbbbbjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbbbbbbjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbbbbbbjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbbbbbbkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbcbbbbbbbbbbb|
-|bbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
-|aaaaaaaaaaacbffffffffffffffffffffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaabaaaaabddddddddbcbbbbbbbbbbb|
-|bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbbbbbbbbbbb|
+|aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccdccc|
+|eeeeeeeeeeebdffffgddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|hhhiiihhhhhbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddddddddd|
+|dddddddddddbddddddkkkkkdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbddddddkkkkkdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbddddddkkkkkdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbddddddllldddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgdbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbdlddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbdgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggddbddddddddddd|
+|dddddddddddbdlddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgdbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|cccccccccccbdggggggggggggggggggggggggggdddddddddddddddddddddddddddddddccccccccdcccccdeeeeeeeedbddddddddddd|
+|dddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddddd|
 
-a "\x1b[2;7;97;40m"
-b "\x1b[97;40m"
-c "\x1b[96;40m"
-d "\x1b[1;7;96;40m"
-e "\x1b[1;97;40m"
-f "\x1b[37;40m"
-g "\x1b[7;97;40m"
-h "\x1b[1;7;97;40m"
-i "\x1b[90;40m"
-j "\x1b[93;40m"
-k "\x1b[1;96;40m"
+a "\x1b[1;2;7;97;40m"
+b "\x1b[96;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[97;40m"
+e "\x1b[1;7;96;40m"
+f "\x1b[1;97;40m"
+g "\x1b[37;40m"
+h "\x1b[7;97;40m"
+i "\x1b[1;7;97;40m"
+j "\x1b[90;40m"
+k "\x1b[93;40m"
+l "\x1b[1;96;40m"
 cursor 15,13 shape 0 blink true

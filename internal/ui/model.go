@@ -143,7 +143,6 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 	}
 	m.client = m.showing(c)
 	side.start()
-	side.styles = m.iconStyles
 	m.findHome()
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()
@@ -478,6 +477,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if field != nil {
 		cursor = field
 	}
+	m.drawMenuBar(c, l.menu)
 	m.drawSide(c, l)
 	m.drawStatusLine(c, l.status)
 	m.drawFoot(c, l)

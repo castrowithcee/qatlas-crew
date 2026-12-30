@@ -31,16 +31,13 @@ const (
 	splitLeast   = 0.1
 	splitMost    = 0.9
 
-	newSpaceLabel = "New space"
-	menuLabel     = "Menu"
-	newMenuLabel  = "Menu ↑" // while there is a newer version
 	collapseLabel = "« Collapse"
 	showLabel     = "» Sidebar" // in the tab row while nothing of the sidebar shows
 
 	stripToggle = 3 // the rows of the button that brings the sidebar back
 	// stackedLeast is the least height that holds both lists; a lower sidebar
 	// has tabs.
-	stackedLeast = 9
+	stackedLeast = 8
 )
 
 // agentLook is how a status shows. The zero value stands for an unknown one.

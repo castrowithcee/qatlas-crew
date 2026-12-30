@@ -44,7 +44,7 @@ func (f *fixture) areaAt() (x, y int) {
 	out, _ := f.front().area.View(f.front().width, f.front().height, true)
 	first := []rune(strings.TrimRight(ansi.Strip(strings.Split(out, "\n")[0]), " "))
 	for y, line := range f.screen() {
-		if y == 0 {
+		if y < 2 {
 			continue // the tabs, one of which may be called the same
 		}
 		on := []rune(line)

@@ -1,6 +1,7 @@
- ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                                 ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │                                                               │ ▱ Files            □   ⋯   ×
- · demo                  │                                                               │  demo
+ ≡ Qatlas Crew ▾   + New space                                                                            ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                                                                 ▱ Files
+ · demo                  │                                                               │ ▱ Files            □   ⋯   ×
+                         │                                                               │  demo
                          │                                                               │ + New   ⌕ Find   ☐   ⋯
                          │                                                               │──────────────────────────────
                          │                                                               │    NAME ▲
@@ -12,7 +13,6 @@
                          │                                                               │    ▯ logo.png
                          │                                                               │    ▯ main.go               M
                          │                                                               │    ▯ notes.txt
-                         │                                                               │
                          │                                                               │
                          │                                                               │
                          │                                                               │

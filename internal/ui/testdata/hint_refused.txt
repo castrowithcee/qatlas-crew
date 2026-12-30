@@ -1,5 +1,5 @@
-| ❯ 1  ×   +   ◫ Split                   ⤢   ≡   Actions |
-|                                                        |
+| ≡ Qatlas Crew ▾   + New space            ↯ Actions   ⤢ |
+| ❯ 1  ×   +   ◫ Split                                   |
 |                                                        |
 |                                                        |
 |                                                        |
@@ -13,24 +13,25 @@
 |╰──────────────────────────────────────────────────────╯|
 | ◖                                                      |
 
-|aaaaaaaabcccbcccccccccbbbbbbbbbbbbbbbbbcccbcccbccccccccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbcccccccccccbccc|
+|ddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|dddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebd|
-|dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbd|
-|dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
-|dddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eeefffffffffffffffffffffffffffffffffffffffffffffffffffbe|
+|eeefffffffffffffffffffffffffffffffffffffffffffffffffbbbe|
+|eeeffffffffffffffffffffffffffffffffffffffffffffffffffffe|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[1;7;96;40m"
+a "\x1b[1;2;7;97;40m"
 b "\x1b[97;40m"
 c "\x1b[2;7;97;40m"
-d "\x1b[91;40m"
-e "\x1b[1;97;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[91;40m"
+f "\x1b[1;97;40m"
 cursor none

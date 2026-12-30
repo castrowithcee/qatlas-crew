@@ -1,13 +1,13 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ main.go ×   +   ◫       ▱   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │main.go
- · demo                  │ ✎ Edit   ☻ Blame   ❐ Copy path   ↦ Insert path
+ ≡ Qatlas Crew ▾   + New space                                              ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ main.go ×   +   ◫ Split           ▱ Files
+ · demo                  │main.go
+                         │ ✎ Edit   ☻ Blame   ❐ Copy path   ↦ Insert path
                          │────────────────────────────────────────────────────────────────
                          │  1 package main
                          │  2
                          │  3 func main() {
                          │  4     println("hi")
                          │  5 }
-                         │
                          │
                          │
                          │
