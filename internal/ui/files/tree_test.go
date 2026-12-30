@@ -77,7 +77,8 @@ func (f *fixture) isAt(path string) {
 	}
 }
 
-var sized = regexp.MustCompile(` +\d+ B *$`)
+// sized is what stands behind a name: its mark of git and its size.
+var sized = regexp.MustCompile(`( +[•?MS!])?( +\d+ B)? *$`)
 
 // rows are the names in the list with the arrows of the folders, "..", and what else stands in a row.
 func (f *fixture) rows() (out []string) {
@@ -257,7 +258,9 @@ func TestRefreshOfOpenFoldersAsksForChangesOnly(t *testing.T) {
 	if _, now := f.at("deep.txt"); now != y+1 {
 		t.Errorf("the marked entry moved from line %d to %d", y, now-1)
 	}
-	f.see("• ▾ ▱ docs/", "•   ▾ ▱ api/", "M       ▯ same.txt")
+	f.seeMark("▾ ▱ docs/", "•", tui.StyleWarn)
+	f.seeMark("▾ ▱ api/", "•", tui.StyleWarn)
+	f.seeMark("▯ same.txt", "M", tui.StyleWarn)
 }
 
 func TestOpenFoldersThatAreGoneOrCannotBeRead(t *testing.T) {

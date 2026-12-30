@@ -7,24 +7,26 @@
 |        « Collapse                                       Access is missing. See Settings, Snippets. |
 | ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull  ~/repos/shop-api                            §  ⊗ |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa......aaaaaaaaaaaa.aaaaaaaaa.aaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaab..........................................................................|
-|dddeeedddddddddddddddddddb..........................................................................|
-|dddfffffffdddddddddddddddb..........................................................................|
-|.........................b..........................................................................|
-|.........................b............................gggggggggggggggggggggggggggggggggggggggggggggg|
-|aaaaaaaaaaaaaaaaaaaaaaaaaa............................gggggggggggggggggggggggggggggggggggggggggggggg|
-|.bbhhhh..iiiiiiiii.jjj.kk..jjjjjjjjjj..kkkkkkkkkk..bbbbbbbbbbbbbbbb..............................kkk|
+|aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbaaaaaaaaaaaabaaaaaaaaabaaaaaaabaaabaaaaaaaaaaa|
+|ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|eeefffeeeeeeeeeeeeeeeeeeecbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|eeegggggggeeeeeeeeeeeeeeecbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
+|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
+|biijjjjbbkkkkkkkkkblllbmmbbllllllllllbbmmmmmmmmmmbbiiiiiiiiiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbmmm|
 
-a "\x1b[2;7m"
-b "\x1b[90m"
-c "\x1b[1;7;34m"
-d "\x1b[7m"
-e "\x1b[1;7m"
-f "\x1b[7;34m"
-g "\x1b[30;41m"
-h "\x1b[1m"
-i "\x1b[33m"
-j "\x1b[32m"
-k "\x1b[31m"
+a "\x1b[2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[90;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[7;97;40m"
+f "\x1b[1;7;97;40m"
+g "\x1b[7;96;40m"
+h "\x1b[30;101m"
+i "\x1b[37;40m"
+j "\x1b[1;97;40m"
+k "\x1b[93;40m"
+l "\x1b[92;40m"
+m "\x1b[91;40m"
 cursor none

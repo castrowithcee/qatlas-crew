@@ -15,25 +15,27 @@
 |  Focus the group below                         ctrl+b j, down ▕|
 |  Focus the group above                           ctrl+b k, up ▕|
 
-|.aaaab..........................................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.|
-|.c...dddddddddddddddddddd.....................................c.|
-|.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.|
-|..aaaaaaaaaaaaa.................................................|
-|..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b|
-|....................................................cccccccccc.b|
-|........................................................cccccc.b|
-|...........................................ccccccccccccccccccc.b|
-|................................................cccccccccccccc.b|
-|......................................................cccccccc.b|
-|......................................................cccccccc.b|
-|................................................cccccccccccccc.b|
-|................................................cccccccccccccc.b|
-|..................................................cccccccccccc.b|
+|abbbbcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|adddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddda|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aeaaaffffffffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaea|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aabbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeead|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeead|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeead|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeead|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeead|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeead|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeead|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeead|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeead|
 
-a "\x1b[1m"
-b "\x1b[90m"
-c "\x1b[1;34m"
-d "\x1b[1;3;34m"
+a "\x1b[97;40m"
+b "\x1b[1;97;40m"
+c "\x1b[37;40m"
+d "\x1b[90;40m"
+e "\x1b[1;96;40m"
+f "\x1b[1;3;96;40m"
 cursor 5,3 shape 0 blink true

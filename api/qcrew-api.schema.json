@@ -3090,6 +3090,17 @@
                       "description": "line from 1, for a finding in a content",
                       "type": "integer"
                     },
+                    "mark": {
+                      "description": "mark of git, for a finding of a name, as in files.marks",
+                      "enum": [
+                        "ignored",
+                        "staged",
+                        "new",
+                        "modified",
+                        "conflict"
+                      ],
+                      "type": "string"
+                    },
                     "path": {
                       "description": "path below the root, untrusted",
                       "type": "string"
@@ -3195,6 +3206,17 @@
                     "line": {
                       "description": "line from 1, for a finding in a content",
                       "type": "integer"
+                    },
+                    "mark": {
+                      "description": "mark of git, for a finding of a name, as in files.marks",
+                      "enum": [
+                        "ignored",
+                        "staged",
+                        "new",
+                        "modified",
+                        "conflict"
+                      ],
+                      "type": "string"
                     },
                     "path": {
                       "description": "path below the root, untrusted",
