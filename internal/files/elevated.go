@@ -8,23 +8,32 @@ import (
 	"os"
 	"path"
 
+	kit "github.com/castrowithcee/qatlas-kit/fsys/sftp"
 	"github.com/pkg/sftp"
 )
 
 // ErrEnded says that the service of an Elevated is gone.
 var ErrEnded = errors.New("the service for files has ended")
 
-// Elevated reads and saves files through an SFTP service that has more rights than this process. It keeps the
-// rules of Tree.
-type Elevated struct{ client *sftp.Client }
+// Elevated works on files through an SFTP service that has more rights than this process. It keeps the rules of Tree.
+type Elevated struct {
+	client *sftp.Client
+	// files is the way of the kit through the same service, which confines nothing. See Access.
+	files *kit.FS
+}
 
 // NewElevated talks to the service behind stream. Closing the stream stays with the caller and ends all calls.
 func NewElevated(stream io.ReadWriteCloser) (*Elevated, error) {
-	client, err := sftp.NewClientPipe(stream, stream)
+	own, forKit := share(stream)
+	client, err := sftp.NewClientPipe(own, own)
 	if err != nil {
 		return nil, err
 	}
-	return &Elevated{client}, nil
+	files, err := kit.New(kit.Options{Stream: forKit, Root: true, TempPrefix: tempPrefix})
+	if err != nil {
+		return nil, err
+	}
+	return &Elevated{client, files}, nil
 }
 
 // Wait returns when the service has ended.

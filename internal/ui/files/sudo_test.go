@@ -254,7 +254,7 @@ func TestSudoEndsInTimeAndOnDemand(t *testing.T) {
 func TestSudoOnce(t *testing.T) {
 	f := sudoOpened(t, api.SudoOnce, false)
 	f.open("secret.conf")
-	f.see("for this file only")
+	f.see("for this only")
 	f.enterSecret(typed)
 	f.see("listen 8080")
 	f.gone("Sudo is open")

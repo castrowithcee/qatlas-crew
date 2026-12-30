@@ -133,6 +133,7 @@ func (c *client) handshake() error {
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
+			proto.CapFilesPermissions,
 			proto.CapFilesCopy,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
 			proto.CapTransfer, proto.CapFileSums, proto.CapFilesReadable, proto.CapPaneInset,

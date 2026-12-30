@@ -115,7 +115,9 @@ func (a *Access) Path(rel string) (string, error) {
 }
 
 // unlinked is rel without a link on the way. What it names need not exist.
-func (t *Tree) unlinked(rel string) (string, error) {
+func (t *Tree) unlinked(rel string) (string, error) { return unlinked(t.root, rel) }
+
+func unlinked(root links, rel string) (string, error) {
 	if rel == "" {
 		return "", ErrRoot
 	}
@@ -123,7 +125,7 @@ func (t *Tree) unlinked(rel string) (string, error) {
 		return "", err
 	}
 	dir, base := path.Split(rel)
-	dir, err := t.resolve(strings.TrimSuffix(dir, "/"))
+	dir, err := resolve(root, strings.TrimSuffix(dir, "/"))
 	if errors.Is(err, ErrOutside) {
 		err = ErrLink
 	}

@@ -21,6 +21,7 @@ const (
 	opNewFile   = "new file"
 	opNewFolder = "new folder"
 	opRename    = "rename"
+	opPermit    = "permissions"
 	opDelete    = "delete"
 	opOpen      = "open"
 	opBlame     = "blame"
@@ -114,6 +115,9 @@ func (a *Area) choices(t target) []ui.Choice {
 	groups := [][]ui.Choice{append(a.entryChoices(t), p.viewChoices(t)...), nil, paths, {a.host.TrashChoice()}}
 	if t.name != "" {
 		groups[1] = []ui.Choice{{Label: "Move", Msg: opMsg{t, opMove}}, {Label: "Rename", Msg: opMsg{t, opRename}}}
+		if a.permittable() && t.kind != api.FileKindLink {
+			groups[1] = append(groups[1], ui.Choice{Label: "Permissions", Msg: opMsg{t, opPermit}})
+		}
 		groups[3] = append(groups[3], ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
 	}
 	if p.browsing() {
@@ -272,8 +276,9 @@ func (a *Area) operate(msg opMsg) {
 		a.askName(opMsg{t, msg.what}, title, "Create", "In "+whichFolder(keyOf(t.dir))+".")
 	case opRename:
 		a.askName(msg, "Rename", "Rename")
-	case opMove:
-		a.startPick(batch{place: p, root: t.root, dir: t.dir, entries: []batched{{t.name, t.kind}}})
+	case opMove, opPermit:
+		b := batch{place: p, root: t.root, dir: t.dir, entries: []batched{{t.name, t.kind}}}
+		map[string]func(batch){opMove: a.startPick, opPermit: a.askPermissions}[msg.what](b)
 	case opCopy, opCopyPath, opPaste, opSend, opUpload, opUploadFolder, opDownload:
 		a.copyOp(msg)
 	case opDelete:

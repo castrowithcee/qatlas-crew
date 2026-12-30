@@ -331,7 +331,7 @@ func TestSudoServiceThatDies(t *testing.T) {
 func TestSudoTimeIsOverAfterSleep(t *testing.T) {
 	now := time.Now()
 	g := &sudoGrant{until: now.Add(time.Minute)}
-	if g.over(now) || !g.over(now.Round(0).Add(2*time.Minute)) || (&sudoGrant{}).over(now) {
+	if g.expired(now) || !g.expired(now.Round(0).Add(2*time.Minute)) || (&sudoGrant{}).expired(now) {
 		t.Error("the wall clock does not count")
 	}
 }

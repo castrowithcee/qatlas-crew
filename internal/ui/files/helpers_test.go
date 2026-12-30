@@ -192,7 +192,13 @@ func (f *fixture) paced(msg tea.Msg) tea.Msg {
 
 func start(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 	t.Helper()
-	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") }, lacks...)
+	return startOn(t, "", width, height, d, lacks...)
+}
+
+// startOn is start with a server that names its operating system.
+func startOn(t *testing.T, os string, width, height int, d *disk, lacks ...string) *fixture {
+	t.Helper()
+	server, conn := clienttest.StartOn(t, os, func(s *state.Session) { s.NewSpace("demo", "") }, lacks...)
 	server.Answer(api.MethodFilesList, d.list)
 	server.Answer(api.MethodFilesRead, d.read)
 	server.Answer(api.MethodFilesMarks, d.gitMarks)

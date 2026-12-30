@@ -429,7 +429,7 @@ func (t *Transfer) result(ctx context.Context) TransferResult {
 func transferError(err error) error {
 	for _, known := range []error{
 		errUnwritten, ErrNoCopy, ErrExists, ErrMeanwhile, ErrOtherKind, ErrLink, ErrRoot, ErrOutside, ErrName, ErrReadOnly,
-		ErrRights, ErrNoRoom, ErrLargeFile,
+		ErrRights, ErrNoRoom, ErrLargeFile, ErrSpecialBits,
 	} {
 		if errors.Is(err, known) {
 			return known

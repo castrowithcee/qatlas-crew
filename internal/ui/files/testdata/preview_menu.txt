@@ -14,11 +14,11 @@
                          │ ├──────────────────────────────────▐
                          │ │ ➜ Move                           ▐
                          │ │ ✐ Rename                      f2 ▐
+                         │ │ ∎ Permissions                    ▐
                          │ │ ❐ Copy                    ctrl+c ▐
                          │ │ ▤ Pack                           ▐
                          │ │ ± Compare with...                ▐
-                         │ ├──────────────────────────────────▐
-                         │ │ ❐ Copy path                      ▐
-                         │ │ ↦ Insert path into shell         ▕
-        « Collapse         ├──────────────────────────────────▕rs first   ◉   ⎇   ▦
+                         │ ├──────────────────────────────────▕
+                         │ │ ❐ Copy path                      ▕
+        « Collapse         │ ↦ Insert path into shell         ▕rs first   ◉   ⎇   ▦
                            ╰──────────────────────────────────╯

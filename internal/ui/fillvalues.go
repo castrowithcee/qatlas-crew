@@ -7,7 +7,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/secretfill"
-	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -119,7 +118,7 @@ func (w *fillWindow) buildRow(b *partBuild, i int, r *fillRow, wide bool) {
 	button := look.Current().Button
 	b.button(formChip{key: fillOn + at, label: name, style: button, act: func() { r.on = !r.on }}, 0,
 		m.method.StringWidth(name))
-	w.spanAt(b, lineAt, "line "+strconv.Itoa(r.field.Line), look.Current().Quiet)
+	b.spanAt(lineAt, "line "+strconv.Itoa(r.field.Line), look.Current().Quiet)
 	if !wide {
 		b.y++
 	}
@@ -145,19 +144,8 @@ func (w *fillWindow) buildRow(b *partBuild, i int, r *fillRow, wide bool) {
 	if r.on {
 		text, style = r.value, look.Current().Accent
 	}
-	w.spanAt(b, x, m.method.Truncate(text, max(b.width-x, 1), "…"), style)
+	b.spanAt(x, m.method.Truncate(text, max(b.width-x, 1), "…"), style)
 	b.y++
-}
-
-func (w *fillWindow) spanAt(b *partBuild, x int, text string, style uv.Style) {
-	if x >= b.width {
-		return
-	}
-	width := min(b.m.method.StringWidth(text), b.width-x)
-	b.parts = append(b.parts, formPart{r: Rect{x, b.y, width, 1}, draw: func(c *canvas, r Rect) *tea.Cursor {
-		c.line(r.X, r.Y, r.Width, span{strings.Clone(text), style})
-		return nil
-	}})
 }
 
 func (w *fillWindow) act(m *Model, key string) {
