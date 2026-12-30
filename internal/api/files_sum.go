@@ -5,6 +5,10 @@ package api
 // nothing here uses the rights of root.
 const MethodFilesSum = "files.sum" // FilesSum, FileSums
 
+// MethodFilesReadable says which files can be read, without reading them. A server has it with
+// proto.CapFilesReadable. Its answer holds a Reason for a file that cannot be read and never a Sum.
+const MethodFilesReadable = "files.readable" // FilesSum, FileSums
+
 // FilesSum asks for the checksums of the files Paths below the root. FilesAt.Path is not used.
 type FilesSum struct {
 	FilesAt

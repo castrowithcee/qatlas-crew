@@ -22,6 +22,7 @@ var actionIcons = map[string]tui.IconName{
 	"Sort": icons.SortDescending, "Settings": icons.Settings, "New tab": icons.Plus, "New agent": icons.Plus, "New worktree": IconGit,
 	// secrets
 	"Generate": icons.Wand, "Generate a password or key": icons.Wand, "Fill values": icons.Sparkles, "Another": IconRefresh,
+	"Clone repository": icons.Files, "Clones": icons.Files,
 	// files
 	"New": icons.Plus, "New file": icons.Plus, "New folder": icons.Plus, "Edit": icons.Edit, "Rename": icons.Pencil,
 	"Find": icons.Search, "Find name": icons.Search, "Find text": icons.Search, "New search": icons.Search,
@@ -32,6 +33,7 @@ var actionIcons = map[string]tui.IconName{
 	"Paste here": IconInsert, "Delete": icons.Trash, "Trash": icons.Trash, "Restore": IconUndo, "Delete for good": icons.Trash,
 	"Empty": icons.CircleCross, "More": IconMore, "Back to space": icons.Stack,
 	"Disk usage": icons.ChartPie, "Permissions": icons.Lock, "Up": IconUp, "Back": icons.SkipBack,
+	"Blame": icons.User, "Hide blame": icons.User, "Newer version": IconUndo,
 	"Use sudo": icons.Key, "End sudo": icons.CircleCross, "Preview in browser": icons.Globe, "Safe preview": icons.Shield, "Stop preview": icons.Stop,
 	// the options below the list of files
 	"Ascending": IconUp, "Descending": IconDown, "Folders first": IconFiles, "Hidden": icons.Eye,

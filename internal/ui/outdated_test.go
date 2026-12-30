@@ -39,6 +39,8 @@ func TestMessagesAboutVersionsOfferTheUpdate(t *testing.T) {
 		"setup.go": 1, "update.go": 1, // about the program, with their own buttons or nothing to update
 		"snippetstatus.go":                1,                                       // about a file of a source
 		filepath.Join("files", "many.go"): 1, filepath.Join("files", "sudo.go"): 1, // with Host.Outdated
+		// The label of an action about the versions of a file.
+		filepath.Join("files", "filebar.go"): 1, filepath.Join("files", "popup.go"): 1, filepath.Join("look", "actions.go"): 1,
 	}
 	found := map[string]int{}
 	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {

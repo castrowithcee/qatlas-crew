@@ -95,7 +95,7 @@ func (s *station) dial(caps ...string) (*proto.Conn, error) {
 func (s *station) at(root string) transfer.Place {
 	return transfer.Place{Machine: s.name, Name: s.name, At: api.FilesAt{Root: root},
 		Open: func(context.Context) (transfer.Side, error) {
-			conn, err := s.dial(proto.CapTransfer, proto.CapFileSums)
+			conn, err := s.dial(proto.CapTransfer, proto.CapFileSums, proto.CapFilesReadable)
 			if err != nil {
 				return nil, err
 			}

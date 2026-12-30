@@ -28,6 +28,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningBack:       {"Back", "Back to space", "Back to the list"},
 	tui.MeaningCheck:      {"Check server key"},
 	tui.MeaningClear:      {"Clear filter", "Clear the screen", "Clear pane name", "Clear screen"},
+	tui.MeaningClone:      {"Clone repository", "Clones"},
 	tui.MeaningClose:      {"Close", "Close the pane", "Close the tab", "Close the view", "Close the space", "Close pane", "Close tab", "Close space"},
 	tui.MeaningCollapse:   {"Collapse"},
 	tui.MeaningColumns:    {"Columns"},
@@ -104,6 +105,7 @@ var meanings = map[tui.Meaning][]string{
 // close to one of it.
 var ownLabels = []string{
 	"Generate", "Generate a password or key", "Fill values", "Disk usage", "Permissions", "Trash", "Restore", "Empty",
+	"Blame", "Hide blame", "Newer version",
 	"Spaces", "Agents", "Session", "Leftover processes", "What's new", "Detach, programs go on",
 	"Folders first", "Hidden", "git", "All files", "Current branch", "Cards", "Table", "Side by side", "Below each other",
 	"Compare with", "Open as space", "Open beside", "Open a worktree", "Full width", "Show both lists", "Show as tabs", "Even out the row",

@@ -77,10 +77,12 @@ func (s *Server) lockRepo(ctx context.Context, root string) (unlock func(), err 
 	}
 }
 
-// gitJob is a fetch, pull or push.
+// gitJob is a fetch, pull, push or clone.
 type gitJob struct {
 	id     string
 	cancel context.CancelFunc
+	// explain says what to do next after a failure.
+	explain func(ctx context.Context, err error) string
 
 	mu       sync.Mutex
 	lines    []string
@@ -90,6 +92,9 @@ type gitJob struct {
 	done     bool
 	failed   bool
 	hint     string
+	login    bool
+	leftover string
+	space    state.ID
 	news     chan struct{} // closed and replaced with every change
 }
 
@@ -128,6 +133,7 @@ func (j *gitJob) read(from int) (api.GitJob, <-chan struct{}) {
 	}
 	if out.Next == j.first+len(j.lines) {
 		out.Done, out.Failed, out.Hint = j.done, j.failed, j.hint
+		out.Login, out.Leftover, out.Space = j.login, j.leftover, j.space
 	}
 	return out, j.news
 }
@@ -145,6 +151,7 @@ func (c *client) startJob(at api.GitAt, fn func(ctx context.Context, root string
 			cancel()
 			return nil, err
 		}
+		j.explain = func(ctx context.Context, err error) string { return syncHint(ctx, root, err) }
 		go c.s.runJob(ctx, j, root, fn)
 		return api.GitStarted{Job: j.id}, nil
 	})
@@ -200,7 +207,7 @@ func (s *Server) runJob(ctx context.Context, j *gitJob, root string,
 		if !errors.As(err, &refused) {
 			j.say(err.Error())
 		}
-		hint = syncHint(ctx, root, err)
+		hint = j.explain(ctx, err)
 	}
 	j.change(func() { j.done, j.failed, j.hint, j.progress = true, err != nil, hint, "" })
 }

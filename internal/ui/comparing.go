@@ -111,7 +111,7 @@ func (m *Model) reachToCompare(p *transfer.Place) bool {
 	why := m.reach(p)
 	v, known := m.viewOf(p.Machine)
 	switch {
-	case why == needsNewer(p.Name), why == "" && known && !v.c.Can(proto.CapFileSums):
+	case why == needsNewer(p.Name), why == "" && known && !(v.c.Can(proto.CapFileSums) && v.c.Can(proto.CapFilesReadable)):
 		m.tellOutdated(p.Machine, comparingFiles)
 	case why != "":
 		m.informOver(m.pop, notCompared, strings.Replace(why, "copy files", "compare files", 1)+".")

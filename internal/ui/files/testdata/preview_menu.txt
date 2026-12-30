@@ -1,14 +1,16 @@
  ≡ Menu   + New space    │ ╭──────────────────────────────────╮   ▱ Files   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │ │ ✎ Edit                         e ▐
  · demo                  │ │ ↗ Open                     enter ▐
-                         │─│ ◍ Preview in browser             ▐───────────────────────────
-                         │ │ ⛨ Safe preview                   ▐ED  OWNER
-                         │ │ + New file                     n ▐─────────
+                         │─│ ☻ Blame                          ▐───────────────────────────
+                         │ │ ◍ Preview in browser             ▐ED  OWNER
+                         │ │ ⛨ Safe preview                   ▐─────────
+                         │ │ + New file                     n ▐
                          │ │ + New folder                   N ▐
+                         │ │ ⧉ Clone repository               ▐
                          │ │ ▽ Filter                       / ▐
-                         │ │ ⌕ Find text                    f ▐
+                         │>│ ⌕ Find text                    f ▐
                          │ │ ◔ Disk usage                     ▐
-                         │>│ ⇡ Parent folder                u ▐
+                         │ │ ⇡ Parent folder                u ▐
                          │ ├──────────────────────────────────▐
                          │ │ ➜ Move                           ▐
                          │ │ ✐ Rename                      f2 ▐
@@ -16,9 +18,7 @@
                          │ │ ❐ Copy                    ctrl+c ▐
                          │ │ ▤ Pack                           ▐
                          │ │ ± Compare with...                ▐
-                         │ ├──────────────────────────────────▐
-                         │ │ ❐ Copy path                      ▐
-                         │ │ ↦ Insert path into shell         ▐
-                         │ ├──────────────────────────────────▐
-        « Collapse         │ ⌫ Trash                          ▕rs first   ◉   ⎇   ▦
+                         │ ├──────────────────────────────────▕
+                         │ │ ❐ Copy path                      ▕
+        « Collapse         │ ↦ Insert path into shell         ▕rs first   ◉   ⎇   ▦
                            ╰──────────────────────────────────╯

@@ -15,6 +15,7 @@ type machine struct {
 	transfer.Side // nil: nothing else is asked of it
 	entries       []api.FileEntry
 	sums          map[string]string
+	stall         chan struct{} // if set, closed by Readable, which then never answers
 }
 
 func (m machine) Folder(context.Context, api.FilesList) (api.FileList, error) {
@@ -26,6 +27,15 @@ func (m machine) Sum(_ context.Context, p api.FilesSum) (out api.FileSums, err e
 		out.Sums = append(out.Sums, api.FileSum{Sum: m.sums[name]})
 	}
 	return out, nil
+}
+
+func (m machine) Readable(ctx context.Context, p api.FilesSum) (out api.FileSums, err error) {
+	if m.stall != nil {
+		close(m.stall)
+		<-ctx.Done()
+		return out, ctx.Err()
+	}
+	return api.FileSums{Sums: make([]api.FileSum, len(p.Paths))}, nil
 }
 
 func (m machine) List(context.Context, api.TransferList) (api.TransferListed, error) {
@@ -67,5 +77,17 @@ func TestLinuxAgainstWindows(t *testing.T) {
 		if e.State != want[e.Path] {
 			t.Errorf("%s: state %d, want %d", e.Path, e.State, want[e.Path])
 		}
+	}
+}
+
+func TestStoppedBeforeReadabilityIsKnownNothingIsSame(t *testing.T) {
+	entries := []api.FileEntry{{Name: "a", Kind: api.FileKindFile, Size: 1, Modified: 1000}}
+	asked := make(chan struct{})
+	c := Start(place("left", "/a", machine{entries: entries, stall: asked}), place("right", "/b", machine{entries: entries}))
+	<-asked
+	c.Stop()
+	some, _ := c.Entries(10, treediff.Same)
+	if s := c.Status(); s.State != Stopped || s.Counts[treediff.Same] != 0 || s.Counts[treediff.Maybe] != 1 || len(some) != 0 {
+		t.Errorf("%+v %v", s, some)
 	}
 }

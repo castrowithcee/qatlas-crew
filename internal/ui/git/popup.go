@@ -34,6 +34,7 @@ var about = map[string]look.Action{
 	"Show commit": {Desc: "The marked one"}, "All files": {Desc: "Commits of every file"},
 	"Current branch": {Desc: "Its commits"}, "Copy hash": {Desc: "Of the commit"},
 	"History of this file": {Desc: "Its commits"},
+	"Blame":                {Desc: "Who changed each line last"},
 
 	"Switch":                {Label: "Switch to this branch"},
 	"Show history":          {Label: "History of this branch"},

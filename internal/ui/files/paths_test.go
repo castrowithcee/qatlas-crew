@@ -11,7 +11,7 @@ import (
 )
 
 func TestFileMenuPaths(t *testing.T) {
-	f := opened(t, 90, 24, demo())
+	f := opened(t, 90, 30, demo())
 	var asked []api.PathAt
 	f.server.Answer(api.MethodPathOf, func(raw json.RawMessage) (any, string) {
 		asked = append(asked, decode[api.PathAt](raw))

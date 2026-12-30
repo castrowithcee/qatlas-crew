@@ -108,6 +108,7 @@ var Capabilities = []Entry{
 	{proto.CapPaneInsetRows, "a client can keep rows at the bottom of a pane free too"},
 	{proto.CapTransfer, "the server copies files and folders to and from other machines"},
 	{proto.CapFileSums, "the server computes checksums of its files, to compare folders"},
+	{proto.CapFilesReadable, "the server says which of its files can be read, to compare folders"},
 	{proto.CapScripts, "the server keeps scripts of another machine as files that its panes can run"},
 	{proto.CapTabKinds, "a tab can show an overview, files, git or a file in place of a terminal"},
 	{proto.CapTabMirrors, "a tab can show the terminal of a tab in another space"},
@@ -119,4 +120,6 @@ var Capabilities = []Entry{
 	{proto.CapFilesCopy, "the server copies and moves files within its machine by itself"},
 	{proto.CapFilesPermissions, "owner, group and permissions of files can be changed, but not on Windows"},
 	{proto.CapFilesSudo, "all changes of files, their undo, the trash of root and lists of folders can use sudo"},
+	{proto.CapGitBlame, "the server tells who changed each line of a file"},
+	{proto.CapGitClone, "the server clones repositories and opens them as spaces"},
 }

@@ -78,9 +78,15 @@ func TestPickingAFileToCompareWith(t *testing.T) {
 }
 
 func TestComparingWithAnOlderServer(t *testing.T) {
+	for name, lacks := range map[string]string{"no checksums": proto.CapFileSums, "no readability": proto.CapFilesReadable} {
+		t.Run(name, func(t *testing.T) { comparingLacking(t, lacks) })
+	}
+}
+
+func comparingLacking(t *testing.T, lacks string) {
 	inBubble(t, func(t *testing.T) {
 		f := newFleet(t, "one")
-		f.lacks["one"] = []string{proto.CapFileSums}
+		f.lacks["one"] = []string{lacks}
 		f.servers["one"].Close()
 		f.pass(5 * 1e9)
 		f.goTo("one")

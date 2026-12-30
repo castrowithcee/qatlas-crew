@@ -17,8 +17,9 @@ type action struct {
 }
 
 const (
-	actionShow = "show"
-	actionCopy = "copy"
+	actionShow  = "show"
+	actionCopy  = "copy"
+	actionBlame = "blame"
 )
 
 func (c *changes) take(msg tea.Msg) {
@@ -42,6 +43,8 @@ func (c *changes) take(msg tea.Msg) {
 			c.a.host.CopyPath(m.path)
 		case actionShow:
 			c.open()
+		case actionBlame:
+			c.a.blame(c.repo, m.path)
 		default:
 			c.press(m.do)
 		}
@@ -365,6 +368,9 @@ func (c *changes) entryChoices() []ui.Choice {
 	choices = append(choices, ui.Choice{})
 	if e := c.entries[c.selected()]; e.group != groupUntracked && !c.a.alone {
 		choices = append(choices, ui.Choice{Label: "History of this file", Msg: historyMsg{place: c.at, path: c.sel.path}})
+	}
+	if e := c.entries[c.selected()]; e.group != groupUntracked {
+		choices = append(choices, c.a.blameChoices(c, e.change)...)
 	}
 	choices = append(choices, choice("Copy path", actionCopy))
 	if !c.layout.wide && c.opened && !c.a.alone {

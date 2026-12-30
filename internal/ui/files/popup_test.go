@@ -80,7 +80,7 @@ func TestActionsAndTyping(t *testing.T) {
 func TestActionsAndTypingInAFile(t *testing.T) {
 	f := opened(t, 100, 30, demo())
 	f.open(mainGo)
-	if actions, entries := f.named(); f.lister().Typing() || entries != nil || !slices.Equal(actions, []string{"Edit", "Copy path", "Insert path"}) {
+	if actions, entries := f.named(); f.lister().Typing() || entries != nil || !slices.Equal(actions, []string{"Edit", "Blame", "Copy path", "Insert path"}) {
 		t.Errorf("a file: typing %t, %q, %q", f.lister().Typing(), actions, entries)
 	}
 	f = editing(t, 100, 30, demo(), mainGo)

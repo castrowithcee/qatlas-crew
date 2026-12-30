@@ -1104,10 +1104,11 @@ of the worktree.
   machine, the same path being offered first. With two entries selected it compares these two, also from above the
   selection. The result shows in `Files` with the sizes of both sides and filters for `changes`, `different` (`≠`),
   `only left` (`←`), `only right` (`→`) and `same` (`=`); `?` marks what cannot be read, which never counts as the
-  same. Files of the same size and time count as the same without being read, those of the same size with other times
-  are compared by their content. A click or `Enter` on a changed file shows its diff in the tab for diffs, unless it
-  is too large or not text. `Stop` ends the comparison, `Refresh` repeats it, and `Back` or `esc` returns to the list.
-  Comparing only reads and never uses `sudo`.
+  same. Files of the same size and time count as the same without their content being read, once both machines have
+  said that they can read them. Those of the same size with other times are compared by their content. A click or
+  `Enter` on a changed file shows its diff in the tab for diffs, unless it is too large or not text. `Stop` ends the
+  comparison, `Refresh` repeats it, and `Back` or `esc` returns to the list. Comparing only reads and never uses
+  `sudo`.
 - `Preview in browser`, in the menu of a file and over the open one, shows an HTML, SVG or PDF file or a picture
   [in your browser](#preview-in-the-browser), `Safe preview` in the menu does so without scripts and Internet.
 - `Disk usage`, in the menu of a folder or of the list and among the actions, shows what takes the room in the marked
@@ -1203,6 +1204,28 @@ or a long press opens the menu of a row.
     force push. Git and ssh cannot ask for input here: load keys with `ssh-add` or set up a credential helper.
 - `Stashes` lists the stash. `Stash changes` (`z`, with new files `Z`) saves the changes, `Apply` (`a`) and `Pop` (`p`)
   bring them back, `Drop` (`delete` or `d`) deletes an entry after asking.
+- `Blame` shows who changed each line of a file last. It is above an open file, in the menu of a file in `Files` and
+  `Git` and in the list of actions. Before each line stand the commit, its date and its author, once for the lines of
+  one commit in a row, in little width only the commit. Lines that are not committed say `not yet`.
+  - A click on a commit shows it in the tab for diffs. A right click or a long press on a line offers `Show commit`,
+    `Before this commit` and `Copy hash`.
+  - `Before this commit` shows the file as it was before that commit, under its name of then. `Newer version` or `esc`
+    leads back, and `Hide blame` or `esc` to the text alone.
+  - The text shows at once and the commits follow, `Stop` or `esc` ends loading them. Blame covers the first 20000
+    lines. With a server of an earlier version there is no `Blame`, the list of actions offers the update.
+
+`Clone repository` clones into a new folder and opens it as a space. It is in the window of `New space`, in the menu of
+`Files` and in the list of actions. It asks for the address, the machine, the folder, which must exist, and the name,
+which follows the address until you change it.
+
+- The address is `https://`, `ssh://` or `user@host:path`, without a password. Git on the chosen machine logs in as it
+  is set up there; Crew stores no credentials. If the login fails, the window shows what Git said and offers
+  `Open terminal` on that machine and `Try again`.
+- The clone runs in the background and goes on if you disconnect; the space opens when it is done. The status line
+  shows how far it is. A click there, or `Clones` in the list of actions, cancels it or shows why it failed.
+- A folder that is there is never replaced, and a clone that fails or is cancelled is removed. If that is not possible,
+  Crew says where it is. Submodules are not cloned, and a clone is stopped after two hours.
+- A machine with an older server cannot be chosen and offers the update.
 
 ### Copying
 

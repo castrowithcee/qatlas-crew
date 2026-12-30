@@ -18,6 +18,7 @@ import (
 	differ "github.com/castrowithcee/qatlas-crew/internal/client/compare"
 	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
 // These compare folders of servers in this process, on the same machine and on two, one behind a line with a delay.
@@ -75,9 +76,10 @@ type spied struct {
 
 type spiedSide interface {
 	transfer.Side
-	CanSum() bool
+	CanCompare() bool
 	Folder(context.Context, api.FilesList) (api.FileList, error)
 	Sum(context.Context, api.FilesSum) (api.FileSums, error)
+	Readable(context.Context, api.FilesSum) (api.FileSums, error)
 }
 
 func (s spied) Read(ctx context.Context, p api.TransferRead) (api.TransferContents, error) {
@@ -270,6 +272,37 @@ func TestCompareWhatCannotBeRead(t *testing.T) {
 	})
 }
 
+func TestCompareUnreadableFilesNeverCountAsSame(t *testing.T) {
+	eachPair(t, func(t *testing.T, left, right *station) {
+		a, b := t.TempDir(), t.TempDir()
+		for _, root := range []string{a, b} {
+			for _, name := range []string{"left", "right", "both", "sub/open"} {
+				dated(t, filepath.Join(root, name), "abc", 1)
+			}
+		}
+		for _, name := range []string{filepath.Join(a, "left"), filepath.Join(a, "both"),
+			filepath.Join(b, "right"), filepath.Join(b, "both")} {
+			testutil.DenyRead(t, name)
+		}
+		var reads atomic.Int32
+		c := differ.Start(spy(left.at(a), &reads), spy(right.at(b), &reads))
+		s := compared(t, c)
+		got := found(c)
+		if s.State != differ.Done || s.Counts[treediff.Unread] != 3 || s.Counts[treediff.Same] != 1 {
+			t.Fatalf("%+v %v", s, got)
+		}
+		for name, sides := range map[string][2]bool{"left": {true, false}, "right": {false, true}, "both": {true, true}} {
+			e := got[name]
+			if e.State != treediff.Unread || (e.Errs[0] != nil) != sides[0] || (e.Errs[1] != nil) != sides[1] {
+				t.Errorf("%s: state %d %v", name, e.State, e.Errs)
+			}
+		}
+		if e := got["sub/open"]; e.State != treediff.Same || e.Checked || reads.Load() != 0 {
+			t.Errorf("open: %+v, %d reads", e, reads.Load())
+		}
+	})
+}
+
 func manyFiles(t *testing.T) (a, b string) {
 	t.Helper()
 	a, b = t.TempDir(), t.TempDir()
@@ -313,7 +346,8 @@ func TestCompareStopAndLostConnection(t *testing.T) {
 
 func TestCompareOutdatedServer(t *testing.T) {
 	left, old := newStation(t, 0), newStation(t, 0)
-	for name, caps := range map[string][]string{"no checksums": {proto.CapTransfer}, "no transfers": {proto.CapHandover}} {
+	for name, caps := range map[string][]string{"no checksums": {proto.CapTransfer}, "no transfers": {proto.CapHandover},
+		"no readability": {proto.CapTransfer, proto.CapFileSums}} {
 		p := old.at(t.TempDir())
 		p.Open = func(context.Context) (transfer.Side, error) {
 			conn, err := old.dial(caps...)

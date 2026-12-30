@@ -16,6 +16,7 @@ type FileSpot struct {
 	Edit  bool   // in the editor
 	Line  int    // 0 for where it is
 	Query string // to mark in the text
+	Blame bool   // with the commit of each line
 }
 
 // FileShower is the area of a file.
