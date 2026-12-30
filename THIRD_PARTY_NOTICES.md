@@ -355,6 +355,13 @@ Syntax colors of the file view, through `qatlas-kit`, versions v2.27.0 and v2.2.
 - Source: <https://github.com/alecthomas/chroma>, <https://github.com/dlclark/regexp2>
 - License: MIT, Copyright (C) 2017 Alec Thomas (chroma); MIT, Copyright (c) Doug Clark (regexp2)
 
+## github.com/yuin/goldmark
+
+Parser of Markdown, through `qatlas-kit`, version v1.8.8.
+
+- Source: <https://github.com/yuin/goldmark>
+- License: MIT, Copyright (c) 2019 Yusuke Inuzuka
+
 ## github.com/charmbracelet/ultraviolet
 
 Cells and styles on which Bubble Tea draws, pinned to commit `39a299002c94`.
