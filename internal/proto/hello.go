@@ -58,6 +58,10 @@ const (
 	// CapTransfer means that the server copies files and folders to and from
 	// other machines, see the methods "files.transfer".
 	CapTransfer = "files.transfer"
+	// CapFileSums means that the server computes checksums of its files, so
+	// that folders can be compared without their contents, see the method
+	// "files.sum" of package api.
+	CapFileSums = "files.sum"
 	// CapScripts means that the server keeps a script of a client on another
 	// machine as a file, see the methods "script" of package api.
 	CapScripts = "script.keep"
