@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -169,6 +170,58 @@ func TestTextComesBackUnchanged(t *testing.T) {
 			p.unharmed()
 		})
 	}
+}
+
+// The last row of the text is a little shorter than the field, fills it or has
+// just begun.
+func TestTextAroundAFullRow(t *testing.T) {
+	const columns = 60
+	for _, codex := range []bool{false, true} {
+		room := columns - 4
+		if codex {
+			room = columns - 3
+		}
+		full := func(prefix string) string { return prefix + distinct("w", room-len(prefix)) }
+		long := distinct("x", 300)
+		for name, tc := range map[string]struct {
+			window int
+			start  string
+		}{
+			"all in view": {20, ""}, "after a full line": {20, full("a ") + "\n"},
+			"hidden rows": {4, long + "\n"}, "hidden rows and prefix": {4, "new " + long + "\n"},
+		} {
+			for _, end := range []string{"", "\n", " "} {
+				t.Run(fmt.Sprintf("codex %v, %s, end %q", codex, name, end), func(t *testing.T) {
+					t.Parallel()
+					for n := room - 2; n <= room+2; n++ {
+						p := newTestPane(t, &fakeagent.Agent{Codex: codex, Cols: columns, Window: tc.window})
+						writeAndRead(t, p, tc.start+distinct("y", n)+end)
+					}
+				})
+			}
+		}
+	}
+}
+
+// writeAndRead writes text and expects it back, also when nothing but the
+// screen tells of it, apart from what that cannot show.
+func writeAndRead(t *testing.T, p *testPane, text string) {
+	t.Helper()
+	if err := Write(p, p.read(""), text); err != nil || p.agent.Text() != text {
+		t.Fatalf("writing %q: %v\n%q", text, err, p.agent.Text())
+	}
+	if got := p.read(text); got.Text != text || got.Unsure != 0 {
+		t.Errorf("read again %q, want %q", got.Text, text)
+	}
+	got := p.read("")
+	same := got.Text == text
+	if got.Unsure > 0 || strings.HasSuffix(text, " ") {
+		same = slices.Equal(strings.Fields(got.Text), strings.Fields(text))
+	}
+	if !same || strings.HasSuffix(got.Text, "\n") && !strings.HasSuffix(text, "\n") && !strings.HasSuffix(text, " ") {
+		t.Errorf("read from the screen %q, want %q", got.Text, text)
+	}
+	p.unharmed()
 }
 
 // Without the text written before, all but line breaks at the edge comes from

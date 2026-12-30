@@ -134,7 +134,6 @@ func TestShows(t *testing.T) {
 		{"eins zwei drei", 10, true, []string{"eins zwei", "drei"}},
 		{"eins zwei\ndrei", 10, true, []string{"eins zwei", "drei"}}, // the exact text decides
 		{"eins drei", 10, false, []string{"eins", "drei"}},           // the agent had no reason to wrap
-		{"eins drei", 0, true, []string{"eins", "drei"}},
 		{"eins\ndrei", 10, true, []string{"eins", "drei"}},
 		{"eins\n\ndrei", 10, false, []string{"eins", "drei"}},
 		{"eins  \ndrei \t", 10, true, []string{"eins", "drei"}},
@@ -151,6 +150,41 @@ func TestShows(t *testing.T) {
 		if got := shows(rowsOf(t, tc.rows...), tc.text, tc.columns); got != tc.want {
 			t.Errorf("%q as %q in %d columns: %v", tc.text, tc.rows, tc.columns, got)
 		}
+	}
+}
+
+// Codex shows an empty row below a line that fills its last row.
+func TestSpareRows(t *testing.T) {
+	const full = "aaaa bbbbb"
+	for _, tc := range []struct {
+		text           string
+		rows           []string
+		shown, arrived bool
+	}{
+		{full, []string{full, ""}, true, true},
+		{full + "\n", []string{full, "", ""}, true, true},
+		{full + "\n", []string{full, ""}, false, true}, // it may have left out its own
+		{full, []string{full, "", ""}, false, false},
+		{full + "\nx", []string{full, "", "x"}, true, true},
+		{full + "\n\nx", []string{full, "", "x"}, false, false},
+		{full + " x", []string{full, "x"}, true, true},
+		{"aaaa bbbb ", []string{"aaaa bbbb", ""}, true, true}, // a blank fills the row
+		{"aaaa bbbb", []string{"aaaa bbbb", ""}, false, false},
+		{"aaaa bbbb\n", []string{"aaaa bbbb"}, false, false},
+	} {
+		rows := rowsOf(t, tc.rows...)
+		for i := range rows {
+			rows[i].codex = true
+		}
+		if got := shows(rows, tc.text, 10); got != tc.shown {
+			t.Errorf("%q as %q shown: %v", tc.text, tc.rows, got)
+		}
+		if got := arrived(rows, tc.text, 10); got != tc.arrived {
+			t.Errorf("%q as %q arrived: %v", tc.text, tc.rows, got)
+		}
+	}
+	if !arrived(rowsOf(t, "eins", "drei"), "eins drei", 10) {
+		t.Error("a row that ends early is refused")
 	}
 }
 

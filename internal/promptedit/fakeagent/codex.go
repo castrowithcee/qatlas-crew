@@ -70,8 +70,7 @@ func (a *Agent) codexArrow(dir int) {
 	}
 	switch {
 	case y+dir >= 0 && y+dir < len(rows):
-		to := rows[y+dir]
-		a.at = min(to.start+a.at-rows[y].start, to.end)
+		a.at = below(rows, y, y+dir, a.at)
 	case a.at != end:
 		a.at = end
 	default:
