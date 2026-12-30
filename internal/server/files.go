@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"sync"
@@ -32,11 +31,12 @@ type fileWork struct {
 }
 
 func init() {
-	methods[api.MethodFilesList] = handle((*client).filesList)
+	methods[api.MethodFilesList] = exchanged((*exchange.Files).Folder)
 	methods[api.MethodFilesRead] = handle((*client).filesRead)
 	methods[api.MethodFilesFind] = handle((*client).filesFind)
 	methods[api.MethodFilesGrep] = handle((*client).filesGrep)
 	methods[api.MethodFilesMarks] = handle((*client).filesMarks)
+	methods[api.MethodFilesSum] = exchanged((*exchange.Files).Sum)
 }
 
 // fileLater answers from a goroutine of its own, so a slow disk or a long search holds up no key press. ctx ends
@@ -121,52 +121,10 @@ func revision(v any) string {
 	return hex.EncodeToString(sum[:16])
 }
 
-func (c *client) filesList(p api.FilesList) (any, error) {
-	ctx, cancel := context.WithCancel(context.Background())
-	return c.fileLater(ctx, cancel, func(context.Context) (any, error) {
-		tree, root, err := c.openFiles(p.FilesAt)
-		if err != nil {
-			return nil, err
-		}
-		defer func() { _ = tree.Close() }()
-		entries, more, err := tree.List(p.Path)
-		if err != nil {
-			return nil, fileError(err)
-		}
-		return listPart(root, entries, more, p), nil
-	})
-}
-
 // millis leaves out a time that is not known.
 func millis(t time.Time) int64 {
 	if t.IsZero() {
 		return 0
 	}
 	return t.UnixMilli()
-}
-
-// listPart puts as many entries from p.Offset on into the answer as fit.
-func listPart(root string, entries []files.Entry, more bool, p api.FilesList) api.FileList {
-	// The entries hold the time to the nanosecond, so a quick change is not missed.
-	out := api.FileList{Root: root, Revision: revision(entries), Entries: []api.FileEntry{}}
-	if out.Revision == p.Revision {
-		out.Unchanged = true
-		return out
-	}
-	out.Total, out.Truncated = len(entries), more
-	size := 0
-	for i := max(0, p.Offset); i < len(entries); i++ {
-		e := entries[i]
-		wire := api.FileEntry{
-			Name: e.Name, Kind: string(e.Kind), Size: e.Size, Modified: millis(e.Modified),
-			Hidden: e.Hidden, Target: e.Target, OpenDir: e.OpenDir, Broken: e.Broken, Owner: e.Owner,
-		}
-		b, _ := json.Marshal(wire)
-		if size += len(b) + 1; size > maxFilePart {
-			out.Next = i
-			break
-		}
-		out.Entries = append(out.Entries, wire)
-	}
-	return out
 }

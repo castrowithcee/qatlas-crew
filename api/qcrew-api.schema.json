@@ -67,6 +67,10 @@
         "summary": "the server copies files and folders to and from other machines"
       },
       {
+        "name": "files.sum",
+        "summary": "the server computes checksums of its files, to compare folders"
+      },
+      {
         "name": "script.keep",
         "summary": "the server keeps scripts of another machine as files that its panes can run"
       },
@@ -347,6 +351,7 @@
             "files.transfer.part",
             "files.transfer.finish",
             "files.transfer.end",
+            "files.sum",
             "files.pack",
             "files.unpack",
             "files.pack.download",
@@ -7324,6 +7329,82 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.sum",
+      "summary": "Compute the checksums of files, to compare them without their contents",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "paths of the files below the root, 1000 at most"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "root": {
+            "description": "folder the paths are relative to",
+            "type": "string"
+          },
+          "sums": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "reason": {
+                      "description": "why there is no checksum",
+                      "type": "string"
+                    },
+                    "sum": {
+                      "description": "SHA-256 of the content in hexadecimal digits, none with a reason",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each path, in the order asked for"
+          }
+        },
+        "required": [
+          "root",
+          "sums"
         ],
         "type": "object"
       }

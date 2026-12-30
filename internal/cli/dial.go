@@ -60,7 +60,7 @@ func dialer(s *session.Session, layout store.Layout, side *ui.Sidebar) manager.D
 func extraDialer(s *session.Session, layout store.Layout) manager.Dial {
 	return func(ctx context.Context, to remote.Machine, _ bool) (*proto.Conn, error) {
 		if to.ID == manager.Own {
-			return dialUntil(ctx, func() (*proto.Conn, error) { return s.Connect(proto.CapTransfer) })
+			return dialUntil(ctx, func() (*proto.Conn, error) { return s.Connect(proto.CapTransfer, proto.CapFileSums) })
 		}
 		return joinApart(ctx, sshTo(layout, to.Target, to.SSHConfig), to.Session)
 	}
@@ -68,10 +68,10 @@ func extraDialer(s *session.Session, layout store.Layout) manager.Dial {
 
 func joinApart(ctx context.Context, ssh remote.SSH, name string) (*proto.Conn, error) {
 	ssh.Apart = true
-	conn, err := ssh.Join(ctx, name, proto.CapTransfer)
+	conn, err := ssh.Join(ctx, name, proto.CapTransfer, proto.CapFileSums)
 	if errors.Is(err, remote.ErrAuthRequired) {
 		ssh.Apart = false
-		conn, err = ssh.Join(ctx, name, proto.CapTransfer)
+		conn, err = ssh.Join(ctx, name, proto.CapTransfer, proto.CapFileSums)
 	}
 	return conn, err
 }
