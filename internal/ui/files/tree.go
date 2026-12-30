@@ -391,7 +391,7 @@ func (p *place) reopen(moved []transfer.Moved) {
 }
 
 func (a *Area) branchFailed(p *place, l *listing, err error) {
-	l.loading, l.revision = false, ""
+	l.loading, l.revision, l.denied = false, "", codeOf(err) == api.CodeNoRights
 	if l.failed == err.Error() {
 		return
 	}

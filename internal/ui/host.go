@@ -25,8 +25,6 @@ type Host interface {
 	OpenMenu(x, y int, choices []Choice)
 	// Ask opens a question.
 	Ask(q Question)
-	// AskSecret opens a question whose answer is never shown, see SecretQuestion.
-	AskSecret(q SecretQuestion)
 	// Outdated says that the server of the machine is too old for lacks and offers the update.
 	Outdated(lacks string)
 	// Copy puts text on the clipboard.
@@ -58,8 +56,8 @@ type Host interface {
 	// PasteFiles copies the remembered entries into the folder marked of in, or into in itself if that is "".
 	PasteFiles(in api.FilesAt, marked string)
 	// MoveFiles moves entries of one root into the folder into on another file system of the machine, which takes a while.
-	// The areas get FilesArrived afterwards.
-	MoveFiles(at []api.FilesAt, into api.FilesAt)
+	// The areas get FilesArrived afterwards. sudo says that the move goes on with the sudo of an earlier part.
+	MoveFiles(at []api.FilesAt, into api.FilesAt, sudo bool)
 	// DropFiles is PasteFiles for files of the machine qcrew runs on that text names, as when they are dropped on the
 	// terminal. It asks first, and does nothing with any other text.
 	DropFiles(in api.FilesAt, marked, text string)
@@ -90,6 +88,7 @@ type Host interface {
 	UndoHost
 	RenameHost
 	PermissionsHost
+	SudoHost
 	// ToTerminal gives the keyboard to the terminal used last.
 	ToTerminal()
 	// SaveSetting writes one setting as the settings page does. It returns why it was not written, "" if it was or if

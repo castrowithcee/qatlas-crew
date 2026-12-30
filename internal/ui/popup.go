@@ -47,6 +47,8 @@ func beneath(p overlay) overlay {
 		return p.under
 	case *dialog:
 		return p.under
+	case *secretAsk:
+		return p.under
 	}
 	return nil
 }

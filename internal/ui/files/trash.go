@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
 
@@ -46,31 +45,34 @@ func (a *Area) toTrash(b batch) {
 	if b.place.count() > 0 {
 		b.place.unselect()
 	}
-	c := a.client
-	req := api.FilesTrash{FilesAt: api.FilesAt{Root: b.root}, Paths: b.paths()}
-	direct(a, api.MethodFilesTrash, req, func(res api.FilesTrashed, err error) {
-		a.binning = false
-		if err != nil {
-			a.tell(b.place, "Could not do that: "+reason(err)+".")
-			return
+	c := &change[api.EntryTrashed]{area: a, verb: "Delete", root: b.root, paths: b.paths(),
+		lacks: func(e api.EntryTrashed) bool { return e.NoRights }}
+	c.send = func(which []int, sudo bool, undo string, done func([]api.EntryTrashed, string, error)) {
+		req := api.FilesTrash{FilesAt: api.FilesAt{Root: b.root}, Paths: only(c.paths, which), Sudo: sudo, Undo: undo}
+		direct(a, api.MethodFilesTrash, req, func(res api.FilesTrashed, err error) { done(res.Entries, res.Undo, err) })
+	}
+	c.done = func(c *change[api.EntryTrashed]) {
+		if a.binning = false; c.ended(b.place) {
+			a.tell(b.place, b.leftOut())
+			a.trashed(b, c)
+			a.refresh(b.place)
 		}
-		a.tell(b.place, b.leftOut())
-		a.trashed(c, b, res)
-		a.refresh(b.place)
-	})
+	}
+	c.start(false)
 }
 
 // trashed offers to take back what went into the trash, and asks about what no trash takes.
-func (a *Area) trashed(c *client.Client, b batch, res api.FilesTrashed) {
+func (a *Area) trashed(b batch, c *change[api.EntryTrashed]) {
 	var went, stays []batched
 	var why, failed []string
-	for i, e := range res.Entries[:min(len(res.Entries), len(b.entries))] {
+	sudo := false
+	for i, e := range c.entries[:min(len(c.entries), len(b.entries))] {
 		switch e.Status {
 		case api.FileTrashed:
 			went = append(went, b.entries[i])
 			a.markNeighbor(b.place, target{place: b.place, root: b.root, dir: b.dir, name: b.entries[i].name})
 		case api.FileNoTrash:
-			stays = append(stays, b.entries[i])
+			stays, sudo = append(stays, b.entries[i]), sudo || c.rooted[i]
 			if !slices.Contains(why, e.Reason) {
 				why = append(why, e.Reason)
 			}
@@ -78,13 +80,15 @@ func (a *Area) trashed(c *client.Client, b batch, res api.FilesTrashed) {
 			failed = append(failed, e.Path+": "+e.Reason)
 		}
 	}
+	failed = c.unhelped(failed)
 	if len(went) > 0 {
-		a.offerUndo(c, res.Undo, entriesOf(went)+" moved to the trash")
+		a.offerUndo(c.client, c.undo, entriesOf(went)+" moved to the trash")
 	}
 	switch {
 	case len(stays) > 0 && a.shown:
 		rest := b
 		rest.entries, rest.unnamed, rest.linked = stays, 0, 0
+		rest.sudo = sudo
 		rest.noTrash, rest.failed = strings.Join(why, ", "), failed
 		a.askRemoveMany(rest)
 	case len(stays)+len(failed) > 0:

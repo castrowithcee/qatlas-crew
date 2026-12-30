@@ -1,7 +1,6 @@
 package files
 
 import (
-	"encoding/json"
 	"fmt"
 	"path"
 	"slices"
@@ -326,23 +325,6 @@ func (a *Area) confirmDelete(t target, lines []string, whole bool) {
 // tell shows a short line above the list.
 func (a *Area) tell(p *place, note string) { p.note = note }
 
-// act sends a change of the list and reads the folder again.
-func act[T any](a *Area, t target, method string, params any, done func(T)) {
-	a.client.Call(method, params, func(res json.RawMessage, err error) {
-		var out T
-		if err == nil {
-			err = json.Unmarshal(res, &out)
-		}
-		if err != nil {
-			a.tell(t.place, "Could not do that: "+reason(err)+".")
-			return
-		}
-		a.tell(t.place, "")
-		done(out)
-		a.refresh(t.place)
-	})
-}
-
 func (a *Area) named(msg namedMsg) {
 	t, name := msg.t, msg.name
 	switch {
@@ -353,18 +335,20 @@ func (a *Area) named(msg namedMsg) {
 		return
 	}
 	if msg.what == opRename {
-		req := api.FilesRename{FilesAt: api.FilesAt{Root: t.root, Path: t.path(t.name)}, Name: name}
-		c := a.client
-		act(a, t, api.MethodFilesRename, req, func(res api.FileRenamed) {
+		at, c := api.FilesAt{Root: t.root, Path: t.path(t.name)}, a.client
+		act(a, t.place, "Rename", at, api.MethodFilesRename, func(sudo bool) any {
+			return api.FilesRename{FilesAt: at, Name: name, Sudo: sudo}
+		}, func(res api.FileRenamed) {
 			a.offerUndo(c, res.Undo, t.name+" renamed to "+name)
 			a.moved(t.root, t.path(t.name), t.path(name))
 			a.expose(t.place, t.path(name))
 		})
 		return
 	}
-	req := api.FilesCreate{FilesAt: api.FilesAt{Root: t.root, Path: t.path(name)}, Folder: msg.what == opNewFolder}
-	c := a.client
-	act(a, t, api.MethodFilesCreate, req, func(res api.FileCreated) {
+	at, c := api.FilesAt{Root: t.root, Path: t.path(name)}, a.client
+	act(a, t.place, "Create", at, api.MethodFilesCreate, func(sudo bool) any {
+		return api.FilesCreate{FilesAt: at, Folder: msg.what == opNewFolder, Sudo: sudo}
+	}, func(res api.FileCreated) {
 		a.offerUndo(c, res.Undo, name+" created")
 		a.expose(t.place, t.path(name))
 	})
@@ -384,7 +368,9 @@ func (a *Area) delete(msg deleteMsg) {
 	p := t.place
 	a.markNeighbor(p, t)
 	at := api.FilesAt{Root: t.root, Path: t.path(t.name)}
-	act(a, t, api.MethodFilesRemove, api.FilesRemove{FilesAt: at, All: msg.whole}, func(res api.FileRemoved) {
+	act(a, p, "Delete", at, api.MethodFilesRemove, func(sudo bool) any {
+		return api.FilesRemove{FilesAt: at, All: msg.whole, Sudo: sudo}
+	}, func(res api.FileRemoved) {
 		if res.Status == api.FileNotEmpty {
 			a.countAndAsk(t) // it was filled meanwhile
 		}

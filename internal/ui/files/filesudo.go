@@ -3,6 +3,7 @@ package files
 import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
 // whole is the path to name the file by.
@@ -15,11 +16,11 @@ func (f *File) needsSudo() bool { return !f.sudoOpen() && (f.doc.denied || f.doc
 
 // openWithSudo reads the file of d, which the rights of the server are not enough for.
 func (f *File) openWithSudo(d *document) {
-	f.withSudo(&unlock{
-		about: "File: " + f.whole(), verb: "Open",
-		wanted: func() bool { return f.shown && f.doc == d },
-		run:    func(fresh bool) { f.readWithSudo(d, fresh) },
-		fail: func(why string) {
+	f.host.WithSudo(ui.Unlock{
+		About: "File: " + f.whole(), Verb: "Open",
+		Wanted: func() bool { return f.shown && f.doc == d },
+		Run:    func(fresh bool) { f.readWithSudo(d, fresh) },
+		Fail: func(why string) {
 			d.edit = false
 			if why != "" {
 				d.message = "Could not read the file: " + why + "."
@@ -45,14 +46,14 @@ func (f *File) readWithSudo(d *document, fresh bool) {
 // saveWithSudo writes what the rights of the server are not enough for. The text stays if it is given up.
 func (f *File) saveWithSudo(b *buffer, revision string) {
 	b.say("Not saved: your rights are not enough for this file.", true)
-	f.withSudo(f.bufferUnlock(b, "Save", func(fresh bool) { f.put(b, revision, true, fresh) }))
+	f.host.WithSudo(f.bufferUnlock(b, "Save", func(fresh bool) { f.put(b, revision, true, fresh) }))
 }
 
-func (f *File) bufferUnlock(b *buffer, verb string, run func(fresh bool)) *unlock {
-	return &unlock{
-		about: "File: " + f.whole(), verb: verb, run: run,
-		wanted: func() bool { return f.shown && f.buf == b && !b.closed },
-		fail: func(why string) {
+func (f *File) bufferUnlock(b *buffer, verb string, run func(fresh bool)) ui.Unlock {
+	return ui.Unlock{
+		About: "File: " + f.whole(), Verb: verb, Run: run,
+		Wanted: func() bool { return f.shown && f.buf == b && !b.closed },
+		Fail: func(why string) {
 			b.closeAfter = false
 			if why != "" {
 				b.say("Not saved: "+why+".", true)

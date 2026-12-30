@@ -71,9 +71,10 @@ type Model struct {
 	full       bool                   // only the terminals show
 	drag       drag
 	pop        overlay    // the open menu or dialog, nil if none
-	secret     *secretAsk // the question of AskSecret on the screen
-	grip       BarGrip    // of the bars over everything and of the prompt window
-	float      *floating  // the popup of an own command, nil if none
+	secret     *secretAsk // the question of askSecret on the screen
+	sudo       sudoQueue
+	grip       BarGrip   // of the bars over everything and of the prompt window
+	float      *floating // the popup of an own command, nil if none
 	mark       marking
 	selections int        // counts selections, so that a late answer leaves a newer one alone
 	link       *linkPress // a Ctrl+click the server has not answered yet
@@ -218,6 +219,7 @@ func (m *Model) other(msg tea.Msg) {
 
 func (m *Model) finish() tea.Cmd {
 	m.dropSecret()
+	m.dropSudo()
 	m.settleLeft()
 	m.tryLeave()
 	if m.done {
@@ -228,7 +230,7 @@ func (m *Model) finish() tea.Cmd {
 	if m.away() {
 		m.dropModal() // it could not be closed
 	}
-	m.askTaken()
+	m.askTransfers()
 	m.showAddress()
 	m.followSetup()
 	m.followSources()

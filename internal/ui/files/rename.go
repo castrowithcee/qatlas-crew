@@ -1,7 +1,7 @@
 package files
 
 import (
-	"encoding/json"
+	"cmp"
 	"fmt"
 	"path"
 	"slices"
@@ -65,39 +65,53 @@ func (a *Area) renameSelected(p *place) {
 		}
 	}
 	a.tell(p, b.leftOut())
-	c := a.client
 	a.host.RenameMany(names, func(typed []string, done func(string) bool) {
 		if slices.Equal(typed, names) {
 			done("")
 			return
 		}
-		req := api.FilesRenameMany{FilesAt: api.FilesAt{Root: b.root}}
-		for i, path := range b.paths() {
-			req.Entries = append(req.Entries, api.EntryName{Path: path, Name: typed[i]})
-		}
-		c.Call(api.MethodFilesRenameMany, req, func(raw json.RawMessage, err error) {
-			var res api.FilesRenamed
-			if err == nil {
-				err = json.Unmarshal(raw, &res)
-			}
-			if err != nil {
-				if !done(manyFailure(err) + ".") {
-					a.tell(p, "Could not do that: "+manyFailure(err)+".")
-				}
-				return
-			}
-			done("")
-			p.unselect()
-			a.renamedMany(p, res)
-			a.offerUndo(c, res.Undo, renamedSaid(res))
-			a.refresh(p)
-		})
+		a.renameMany(b, typed, done)
 	})
 }
 
-func renamedSaid(res api.FilesRenamed) string {
+// renameMany gives the entries of b the names typed. done tells the window how that went, see RenameHost.
+func (a *Area) renameMany(b batch, typed []string, done func(string) bool) {
+	c := &change[api.EntryRenamed]{area: a, verb: "Rename", root: b.root, paths: b.paths(),
+		lacks: func(e api.EntryRenamed) bool { return e.NoRights }}
+	c.send = func(which []int, sudo bool, undo string, done func([]api.EntryRenamed, string, error)) {
+		req := api.FilesRenameMany{FilesAt: api.FilesAt{Root: b.root}, Sudo: sudo, Undo: undo}
+		for _, i := range which {
+			from := c.paths[i]
+			if c.entries != nil {
+				from = cmp.Or(c.entries[i].To, from) // where the part without sudo has left it
+			}
+			req.Entries = append(req.Entries, api.EntryName{Path: from, Name: typed[i]})
+		}
+		direct(a, api.MethodFilesRenameMany, req, func(res api.FilesRenamed, err error) { done(res.Entries, res.Undo, err) })
+	}
+	c.done = func(c *change[api.EntryRenamed]) {
+		p := b.place
+		if why := c.problem(); why != "" {
+			if !done(why) {
+				a.tell(p, why)
+			}
+			return
+		}
+		for i := range c.entries[:min(len(c.entries), len(c.paths))] {
+			c.entries[i].Path = c.paths[i]
+		}
+		done("")
+		p.unselect()
+		a.renamedMany(p, b.root, c)
+		a.offerUndo(c.client, c.undo, renamedSaid(c.entries))
+		a.refresh(p)
+	}
+	c.start(false)
+}
+
+func renamedSaid(entries []api.EntryRenamed) string {
 	n := 0
-	for _, e := range res.Entries {
+	for _, e := range entries {
 		if path.Base(e.To) != path.Base(e.Path) {
 			n++
 		}
@@ -109,10 +123,10 @@ func renamedSaid(res api.FilesRenamed) string {
 }
 
 // renamedMany keeps open what has another path now and names every entry that does not have its new name.
-func (a *Area) renamedMany(p *place, res api.FilesRenamed) {
+func (a *Area) renamedMany(p *place, root string, c *change[api.EntryRenamed]) {
 	var moved []transfer.Moved
 	var failed []string
-	for _, e := range res.Entries {
+	for _, e := range c.entries {
 		if e.To != e.Path {
 			moved = append(moved, transfer.Moved{From: e.Path, To: e.To})
 		}
@@ -120,9 +134,9 @@ func (a *Area) renamedMany(p *place, res api.FilesRenamed) {
 			failed = append(failed, e.Path+": "+e.Reason)
 		}
 	}
-	a.movedAll(res.Root, moved)
+	a.movedAll(root, moved)
 	a.tell(p, "")
-	if len(failed) > 0 {
+	if failed = c.unhelped(failed); len(failed) > 0 {
 		a.report(p, "Not renamed", failed)
 	}
 }

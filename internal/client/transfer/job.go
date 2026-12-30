@@ -441,3 +441,12 @@ func refused(err error) (string, bool) {
 	}
 	return "", false
 }
+
+// code is the error code of a machine, "" without one.
+func code(err error) string {
+	var e *proto.Error
+	if errors.As(err, &e) {
+		return e.Code
+	}
+	return ""
+}

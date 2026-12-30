@@ -5,6 +5,7 @@ package server
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -380,6 +381,32 @@ func TestSudoOnceOutlivesAQuestion(t *testing.T) {
 		t.Errorf("%+v", got)
 	}
 	open(api.SudoClosed)
+}
+
+// A folder that comes in parts is one action.
+func TestSudoOnceListsAllParts(t *testing.T) {
+	h := newActionHost(t, 0)
+	const count = 6000
+	h.mode(t, filepath.Join(h.dir, "secret"), 0o755)
+	for i := range count - 1 {
+		put(t, filepath.Join(h.dir, "secret", fmt.Sprintf("%0240d", i)), "")
+	}
+	h.mode(t, filepath.Join(h.dir, "secret"), 0)
+	c, ask := h.attachUndo(), api.FilesList{FilesAt: below(api.FilesAt{Root: h.dir}, "secret"), Sudo: true}
+	c.openSudo(api.SudoOnce)
+	n, parts := 0, 0
+	for part := (api.FileList{Next: 1}); part.Next != 0; parts++ {
+		part = api.FileList{}
+		c.must(api.MethodFilesList, ask, &part)
+		if n += len(part.Entries); !part.Sudo {
+			t.Error("sudo is not named")
+		}
+		ask.Offset = part.Next
+	}
+	if n != count || parts < 2 {
+		t.Errorf("%d entries in %d parts", n, parts)
+	}
+	c.waitClosed()
 }
 
 func TestSudoFollowsNoLink(t *testing.T) {

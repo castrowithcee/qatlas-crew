@@ -255,7 +255,7 @@ func (f *fixture) after(_ time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
 
 func (f *fixture) newFile(c *client.Client, tab *state.Tab) ui.Area {
 	file := NewFile(c, tab.Dir, tab.Path)
-	file.after, file.now, file.SudoKeep = f.after, f.area.now, f.area.SudoKeep
+	file.after = f.after
 	f.opened = append(f.opened, file)
 	return pacedFile{file, f}
 }

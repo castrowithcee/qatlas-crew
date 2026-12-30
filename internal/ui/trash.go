@@ -126,13 +126,18 @@ func (w *trashWindow) tell(m *Model) {
 
 func (w *trashWindow) load(m *Model) {
 	w.busy = "Reading..."
-	w.part(m, 0, nil)
+	w.part(m, 0, nil, w.client.Can(proto.CapFilesSudo) && w.client.Sudo.Usable())
 	w.tell(m)
 }
 
-// part reads what the trash holds from offset on.
-func (w *trashWindow) part(m *Model, offset int, got []api.TrashEntry) {
-	w.client.Call(api.MethodTrashList, api.TrashList{Offset: offset}, func(res json.RawMessage, err error) {
+// part reads what the trash holds from offset on, with sudo also that of root.
+func (w *trashWindow) part(m *Model, offset int, got []api.TrashEntry, sudo bool) {
+	w.client.Call(api.MethodTrashList, api.TrashList{Offset: offset, Sudo: sudo}, func(res json.RawMessage, err error) {
+		if sudo && refusedWith(err, api.CodeSudoClosed) {
+			w.client.Sudo.Open = false
+			w.part(m, 0, nil, false)
+			return
+		}
 		var part api.Trash
 		if err == nil {
 			err = json.Unmarshal(res, &part)
@@ -143,7 +148,7 @@ func (w *trashWindow) part(m *Model, offset int, got []api.TrashEntry) {
 			}
 		}
 		if err == nil && part.Next > offset {
-			w.part(m, part.Next, got)
+			w.part(m, part.Next, got, sudo)
 			return
 		}
 		w.busy, w.read, w.list = "", err == nil, got
@@ -155,9 +160,46 @@ func (w *trashWindow) part(m *Model, offset int, got []api.TrashEntry) {
 	})
 }
 
+// ofRoot counts the entries that lie in the trash of root.
+func ofRoot(which []api.TrashEntry) (n int) {
+	for _, e := range which {
+		if e.Root {
+			n++
+		}
+	}
+	return n
+}
+
+// reaching runs do once it can reach all of which. not names what has not been done without.
+func (w *trashWindow) reaching(m *Model, which []api.TrashEntry, verb, not string, do func(fresh bool)) {
+	n := ofRoot(which)
+	if n == 0 {
+		do(false)
+		return
+	}
+	about := verb + " " + which[0].From
+	if len(which) > 1 {
+		about = verb + " " + counted(n, "entry", "entries") + " in the trash of root"
+	}
+	m.withSudoOn(w.client, Unlock{About: about, Verb: verb, Run: do, Fail: func(why string) {
+		w.fails = append(w.fails, not+": "+cmp.Or(why, "only sudo reaches the trash of root"))
+		w.load(m)
+	}})
+}
+
 func (w *trashWindow) restore(m *Model, e api.TrashEntry) {
 	w.busy, w.said, w.fails = "Restoring...", "", nil
-	w.client.Call(api.MethodTrashRestore, e.TrashEntryAt, func(res json.RawMessage, err error) {
+	w.reaching(m, []api.TrashEntry{e}, "Restore", "Not restored: "+e.Name, func(fresh bool) { w.putBack(m, e, fresh) })
+	w.tell(m)
+}
+
+func (w *trashWindow) putBack(m *Model, e api.TrashEntry, fresh bool) {
+	w.client.Call(api.MethodTrashRestore, api.TrashRestore{TrashEntryAt: e.TrashEntryAt, Sudo: e.Root}, func(res json.RawMessage, err error) {
+		if !fresh && refusedWith(err, api.CodeSudoClosed) {
+			w.client.Sudo.Open = false
+			w.restore(m, e)
+			return
+		}
 		var done api.TrashOutcome
 		if err == nil {
 			err = json.Unmarshal(res, &done)
@@ -176,7 +218,6 @@ func (w *trashWindow) restore(m *Model, e api.TrashEntry) {
 		}
 		w.load(m)
 	})
-	w.tell(m)
 }
 
 func (w *trashWindow) askErase(m *Model, e api.TrashEntry) {
@@ -193,6 +234,9 @@ func (w *trashWindow) askEmpty(m *Model) {
 	if len(w.list) == 1 {
 		lines[0] = "1 entry on " + w.where + " is deleted for good."
 	}
+	if n := ofRoot(w.list); n > 0 {
+		lines = append(lines, "Of them, "+counted(n, "lies", "lie")+" in the trash of root.")
+	}
 	if len(w.window.words()) > 0 {
 		lines = append(lines, "Also those that the search leaves out.")
 	}
@@ -205,14 +249,18 @@ func (w *trashWindow) ask(m *Model, title, yes string, lines []string, which []a
 		tips: []string{"It cannot be taken back", "Keep it in the trash"},
 		picks: []func(*Model){func(m *Model) {
 			w.busy, w.said, w.fails = "Deleting...", "", nil
-			w.erase(m, which)
+			w.remove(m, which)
 			w.tell(m)
 		}, nil},
 	})
 }
 
+func (w *trashWindow) remove(m *Model, which []api.TrashEntry) {
+	w.reaching(m, which, "Delete", "Not deleted", func(fresh bool) { w.erase(m, which, fresh) })
+}
+
 // erase deletes the entries which for good, in as many requests as it takes.
-func (w *trashWindow) erase(m *Model, which []api.TrashEntry) {
+func (w *trashWindow) erase(m *Model, which []api.TrashEntry, fresh bool) {
 	var p api.TrashErase
 	for size := 0; len(p.Entries) < len(which); {
 		e := which[len(p.Entries)].TrashEntryAt
@@ -222,7 +270,13 @@ func (w *trashWindow) erase(m *Model, which []api.TrashEntry) {
 		p.Entries = append(p.Entries, e)
 	}
 	now, rest := which[:len(p.Entries)], which[len(p.Entries):]
+	p.Sudo = ofRoot(now) > 0
 	w.client.Call(api.MethodTrashErase, p, func(res json.RawMessage, err error) {
+		if p.Sudo && !fresh && refusedWith(err, api.CodeSudoClosed) {
+			w.client.Sudo.Open = false
+			w.remove(m, which)
+			return
+		}
 		var done api.TrashErased
 		if err == nil {
 			err = json.Unmarshal(res, &done)
@@ -233,7 +287,7 @@ func (w *trashWindow) erase(m *Model, which []api.TrashEntry) {
 			}
 		}
 		if err == nil && len(rest) > 0 {
-			w.erase(m, rest)
+			w.erase(m, rest, false)
 			return
 		}
 		if err != nil {
@@ -267,6 +321,9 @@ func (w *trashWindow) makeRows(m *Model, words []string, width int) (out []listR
 		name, from, when := clean(e.Name, false), clean(trashFolder(e), false), ""
 		if e.From == "" {
 			from = "The trash does not say where it was."
+		}
+		if e.Root {
+			from = "Trash of root: " + from
 		}
 		if e.Deleted != 0 {
 			when = time.UnixMilli(e.Deleted).In(zone).Format(trashTime)

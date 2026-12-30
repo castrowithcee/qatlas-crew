@@ -186,6 +186,14 @@ func (s *Server) Answer(method string, fn Answer) {
 	s.answers[method] = fn
 }
 
+// Around puts what wrap makes of the answer to a method in its place.
+func (s *Server) Around(method string, wrap func(was Answer) Answer) {
+	s.mu.Lock()
+	was := s.answers[method]
+	s.mu.Unlock()
+	s.Answer(method, wrap(was))
+}
+
 // SetDirs sets what the server answers when it is asked for folders.
 func (s *Server) SetDirs(dirs api.Dirs) {
 	s.mu.Lock()

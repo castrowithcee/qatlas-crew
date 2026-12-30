@@ -256,23 +256,42 @@ func (c *client) filesList(p api.FilesList) (any, error) {
 		}
 		var entries []files.Entry
 		var more bool
-		elevated, err := c.onFile(root, p.Sudo,
-			func(t *files.Tree) (err error) { entries, more, err = t.List(p.Path); return err },
-			func(e *files.Elevated) error {
-				f, err := e.Folder(ctx, root)
-				if err == nil {
-					entries, more, err = f.List(ctx, p.Path)
-				}
-				return err
-			})
-		if elevated && err != nil && !errors.Is(err, errSudoClosed) {
-			return nil, fileError(err)
+		tree, err := files.Open(root)
+		if err == nil {
+			entries, more, err = tree.List(p.Path)
+			_ = tree.Close()
+		}
+		if p.Sudo && lacksRights(err) {
+			return c.listWithSudo(ctx, root, p)
+		}
+		if p.Sudo {
+			c.spendSudo()
 		}
 		if err != nil {
 			return nil, (*sudoGrant)(nil).refused(err, fileError)
 		}
-		out := exchange.ListPart(root, entries, more, p)
-		out.Sudo = elevated
-		return out, nil
+		return exchange.ListPart(root, entries, more, p), nil
 	})
+}
+
+func (c *client) listWithSudo(ctx context.Context, root string, p api.FilesList) (any, error) {
+	g, err := c.askedSudo()
+	if err != nil {
+		return nil, err
+	}
+	release := c.releaseSudo
+	defer func() { release(g) }()
+	folder, err := g.files.Folder(ctx, root)
+	if err != nil {
+		return nil, g.refused(err, fileError)
+	}
+	entries, more, err := folder.List(ctx, p.Path)
+	if err != nil {
+		return nil, g.refused(err, fileError)
+	}
+	out := exchange.ListPart(root, entries, more, p)
+	if out.Sudo = true; out.Next > 0 {
+		release = c.returnSudo // the next part is of the same action
+	}
+	return out, nil
 }
