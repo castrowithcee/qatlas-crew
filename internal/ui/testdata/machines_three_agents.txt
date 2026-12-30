@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫   ▱ Files   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split                    │ ⚇ 2  ×  +  ◫   ▱ Files   ⤢   ↯ Actions |
 | ❖ Spaces 4  ⚇ Agents 2  │                                       │                                        |
 |            ⇅ by space ▾ │                                       │                                        |
 | ● home · 2              │                                       │                                        |

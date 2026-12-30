@@ -77,9 +77,9 @@ func (m *Model) mirrorOrigins(entries []sideEntry) map[state.ID]bool {
 	return out
 }
 
-// mirrorIcon is that of what runs in the terminal of a mirror.
-func (m *Model) mirrorIcon(t *state.Tab) string {
-	if m.client.Pane(t.Of).Agent != "" {
+// terminalIcon is that of what runs in the terminal that t shows, its own or that of another tab.
+func (m *Model) terminalIcon(t *state.Tab) string {
+	if m.client.Pane(t.Terminal()).Agent != "" {
 		return "Agents"
 	}
 	return "Terminal"
