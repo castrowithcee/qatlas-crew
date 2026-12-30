@@ -87,9 +87,6 @@ func TestListFoldersHiddenAndMarks(t *testing.T) {
 	f := opened(t, 90, 20, demo())
 	f.see("docs/", "main.go", "current -> docs", "Find", "More")
 	f.gone(".env")
-	if got := f.screen(); !slices.ContainsFunc(got, func(l string) bool { return strings.Contains(l, "M   ▯ main.go") }) {
-		t.Errorf("no mark of git\n%s", strings.Join(got, "\n"))
-	}
 	f.snapshot("list")
 	f.click("Hidden")
 	f.see(".env")

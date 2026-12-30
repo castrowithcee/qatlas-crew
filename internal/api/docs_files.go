@@ -50,6 +50,7 @@ var fileDocs = map[string]string{
 	"api.FileMatch.path":      "path below the root, untrusted",
 	"api.FileMatch.kind":      "file, dir, link or other",
 	"api.FileMatch.hidden":    "the entry or a folder above it is hidden",
+	"api.FileMatch.mark":      "mark of git, for a finding of a name, as in files.marks",
 	"api.FileMatch.line":      "line from 1, for a finding in a content",
 	"api.FileMatch.text":      "the line, shortened, untrusted",
 

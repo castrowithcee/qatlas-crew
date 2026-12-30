@@ -1,5 +1,5 @@
  ≡ Menu   + New space    │ ‹   ▯ ● secret.conf ×   ›   +   ◫            ▱   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │secret.conf
+ ❖ Spaces 1  ⚇ Agents 0  │secret.conf                                          ✧ Generate
  · demo                  │────────────────────────────────────────────────────────────────
                          │Sudo is open for 5 more minutes.
                          │Belongs to root.

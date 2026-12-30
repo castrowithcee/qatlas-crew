@@ -30,7 +30,8 @@ var about = map[string]look.Action{
 	"Find name": {Desc: "By name, in all folders"}, "Find text": {Key: barFindText, Desc: "In all files"},
 	"New search": {Desc: "In all files"}, "Parent folder": {Key: barParent, Desc: "One folder up"},
 	"Top folder": {Key: barTop, Desc: "Where the list started"}, "Back to space": {Desc: "To the folder of the space"},
-	"End sudo": {Desc: "Forget the password"}, "Save": {Desc: "Write the file"},
+	"End sudo": {Desc: "Forget the password"}, "Generate": {Desc: "A password, key or token at the cursor"},
+	"Fill values": {Desc: "Give the empty values of the file one"}, "Save": {Desc: "Write the file"},
 	"Cancel": {Desc: "Go back without it"}, "Back": {Desc: "To what showed before"},
 	"Create again": {Desc: "The file was deleted meanwhile"}, "Discard": {Desc: "Throw your changes away"},
 	"Compare": {Desc: "Your text with the file"}, "Overwrite": {Desc: "Replace the file with your text"},
@@ -40,11 +41,14 @@ var about = map[string]look.Action{
 	"Safe preview": {Desc: "Without scripts and Internet"}, "Stop preview": {Desc: "End the preview in the browser"},
 }
 
+// uncounted is label without what it counts.
+func uncounted(label string) string { return strings.TrimRight(label, " 0123456789") }
+
 func describe(a look.Action) look.Action {
 	if a.Label == "Find" && a.Key == barFindName {
 		a.Label = "Find name"
 	}
-	d := about[a.Label]
+	d := about[uncounted(a.Label)]
 	a.Label, a.Key = cmp.Or(d.Label, a.Label), cmp.Or(a.Key, d.Key)
 	a.Desc = cmp.Or(d.Desc, "Of the marked entry") // the entries of the frame, about its path
 	return a

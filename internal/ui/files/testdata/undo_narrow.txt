@@ -1,15 +1,15 @@
   demo          ▌ new.txt created  Undo
  + New   ⌕ Find   ☐ Select   ⋯ More
 ────────────────────────────────────────
-      NAME ▲             SIZE  MODIFIED
-      ─────────────────────────────────
-        ..
-    ▸ ▱ current -> docs
-  • ▸ ▱ docs/
-      ▯ logo.png         12 B
-  M   ▯ main.go          12 B
->     ▯ new.txt           0 B
-      ▯ notes.txt        12 B
+    NAME ▲               SIZE  MODIFIED
+    ───────────────────────────────────
+      ..
+  ▸ ▱ current -> docs
+  ▸ ▱ docs/           •
+    ▯ logo.png           12 B
+    ▯ main.go         M  12 B
+>   ▯ new.txt             0 B
+    ▯ notes.txt          12 B
 
 
 

@@ -311,7 +311,7 @@ func TestUndoLeavesAnOpenFileItsText(t *testing.T) {
 	f.pause()
 	text := f.text()
 	f.click("▱ Files")
-	f.click("M   ▯ main.go") // the row, the tab is named so too
+	f.click("▯ main.go         M") // the row, the tab is named so too
 	f.press(tea.Key{Code: tea.KeyF2})
 	for range len("main.go") {
 		f.press(tea.Key{Code: tea.KeyBackspace})

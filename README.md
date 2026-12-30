@@ -998,8 +998,9 @@ of the worktree.
 - The actions stand at the top right. Click a row to mark it, double-click a file or press `Enter` to open it in a tab
   of its own. Below the list you switch hidden entries, `.git`, sorting and columns. `.git`, the folder of a repository
   or the file of a worktree, is off at first and shows only while hidden entries do. Both switches are also on the
-  settings page under `Files`, hold in every space and stay after a restart. The letters before a name are those of git:
-  `M` changed, `N` new, `S` staged, `!` conflict, `·` ignored. A folder with changes in it has a dot, `•`.
+  settings page under `Files`, hold in every space and stay after a restart. At the right of a name stands its state
+  in git, which colors the name too, also among the matches of `Find`: `M` changed, `?` new, `S` staged, `!` conflict. A
+  folder with changes in it has a dot, `•`, in the color of the most urgent one. What git ignores is only dimmed.
 - `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A
   match opens the file at its line, also where it is open already. `Filter` (`/`) looks only through the folders you
   have opened.
@@ -1012,6 +1013,17 @@ of the worktree.
 - `Edit` (`e`), in the list or in the open file, opens the same tab and changes a text file in an editor with undo,
   search and replace and syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character
   set. Click to place the cursor and drag to select, or use the [keys of desktop apps](#text-fields).
+- `Generate`, above the editor and in the menu of its text, makes a password, a hex or Base64 value or a UUID and puts
+  it at the cursor or in place of the selection. Choose a common length or type one from 8 to 1024, the characters of a
+  password or the random bytes of hex and Base64. Special characters are off at first, and `$`, `#`, quotes and spaces
+  never occur. `Another` makes a new value and `Copy` puts it on the clipboard. `qcrew` remembers the kind and length,
+  never a value.
+- `Fill values` shows above an env or Compose file that has empty values or placeholders such as `changeme`. It lists
+  each with its line, marks the names that look like a password or key, and lets you change kind and length of each.
+  `Fill` writes the marked ones in one step, one undo takes them all back, and only `Save` writes the file.
+- To generate into a terminal, search `Generate a password or key` in the list of actions. The value goes into the
+  input of the terminal used last and is never sent. In front of an agent the window warns that the agent and its
+  provider can read the value once you send it.
 - If the file changed on disk, `qcrew` says so and never overwrites it on its own. Compare the two (`ctrl+t`), overwrite
   (`ctrl+o`), load the file (`ctrl+r`), or keep editing.
 - Unsaved text is kept as a draft, also when you leave or close the tab or detach, and offered again when you edit the

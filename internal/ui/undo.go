@@ -24,6 +24,17 @@ const (
 	undoWord  = "Undo"
 )
 
+// UndoHost is the part of Host for changes of files that can be taken back.
+type UndoHost interface {
+	// OfferUndo shows a hint that takes back a change of files which c, the connection that made it, names. Undo takes
+	// back the last change of the shown machine, and CanUndo reports that there is one.
+	OfferUndo(c *client.Client, u UndoOffer)
+	Undo()
+	CanUndo() bool
+	// TrashChoice is the menu entry that shows the trash of the machine.
+	TrashChoice() Choice
+}
+
 // UndoOffer is a change of files that can be taken back with files.undo. Said may hold untrusted names.
 type UndoOffer struct{ ID, Said string }
 

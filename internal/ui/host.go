@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/secretfill"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	uv "github.com/charmbracelet/ultraviolet"
 
@@ -32,6 +33,12 @@ type Host interface {
 	Copy(text string)
 	// Paste reads the clipboard, whose text comes as a tea.PasteMsg if the area still has the keyboard then.
 	Paste()
+	// Generate asks for a password or key at the text of the area, which then gets what put makes of the value.
+	// replaces says that it takes the place of a selection.
+	Generate(replaces bool, put func(value string) tea.Msg)
+	// FillValues asks which of the places of the file get a value. The area then gets what put makes of the values,
+	// one for each field, "" for one that stays.
+	FillValues(file string, fields []secretfill.Field, put func(values []string) tea.Msg)
 	// CopyPath copies a path, unless it has control characters.
 	CopyPath(path string)
 	// PathChoices are the menu entries about a path on the server's machine: to copy it and to insert it
@@ -83,13 +90,7 @@ type Host interface {
 	Preview(at api.FilesAt, safe bool)
 	Previewing() bool
 	StopPreview()
-	// OfferUndo shows a hint that takes back a change of files which c, the connection that made it, names. Undo takes
-	// back the last change of the shown machine, and CanUndo reports that there is one.
-	OfferUndo(c *client.Client, u UndoOffer)
-	Undo()
-	CanUndo() bool
-	// TrashChoice is the menu entry that shows the trash of the machine.
-	TrashChoice() Choice
+	UndoHost
 	// ToTerminal gives the keyboard to the terminal used last.
 	ToTerminal()
 	// SaveSetting writes one setting as the settings page does. It returns why it was not written, "" if it was or if

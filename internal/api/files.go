@@ -132,6 +132,7 @@ type FileMatch struct {
 	Path   string `json:"path"`
 	Kind   string `json:"kind"`
 	Hidden bool   `json:"hidden,omitempty"`
+	Mark   string `json:"mark,omitempty"`
 	Line   int    `json:"line,omitempty"`
 	Text   string `json:"text,omitempty"`
 }
