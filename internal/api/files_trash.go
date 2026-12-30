@@ -78,6 +78,8 @@ type TrashErased struct {
 type TrashOutcome struct {
 	Status string `json:"status"`
 	Reason string `json:"reason,omitempty"`
+	// Beside is where a restored file is if another file has its old place.
+	Beside string `json:"beside,omitempty"`
 }
 
 func init() {
@@ -102,5 +104,6 @@ func init() {
 		"api.TrashErased.entries":  "one for each entry",
 		"api.TrashOutcome.status":  "restored, removed, or kept for an entry that stays in the trash",
 		"api.TrashOutcome.reason":  "why the entry stays in the trash",
+		"api.TrashOutcome.beside":  "path of a restored file beside its old place, only if another file is there",
 	})
 }
