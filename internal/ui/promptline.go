@@ -182,12 +182,15 @@ func (m *Model) askedNote(width int) string {
 // layoutMenu offers the layouts there is room for.
 func (m *Model) layoutMenu(place promptPlace, x, y int) {
 	w := place.w
-	var entries []entry
+	m.openMenu(x, y, func(m *Model) bool { return !slices.Contains(m.prompts, w) }, m.layoutEntries(place))
+}
+
+func (m *Model) layoutEntries(place promptPlace) (entries []entry) {
 	for _, c := range promptLayouts() {
 		if as := c.value.(string); slices.Contains(place.fits, as) {
 			entries = append(entries, entry{label: strings.ToUpper(c.label[:1]) + c.label[1:],
-				run: func(m *Model) { m.choosePromptLayout(w, as) }})
+				run: func(m *Model) { m.choosePromptLayout(place.w, as) }})
 		}
 	}
-	m.openMenu(x, y, func(m *Model) bool { return !slices.Contains(m.prompts, w) }, entries)
+	return entries
 }

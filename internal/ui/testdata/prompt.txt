@@ -12,7 +12,7 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|                         │╭ Edit prompt claude ─────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ╮|
+|                         │╭ Edit prompt claude ─────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ❏   □  × ╮|
 |                         ││# Plan                                                                        │|
 |                         ││                                                                              │|
 |                         ││Fix the **login** of `app`.                                                   │|
@@ -37,7 +37,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbehiiiiiiiiiiiiijjjjjjjhhhhhhhhhhhcccbcccbcccbccccccccccccbcccbdddbcccbcccbcccccch|
+|bbbbbbbbbbbbbbbbbbbbbbbbbehiiiiiiiiiiiiijjjjjjjhhhhhhhhhhhhhhhcccbcccbcccbccccccccccccbcccbdddbcccbcccccch|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehbbbbbbbbbbbbbbbbbbbbblllllbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|

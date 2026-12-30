@@ -12,9 +12,8 @@ import (
 // promptSize is what the user dragged the window of an agent to, zero for the default. It lasts as long as this
 // client, also while the window is closed.
 type promptSize struct {
-	below  int  // rows of the window under the terminal
-	beside int  // columns of the window beside it
-	free   Rect // of a free window, from the top left of the room of its terminal
+	below int  // rows of the window under the terminal
+	free  Rect // of a free window, from the top left of the room of its terminal
 }
 
 type promptSizeKey struct {
@@ -38,7 +37,6 @@ type promptEdge int
 const (
 	edgeNone   promptEdge = iota
 	edgeTop               // of a window below, which makes it higher
-	edgeLeft              // of a window beside, which makes it wider
 	edgeMove              // the upper line of a free window
 	edgeCorner            // the lower right one of a free window
 )
@@ -56,8 +54,6 @@ func (p promptPlace) edgeAt(x, y int) promptEdge {
 	case !p.box.contains(x, y):
 	case p.as == config.PromptBelow && y == p.box.Y:
 		return edgeTop
-	case p.as == config.PromptBeside && x == p.box.X:
-		return edgeLeft
 	case p.as != config.PromptFree:
 	case y == p.box.Y+p.box.Height-1 && x >= p.box.X+p.box.Width-2:
 		return edgeCorner
@@ -77,8 +73,7 @@ func onPromptButton(w *promptWindow, targets []tui.Target, x, y int) bool {
 	return ok
 }
 
-// dragPrompt takes a gesture that moves or resizes a window and reports that it did. A window beside its terminal
-// tells the program its new width only when the button is let go.
+// dragPrompt takes a gesture that moves or resizes a window and reports that it did.
 func (m *Model) dragPrompt(place promptPlace, targets []tui.Target, g Gesture) bool {
 	w := place.w
 	switch g.Kind {
@@ -115,8 +110,6 @@ func (m *Model) sizePrompt(place promptPlace, x, y int) {
 	switch d.edge {
 	case edgeTop:
 		size.below = min(max(r.Y+r.Height-y, promptRows), r.Height-promptOutput)
-	case edgeLeft:
-		size.beside = min(max(r.X+r.Width-x, promptCols), r.Width-promptCols)
 	case edgeMove:
 		size.free.X = min(max(x-d.dx-r.X, 0), r.Width-box.Width)
 		size.free.Y = min(max(y-d.dy-r.Y, 0), r.Height-box.Height)

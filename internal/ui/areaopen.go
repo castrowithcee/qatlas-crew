@@ -33,6 +33,8 @@ func kindTitle(kind state.Kind) string {
 		return "Diff"
 	case state.KindMirror:
 		return "Mirror"
+	case kindPrompt:
+		return "Prompt"
 	}
 	return clean(string(kind), false)
 }

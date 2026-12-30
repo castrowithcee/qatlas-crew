@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -29,23 +30,29 @@ type promptPage struct {
 	head       string // the buttons in the upper line, at headAt
 	headAt     Rect
 	targets    []tui.Target
+	bare       bool // in the second sidebar, whose row of tabs has its name and the sign that closes it
 }
 
 func (m *Model) promptPage(place promptPlace) promptPage {
 	if place.as == config.PromptLine {
 		return m.linePage(place)
 	}
-	out := promptPage{box: place.box, inner: place.box}
+	out := promptPage{box: place.box, inner: place.box, bare: place.as == config.PromptSidebar}
 	if out.framed() {
 		out.inner = Rect{out.box.X + 1, out.box.Y + 1, out.box.Width - 2, out.box.Height - 2}
 	}
 	w, styles, in := place.w, m.iconStyles(), out.inner
 	bars, barTargets := out.actions(m.promptActions(w, place), m.iconStyles().Icon(look.ActionIcon("Copy all")))
-	out.targets = append(out.targets, tui.OffsetTargets(barTargets, in.X, in.Y)...)
+	notes := m.promptNotes(w, max(in.Width, 1))
 	foot, feet := m.promptFoot(w, in)
 	room := in.Height - len(foot)
+	above := slices.Concat(bars, notes)
+	if out.bare {
+		above, barTargets = m.viewHead(w, room-1-promptViewText, bars, barTargets, notes)
+	}
+	out.targets = append(out.targets, tui.OffsetTargets(barTargets, in.X, in.Y)...)
 	out.targets = append(out.targets, tui.OffsetTargets(feet, in.X, in.Y+room)...)
-	out.lines = append(bars, m.promptNotes(w, max(in.Width, 1))...)
+	out.lines = above
 	// A blank row stays between the text and the answers, on which a click does nothing.
 	if left := room - len(out.lines) - 1; left > 0 && w.editor != nil && !w.leaving {
 		w.editor.SetFocused(m.prompt() == w)
@@ -58,7 +65,7 @@ func (m *Model) promptPage(place promptPlace) promptPage {
 	return out
 }
 
-func (p *promptPage) framed() bool { return p.box.Width >= 3 && p.box.Height >= 3 }
+func (p *promptPage) framed() bool { return !p.bare && p.box.Width >= 3 && p.box.Height >= 3 }
 
 // promptNotes is what the window says above the text.
 func (m *Model) promptNotes(w *promptWindow, width int) []string {
@@ -134,7 +141,10 @@ func (m *Model) drawPrompt(c *canvas, place promptPlace) {
 		m.drawLine(c, place, p)
 		return
 	}
-	w.closeSign = Rect{p.box.X + p.box.Width - 4, p.box.Y, 3, 1}
+	w.closeSign = Rect{}
+	if !p.bare {
+		w.closeSign = Rect{p.box.X + p.box.Width - 4, p.box.Y, 3, 1}
+	}
 	c.ClearArea(uv.Rect(p.box.X, p.box.Y, p.box.Width, p.box.Height))
 	if p.framed() {
 		style := look.Current().Frame
@@ -235,7 +245,7 @@ func (m *Model) promptResult(w *promptWindow, r tui.EditorResult) {
 	if r.Paste {
 		m.pasteKey()
 	}
-	if w.as == config.PromptLine {
+	if w.as == config.PromptLine || w.inLine {
 		m.relayout() // the line may have grown or shrunk
 	}
 }
@@ -271,6 +281,12 @@ func (m *Model) promptMessage(msg tea.Msg) bool {
 // focusPrompt takes the focus to the pane of a window, and with typed the keyboard to the window.
 func (m *Model) focusPrompt(w *promptWindow, typed bool) {
 	m.dirty = true
+	if w.as == config.PromptSidebar && m.promptRoom() {
+		if typed {
+			m.openArea(kindPrompt)
+		}
+		return
+	}
 	if typed {
 		m.takeKeys(w)
 	}
@@ -304,7 +320,7 @@ func (m *Model) promptGesture(w *promptWindow, g Gesture) {
 // text, then the search of the editor.
 func (m *Model) promptClick(place promptPlace, g Gesture) {
 	p, w := m.promptPage(place), place.w
-	if end := p.box.X + p.box.Width - 1; place.as != config.PromptLine && g.Y == p.box.Y && g.X >= end-closeCells && g.X < end {
+	if end := p.box.X + p.box.Width - 1; place.as != config.PromptLine && !p.bare && g.Y == p.box.Y && g.X >= end-closeCells && g.X < end {
 		m.cancelPrompt(w)
 		return
 	}

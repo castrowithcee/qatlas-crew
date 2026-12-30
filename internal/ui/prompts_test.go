@@ -242,30 +242,6 @@ func TestFocusBetweenPromptAndAgent(t *testing.T) {
 	}
 }
 
-func TestPromptBesideLeavesTheOtherTerminal(t *testing.T) {
-	f := agents(t, 230, 40, sideBySide)
-	id := f.paneIDs()[0]
-	f.on("pane:" + string(id))
-	f.press("ctrl+e")
-	f.server.Requests()
-	f.moveWindow(config.PromptBeside)
-	f.want(inset(id, 50))
-	f.moveWindow(config.PromptLarge)
-	f.want(inset(id, 0))
-	f.moveWindow(config.PromptBeside)
-	f.press("esc")
-	f.want(inset(id, 50), inset(id, 0))
-
-	old := startSide(t, 230, 40, &Sidebar{Narrow: func() int { return 0 }}, sideBySide, "pane.inset")
-	old.describe(old.paneIDs()[0])
-	old.settle()
-	old.on("pane:" + string(old.paneIDs()[0]))
-	old.press("ctrl+e")
-	if fits := old.placed().fits; slices.Contains(fits, config.PromptBeside) {
-		t.Errorf("an older server is offered %q", fits)
-	}
-}
-
 // Where its terminal is too small, the window has the room of all while it is used.
 func TestPromptOfASmallTerminal(t *testing.T) {
 	f := agents(t, 60, 20, sideBySide)
@@ -645,7 +621,7 @@ func TestPromptStaysOnTheScreenOfALargerTab(t *testing.T) {
 	})
 	f.settle()
 	area := f.model.layout().panes
-	for _, as := range []string{config.PromptBelow, config.PromptLarge, config.PromptBeside} {
+	for _, as := range []string{config.PromptBelow, config.PromptLarge, config.PromptFree} {
 		f.moveWindow(as)
 		if b := f.placed().box; b.X+b.Width > area.X+area.Width || b.Y+b.Height > area.Y+area.Height {
 			t.Errorf("%s: the window at %+v leaves %+v", as, b, area)
@@ -653,9 +629,5 @@ func TestPromptStaysOnTheScreenOfALargerTab(t *testing.T) {
 	}
 	if _, tab := f.client.Tab(); tab.Cols != 200 {
 		t.Fatalf("the tab has %d columns", tab.Cols)
-	}
-	f.want(inset(f.paneIDs()[0], 160))
-	if got := f.tile(f.paneIDs()[0]).inner.Width; got != 40 {
-		t.Errorf("%d columns are left for the program", got)
 	}
 }
