@@ -5,7 +5,7 @@
 |                                                                                                    |
 |                                                                                                    |
 |                                                                                                    |
-| ⤢ Exit full screen  ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull          ✎ Edit prompt  1.0.0 |
+| ⤢ Exit full screen  ◖  ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull       ✎ Edit prompt  1.0.0 |
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
@@ -14,7 +14,7 @@
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|bbbbbbbbbbbbbbbbbbbbaccddddaaeeeeeeeeeafffaggaaffffffffffaaggggggggggaaaaaaaaaaaaaaaaaaaaaaaaccccccc|
+|bbbbbbbbbbbbbbbbbbbbaaaaccddddaaeeeeeeeeeafffaggaaffffffffffaaggggggggggaaaaaaaaaaaaaaaaaaaaaccccccc|
 
 a "\x1b[97;40m"
 b "\x1b[1;96;40m"

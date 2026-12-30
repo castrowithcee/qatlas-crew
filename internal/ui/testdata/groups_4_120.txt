@@ -11,7 +11,7 @@
 |                         │012345678901234567890123456789012345678901234 │0123456789012345678901234567890123456789012345 |
 |                         │                                              │                                               |
 |        « Collapse                                                      │                                               |
-|                                                                                                                        |
+| ◖                                                                                                                      |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaaabaaabaaaaaaaaabbbbbbbbbbbbbbceeeeeeeebaaabaaabbbbaaabaaabaaabaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaac.............................................bc..............................................b|

@@ -9,7 +9,7 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |        « Collapse                                                                                        |
-|                                                                                                          |
+| 󰍽                                                                                                        |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbaaaaaaaaaaaabaaaaaaaaabaaaaaaabaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

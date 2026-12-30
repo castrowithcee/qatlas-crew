@@ -47,7 +47,7 @@
 |                         │                                                                                      ││                                                                                     │|
 |                         │                                                                                      ││                                                               Cancel   Apply   Send │|
 |        « Collapse                                                                                              │╰─────────────────────────────────────────────────────────────────────────────────────╯|
-|                                                                                                                                                                                          ✎ Edit prompt |
+| ◖                                                                                                                                                                                        ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaaabaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbaaaaaaaaaaaabaaaaaaaaabaaaaaaabaaabaaaaaaaaaaa|
 |eeeeeeeeeeeeaaaaaaaaaaaaac.....................................................................................bc......................................................................................b|

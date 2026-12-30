@@ -21,7 +21,7 @@
 |           │                                                                                  │           |
 |           │                                                                                  │           |
 |        « C│ Ctrl+S saves                                                      Cancel   Save  │           |
-|           ╰──────────────────────────────────────────────────────────────────────────────────╯         § |
+| ◖         ╰──────────────────────────────────────────────────────────────────────────────────╯         § |
 
 |aaaaaaaabaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaa|
 |dddddddddddcbeeeeeeeeeeeefbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbb|
