@@ -42,6 +42,7 @@ var inputDocs = map[string]string{
 	"api.PanePaste.pane":           "pane to paste into",
 	"api.PanePaste.text":           "text to paste",
 	"api.PanePaste.need_bracketed": "refuse control characters unless the program takes bracketed pastes",
+	"api.PanePaste.need_prompt":    "refuse unless the shell of the pane waits for a command",
 	"api.PanePaste.path":           "the text is a path, quoted for the shell in front",
 	"api.PathAt.pane":              "pane whose folder is meant",
 	"api.FullPath.path":            "absolute path",

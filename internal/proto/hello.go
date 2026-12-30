@@ -38,6 +38,9 @@ const (
 	// CapPasteGuard lets a paste ask to be refused instead of passed on
 	// unbracketed with control characters. An older peer ignores the request.
 	CapPasteGuard = "pane.paste-guard"
+	// CapPasteAtPrompt lets a paste ask to be refused unless the shell of the
+	// pane waits for a command. An older peer ignores the request.
+	CapPasteAtPrompt = "pane.paste-prompt"
 	// CapNotify lets the server hand a client notifications to show and answer.
 	CapNotify = "notify.show"
 	// CapPasteImage lets a client on another machine send an image that the

@@ -39,6 +39,10 @@
         "summary": "input can be refused if the program does not take pasted text as such"
       },
       {
+        "name": "pane.paste-prompt",
+        "summary": "input can be refused unless a shell waits for a command in the pane"
+      },
+      {
         "name": "pane.paste-image",
         "summary": "an image of the clipboard can be sent to the machine of the server"
       },
@@ -12451,6 +12455,10 @@
         "properties": {
           "need_bracketed": {
             "description": "refuse control characters unless the program takes bracketed pastes",
+            "type": "boolean"
+          },
+          "need_prompt": {
+            "description": "refuse unless the shell of the pane waits for a command",
             "type": "boolean"
           },
           "pane": {
