@@ -110,7 +110,7 @@ var ownLabels = []string{
 	"Spaces", "Agents", "Session", "Leftover processes", "What's new", "Detach, programs go on",
 	"Folders first", "Hidden", "git", "All files", "Current branch", "Cards", "Table", "Side by side", "Below each other",
 	"Compare with", "Open as space", "Open beside", "Open a worktree", "Full width", "Show both lists", "Show as tabs", "Even out the row",
-	"Give access", "Show deploy key", "Save as snippet", "Type in the agent", "Send right-clicks to pane", "Use qcrew right-click menu",
+	"Give access", "Show deploy key", "Save as snippet", "Put in a terminal", "Type in the agent", "Send right-clicks to pane", "Use qcrew right-click menu",
 	"Layout", "Line", "Below", "Beside", "Free", "Large",
 	"Focus the group on the left", "Focus the group below", "Focus the group above", "Focus the group on the right",
 	"Focus the next group", "Focus the previous group", "Focus the last used group",

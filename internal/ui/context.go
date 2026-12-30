@@ -199,7 +199,8 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 		return
 	}
 	tab := sp.ShowingPane(id)
-	entries := append(m.promptEntries(id), m.copyPathEntry(api.PathAt{Pane: id}),
+	entries := append(append(m.promptEntries(id), m.copyPathEntry(api.PathAt{Pane: id})), m.putEntries(id)...)
+	entries = append(entries,
 		entry{label: "Save as snippet", run: func(m *Model) { m.saveSelection(id) }, key: m.boundKey(actSaveSnippet, 0)},
 		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(id) }, key: m.boundKey("snippets", 0)},
 		sep,

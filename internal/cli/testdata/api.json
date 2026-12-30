@@ -11715,6 +11715,10 @@
           "description": "refuse control characters unless the program takes bracketed pastes",
           "type": "boolean"
         },
+        "need_prompt": {
+          "description": "refuse unless the shell of the pane waits for a command",
+          "type": "boolean"
+        },
         "pane": {
           "description": "pane to paste into",
           "type": "string"
