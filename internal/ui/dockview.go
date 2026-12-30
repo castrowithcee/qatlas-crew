@@ -140,7 +140,11 @@ func (m *Model) adoptView(a *areaTab, at viewFolder) *areaTab {
 func (m *Model) dropViews() {
 	m.areas.tabs = slices.DeleteFunc(m.areas.tabs, func(a *areaTab) bool {
 		sp := m.spaceByID(a.space)
-		return a.docked() && a.Away && !a.told && a.unsaved() == WorkNone && sp != nil && m.tabForDir(sp, a.Dir) == nil
+		gone := a.docked() && a.Away && !a.told && a.unsaved() == WorkNone && sp != nil && m.tabForDir(sp, a.Dir) == nil
+		if gone {
+			m.endArea(a)
+		}
+		return gone
 	})
 }
 
@@ -309,6 +313,12 @@ func (m *Model) parkViews(before machines.Machine) (parked map[home]parkedViews,
 	if slices.ContainsFunc(m.machines(), func(one machines.Machine) bool { return homeOf(one) == at }) {
 		views := slices.DeleteFunc(slices.Clone(m.areas.tabs), func(a *areaTab) bool { return !a.docked() })
 		parked[at] = parkedViews{orNone(before.Client), views}
+	} else {
+		for _, a := range m.areas.tabs {
+			if a.docked() {
+				m.endArea(a)
+			}
+		}
 	}
 	now := parked[homeOf(m.machine.now)]
 	delete(parked, homeOf(m.machine.now))
@@ -334,6 +344,9 @@ func (m *Model) followParked() {
 			continue
 		}
 		delete(m.areas.parked, at)
+		for _, a := range p.views {
+			m.endArea(a)
+		}
 		if worstWork(p.views) > WorkStored {
 			m.informOver(m.pop, "A machine is gone", "Unsaved changes there are lost.")
 		}

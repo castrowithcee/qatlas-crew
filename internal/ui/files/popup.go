@@ -24,9 +24,9 @@ var about = map[string]look.Action{
 	"Send to": {Desc: "Another machine"},
 	"Pack":    {Desc: "Into one archive"}, "Unpack": {Desc: "Into a new folder"},
 	"Download as ZIP": {Desc: "Packed on the way, nothing stays there"},
-	"Disk usage":      {Desc: "What takes the room in a folder"}, "Up": {Desc: "The folder above"},
-	"Refresh": {Desc: "Count the folder anew"},
-	"Upload":  {}, "Upload here": {Label: "Upload"}, "Upload folder here": {Label: "Upload folder"}, "Download": {},
+	"Upload":          {}, "Upload here": {Label: "Upload"}, "Upload folder here": {Label: "Upload folder"}, "Download": {},
+	"Compare with": {Desc: "A folder or file here or on another machine"}, "Refresh": {Desc: "Read it again"},
+	"Disk usage": {Desc: "What takes the room in a folder"}, "Up": {Desc: "The folder above"},
 	"Copy path": {Desc: "The full path"}, "Insert path": {Desc: "Into the focused pane"},
 	"Open": {Key: "enter", Desc: "The marked entry"}, "Filter": {Key: "/", Desc: "By name, in this folder"},
 	"Find name": {Desc: "By name, in all folders"}, "Find text": {Key: barFindText, Desc: "In all files"},
@@ -52,7 +52,7 @@ func describe(a look.Action) look.Action {
 	}
 	d := about[uncounted(a.Label)]
 	a.Label, a.Key = cmp.Or(d.Label, a.Label), cmp.Or(a.Key, d.Key)
-	a.Desc = cmp.Or(d.Desc, "Of the marked entry") // the entries of the frame, about its path
+	a.Desc = cmp.Or(a.Desc, d.Desc, "Of the marked entry") // the entries of the frame, about its path
 	return a
 }
 
@@ -72,7 +72,7 @@ func opensMenu(a look.Action) bool { return a.Key == barMore }
 
 // buttons are all of the head and the foot, the way back first.
 func (a *Area) buttons() (out []look.Action) {
-	if p := a.at; p.pick == nil && (p.grep != nil || p.searching()) {
+	if p := a.at; p.cmp != nil || p.pick == nil && (p.grep != nil || p.searching()) {
 		out = append(out, look.Action{Key: "esc", Label: "Back"})
 	}
 	return append(append(out, a.headButtons()...), a.footButtons()...)

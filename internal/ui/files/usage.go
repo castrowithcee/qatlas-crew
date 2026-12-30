@@ -161,7 +161,7 @@ func (u *usage) headButtons() []look.Action {
 	if len(u.dir) > 0 {
 		out = append(out, look.Action{Key: barParent, Label: "Up"})
 	}
-	return append(out, look.Action{Key: barRefresh, Label: "Refresh"})
+	return append(out, look.Action{Key: barRefresh, Label: "Refresh", Desc: "Count the folder again"})
 }
 
 func (a *Area) usageKey(p *place, msg tea.KeyPressMsg) {

@@ -176,7 +176,7 @@ func barSpans(percent int) []span {
 
 // transferStand says in words how a transfer stands, and whether that is bad.
 func transferStand(j transfer.Job) (text string, bad bool) {
-	count := fmt.Sprintf("%d of %s, %s of %s", j.EntriesDone, counted(j.Entries, "entry", "entries"), SizeText(j.BytesDone), SizeText(j.Bytes))
+	count := fmt.Sprintf("%d of %s, %s of %s", j.EntriesDone, counted(j.Entries, "entry", "entries"), sizeText(j.BytesDone), sizeText(j.Bytes))
 	missing := counted(j.Trouble, "entry", "entries") + " not copied:"
 	if j.Order.Move {
 		missing = counted(j.Trouble, "entry", "entries") + " not moved. What is incomplete also stays at its old place:"
@@ -204,8 +204,7 @@ func transferStand(j transfer.Job) (text string, bad bool) {
 	return count, false
 }
 
-// SizeText writes a number of bytes for the user.
-func SizeText(n int64) string {
+func sizeText(n int64) string {
 	size := float64(n)
 	for _, unit := range []string{"KB", "MB", "GB"} {
 		if size /= 1024; size < 1000 {

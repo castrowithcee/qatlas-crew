@@ -107,6 +107,7 @@ var Capabilities = []Entry{
 	{proto.CapPaneInset, "a client can keep columns at the right of a pane free"},
 	{proto.CapPaneInsetRows, "a client can keep rows at the bottom of a pane free too"},
 	{proto.CapTransfer, "the server copies files and folders to and from other machines"},
+	{proto.CapFileSums, "the server computes checksums of its files, to compare folders"},
 	{proto.CapScripts, "the server keeps scripts of another machine as files that its panes can run"},
 	{proto.CapTabKinds, "a tab can show an overview, files, git or a file in place of a terminal"},
 	{proto.CapTabMirrors, "a tab can show the terminal of a tab in another space"},

@@ -68,6 +68,7 @@ type Host interface {
 	// SendFiles asks for a folder of another machine and copies the entries of one root there. The area then gets
 	// sent.
 	SendFiles(at []api.FilesAt, sent tea.Msg)
+	CompareHost
 	// Elsewhere names the machine qcrew runs on if the area shows the files of another one, else it is "". Only then
 	// UploadFiles, DownloadFiles and DownloadZip do something.
 	Elsewhere() string
