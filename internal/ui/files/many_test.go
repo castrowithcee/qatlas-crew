@@ -121,14 +121,14 @@ func two(t *testing.T) (*fixture, *disk) {
 func TestSelectingByMouseAndKey(t *testing.T) {
 	d := demo()
 	f := opened(t, 100, 30, d)
-	f.gone("[ ] •")
+	f.gone("[ ] ▸")
 	f.click("Select")
-	f.see("[ ] •", "Done")
-	f.click("[ ] •")
-	f.see("1 selected", "[x] •", "Move", "Copy paths", "Delete", "Done")
+	f.see("[ ] ▸", "Done")
+	f.click("[ ] ▸")
+	f.see("1 selected", "[x] ▸", "Move", "Copy paths", "Delete", "Done")
 	f.gone("+ New   ⌕", "⌕ Find")
 	f.click("Done")
-	f.gone("1 selected", "[x] •", "[ ] •")
+	f.gone("1 selected", "[x] ▸", "[ ] ▸")
 
 	f.press(tea.Key{Code: tea.KeyEnd}, space)
 	f.see("1 selected", "[x]  ")
@@ -141,14 +141,14 @@ func TestSelectingByMouseAndKey(t *testing.T) {
 	f.ctrlClick(mainGo)
 	f.see("1 selected")
 	f.ctrlClick("notes.txt")
-	f.see("[ ] •", "Done") // still selecting
+	f.see("[ ] ▸", "Done") // still selecting
 	f.press(esc)
-	f.gone("[ ] •")
+	f.gone("[ ] ▸")
 
 	f.press(tea.Key{Code: 'x', Text: "x"})
-	f.see("[ ] •")
+	f.see("[ ] ▸")
 	f.press(tea.Key{Code: 'x', Text: "x"})
-	f.gone("[ ] •")
+	f.gone("[ ] ▸")
 }
 
 func TestASelectionIsOnlyOfWhatIsSeen(t *testing.T) {
