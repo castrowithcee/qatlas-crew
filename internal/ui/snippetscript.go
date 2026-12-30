@@ -47,6 +47,9 @@ func (u snippetUse) line(values map[string]string) (string, error) {
 	return snippetLine(u.sn, snippets.Values{Named: values, Scripts: u.files})
 }
 
+// scriptWord starts the names of the paths among words.
+const scriptWord = "script "
+
 // words are all that the line holds as words of their own: the values and the
 // paths of the scripts.
 func (u snippetUse) words(values map[string]string) map[string]string {
@@ -55,7 +58,7 @@ func (u snippetUse) words(values map[string]string) map[string]string {
 		out["value "+name] = v
 	}
 	for at, file := range u.files {
-		out["script "+at] = file
+		out[scriptWord+at] = file
 	}
 	return out
 }
