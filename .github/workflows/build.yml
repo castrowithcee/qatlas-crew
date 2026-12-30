@@ -86,6 +86,16 @@ jobs:
           name: ${{ matrix.artifact }}
           path: build/dist
 
+      # The scenarios use packages that embed these files on Windows.
+      - name: Fetch ConPTY
+        if: runner.os == 'Windows'
+        run: go run ./tools/fetchconpty
+
+      - name: Install sshd
+        if: runner.os == 'Linux'
+        run: test -x /usr/sbin/sshd || { sudo apt-get update && sudo apt-get install -y openssh-server; }
+        shell: bash
+
       - name: Scenarios
         run: just scenarios ${{ matrix.target }}
         shell: bash
@@ -94,3 +104,5 @@ jobs:
           QCREW_SUDO_SCENARIO: ${{ runner.os != 'Windows' && '1' || '' }}
           # Another one then uses the Recycle Bin of Windows, on Linux the trash and file systems it mounts itself.
           QCREW_TRASH_SCENARIO: ${{ runner.os != 'macOS' && '1' || '' }}
+          # One scenario runs an sshd of its own and must not be skipped here. The image of Windows on arm64 has none.
+          QCREW_SSH_SCENARIO: ${{ matrix.target != 'windows/arm64' && '1' || '' }}

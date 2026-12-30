@@ -198,7 +198,7 @@ func TestFullScreenStatusLine(t *testing.T) {
 
 func TestGitTitleCountsTheChanges(t *testing.T) {
 	f, _, _ := startStatus(t, 100)
-	row := func() string { return strings.Split(f.screen(), "\n")[0] }
+	row := func() string { return strings.Split(f.screen(), "\n")[1] }
 	space := f.client.Spaces()[0].ID
 	f.server.SetGit(space, api.Git{Branch: "main", Files: 3})
 	if f.settle(); !strings.Contains(row(), " Git 3 ") || strings.Contains(row(), "Overview 3") {

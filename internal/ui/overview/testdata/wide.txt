@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │  ⚇ 1     ⊞ Overview ×   +   ◫   ⊞ Overview   ▱ Files   ⎇   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 1  │╭─────────────────────────────────────────────────╮   ⊞ Cards   ↻ Refresh
- ● demo                  ││ ⌕ filter by name, folder, branch, language      │
-   main                  │╰─────────────────────────────────────────────────╯
+ ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 1  │  ⚇ 1     ⊞ Overview ×   +   ◫ Split         ⊞ Overview   ▱ Files   ⎇ Git
+ ● demo                  │╭─────────────────────────────────────────────────╮   ⊞ Cards   ↻ Refresh
+   main                  ││ ⌕ filter by name, folder, branch, language      │
+                         │╰─────────────────────────────────────────────────╯
                          │● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
                          │──────────────────────────────────────────────────────────────────────────
                          │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
@@ -14,7 +15,6 @@
                          │  demo              main        3         ↑1 ↓2    █████████  ~12.3k    3d
                          │  └ worktree tree   feature     clean     none
                          │  └ worktree far    fix         clean     =
-                         │
                          │
                          │
                          │

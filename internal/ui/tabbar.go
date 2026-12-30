@@ -93,9 +93,14 @@ func (m *Model) bar(g group) []barItem {
 		it.x += left + end
 		out = append(out, it)
 	}
-	kept := out[:0]
-	for _, it := range out { // a neighbor may begin where this row ends
-		if it.w = min(it.w, g.row.Width-it.x); it.w > 0 {
+	return clipped(out, g.row.Width) // a neighbor may begin where this row ends
+}
+
+// clipped are the items as far as they are in a row of width cells.
+func clipped(items []barItem, width int) []barItem {
+	kept := items[:0]
+	for _, it := range items {
+		if it.w = min(it.w, width-it.x); it.w > 0 {
 			kept = append(kept, it)
 		}
 	}

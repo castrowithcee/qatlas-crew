@@ -1,8 +1,8 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │4 selected
- · demo                  │ ➜ Move   ✐ Rename   ▤ Pack   ❐ Copy paths   ⌫ Delete   ✓ Done
-                         │──────────────────────────────────────────────────────────────────────────
-                    ╭──────────────────────────────────────────────────────────╮
+ ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                 ▱ Files
+ · demo                  │4 selected
+                         │ ➜ Move   ✐ Rename   ▤ Pack   ❐ Copy paths   ⌫ Delete   ✓ Done
+                    ╭──────────────────────────────────────────────────────────╮────────────────────
                     │ Permissions 3 entries                                  × │
                     │ ──────────────────────────────────────────────────────── │
                     │ Owner    different, stays as it is                       │

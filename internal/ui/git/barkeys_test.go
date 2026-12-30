@@ -34,7 +34,7 @@ func (f *fixture) entry(id string) {
 		}
 		if ok && got == id {
 			// the area stands right of the sidebar and below the tab row
-			x, y := len([]rune(screen[0]))-f.area.drawn+t.Rect.X+1, t.Rect.Y+1
+			x, y := len([]rune(screen[0]))-f.area.drawn+t.Rect.X+1, t.Rect.Y+2
 			f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
 			f.settle()
 			return

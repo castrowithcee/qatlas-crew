@@ -40,6 +40,8 @@ func TestMain(m *testing.M) {
 		switch os.Args[1] {
 		case "test-tick":
 			tick(os.Args[2])
+		case "test-shell":
+			testShell(os.Args[2])
 		case "test-run":
 			run(os.Args[2], os.Args[3:])
 		}
@@ -437,7 +439,7 @@ func (m *machine) updateInPane() {
 // each time, and the server of its session is replaced only by the update that works.
 func (m *machine) updateFromInterface(after []byte) {
 	m.t.Helper()
-	const hint = "(Menu ↑|↑ switch)"
+	const hint = "(Crew ↑|↑ switch)"
 	m.server.Publish("v0.0.4", []byte("nothing that runs"))
 	done := filepath.Join(m.root, "detached")
 	pane := m.openPane("test-run", done, m.program(), "session", "attach", "ui")
@@ -491,7 +493,7 @@ func (m *machine) updateWhenItStarts(after []byte) {
 		version string
 		program []byte
 		shows   string
-	}{{"v0.0.6", []byte("nothing that runs"), `Updating to v0\.0\.6 failed`}, {"v0.0.7", after, `(Menu ↑|↑ switch)`}} {
+	}{{"v0.0.6", []byte("nothing that runs"), `Updating to v0\.0\.6 failed`}, {"v0.0.7", after, `(Crew ↑|↑ switch)`}} {
 		m.server.Publish(step.version, step.program)
 		if err := os.Remove(filepath.Join(m.root, "crew", "cache", "update.json")); err != nil { // else it is not asked again yet
 			m.t.Fatal(err)

@@ -1,5 +1,5 @@
-| ≡ Menu ↑   + New space  │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫ Split       ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │                                       │                                        |
+| ≡ Qatlas Crew ↑ ▾   + New space                                                            ↯ Actions   ⤢ |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫ Split                     |
 | · one                   │                                       │                                        |
 |                         │                                       │                                        |
 |                 ╭──────────────────────────────────────────────────────────────────────╮                 |
@@ -8,8 +8,8 @@
 |                 │ What is new in this version could not be loaded.                     │                 |
 |                 │                                                                      │                 |
 |                 │ All changes on GitHub ↗                                              │                 |
-|                 │                                                                      │─────────────────|
-|                 │ Your programs keep running during the update.                        │                 |
+|                 │                                                                      │                 |
+|                 │ Your programs keep running during the update.                        │─────────────────|
 |                 │                                                                      │                 |
 |                 │                                                  Later   Update now  │                 |
 |                 ╰──────────────────────────────────────────────────────────────────────╯                 |
@@ -19,32 +19,32 @@
 |        « Collapse                                               │                                        |
 | ◖                                                                                   Update 1.0.0 → 1.1.0 |
 
-|aaaaaaaabacaaaaaaaaaaaaacdeeeeeeeeaaaaaaaaaaaacccccccccccccccccccdffffffffaaaaaaaaaaaacccccaaacaaaaaaaaaaa|
-|eeeeeeeeeeeeaaaaaaaaaaaaadcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|fffgggfffffffffffffffffffdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|ccccccccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhccccccccccccccccc|
-|ccccccccccccccccchciiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjccccccccccccccccccccccccccccccccccccchccccccccccccccccc|
-|ccccccccccccccccchcddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddchccccccccccccccccc|
-|ccccccccccccccccchcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccchccccccccccccccccc|
-|ccccccccccccccccchcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccchccccccccccccccccc|
-|ccccccccccccccccchckkkkkkkkkkkkkkkkkkkkkkkcccccccccccccccccccccccccccccccccccccccccccccchccccccccccccccccc|
-|ccccccccccccccccchcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccchddddddddddddddddd|
-|ccccccccccccccccchcjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjcccccccccccccccccccccccchccccccccccccccccc|
-|ccccccccccccccccchcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccchccccccccccccccccc|
-|ccccccccccccccccchcccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaceeeeeeeeeeeechccccccccccccccccc|
-|ccccccccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhccccccccccccccccc|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|aaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccckkkkkkkkkkkkkkkkkkkkkk|
+|aaaaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbbbb|
+|fffgggfffffffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbhbiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbhbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebhbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbhbkkkkkkkkkkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbhbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbheeeeeeeeeeeeeeeee|
+|bbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccbddddddddddddbhbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|ccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkkkkkkkkk|
 
-a "\x1b[2;7;97;40m"
-b "\x1b[1;2;7;97;40m"
-c "\x1b[97;40m"
-d "\x1b[90;40m"
-e "\x1b[1;7;96;40m"
+a "\x1b[1;2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[90;40m"
 f "\x1b[7;97;40m"
 g "\x1b[1;7;97;40m"
 h "\x1b[96;40m"

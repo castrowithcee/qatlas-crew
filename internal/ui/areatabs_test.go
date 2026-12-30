@@ -330,7 +330,7 @@ func TestOlderSessionHasNoFileTabs(t *testing.T) {
 	areaHost{f.model, f.model.activeArea()}.OpenFile(api.FilesAt{Root: "/work", Path: "main.go"}, FileSpot{})
 	f.asks(outdatedTitle)
 	f.shows(true, "A File tab needs")
-	f.want(resize(50, 18)) // but no tab
+	f.want(resize(50, 17)) // but no tab
 }
 
 // Tabs that are there when the interface starts show their content where they are.

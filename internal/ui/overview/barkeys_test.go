@@ -18,7 +18,7 @@ func (f *fixture) entry(id string) {
 	for _, t := range f.area.keys {
 		if got, ok := look.ActionClicked(tui.MouseResult{Item: t.Item}); ok && got == id {
 			// the area stands right of the sidebar and below the tab row
-			x, y := ansi.StringWidth(f.screen()[0])-f.area.width+t.Rect.X+1, t.Rect.Y+1
+			x, y := ansi.StringWidth(f.screen()[0])-f.area.width+t.Rect.X+1, t.Rect.Y+2
 			f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
 			f.sync()
 			return

@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │  ❯ 1     ± guide.md ×   +   ◫ Split                                                     ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │docs/guide.md                                                                    + Stage │ ⎇ Git                            □   ⋯   ×
- · demo                  │─────────────────────────────────────────────────────────────────────────────────────────│demo  main
-   main                  │>@@ -1,2 +1,2 @@                                                                         │ + Stage   ⌫   ✓   ⌕   ⎇   ◷   ▤   ⋯
+ ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ± guide.md ×   +   ◫ Split                                                                     ⊞ Overview   ▱ Files   ⎇ Git
+ · demo                  │docs/guide.md                                                                    + Stage │ ⎇ Git                            □   ⋯   ×
+   main                  │─────────────────────────────────────────────────────────────────────────────────────────│demo  main
+                         │>@@ -1,2 +1,2 @@                                                                         │ + Stage   ⌫   ✓   ⌕   ⎇   ◷   ▤   ⋯
                          │   1    - # Guide                                                                        │────────────────────────────────────────────
                          │      1 + # The guide                                                                    │Conflicts
                          │                                                                                         │  ! bad.go
@@ -13,7 +14,6 @@
                          │                                                                                         │  M docs/guide.md
                          │                                                                                         │Untracked
                          │                                                                                         │  ? new.txt
-                         │                                                                                         │
                          │                                                                                         │
                          │                                                                                         │
                          │                                                                                         │

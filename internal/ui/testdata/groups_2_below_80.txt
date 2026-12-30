@@ -1,7 +1,8 @@
-| ≡ Menu   + New space    │ ❯ 1  ×   ❯ build   +   ◫   ⊞   ▱   ⎇   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │pane pn_5                                             |
-| · one                   │$                                                     |
-|   1 repos               │01234567890123456789012345678901234567890123456789012 |
+| ≡ Qatlas Crew ▾   + New space                                    ↯ Actions   ⤢ |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   +   ◫    ⊞ Overview   ▱ Files   ⎇ |
+| · one                   │pane pn_5                                             |
+|   1 repos               │$                                                     |
+|                         │01234567890123456789012345678901234567890123456789012 |
 |                         │                                                      |
 |                         │                                                      |
 |                         │                                                      |
@@ -9,30 +10,30 @@
 |                         │pane pn_8                                             |
 |                         │$                                                     |
 |                         │01234567890123456789012345678901234567890123456789012 |
-|                         │                                                      |
 |        « Collapse                                                              |
 | ◖                                                                              |
 
-|aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaaabaaabaaabaaabaaabaaabaaabaaaaaaaaaaa|
-|ddddddddddddaaaaaaaaaaaaac.....................................................b|
-|eeefffeeeeeeeeeeeeeeeeeeec.....................................................b|
-|eeegggggggeeeeeeeeeeeeeeec.....................................................b|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc.....................................................b|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc.....................................................b|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc.....................................................b|
-|bbbbbbbbbbbbbbbbbbbbbbbbbceeeeeeeebaaabaaaaaaaaacccccccccccccccccccccccccccccccc|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc.....................................................b|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc.....................................................b|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc.....................................................b|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc.....................................................b|
-|aaaaaaaaaaaaaaaaaaaaaaaaaa.....................................................b|
+|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|ddddddddddddccccccccccccceddddddddbcccccccccbcccbcccbbccccccccccccbcccccccccbccc|
+|fffgggfffffffffffffffffffe.....................................................b|
+|fffhhhhhhhfffffffffffffffe.....................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbeffffffffbcccbccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe.....................................................b|
+|cccccccccccccccccccccccccc.....................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[2;7;97;40m"
+a "\x1b[1;2;7;97;40m"
 b "\x1b[97;40m"
-c "\x1b[90;40m"
+c "\x1b[2;7;97;40m"
 d "\x1b[1;7;96;40m"
-e "\x1b[7;97;40m"
-f "\x1b[1;7;97;40m"
-g "\x1b[7;96;40m"
-cursor 28,2 shape 0 blink false
+e "\x1b[90;40m"
+f "\x1b[7;97;40m"
+g "\x1b[1;7;97;40m"
+h "\x1b[7;96;40m"
+cursor 28,3 shape 0 blink false
