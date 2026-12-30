@@ -5,7 +5,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-kit/git"
+
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 )
 
 // recentCommits is how many of the last commits are read.
@@ -52,13 +54,13 @@ func Read(ctx context.Context, root string, now time.Time) (Repo, error) {
 		return r, err
 	}
 	if r.Commit != "" {
-		if r.Commits, err = git.Count(ctx, root); err != nil {
+		if r.Commits, err = git.Count(ctx, githost.Local, githost.Path(root)); err != nil {
 			return r, err
 		}
-		if r.Recent, err = git.Log(ctx, root, "", "", 0, recentCommits); err != nil {
+		if r.Recent, err = git.Log(ctx, githost.Local, githost.Path(root), "", "", 0, recentCommits); err != nil {
 			return r, err
 		}
-		if r.Weeks, err = git.Weekly(ctx, root, now, activeWeeks); err != nil {
+		if r.Weeks, err = weekly(ctx, githost.Local, root, now, activeWeeks); err != nil {
 			return r, err
 		}
 	}
@@ -74,7 +76,7 @@ func Read(ctx context.Context, root string, now time.Time) (Repo, error) {
 }
 
 func tree(ctx context.Context, root string) (Tree, error) {
-	w, err := git.Status(ctx, root)
+	w, err := git.Status(ctx, githost.Local, githost.Path(root))
 	if err != nil {
 		return Tree{}, err
 	}
@@ -84,7 +86,7 @@ func tree(ctx context.Context, root string) (Tree, error) {
 
 // branches counts the local branches and returns those whose upstream no longer exists.
 func (r *Repo) branches(ctx context.Context, root string) (map[string]bool, error) {
-	all, err := git.Branches(ctx, root)
+	all, err := git.Branches(ctx, githost.Local, githost.Path(root))
 	if err != nil {
 		return nil, err
 	}
@@ -108,14 +110,14 @@ func (r *Repo) mark(gone map[string]bool) {
 
 // worktrees reads the linked working trees. One that fails does not fail the repository.
 func (r *Repo) worktrees(ctx context.Context, root string) error {
-	list, err := git.Worktrees(ctx, root)
+	list, err := githost.Worktrees(ctx, root)
 	if err != nil || len(list) == 0 {
 		return err
 	}
 	// The first one is the repository itself. For a submodule git names its git folder there, so root is looked for
 	// among the others.
 	for _, w := range list[1:] {
-		if git.SamePath(w.Path, root) {
+		if githost.SamePath(w.Path, root) {
 			r.Linked = true
 			return nil
 		}

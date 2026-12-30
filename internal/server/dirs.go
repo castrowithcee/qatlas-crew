@@ -15,7 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -56,7 +56,7 @@ func listDirs(dir string) (api.Dirs, error) {
 	if err != nil {
 		return api.Dirs{}, invalid("cannot read the folder")
 	}
-	out := api.Dirs{Path: dir, Parent: parentDir(dir), Repo: git.IsRoot(dir), Dirs: []api.Dir{}, Truncated: more}
+	out := api.Dirs{Path: dir, Parent: parentDir(dir), Repo: githost.IsRoot(dir), Dirs: []api.Dir{}, Truncated: more}
 	for _, e := range entries {
 		name := e.Name()
 		path := filepath.Join(dir, name)
@@ -71,7 +71,7 @@ func listDirs(dir string) (api.Dirs, error) {
 		out.Dirs, out.Truncated = out.Dirs[:maxDirs], true
 	}
 	for i := range out.Dirs {
-		out.Dirs[i].Repo = git.IsRoot(out.Dirs[i].Path)
+		out.Dirs[i].Repo = githost.IsRoot(out.Dirs[i].Path)
 	}
 	return out, nil
 }
@@ -122,7 +122,7 @@ func drives() api.Dirs {
 	for letter := 'A'; letter <= 'Z'; letter++ {
 		root := string(letter) + `:\`
 		if _, err := os.Stat(root); err == nil {
-			out.Dirs = append(out.Dirs, api.Dir{Name: root, Path: root, Repo: git.IsRoot(root)})
+			out.Dirs = append(out.Dirs, api.Dir{Name: root, Path: root, Repo: githost.IsRoot(root)})
 		}
 	}
 	return out
