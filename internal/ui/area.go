@@ -143,10 +143,13 @@ func (m *Model) areaSpace() *state.Space {
 }
 
 // areaHasKeys reports that what is typed goes to an area, which is so in a tab without a terminal and in a view of the
-// second sidebar.
+// second sidebar. The editor of a prompt there is none: it belongs to the terminal, as in its other layouts.
 func (m *Model) areaHasKeys() bool {
-	if m.viewWithKeys() != "" || m.inFiles() {
+	if m.inFiles() {
 		return true
+	}
+	if k := m.viewWithKeys(); k != "" {
+		return k != kindPrompt
 	}
 	_, tab := m.client.Tab()
 	return tab != nil && tab.Terminal() == ""
@@ -362,6 +365,12 @@ func (m *Model) placeAreas(l layout, add func(Surface, target)) {
 }
 
 func (m *Model) areaGesture(t target, g Gesture) {
+	if t.action == string(kindPrompt) {
+		if clicked(g) {
+			m.editHere()
+		}
+		return
+	}
 	if a := m.areaAt(t); a != nil {
 		m.deliver(a, g)
 		m.copyOnRelease(a.Area, g)

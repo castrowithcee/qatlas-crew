@@ -8,8 +8,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-// Dock is what a client knows of its second sidebar: which of the overview, files and git are open, and where. It is one
-// for all spaces and machines, for what a view shows follows from the active tab.
+// Dock is what a client knows of its second sidebar: which of the overview, files, git and the prompt are open, and
+// where. It is one for all spaces and machines, for what a view shows follows from the active tab.
 type Dock struct {
 	// Columns are the groups of views, those of a column one above the other.
 	Columns [][]DockGroup `json:"columns,omitempty"`
@@ -67,7 +67,7 @@ func (d *Dock) clean() {
 		for j := range d.Columns[i] {
 			g := &d.Columns[i][j]
 			g.Views = slices.DeleteFunc(g.Views, func(k state.Kind) bool {
-				drop := seen[k] || k != state.KindOverview && k != state.KindFiles && k != state.KindGit
+				drop := seen[k] || k != state.KindOverview && k != state.KindFiles && k != state.KindGit && k != kindPrompt
 				seen[k] = true
 				return drop
 			})

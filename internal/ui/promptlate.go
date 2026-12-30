@@ -116,6 +116,7 @@ func (m *Model) unreadField(w *promptWindow, send bool, err error) {
 // askPaste asks whether the text is pasted into a field that is not read, under the note that says why.
 func (m *Model) askPaste(w *promptWindow, send bool, does string) {
 	w.refused = &dialog{title: "Edit prompt", lines: []string{w.note, does}, buttons: []string{"Paste", "Keep editing"}, at: 1,
+		lost:  w.hidden,
 		picks: []func(*Model){func(m *Model) { m.pasteUnread(w, send) }, nil}}
 }
 

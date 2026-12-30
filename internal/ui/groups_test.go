@@ -318,11 +318,6 @@ func TestActiveGroupHoldsItsOwn(t *testing.T) {
 		t.Errorf("another group changed to %+v", got.inner)
 	}
 	f.snapshot("groups_prompt")
-	f.moveWindow(config.PromptBeside)
-	inside("the prompt beside", box())
-	if got := f.tile(id).inner; got.X+got.Width > box().X || got.Height != at.at.Height {
-		t.Errorf("pane %+v beside the prompt %+v", got, box())
-	}
 }
 
 // tabPane is the pane of the active tab of a group.

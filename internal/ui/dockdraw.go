@@ -16,7 +16,7 @@ import (
 // in one group the views that are not open, and at the right end what changes the size of the one in front.
 func (m *Model) dockItems(b dockBox) []barItem {
 	tools := []barItem{m.viewOptions(b.Front)}
-	if m.fitsBoth() {
+	if m.fitsBoth() && b.Front != kindPrompt {
 		tools = slices.Insert(tools, 0, m.sizeButton(b.Front))
 	}
 	room := b.row.Width
@@ -138,6 +138,10 @@ func (m *Model) drawDock(c *canvas, l layout) (at *tea.Cursor) {
 		if b.at.Width <= 0 || b.at.Height <= 0 {
 			continue
 		}
+		if b.Front == kindPrompt {
+			m.drawPromptHint(c, b.at) // the editor is drawn over it
+			continue
+		}
 		if cursor := m.drawArea(c, m.areaView(b.Front), b.Front, b.at, b.Front == m.viewWithKeys()); cursor != nil {
 			at = cursor
 		}
@@ -221,6 +225,9 @@ func (m *Model) dockGesture(t target, g Gesture) {
 		m.viewMenu(kind, g.X, g.Y)
 	default:
 		m.openArea(kind)
+		if kind == kindPrompt && !m.promptRoom() {
+			m.editHere()
+		}
 	}
 }
 
