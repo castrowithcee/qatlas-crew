@@ -36,6 +36,8 @@ func manyFailure(err error) string {
 // answeredSeveral takes the choices about several entries.
 func (a *Area) answeredSeveral(msg tea.Msg) {
 	switch msg := msg.(type) {
+	case undoMsg:
+		a.host.Undo()
 	case selectionMsg:
 		a.selectionChoice(msg)
 	case removeManyMsg:
@@ -177,7 +179,9 @@ func shortened(lines []string) []string {
 func (a *Area) moveMany(b batch, into string, replace bool) {
 	b.place.unselect()
 	req := api.FilesMove{FilesAt: api.FilesAt{Root: b.root}, Paths: b.paths(), Into: into, Replace: replace}
+	c := a.client
 	callMany(a, b, api.MethodFilesMove, req, func(res api.FilesMoved) {
+		a.offerUndo(c, res.Undo, movedSaid(res, into, replace))
 		var failed, there []string
 		var again []batched
 		var apart []api.FilesAt // on another file system

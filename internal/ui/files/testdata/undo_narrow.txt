@@ -1,0 +1,20 @@
+  demo          ▌ new.txt created  Undo
+ + New   ⌕ Find   ☐ Select   ⋯ More
+────────────────────────────────────────
+      NAME ▲             SIZE  MODIFIED
+      ─────────────────────────────────
+        ..
+    ▸ ▱ current -> docs
+  • ▸ ▱ docs/
+      ▯ logo.png         12 B
+  M   ▯ main.go          12 B
+>     ▯ new.txt           0 B
+      ▯ notes.txt        12 B
+
+
+
+
+ ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦
+ ‹ Terminal
+ ≡ Switch   demo · ▱ Files
+ 0 waiting · 0 working
