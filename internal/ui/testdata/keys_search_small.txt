@@ -1,9 +1,9 @@
 |╭──────────────────────────────────────╮|
 |│ Keys                               × │|
 |│ ──────────────────────────────────── │|
-|│ ╭──────────────────────────────────╮ │|
-|│ │ ⌕ group                          │ │|
-|│ ╰──────────────────────────────────╯ │|
+|│ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │|
+|│ ┃ ⌕ group                          ┃ │|
+|│ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │|
 |│  In a terminal                       │|
 |│  ──────────────────────────────────  │|
 |│  Zoom the group                      │|
@@ -27,7 +27,7 @@
 |a.bbbbc................................a|
 |a.cccccccccccccccccccccccccccccccccccc.a|
 |a.dddddddddddddddddddddddddddddddddddd.a|
-|a.d.dd...............................d.a|
+|a.d..................................d.a|
 |a.dddddddddddddddddddddddddddddddddddd.a|
 |a..bbbbbbbbbbbbb.......................a|
 |a..cccccccccccccccccccccccccccccccccc..a|

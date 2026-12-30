@@ -1,6 +1,6 @@
 ‹ History  demo  0000005  main
 aaaaaaaaa..bbbb..bbbbbbb..cccc..............
- 􎀡 Copy hash
+ 􌀮 Copy hash
 ddddddddddddd...............................
 ────────────────────────────────────────────
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee

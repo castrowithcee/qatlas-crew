@@ -372,7 +372,7 @@ func TestMouseInTheEditor(t *testing.T) {
 	if !strings.Contains(f.text(), "func Zmain()") {
 		t.Fatalf("the click set no cursor: %q", f.text())
 	}
-	f.click("undo")
+	f.click("Undo")
 	if strings.Contains(f.text(), "Z") {
 		t.Errorf("undo: %q", f.text())
 	}
@@ -392,7 +392,7 @@ func TestMouseInTheEditor(t *testing.T) {
 	if !strings.HasPrefix(f.text(), "package main\n") {
 		t.Errorf("a paste is one step: %q", f.text())
 	}
-	f.click("search")
+	f.click("Search")
 	f.type_("println")
 	f.see("println")
 	f.press(esc)

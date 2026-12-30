@@ -97,12 +97,8 @@ func (f *snippetForm) save(m *Model) {
 	}
 	f.require(partText, strings.TrimSpace(s.Command), missing)
 	if len(f.msgs) == 0 {
-		switch _, err := fitted(s, f.book.program).Needs(); {
-		case errors.Is(err, snippets.ErrQuoted):
-			f.sayAt(partText, look.LevelWarning,
-				"A {{name}} must not stand in quotes, its value is quoted by itself. Remove the quotes around it.")
-		case err != nil:
-			f.sayAt(partText, look.LevelWarning, "Move the {{name}} to a place of its own: "+err.Error())
+		if why := unsavable(fitted(s, f.book.program)); why != "" {
+			f.sayAt(partText, look.LevelWarning, why)
 		}
 	}
 	if len(f.msgs) > 0 || f.warnOnce(s.Command) {
@@ -111,6 +107,27 @@ func (f *snippetForm) save(m *Model) {
 	}
 	saved, err := f.write(s)
 	f.wrote(m, saved, err)
+}
+
+// unsavable says what to do about a command that gives no line a shell would keep the values of apart, "" for none.
+func unsavable(sn snippets.Snippet) string {
+	_, err := sn.Needs()
+	if err == nil && sn.KindOf() == snippets.KindCommand {
+		err = snippets.CheckTyped(sn.ShellOf(), sn.Command)
+	}
+	switch {
+	case err == nil:
+		return ""
+	case errors.Is(err, snippets.ErrQuoted):
+		return "Move the {{name}} out of these quotes into plain ' or \" quotes, or none: its value would not stay apart here."
+	case errors.Is(err, snippets.ErrPosition):
+		return "Put quotes around the whole word with the {{name}}, or move it elsewhere: " + err.Error()
+	case errors.Is(err, snippets.ErrHistory):
+		return "Put the text with the ! or ^ in single quotes: the shell may take it for its history."
+	case errors.Is(err, snippets.ErrComment):
+		return "Remove the comment before the {{name}} or write it in plain words: the shell may read it as code."
+	}
+	return "Move the {{name}} to a place of its own: " + err.Error()
 }
 
 // wrote closes the form after saving, or says at the field concerned why nothing was saved.

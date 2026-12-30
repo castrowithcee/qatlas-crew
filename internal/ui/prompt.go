@@ -264,7 +264,7 @@ func newPromptEditor(text string) (*tui.Editor, error) {
 		return nil, err
 	}
 	e, err := tui.NewEditor(tui.EditorSpec{
-		Keys: ids, MaxBytes: maxPrompt, Wrap: true, Lists: true, FieldLook: tui.FieldsFlat,
+		Keys: ids, MaxBytes: maxPrompt, Wrap: true, Lists: true,
 		Highlight: promptHighlight(),
 	}, keys, translator)
 	if err != nil {

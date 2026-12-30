@@ -26,9 +26,9 @@
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
 |cccbdeeeeeeeeffffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
 |gggbdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdbddd|
-|dddbdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdbddd|
-|dddbdhdiifffffffffffffffffffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhdbddd|
-|dddbdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdbddd|
+|dddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbddd|
+|dddbdbaaaiiiiiiiiiiiiiiiiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabdbddd|
+|dddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbddd|
 |dddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
 |dddbdggggggggggggggggggfdeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddjjjjjjjjjjjjjjfbddd|
 |dddbdddddddddddddddddddfdfffffffffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddfbddd|
@@ -56,7 +56,7 @@ e "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
 f "\x1b[38;2;135;140;165;48;2;30;30;46m"
 g "\x1b[38;2;205;214;244;48;2;65;67;86m"
 h "\x1b[38;2;79;82;101;48;2;30;30;46m"
-i "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
+i "\x1b[1;3;38;2;137;180;250;48;2;51;52;70m"
 j "\x1b[4;38;2;205;214;244;48;2;51;52;70m"
 k "\x1b[38;2;166;227;161;48;2;30;30;46m"
 cursor none

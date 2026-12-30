@@ -37,7 +37,7 @@ func (f *File) viewEdit(g *page, b *buffer, focused bool) {
 		return
 	}
 	b.editor.SetFocused(focused)
-	view, targets := look.FrameEditor(f.iconStyles(), b.editor, g.width, g.room())
+	view, targets := b.editor.View(f.iconStyles(), g.width, g.room())
 	g.body(look.Restyle(view, targets), targets)
 }
 

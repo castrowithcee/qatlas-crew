@@ -1,9 +1,9 @@
 | ≡ Me╭──────────────────────────────────────────────────────────────────────────────────────────────╮ions |
 | ❖ Sp│ Snippets also in Qatlas Files                                             + New   ✎ Edit   × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
-|     │ │ ⌕ Search name, text or tag                                                               │ │     |
-|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
+|     │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │     |
+|     │ ┃ ⌕ Search name, text or tag                                                               ┃ │     |
+|     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
 |     │ Source  ● All  ○ Mine  ○ Qatlas  ○ Team  git ×                                     Windows × │     |
 |     │  ❯ tidy                    git fetch --prune +2                   Qatlas  git                │     |
 |     │  ❯ undo last commit        git reset --soft HEAD~1                Qatlas  git                │     |
@@ -27,7 +27,7 @@
 |cccccb.ddddddddeeeeeeeeeeeeeeeeeeeee............................................aaaaaaa.aaaaaaaa....b.....|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
-|.....b.h.hheeeeeeeeeeeeeeeeeeeeeeee...............................................................h.b.....|
+|.....b.h...iiiiiiiiiiiiiiiiiiiiiiii...............................................................h.b.....|
 |.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
 |.....b.eeeeee..hhhhh..eeeeee..eeeeeeee..eeeeee..hhhhh.....................................hhhhhhhhh.b.....|
 |.....b.fffggggggggggggggggggggggfffffffffffffffffffcccfffffffffffffffffffffffffffcccfffffffffffffff.b.....|
@@ -56,4 +56,5 @@ e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[1;34m"
+i "\x1b[1;3;34m"
 cursor 11,4 shape 0 blink true

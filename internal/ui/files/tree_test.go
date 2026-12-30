@@ -660,12 +660,19 @@ func TestCopyingBetweenOpenFoldersOfMachines(t *testing.T) {
 
 func TestIconsTakeTheirColorFromTheTheme(t *testing.T) {
 	f := opened(t, 100, 40, nested())
-	for icon, want := range map[string]uv.Style{"▱ docs/": look.Current().Accent, "▯ same.txt": look.Current().Quiet} {
+	// The browser colors the icon of an entry by its type, with the colors of the theme.
+	styles := look.Current().Kit
+	for icon, color := range map[string]tui.ElementColor{
+		"▱ docs/":    tui.FileTypeColor(tui.FileEntry{Name: "docs", Kind: tui.FileDir}),
+		"▯ same.txt": tui.FileTypeColor(tui.FileEntry{Name: "same.txt", Kind: tui.FileRegular}),
+	} {
 		x, y := f.at(icon)
 		cells := uv.NewScreenBuffer(100, 40)
 		uv.NewStyledString(f.model.View().Content).Draw(cells, cells.Bounds())
-		if got := cells.CellAt(x, y).Style; !got.Equal(&want) {
-			t.Errorf("%s has the style %+v, want %+v", icon, got, want)
+		want := uv.NewScreenBuffer(1, 1)
+		uv.NewStyledString(styles.Element(color).Render("x")).Draw(want, want.Bounds())
+		if got := cells.CellAt(x, y).Style; got.Fg != want.CellAt(0, 0).Style.Fg {
+			t.Errorf("%s has the color %v, want %v", icon, got.Fg, want.CellAt(0, 0).Style.Fg)
 		}
 	}
 	for name, want := range map[string]tui.IconName{

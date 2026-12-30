@@ -115,9 +115,7 @@ func (a *Area) viewGrep(g *page, s *grep, focused bool) (cursor *tea.Cursor) {
 	g.lines = append(g.lines, rows...)
 	g.lines = append(g.lines, look.Divider(g.width)...)
 	if s.query != "" {
-		view, targets := look.FrameSearch(a.iconStyles(), g.width, g.room(), look.ListSearch, func(w, h int) (string, []tui.Target) {
-			return s.list.View(a.iconStyles(), w, h)
-		})
+		view, targets := s.list.View(a.iconStyles(), g.width, g.room())
 		g.body(look.Unbarred(a.styles, view), targets)
 	}
 	return cursor

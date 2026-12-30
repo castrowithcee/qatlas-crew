@@ -160,6 +160,7 @@ func TestSearchInAFile(t *testing.T) {
 	f := opened(t, 90, 16, d)
 	f.open("main.go")
 	f.type_("/needle")
+	f.see("needle") // drawn with the field, as the program does after each key
 	f.press(enter)
 	f.see("needle", "match 1/1")
 	f.press(esc) // ends the search
@@ -228,7 +229,7 @@ func TestMouseSortsScrollsAndWraps(t *testing.T) {
 
 	f.open("▯ main.go")
 	f.gone("end")
-	f.click("wrap lines")
+	f.click("Wrap lines")
 	f.see("end")
 	wheel := func() {
 		f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: 50, Y: 5})

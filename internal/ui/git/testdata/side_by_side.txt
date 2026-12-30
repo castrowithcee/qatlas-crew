@@ -1,4 +1,4 @@
-demo  main                                           􎀝 Stage   􎀠 Discard   􎀞 Commit   􎂦 Below each other   􎀃 Find   􎂤 Branches   􎂄 History   􎀧 Stashes   􎂯 More
+demo  main                                           􌀪 Stage   􌀭 Discard   􌀫 Commit   􌀣 Below each other   􌀃 Find   􌂅 Branches   􌂛 History   􌀴 Stashes   􌀾 More
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Conflicts                                   │main.go
   ! bad.go                                  │>@@ -1,6 +1,6 @@ package main

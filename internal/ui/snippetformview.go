@@ -143,7 +143,7 @@ func (f *snippetForm) shownRows(m *Model) int {
 // textView draws the text into r, without the status row of the editor.
 func (f *snippetForm) textView(r Rect) (lines []string, targets []tui.Target) {
 	f.text.SetFocused(f.focus == partText)
-	view, all := look.FrameEditor(f.styles, f.text, r.Width, r.Height+1)
+	view, all := f.text.View(f.styles, r.Width, r.Height+1)
 	lines = strings.Split(look.Restyle(view, all), "\n")
 	for _, t := range all {
 		if t.Rect.Y < r.Height {

@@ -1,9 +1,9 @@
 | ≡ Me╭──────────────────────────────────────────────────────────────────────────────────────────────╮ions |
 | ❖ Sp│ Go to                                                                                      × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
-|     │ │ ⌕ Search space, branch, folder or agent                                                  │ │     |
-|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
+|     │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │     |
+|     │ ┃ ⌕ Search space, branch, folder or agent                                                  ┃ │     |
+|     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
 |     │ ● all  ○ waiting  ○ done  ○ working  ○ idle                                                  │     |
 |     │  one                                                                                         │     |
 |     │     · ❯ 1  shell                                                                             │     |
@@ -27,7 +27,7 @@
 |cccccbdeeeeefdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |ggghhbdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiidbddddd|
 |dddddbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
-|dddddbdjdjjfffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddddddddddddddjdbddddd|
+|dddddbdjaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaajdbddddd|
 |dddddbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
 |dddddbdjjjjjddfffffffffddffffffddfffffffffddffffffddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbdeeeeffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
@@ -58,4 +58,5 @@ g "\x1b[38;2;205;214;244;48;2;65;67;86m"
 h "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
 i "\x1b[38;2;79;82;101;48;2;30;30;46m"
 j "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
+k "\x1b[1;3;38;2;137;180;250;48;2;51;52;70m"
 cursor 11,4 shape 0 blink true

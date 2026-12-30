@@ -78,7 +78,7 @@ func newSnippetEditor(text string) (*tui.Editor, error) {
 	if err != nil {
 		return nil, err
 	}
-	e, err := tui.NewEditor(tui.EditorSpec{Keys: ids, MaxBytes: maxPrompt, Wrap: true, FieldLook: tui.FieldsFlat}, keys, translator)
+	e, err := tui.NewEditor(tui.EditorSpec{Keys: ids, MaxBytes: maxPrompt, Wrap: true}, keys, translator)
 	if err != nil {
 		return nil, err
 	}

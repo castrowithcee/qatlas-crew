@@ -29,7 +29,7 @@
 |dddhhhhdddddddddde.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
 |.eefff...........e.cccccccccccccccccccccc..aaaaaaaaaaaaaaa..............................e.................|
 |.b...............e......................................................................e.................|
-|.................e..iibbbbbbbbbbb.......................................................e.................|
+|.................e....iiiiiiiiiii.......................................................e.................|
 |.................e.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.e.................|
 |.................e.........................................................bbbbbbbbbbb..e.................|
 |.................e.......................................................bbbbbbbbbbbbb..e.................|
@@ -56,5 +56,5 @@ e "\x1b[34m"
 f "\x1b[1;90m"
 g "\x1b[1m"
 h "\x1b[1;7m"
-i "\x1b[1;34m"
+i "\x1b[1;3;34m"
 cursor 22,6 shape 0 blink true

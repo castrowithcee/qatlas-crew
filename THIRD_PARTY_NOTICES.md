@@ -364,7 +364,7 @@ Cells and styles on which Bubble Tea draws, pinned to commit `39a299002c94`.
 
 ## github.com/charmbracelet/x
 
-Helpers for escape sequences and character widths (`ansi` v0.12.1), the terminal mode (`term` v0.2.2, `termios` v0.1.1)
+Helpers for escape sequences and character widths (`ansi` v0.12.2), the terminal mode (`term` v0.2.2, `termios` v0.1.1)
 and Windows consoles (`windows` v0.2.2).
 
 - Source: <https://github.com/charmbracelet/x>
@@ -373,11 +373,11 @@ and Windows consoles (`windows` v0.2.2).
 ## Modules used by Bubble Tea
 
 - <https://github.com/charmbracelet/colorprofile> v0.4.3: MIT, Copyright (c) 2020-2024 Charmbracelet, Inc
-- <https://github.com/bits-and-blooms/bitset> v1.24.6: BSD-3-Clause, Copyright (c) 2014 the bitset authors
+- <https://github.com/bits-and-blooms/bitset> v1.30.1: BSD-3-Clause, Copyright (c) 2014 the bitset authors
 - <https://github.com/clipperhouse/displaywidth> v0.11.0: MIT, Copyright (c) 2025 Matt Sherman
 - <https://github.com/clipperhouse/uax29> v2.7.0: MIT, Copyright (c) 2020 Matt Sherman
-- <https://github.com/lucasb-eyer/go-colorful> v1.4.1: MIT, Copyright (c) 2013 Lucas Beyer
-- <https://github.com/mattn/go-runewidth> v0.0.30: MIT, Copyright (c) 2016 Yasuhiro Matsumoto
+- <https://github.com/lucasb-eyer/go-colorful> v1.5.0: MIT, Copyright (c) 2013 Lucas Beyer
+- <https://github.com/mattn/go-runewidth> v0.0.34: MIT, Copyright (c) 2016 Yasuhiro Matsumoto
 - <https://github.com/muesli/cancelreader> v0.2.2: MIT, Copyright (c) 2022 Erik Geiser and Christian Muehlhaeuser
 - <https://github.com/rivo/uniseg> v0.4.7: MIT, Copyright (c) 2019 Oliver Kuederle
 - <https://github.com/xo/terminfo> v1.0.0: MIT, Copyright (c) 2016 Anmol Sethi

@@ -2,6 +2,7 @@ package ui
 
 import (
 	"strings"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
@@ -70,18 +71,31 @@ func (m *Model) styleIcons(c *canvas, r Rect, icons map[tui.IconName]uv.Style) {
 			if cell == nil {
 				continue
 			}
-			style, ok := known[cell.Content]
+			name, tinted := untinted(cell.Content)
+			style, ok := known[name]
 			if !ok {
 				continue
 			}
 			c.icons = append(c.icons, iconCell{x, y, cell.Content})
-			if cell.Style.Bg == nil && cell.Style.Attrs&uv.AttrReverse == 0 && !style.IsZero() {
+			if cell.Style.Bg == nil && cell.Style.Attrs&uv.AttrReverse == 0 && !tinted && !style.IsZero() {
 				styled := *cell
 				styled.Style = style
 				c.SetCell(x, y, &styled)
 			}
 		}
 	}
+}
+
+// untinted is the placeholder of an icon without the mark of the kit for one that keeps the color of its cell, such as
+// a file icon in the color of its type, and whether it had that mark.
+func untinted(placeholder string) (string, bool) {
+	// The bit of the kit among the private runes of its placeholders, which it does not export.
+	const mark = 0x1000
+	r, n := utf8.DecodeRuneInString(placeholder)
+	if n != len(placeholder) || r < 0x3C000 || r&mark == 0 {
+		return placeholder, false
+	}
+	return string(r &^ mark), true
 }
 
 // placeIcons makes every noted icon that nothing lies over its glyph, or leaves its cells free for its picture, which

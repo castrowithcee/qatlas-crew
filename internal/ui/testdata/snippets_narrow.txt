@@ -1,8 +1,8 @@
 | Snippe…  + New   ✎ Edit   ⌫ Delete   × |
 | ────────────────────────────────────── |
-| ╭────────────────────────────────────╮ |
-| │ ⌕ Search name, text or tag         │ |
-| ╰────────────────────────────────────╯ |
+| ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ |
+| ┃ ⌕ Search name, text or tag         ┃ |
+| ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ |
 |  ❯ copy files                          |
 |      ⚠ no run  cp {} {{target}}        |
 |  ❯ disk  ops                           |
@@ -22,10 +22,10 @@
 |.aaaaaaa.bbbbbbb.bbbbbbbb.bbbbbbbbbb....|
 |.cccccccccccccccccccccccccccccccccccccc.|
 |.dddddddddddddddddddddddddddddddddddddd.|
-|.d.ddcccccccccccccccccccccccc.........d.|
+|.d...eeeeeeeeeeeeeeeeeeeeeeee.........d.|
 |.dddddddddddddddddddddddddddddddddddddd.|
-|.eeeffffffffffeeeeeeeeeeeeeeeeeeeeeeeee.|
-|.eeeeeggggggggggeeeeeeeeeeeeeeeeeeeeeee.|
+|.fffggggggggggfffffffffffffffffffffffff.|
+|.fffffhhhhhhhhhhfffffffffffffffffffffff.|
 |.cccaaaa..ddd...........................|
 |......ccccc.............................|
 |.cccaaaaaaaaaa..........................|
@@ -38,14 +38,15 @@
 |........................................|
 |........................................|
 |........................................|
-|.........................bbbbb.hhhhhhhh.|
+|.........................bbbbb.iiiiiiii.|
 
 a "\x1b[1m"
 b "\x1b[2;7m"
 c "\x1b[90m"
 d "\x1b[1;34m"
-e "\x1b[7m"
-f "\x1b[1;7m"
-g "\x1b[7;33m"
-h "\x1b[1;7;34m"
+e "\x1b[1;3;34m"
+f "\x1b[7m"
+g "\x1b[1;7m"
+h "\x1b[7;33m"
+i "\x1b[1;7;34m"
 cursor 5,3 shape 0 blink true

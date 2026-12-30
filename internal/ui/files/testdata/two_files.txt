@@ -19,6 +19,6 @@
                          │                                                        │
                          │                                                        │
                          │                                                        │
-                         │  undo      +7 ›            ● modified  line 1, column 5│  undo      search      +6 ›             line 1, column 5
+                         │  Undo      +7 ›            ● modified  line 1, column 5│  Undo      Search      +6 ›             line 1, column 5
       « Hide sidebar                                                Cancel   Save │                                           Cancel   Save
 

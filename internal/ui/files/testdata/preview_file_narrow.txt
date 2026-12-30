@@ -1,5 +1,5 @@
 docs/orders.html
- 􎀜 Edit   􎁨   􎀾   􎀡   􎂭
+ 􌀩 Edit   􌁼   􌁒   􌀮   􌀼
 ────────────────────────────────────────
   1 <h1>Orders</h1>
 
@@ -7,4 +7,4 @@ docs/orders.html
 
 
 
-  search      wrap lines off       1-1/1
+  Search      Wrap lines off       1-1/1
