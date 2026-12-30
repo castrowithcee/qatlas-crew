@@ -1,0 +1,36 @@
+ Permissions docs                          ×
+ ───────────────────────────────────────────
+ Owner        OFFICE-PC\dev
+             ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+ Attributes   □ Read-only   □ Hidden
+              □ System
+
+ Access
+ allow  dev         Full ▾               ×
+ deny   guest       Modify ▾             ×
+        only files in it
+ allow  Users       Special ▾            ×
+ allow  Administra… Full      inherited
+ allow  CREATOR OW… Full      inherited
+        only what is in it
+  User or group                        Add
+ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  ■ Inherit from the folder above
+  □ Also everything inside
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                             Cancel   Apply

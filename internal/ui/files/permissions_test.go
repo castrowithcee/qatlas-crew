@@ -311,16 +311,3 @@ func TestPermissionsAmongTheActions(t *testing.T) {
 		t.Errorf("%+v", entries)
 	}
 }
-
-func TestPermissionsAreNotForWindows(t *testing.T) {
-	f := startOn(t, "windows", 100, 30, demo())
-	f.listed()
-	f.rightClick(mainGo)
-	f.see("Rename")
-	f.gone("Permissions")
-	f.press(esc)
-	f.ctrlClick(mainGo)
-	f.press(keyM)
-	f.see("Rename")
-	f.gone("Permissions")
-}

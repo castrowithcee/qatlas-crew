@@ -12,13 +12,19 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
-// permittable reports that entries have an owner and permissions there. On Windows they have other ones.
-func (a *Area) permittable() bool { return a.client.ServerOS() != "windows" }
+// permittable reports that an entry of the kind has permissions of its own. Only on Windows a link does.
+func (a *Area) permittable(kind string) bool { return kind != api.FileKindLink || a.onWindows() }
 
-// askPermissions opens the window for the entries of b, without links, which have no permissions of their own.
+func (a *Area) onWindows() bool { return a.client.ServerOS() == "windows" }
+
+// askPermissions opens the window for the entries of b that have permissions of their own.
 func (a *Area) askPermissions(b batch) {
+	if a.onWindows() {
+		a.askSecurity(b)
+		return
+	}
 	all := len(b.entries)
-	b.entries = slices.DeleteFunc(slices.Clone(b.entries), func(e batched) bool { return e.kind == api.FileKindLink })
+	b.entries = slices.DeleteFunc(slices.Clone(b.entries), func(e batched) bool { return !a.permittable(e.kind) })
 	switch {
 	case !a.client.Can(proto.CapFilesPermissions):
 		a.host.Outdated("Changing permissions")
@@ -93,18 +99,27 @@ func (a *Area) permissionsForm(b batch, res api.FilesPermissions) ui.Permissions
 		})
 	}
 	form.Send = func(change ui.PermissionsChange, done func(string) bool) {
-		s := &permitting{area: a, client: c, batch: b, about: form.About, req: permissionsRequest(b, form, change)}
-		s.start(func(err error) {
-			problem := ""
-			if err != nil {
-				problem = reason(err) + "."
-			}
-			if !done(problem) && problem != "" {
-				s.failed(problem)
-			}
-		})
+		s := &permitting{area: a, client: c, batch: b, about: form.About, request: func(sudo bool) (string, any) {
+			req := permissionsRequest(b, form, change)
+			req.Sudo = sudo
+			return api.MethodFilesPermissionsSet, req
+		}}
+		s.begin(done)
 	}
 	return form
+}
+
+// begin starts the change for a window, which done tells how that went.
+func (s *permitting) begin(done func(problem string) bool) {
+	s.start(func(err error) {
+		problem := ""
+		if err != nil {
+			problem = reason(err) + "."
+		}
+		if !done(problem) && problem != "" {
+			s.failed(problem)
+		}
+	})
 }
 
 func isFolder(e api.EntryPermissions) bool { return e.Kind == api.FileKindDir }
@@ -125,14 +140,16 @@ type permitting struct {
 	client  *client.Client
 	batch   batch
 	about   string
-	req     api.FilesPermissionsSet
+	request func(sudo bool) (method string, args any)
+	sudo    bool // it may use that
 	say     func(string)
 	stopped bool
 }
 
 // start calls done once the change has begun, or with why it has not.
 func (s *permitting) start(done func(error)) {
-	s.client.Call(api.MethodFilesPermissionsSet, s.req, decoded(func(res api.FileJobStarted, err error) {
+	method, args := s.request(s.sudo)
+	s.client.Call(method, args, decoded(func(res api.FileJobStarted, err error) {
 		done(err)
 		if err != nil {
 			return
@@ -175,7 +192,7 @@ func (s *permitting) ended(res api.FileJob) {
 	switch {
 	case s.stopped:
 		a.tell(p, "Stopped. What was changed before stays so.")
-	case res.NoRights && !s.req.Sudo && s.client == a.client:
+	case res.NoRights && !s.sudo && s.client == a.client:
 		s.withSudo(res)
 	case res.Failed || res.LeftCount > 0:
 		s.report(res)
@@ -196,7 +213,7 @@ func (s *permitting) withSudo(res api.FileJob) {
 		About: what, Verb: "Apply",
 		Wanted: func() bool { return a.shown },
 		Run: func(fresh bool) {
-			s.req.Sudo = true
+			s.sudo = true
 			s.start(func(err error) {
 				switch {
 				case err == nil:

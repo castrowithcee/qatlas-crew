@@ -114,7 +114,7 @@ func (a *Area) choices(t target) []ui.Choice {
 	groups := [][]ui.Choice{append(a.entryChoices(t), p.viewChoices(t)...), nil, paths, {a.host.TrashChoice()}}
 	if t.name != "" {
 		groups[1] = []ui.Choice{{Label: "Move", Msg: opMsg{t, opMove}}, {Label: "Rename", Msg: opMsg{t, opRename}}}
-		if a.permittable() && t.kind != api.FileKindLink {
+		if a.permittable(t.kind) {
 			groups[1] = append(groups[1], ui.Choice{Label: "Permissions", Msg: opMsg{t, opPermit}})
 		}
 		groups[3] = append(groups[3], ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})

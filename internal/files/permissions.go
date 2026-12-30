@@ -104,9 +104,25 @@ type PermissionsWay interface {
 // ChangePermissions does what o says and tells report now and then how far it is. An error means that it ended early,
 // left is what could not be changed. It never takes a setuid, setgid or sticky bit away that o does not name.
 func ChangePermissions(ctx context.Context, way PermissionsWay, o PermissionsOrder, report func(TransferState)) (left []Untransferred, err error) {
+	return changeEntries(ctx, way, o.Paths, report, func(paths []string, _ map[string]string) entriesChange {
+		change := fileops.NewAttributes(fileops.AttributesSpec{
+			Paths: paths, Below: o.Inside, Folders: o.Folders, Files: o.Files, UID: o.UID, GID: o.GID,
+			Connect: func(context.Context, string) (fsys.FS, error) { return newBitKeeper(way), nil },
+		})
+		return entriesChange{run: change.Run, count: func(ctx context.Context) error {
+			_, err := change.Count(ctx)
+			return err
+		}}
+	})
+}
+
+// changeEntries runs the change that start makes for the paths of rels for the kit. asked has the rel of each.
+func changeEntries(ctx context.Context, way PermissionsWay, rels []string, report func(TransferState),
+	start func(paths []string, asked map[string]string) entriesChange,
+) (left []Untransferred, err error) {
 	asked := map[string]string{} // by the path for the kit
 	var paths []string
-	for _, rel := range o.Paths {
+	for _, rel := range rels {
 		at, err := way.Path(rel)
 		if errors.Is(err, ErrEnded) {
 			return nil, err
@@ -126,16 +142,13 @@ func ChangePermissions(ctx context.Context, way PermissionsWay, o PermissionsOrd
 		}
 		return ""
 	}
-	change := fileops.NewAttributes(fileops.AttributesSpec{
-		Paths: paths, Below: o.Inside, Folders: o.Folders, Files: o.Files, UID: o.UID, GID: o.GID,
-		Connect: func(context.Context, string) (fsys.FS, error) { return newBitKeeper(way), nil },
-	})
+	change := start(paths, asked)
 	status := followed(ctx, func(ctx context.Context, p *jobs.Progress) error {
-		// What it cannot count, Run finds out too.
-		if _, err := change.Count(ctx); ctx.Err() != nil {
+		// What it cannot count, run finds out too.
+		if err := change.count(ctx); ctx.Err() != nil {
 			return err
 		}
-		return change.Run(ctx, p)
+		return change.run(ctx, p)
 	}, func(s jobs.Status) {
 		report(TransferState{Done: TransferCount{Entries: s.Files}, All: TransferCount{Entries: s.TotalFiles}, Now: named(s.Now)})
 	})
