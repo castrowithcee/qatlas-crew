@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/client"
+	uiclient "github.com/castrowithcee/qatlas-crew/internal/client"
 	manager "github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -64,7 +64,7 @@ func newSSHClient(t *testing.T, here *machine) *sshClient {
 		t.Fatal(err)
 	}
 	size := api.Size{Cols: 80, Rows: 24}
-	own, err := client.Attach(conn, size, here.root)
+	own, err := uiclient.Attach(conn, size, here.root)
 	if err != nil {
 		t.Fatal(err)
 	}

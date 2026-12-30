@@ -286,6 +286,28 @@ func TestSnippetRefusals(t *testing.T) {
 	f.wantSent(pasted(t, id, "journalctl -fu 'a'"))
 }
 
+func TestSnippetValuesRefusedByOddShells(t *testing.T) {
+	for _, shell := range []string{"nu", "elvish", "xonsh", "csh", "tcsh"} {
+		t.Run(shell, func(t *testing.T) {
+			f, _, id := snipping(t, wide, 30, someSnippets)
+			f.program(id, shell)
+			for _, by := range []string{"enter", "ctrl+enter"} {
+				f.searchSnippets("follow")
+				f.press("enter")
+				f.says(shell + " reads quotes")
+				f.send(tea.PasteMsg{Content: "a!b"})
+				f.press(by)
+				f.wantSent()
+				f.values()
+				f.press("esc", "esc")
+			}
+			if got, want := f.inserted("disk"), pasted(t, id, "df -h"); got != want {
+				t.Errorf("without a value: sent %s, want %s", got, want)
+			}
+		})
+	}
+}
+
 func TestSnippetRefusedPasteIsNotRun(t *testing.T) {
 	f, _, id := snipping(t, wide, 30, someSnippets)
 	f.server.Refuse(api.MethodPanePaste, api.CodeNotRunning)
