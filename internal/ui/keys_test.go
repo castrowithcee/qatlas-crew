@@ -55,7 +55,7 @@ var prefixCases = map[string]keyCase{
 	"shift+g":   asks(`git.repos {"space":"$space"}`),
 	"shift+x":   asks(`tab.close {"id":"$tab1"}`),
 	"f":         asks(`client.resize {"cols":106,"rows":24}`),
-	"b":         asks(`client.resize {"cols":101,"rows":23}`),
+	"b":         asks(`client.resize {"cols":101,"rows":22}`),
 	"shift+n":   asks(`dir.list {}`),
 	"shift+r":   asks(`config.reload`),
 	"e":         asks(`pane.edit_scrollback {"pane":"$1","focus":true}`),
@@ -74,7 +74,7 @@ var prefixCases = map[string]keyCase{
 	"g":       dialogTitled("Go to"),
 	"&":       dialogTitled("Snippets"),
 	"shift+t": shows(func(f *fixture) bool { return f.model.rename != nil }),
-	"a": {want: resize(50, 23), show: func(f *fixture) bool { return f.shownKind() == state.KindFiles }, before: func(f *fixture) {
+	"a": {want: resize(50, 22), show: func(f *fixture) bool { return f.shownKind() == state.KindFiles }, before: func(f *fixture) {
 		f.model.areas.make = func(*client.Client, *state.Tab) Area { return &testArea{title: "Files"} }
 	}},
 	// Tab 1 is open.

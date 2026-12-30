@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │  ❯ 1     +                                      ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │ ⎇ Git                                                                ❯ With terminal   ⋯   ×
- · demo                  │demo  main  ↑2 to push ↓1 to pull
-   main                  │ + Stage   ✓ Commit   ⇡ Push ↑2   ⇣ Pull ↓1   ⌕ Find   ⎇ Branches   ◷ History   ▤ Stashes   ⋯
+ ≡ Qatlas Crew ▾   + New space                                                                            ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     +                                                      ⊞ Overview   ▱ Files   ⎇ Git
+ · demo                  │ ⎇ Git                                                                ❯ With terminal   ⋯   ×
+   main                  │demo  main  ↑2 to push ↓1 to pull
+                         │ + Stage   ✓ Commit   ⇡ Push ↑2   ⇣ Pull ↓1   ⌕ Find   ⎇ Branches   ◷ History   ▤ Stashes   ⋯
                          │──────────────────────────────────────────────────────────────────────────────────────────────
                          │Conflicts                            │bad.go
                          │  ! bad.go                           │Mode 100644 is now 100755.
@@ -13,7 +14,6 @@
                          │  M docs/guide.md                    │
                          │Untracked                            │
                          │  ? new.txt                          │
-                         │                                     │
                          │                                     │
                          │                                     │
         « Collapse                                             │

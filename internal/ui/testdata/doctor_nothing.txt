@@ -1,4 +1,4 @@
-|    Menu      New╭──────────────────────────────────────────────────────────────────────╮         Actions |
+|    Qatlas Crew ▾╭──────────────────────────────────────────────────────────────────────╮    Actions      |
 |   Spaces 1     A│ Doctor                                               Copy report   × │                 |
 | · one           │ ──────────────────────────────────────────────────────────────────── │                 |
 |                 │ 0 errors, 0 warnings, 4 unknown.                                    ▐│                 |
@@ -18,8 +18,8 @@
 |                 │    unknown  ssh                                                     ▐│                 |
 |                 │             qcrew cannot search for it, PATH is empty               ▐│                 |
 |                 │             Run 'ssh -V' in a terminal. A version number means all  ▐│                 |
-|                 │             is well.                                                ▐│─────────────────|
-|                 │    unknown  integrations                                            ▐│                 |
+|                 │             is well.                                                ▐│                 |
+|                 │    unknown  integrations                                            ▐│─────────────────|
 |                 │             qcrew cannot tell, it does not know your home folder    ▐│                 |
 |                 │             Run 'qcrew integration list' where HOME is set.         ▐│                 |
 |                 │             "installed" means all is well.                          ▐│                 |
@@ -39,56 +39,57 @@
 |        « Collaps│                                                               Close  │                 |
 |                 ╰──────────────────────────────────────────────────────────────────────╯                 |
 
-|aaaaaaaaabaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaabaaaaaaaaaaaa|
-|ddddddddddddaaaaacbeeeeeefbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaabbbbcbbbbbbbbbbbbbbbbb|
-|ggghhhgggggggggggcbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiibcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbffbfffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbkkbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbffbfffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbffbfffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfciiiiiiiiiiiiiiiii|
-|bbbbbbbbbbbbbbbbbcbffbfffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbkkbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbkkbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbkkbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbkkbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbkkbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbkkbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbkkbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbkkbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
-|aaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddbcbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccdcccc|
+|eeeeeeeeeeeecccccbdffffffgddddddddddddddddddddddddddddddddddddddddddccccccccccccccccddddbddddddddddddddddd|
+|hhhiiihhhhhhhhhhhbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddddddddddddddd|
+|dddddddddddddddddbdffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdkkkkkkkdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdggdgggggggggddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdlldlllllllllddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdkkkkkdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdggdgggggggggddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdggdgggggggggddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdggdgggggggggddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbjjjjjjjjjjjjjjjjj|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdlldlllllllllddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdkkkkkkkkddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdlldlllllllllddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdlldlllllllllddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdlldlllllllllddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdlldlllllllllddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgbddddddddddddddddd|
+|dddddddddddddddddbdkkkkkkkkddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddjbddddddddddddddddd|
+|dddddddddddddddddbdlldlllllllllddddddddddddddddddddddddddddddddddddddddddddddddddddddddjbddddddddddddddddd|
+|dddddddddddddddddbdlldlllllllllddddddddddddddddddddddddddddddddddddddddddddddddddddddddjbddddddddddddddddd|
+|dddddddddddddddddbdlldlllllllllddddddddddddddddddddddddddddddddddddddddddddddddddddddddjbddddddddddddddddd|
+|dddddddddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddddddddd|
+|cccccccccccccccccbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeeeeeeedbddddddddddddddddd|
+|dddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddddddddddd|
 
-a "\x1b[2;7;97;40m"
-b "\x1b[97;40m"
-c "\x1b[96;40m"
-d "\x1b[1;7;96;40m"
-e "\x1b[1;97;40m"
-f "\x1b[37;40m"
-g "\x1b[7;97;40m"
-h "\x1b[1;7;97;40m"
-i "\x1b[90;40m"
-j "\x1b[1;96;40m"
-k "\x1b[92;40m"
+a "\x1b[1;2;7;97;40m"
+b "\x1b[96;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[97;40m"
+e "\x1b[1;7;96;40m"
+f "\x1b[1;97;40m"
+g "\x1b[37;40m"
+h "\x1b[7;97;40m"
+i "\x1b[1;7;97;40m"
+j "\x1b[90;40m"
+k "\x1b[1;96;40m"
+l "\x1b[92;40m"
 cursor none

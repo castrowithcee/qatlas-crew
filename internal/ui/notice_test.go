@@ -38,7 +38,7 @@ func TestNoticeStaysClosedUntilItChanges(t *testing.T) {
 		t.Fatalf("shows %q", got)
 	}
 	r, _ := f.model.noticeBox(f.model.layout().panes)
-	f.click(r.X+r.Width-2-left, 0)
+	f.click(r.X+r.Width-2-left, r.Y-2)
 	if got := f.noticeShown(); got != "" {
 		t.Errorf("shows %q after closing", got)
 	}
@@ -51,7 +51,7 @@ func TestNoticeStaysClosedUntilItChanges(t *testing.T) {
 	if got := f.noticeShown(); got != "more trouble" {
 		t.Errorf("shows %q instead of the new text", got)
 	}
-	f.click(r.X+r.Width-2-left, 0)
+	f.click(r.X+r.Width-2-left, r.Y-2)
 	f.server.Notify("")
 	f.settle()
 	f.server.Notify("more trouble")
@@ -61,7 +61,7 @@ func TestNoticeStaysClosedUntilItChanges(t *testing.T) {
 }
 
 func TestNoticeIsCleanAndLeavesRoom(t *testing.T) {
-	f := start(t, 20, 8, onePane)
+	f := start(t, 20, 9, onePane)
 	f.server.Notify("\x1b[2Ja\u202eb\n\n" + strings.Repeat("漢字/", 60))
 	f.settle()
 	r, lines := f.model.noticeBox(f.model.layout().panes)

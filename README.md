@@ -57,7 +57,7 @@ pane. Open windows come back by themselves with the new version. Those of v0.2.0
 the session again. If a session could not be restarted, the message names the command that tries again. `--yes` answers
 the question in scripts.
 
-When there is a newer version, the status line offers the update, the menu button of the sidebar shows `↑` and the menu
+When there is a newer version, the status line offers the update, `Qatlas Crew` in the menu row shows `↑` and its menu
 has `Update to VERSION...`, also in the narrow view. It shows what is new since the version you have. After `Update
 now`, the client leaves the session, updates like `qcrew update` and opens the session again with the new version. If
 that fails, you read why and return to the session with the version you have. Without a newer version, the menu has
@@ -115,9 +115,9 @@ pick `Detach`: the programs keep running, and `qcrew` shows them and your tabs a
   in a pane with an agent, and `Always` holds `Go to`, `Snippets`, `Settings`, `Keys` and `Detach`.
 - Once you type, it finds every action, single settings, spaces, tabs, agents, [snippets](#snippets) and your own
   commands, each with its kind and the key you gave it. A setting opens at its place in `Settings`.
-- `ctrl+b` opens the same list, as does `Actions` in the top row, in the `Menu` and in the switcher of the
-  [narrow view](#narrow-view), and in Files, Git and Overview also `:`. Some systems keep `ctrl+space` for themselves:
-  macOS can switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
+- `ctrl+b` opens the same list, as does `Actions` in the menu row, in the menu and in the switcher of the [narrow
+  view](#narrow-view), and in Files, Git and Overview also `:`. Some systems keep `ctrl+space` for themselves: macOS can
+  switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
 - `New agent` starts one of the agents found on the machine of the space: a click on it opens a terminal in the folder of
   the space or worktree and starts the agent there, in a new tab or with `new group beside` next to the active group.
   The one you started last comes first, and when the agent ends its shell stays. You find it in the list, in the menu of
@@ -126,8 +126,9 @@ pick `Detach`: the programs keep running, and `qcrew` shows them and your tabs a
   there too.
 - `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
 
-With the mouse, the row of each group holds `+` and `Split`, the top row also `Actions`, and the sidebar has `Menu` and
-`New space` above its tabs. What can be clicked lights up under the pointer.
+With the mouse, the row of tabs of each group holds `+` and `Split`. The menu row over everything holds what is about
+all of Crew: the menu under `Qatlas Crew` and `New space` at the left, `Actions` and `⤢` for full screen at the right.
+What can be clicked lights up under the pointer.
 
 `Open the output in your editor` takes `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), in a tab of its own
 in the same group. When you leave it, the tab before is shown again. In `Resize the group`, `h` `j` `k` `l` or the arrows
@@ -269,9 +270,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `tooltips: false` turns them off, also under `Appearance` in the settings.
 - Dragging over text [selects it](#copying). It never presses what it starts or ends on.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
-- `Menu` at the top of the sidebar opens the settings, lists the keys, reads the settings again,
-  [checks the setup](#if-something-is-wrong) and detaches. It shrinks to `≡` at the top of the strip and, without a
-  sidebar, in the top row.
+- `Qatlas Crew` at the left of the menu row opens the menu: the settings, the keys, reading the settings again,
+  [checking the setup](#if-something-is-wrong) and detaching. In little width the names in that row give way to their
+  signs. Full screen, the narrow view and windows of less than 3 rows have no menu row.
 - Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a menu
   or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and `qcrew`
   also asks if it cannot tell. `confirm_close` changes this: `never` closes tabs, panes and spaces without a question,
@@ -304,9 +305,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. With
   [other machines](#other-machines) the pinned spaces of all of them stand under `Pinned`, and their order there is kept
   by the `qcrew` you sit at. Scripts use `qcrew space pin`, `unpin` and `move`.
-- `New space` beside `Menu` opens a space: pick its folder in the list, or type to filter. `esc` or a click
-  beside the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named
-  after the folder; with `prompt_new_workspace_name: true` it asks for the name first.
+- `New space` in the menu row opens a space: pick its folder in the list, or type to filter. `esc` or a click beside the
+  list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named after the
+  folder; with `prompt_new_workspace_name: true` it asks for the name first.
 - Drag the edge of the sidebar to change its width, double-click it for the default. `« Collapse`, the whole last row,
   leaves a narrow strip, and `»` at its foot expands the sidebar again. `qcrew` remembers this for each session.
 - `sidebar_width` is the width until you drag the edge, 26 columns by default. `sidebar_min_width` and
@@ -318,7 +319,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Right-click or long-press `Spaces` or `Agents` and choose `Show both lists` for the spaces above the agents, or
   `Show as tabs` to go back; the settings file keeps it as `sidebar_content`. Drag the line between the lists, or
   double-click it for the default. A very low terminal has tabs anyway.
-- `sidebar_when_hidden: gone` leaves nothing of a collapsed sidebar and puts `» Sidebar` at the left of the top row.
+- `sidebar_when_hidden: gone` leaves nothing of a collapsed sidebar and puts `» Sidebar` at the left of the top row of
+  tabs.
 - Each group has its own row of tabs, and a click in a group makes it the active one. Click a tab to show it, drag it to
   reorder, with a mark at the new place, double-click it to rename it, click `×` on the current one to close it and `+`
   for a new one. The wheel over the tabs goes to the next one. Where the tabs do not fit, `‹` and `›` move the row and
@@ -330,25 +332,24 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets the
   least width of a tab. The menu of a tab always has `Close`, and `Move right`, `left`, `up` and `down` put it into a
   new group beside its own, if that has other tabs.
-- At the right of the top row are `Overview`, `Files`, `Git` and `Actions`. The first three open a view in the
-  [second sidebar](#second-sidebar), and a click on the button of the view that shows closes it. `Overview` and `Git`
-  need a repository in the folder. The buttons do not move when the sidebar opens or closes, unless it stands at the
-  left and takes room from their row. Where the row is narrow, names give way to the signs before them, and then buttons
-  go; `Actions` stays.
+- At the right of the top row of tabs are `Overview`, `Files` and `Git`. They open a view in the [second
+  sidebar](#second-sidebar), and a click on the button of the view that shows closes it. `Overview` and `Git` need a
+  repository in the folder. The buttons do not move when the sidebar opens or closes, unless it stands at the left and
+  takes room from their row. Where the row is narrow, names give way to the signs before them, and then buttons go.
 - `Split` in the row of a group puts a new terminal to its right, left, above or below. The menu of a terminal
   offers the same.
 - `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
-- `⤢` at the right of the top row shows only the terminals and the status line. `⤢ Exit full screen` at its left
-  end leads back; in the narrow view, a tap anywhere on the line but the mouse does.
+- `⤢` at the right of the menu row shows only the terminals and the status line. `⤢ Exit full screen` at its left end
+  leads back; in the narrow view, a tap anywhere on the line but the mouse does.
 - The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. At its left end a [mouse](#mouse) tells whether right-clicks in the terminal go to its program, then
-  in violet and with `Right-click to program`. At its right end are the [icons of the snippets](#snippets),
-  `Edit prompt` for a pane with an agent and the version, or `Update VERSION → VERSION` to install a newer one. Where
-  the line is narrow, first the words beside the mouse, then the folder and the version give way. `status_line: false`
-  turns it off. The narrow view has none. Full screen always has the line, in the narrow view too. `Git` in the top
-  row shows the number of changed files of the space.
+  repositories. At its left end a [mouse](#mouse) tells whether right-clicks in the terminal go to its program, then in
+  violet and with `Right-click to program`. At its right end are the [icons of the snippets](#snippets), `Edit prompt`
+  for a pane with an agent and the version, or `Update VERSION → VERSION` to install a newer one. Where the line is
+  narrow, first the words beside the mouse, then the folder and the version give way. `status_line: false` turns it off.
+  The narrow view has none. Full screen always has the line, in the narrow view too. `Git` in the top row of tabs shows
+  the number of changed files of the space.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
   with more than one group, one to zoom its group.
 - `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or
@@ -368,8 +369,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `mouse_scroll_lines` is how many lines a step of the wheel moves the output of a pane, 3 by default.
 - `mouse_capture: false` leaves the mouse to your terminal, except while the focused program asks for it. Menus, the
   sidebar, the second sidebar, the tab row, borders, the status line, Ctrl+click and the tabs with files, git and the
-  overview then do not react, and the buttons for a new tab, a new space and the menu are gone. Panes, messages and the narrow view still
-  react while a program has the mouse.
+  overview then do not react, and the buttons for a new tab and those of the menu row are gone; `ctrl+space` finds what
+  they do. Panes, messages and the narrow view still react while a program has the mouse.
 
 ### Panes
 
@@ -389,8 +390,8 @@ way, ends nothing, and `Go to agent` in its menu leads to the space of the agent
 A program has one size, that of the place where you used it last; elsewhere it is cut off or leaves room free. Agents
 of [another machine](#other-machines) cannot show beside.
 
-`Zoom the group`, also `Zoom` in the menu of a terminal, shows the active group alone; `Unzoom` in the top row or the
-same action brings the others back. Focus keys work meanwhile and show the other group alone.
+`Zoom the group`, also `Zoom` in the menu of a terminal, shows the active group alone; `Unzoom` in the top row of tabs
+or the same action brings the others back. Focus keys work meanwhile and show the other group alone.
 
 The settings page has these under `Panes`. The panes are framed, and their programs sized, by the settings on the
 machine of the session, so every client looking at a tab sees the same. A change holds for running programs at once.
@@ -409,14 +410,14 @@ long-press. If you sent right-clicks to that pane, hold a modifier key to open t
 `Overview`, `Files` and `Git` show in a second sidebar, at first at the right and each as a tab of its own over the
 whole height.
 
-- A button in the top row, or a tab of the sidebar, brings its view to the front. A click on the button of the view that
-  shows, or `×` at the right end of the sidebar's tabs, closes it. Without a view the sidebar is gone.
+- A button in the top row of tabs, or a tab of the sidebar, brings its view to the front. A click on the button of the
+  view that shows, or `×` at the right end of the sidebar's tabs, closes it. Without a view the sidebar is gone.
 - `⋯` beside `×` opens the options of the view, and so does a right-click or a long press on its tab. The menu only has
   what is possible and fits in the window:
   - `Move right`, `left`, `up` and `down` put the view into a group of its own on that side, with its own tabs, or move
     it past the group that is there. `Show as tabs` puts all views back together.
   - `Sidebar right`, `left`, `top` and `bottom` put the whole sidebar on that side of the terminals. The buttons at the
-    upper right and the list of spaces and agents stay where they are. At the left the sidebar takes room from the top
+    upper right and the list of spaces and agents stay where they are. At the left the sidebar takes room from their
     row, so names of buttons may give way to their signs there.
 - Drag a tab of the sidebar for the same: over a group of views, let go on `←`, `→`, `↑` or `↓` for a group of its own
   on that side, on `Add as tab` to put it into the group, or in a row of tabs for that place in the row. Over the
@@ -426,11 +427,11 @@ whole height.
   is. Views never go among the tabs of the space, nor those among the views.
 - The views are about the folder of the active tab: the space, the worktree, or the folder of an agent shown beside. Each
   folder keeps its own selection and search.
-- `□` beside `⋯` shows the view in full width: over the whole space, with the tabs of all its groups in the top row. A
-  click on one of them leads to it, with the view beside it again, as does anything else that brings up a tab, and
-  `With terminal`. The other open views stay as tabs. The terminals behind the view keep their size. In a space a view
-  opens again in the size in which it was closed there, and a space left with a view in full width shows it like that
-  when you come back to the space. An agent or tab you go to there comes into sight instead.
+- `□` beside `⋯` shows the view in full width: over the whole space, with the tabs of all its groups in the row above. A
+  click on one of them leads to it, with the view beside it again, as does anything else that brings up a tab, and `With
+  terminal`. The other open views stay as tabs. The terminals behind the view keep their size. In a space a view opens
+  again in the size in which it was closed there, and a space left with a view in full width shows it like that when you
+  come back to the space. An agent or tab you go to there comes into sight instead.
 - Drag the line between the sidebar and the terminals to change its size, double-click it for the default: about a third
   of the width, more with groups side by side, or two fifths of the height. It is at least 30 columns wide and leaves the
   terminals at least 40, or 6 rows high and leaves them 8. Above or below the terminals, and between groups one above the
@@ -453,8 +454,8 @@ whole height.
 
 ### Narrow view
 
-A terminal of up to 64 columns, such as a phone, shows one column that is worked by tapping. The terminal starts at the
-top row, and a large button fills the two rows at the bottom, so that it stays above an on-screen keyboard.
+A terminal of up to 64 columns, such as a phone, shows one column that is worked by tapping. The terminal starts in the
+first row, and a large button fills the two rows at the bottom, so that it stays above an on-screen keyboard.
 
 - The button shows the space and tab, the number of agents that wait for you and that work, the branch and the number of
   changed files. Tap anywhere on it for the switcher, and again (`× Close`) to leave it. Taps there never reach a
@@ -590,13 +591,13 @@ it holds a password or token, `Save` warns once and then offers `Save anyway`.
 ### Editing the prompt of an agent
 
 `Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the status line, or
-in the top row without one, in the menu of the pane, in `Menu` and in the switcher of the narrow view. It opens a line
-with a full editor and Markdown colors at the bottom of the agent's terminal, or a larger window in its room. The editor
-stays with its agent while you go to other tabs, spaces, machines and `Files`, and every agent can have one of its own.
-A click into the agent gives it the keyboard, and a click into the editor takes it back. `✎` in the sidebar marks an
-agent and its space or worktree while a prompt there has changes. `Cancel` or `esc` drops the text and asks first if you
-have changed it. `Copy all` copies it. The editor has the [keys of desktop apps](#text-fields) and starts at the end of
-the text. `ctrl+space` and `ctrl+b` open the list of actions over it, for a snippet.
+in the top row of tabs without one, in the menu of the pane, in that of `Qatlas Crew` and in the switcher of the narrow
+view. It opens a line with a full editor and Markdown colors at the bottom of the agent's terminal, or a larger window
+in its room. The editor stays with its agent while you go to other tabs, spaces, machines and `Files`, and every agent
+can have one of its own. A click into the agent gives it the keyboard, and a click into the editor takes it back. `✎` in
+the sidebar marks an agent and its space or worktree while a prompt there has changes. `Cancel` or `esc` drops the text
+and asks first if you have changed it. `Copy all` copies it. The editor has the [keys of desktop apps](#text-fields) and
+starts at the end of the text. `ctrl+space` and `ctrl+b` open the list of actions over it, for a snippet.
 
 Behind an item of a Markdown list, `enter` starts the next one and goes on counting in a numbered list. On an empty item
 it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back.
@@ -967,9 +968,9 @@ branch. Where changes would be lost or an agent or program still runs there, it 
 
 ### Overview
 
-`Overview` at the right of the top row opens a view with the repositories in the folder of the space and the one around
-it, and the agents running in the space. A click on an agent goes to its pane. Nothing is fetched, the values come from
-the local repositories and are read only while the overview shows.
+`Overview` at the right of the top row of tabs opens a view with the repositories in the folder of the space and the one
+around it, and the agents running in the space. A click on an agent goes to its pane. Nothing is fetched, the values
+come from the local repositories and are read only while the overview shows.
 
 - Several repositories show as a list by folder, each group under its name and size, with linked worktrees below their
   repository. The actions above switch between `Cards` and `Table` (`v`), which is remembered, and `Refresh` (`r`) reads
@@ -989,8 +990,8 @@ contents, which are not fetched.
 
 ### Files
 
-`Files` at the right of the top row opens a view with the folder of the space, the one its first terminal is in, or
-of the worktree.
+`Files` at the right of the top row of tabs opens a view with the folder of the space, the one its first terminal is in,
+or of the worktree.
 
 - The list is a tree. A click on the arrow before a folder, a double-click, `→` or `Enter` opens the folder in place,
   and `←`, another click on the arrow or a double-click closes it. In a folder `←` goes to the folder itself. Open
@@ -1187,11 +1188,11 @@ editor, so `$EDITOR` is never started with `sudo` for such a file. The password 
 
 ### Git
 
-`Git` at the right of the top row opens a view with the repositories in the folder of the space and the one around it.
-The head names the repository, its branch and where it stands against the upstream; a click on the name, or `r`, picks
-another one. Above are the actions of the view; in little width they show as signs, and what has no room is under
-`More`. `‹ Changes` or `esc` leads back from the other views, which are also on the keys `1` to `4`. `m`, a right click
-or a long press opens the menu of a row.
+`Git` at the right of the top row of tabs opens a view with the repositories in the folder of the space and the one
+around it. The head names the repository, its branch and where it stands against the upstream; a click on the name, or
+`r`, picks another one. Above are the actions of the view; in little width they show as signs, and what has no room is
+under `More`. `‹ Changes` or `esc` leads back from the other views, which are also on the keys `1` to `4`. `m`, a right
+click or a long press opens the menu of a row.
 
 - A click on a change or commit, or `enter`, shows its diff in a tab of the space, named like the file or commit. The
   next one uses the same tab again, wherever you have moved it; a worktree has one of its own. The keyboard stays in the
@@ -1463,9 +1464,9 @@ At a terminal it can then replace older servers, whose programs go on, update ou
 in the data folder. It lists these repairs and asks once. Without a terminal it only reports. It repairs nothing on
 other machines. It ends with status 3 if an error remains.
 
-`Doctor` in the menu of the sidebar and among the actions does the same in a window, always for the machine that the
-interface runs on. It lists what `Fix` would do and changes nothing before you press it, then it checks again. `Copy
-report` copies all findings. If the server of the session you are in is replaced, the session opens again.
+`Doctor` in the menu and among the actions does the same in a window, always for the machine that the interface runs on.
+It lists what `Fix` would do and changes nothing before you press it, then it checks again. `Copy report` copies all
+findings. If the server of the session you are in is replaced, the session opens again.
 
 ## Interface
 

@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │‹  ⎇ … ×  › +  ◫  ⊞   ▱   ⎇   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │‹ History  demo  0000040  main
- · demo                  │ ❐ Copy hash
-   main                  │────────────────────────────────────────────
+ ≡ Qatlas Crew ▾   + New space                          ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1    ⎇ Git ×  +  ◫   ⊞ Overview   ▱   ⎇
+ · demo                  │‹ History  demo  0000040  main
+   main                  │ ❐ Copy hash
+                         │────────────────────────────────────────────
                          │0000040 2026-02-10 Ada Example
                          │Commit number 40
                          │
@@ -11,7 +12,6 @@
                          │Only 2 of 3 files.
                          │  M main.go
                          │  R docs/old.md -> docs/new.md
-                         │
                          │
                          │
                          │

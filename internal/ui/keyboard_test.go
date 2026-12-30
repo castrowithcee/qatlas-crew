@@ -161,7 +161,7 @@ func TestLosingTheFocusLetsGo(t *testing.T) {
 	f.requests()
 	f.send(up('x', "x", 0))
 	f.requests()
-	f.send(ctrlDown, down('a', "a", 0), tea.MouseClickMsg{Button: tea.MouseLeft, X: left + 2, Y: 3}, tea.BlurMsg{})
+	f.send(ctrlDown, down('a', "a", 0), tea.MouseClickMsg{Button: tea.MouseLeft, X: left + 2, Y: 4}, tea.BlurMsg{})
 	var got []string
 	for _, r := range f.requests() {
 		method, params, _ := strings.Cut(r, " ")

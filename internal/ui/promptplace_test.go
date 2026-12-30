@@ -97,7 +97,7 @@ func TestPromptBelowKeepsTheSizeOfThePane(t *testing.T) {
 	f, id := writing(t, wide, 24, 0, onePane)
 	f.press("ctrl+e")
 	f.want(opened(id))
-	if at := f.tile(id); at.skip != 9 || at.inner.Height != 13 {
+	if at := f.tile(id); at.skip != 9 || at.inner.Height != 12 {
 		t.Errorf("%d rows above %d", at.skip, at.inner.Height)
 	}
 	f.moveWindow(config.PromptBeside)
@@ -170,7 +170,7 @@ func TestMovingThePromptWindowKeepsTextAndCursor(t *testing.T) {
 func TestPromptBelowShortOutput(t *testing.T) {
 	f, id := writing(t, wide, 24, 0, onePane)
 	f.press("ctrl+e")
-	for rows, skip := range map[int]int{0: 0, 5: 0, 13: 0, 16: 3, 22: 9} {
+	for rows, skip := range map[int]int{0: 0, 5: 0, 12: 0, 16: 4, 21: 9} {
 		s := *f.model.client.Screen(id)
 		s.Cells = make([]proto.Cell, len(s.Cells))
 		for y := range rows {
@@ -336,7 +336,7 @@ func TestImagesAboveThePromptWindow(t *testing.T) {
 	for _, im := range f.images() {
 		where[im.X-at.inner.X] = [2]int{im.Clip.Min.Y - at.inner.Y, im.Clip.Max.Y - at.inner.Y}
 	}
-	if want := (map[int][2]int{0: {1, 3}, 10: {0, 1}, 20: {11, 13}}); fmt.Sprint(where) != fmt.Sprint(want) {
+	if want := (map[int][2]int{0: {1, 3}, 10: {0, 1}, 20: {11, 12}}); fmt.Sprint(where) != fmt.Sprint(want) {
 		t.Errorf("images at %v, want %v", where, want)
 	}
 	f.clear("the window", f.placed().box)

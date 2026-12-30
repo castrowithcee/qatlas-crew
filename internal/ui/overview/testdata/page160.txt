@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │  ❯ 1     ⊞ Overview ×   +   ◫ Split                                                     ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 1  │  demo  /work/demo                                                                    ⎇ Git   ▱ Files   ❖ Open as space   ❐ Copy path
- ● demo                  │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   main                  │  State                                                               Code
+ ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 1  │  ❯ 1     ⊞ Overview ×   +   ◫ Split                                                                     ⊞ Overview   ▱ Files   ⎇ Git
+ ● demo                  │  demo  /work/demo                                                                    ⎇ Git   ▱ Files   ❖ Open as space   ❐ Copy path
+   main                  │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                         │  State                                                               Code
                          │  ───────────────────────────────────────────────────────────────     ───────────────────────────────────────────────────────────────
                          │  Branch       main                                                   Lines        42.3k
                          │  Changes      3                                                      Go           ██████████████ 71%
@@ -22,7 +23,6 @@
                          │  Agents here
                          │  ───────────────────────────────────────────────────────────────
                          │  ● claude working · tab 1
-                         │
                          │
                          │
                          │

@@ -1,9 +1,9 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ main.go   ▯ orders.html ×   +   ◫     ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │docs/orders.html
- · demo                  │ ✎ Edit   ☻ Blame   ◍ Preview in browser   ■ Stop preview   ❐ Copy path   ↦
+ ≡ Qatlas Crew ▾   + New space                                                                  ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ main.go   ▯ orders.html ×   +   ◫ Split               ▱ Files
+ · demo                  │docs/orders.html
+                         │ ✎ Edit   ☻ Blame   ◍ Preview in browser   ■ Stop preview   ❐ Copy path   ↦
                          │────────────────────────────────────────────────────────────────────────────────────
                          │  1 <h1>Orders</h1>
-                         │
                          │
                          │
                          │

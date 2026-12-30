@@ -1,6 +1,7 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │  demo                                 + New   ⌕ Find   ☐ Select   ⋯ More
- · demo                  │──────────────────────────────────────────────────────────────────────────
+ ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                 ▱ Files
+ · demo                  │  demo                                 + New   ⌕ Find   ☐ Select   ⋯ More
+                         │──────────────────────────────────────────────────────────────────────────
                          │    NAME ▲               SIZE  MODIFIED  OWNER
                          │    ──────────────────────────────────────────
                          │      ..
@@ -10,7 +11,6 @@
                          │    ▯ main.go         M  12 B
                          │>   ▯ new.txt             0 B
                          │    ▯ notes.txt          12 B
-                         │
                          │
                          │
                          │

@@ -60,12 +60,12 @@ func TestWithoutMouseCapture(t *testing.T) {
 		t.Error("the button for a new space shows")
 	}
 	for _, it := range f.model.bar(f.model.layout().groups[0]) {
-		if it.target.kind == onNewTab || it.target.kind == onSplitButton || it.id == "menu" {
+		if it.target.kind == onNewTab || it.target.kind == onSplitButton {
 			t.Errorf("the tab row has %s", it.id)
 		}
 	}
-	f.send(tea.MouseClickMsg{Button: tea.MouseRight, X: left + 1, Y: 2},
-		tea.MouseReleaseMsg{Button: tea.MouseRight, X: left + 1, Y: 2})
+	f.send(tea.MouseClickMsg{Button: tea.MouseRight, X: left + 1, Y: 3},
+		tea.MouseReleaseMsg{Button: tea.MouseRight, X: left + 1, Y: 3})
 	f.settle()
 	if f.model.pop != nil {
 		t.Error("the menu of the pane opened")
@@ -96,8 +96,8 @@ func TestWithoutMouseCapture(t *testing.T) {
 func TestRightClickPassthroughModifier(t *testing.T) {
 	f, ids := shown(t, func(s *proto.Screen) { s.Mouse = proto.MouseButtons })
 	click := func(mod tea.KeyMod) []string {
-		f.send(tea.MouseClickMsg{Button: tea.MouseRight, Mod: mod, X: left + 1, Y: 3},
-			tea.MouseReleaseMsg{Button: tea.MouseRight, Mod: mod, X: left + 1, Y: 3})
+		f.send(tea.MouseClickMsg{Button: tea.MouseRight, Mod: mod, X: left + 1, Y: 4},
+			tea.MouseReleaseMsg{Button: tea.MouseRight, Mod: mod, X: left + 1, Y: 4})
 		return f.requests()
 	}
 	for _, r := range click(tea.ModAlt) {

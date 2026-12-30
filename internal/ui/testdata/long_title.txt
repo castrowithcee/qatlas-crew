@@ -1,6 +1,6 @@
-| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫     ≡   Actions |
+| ≡ Qatlas Crew ▾   + New space                ↯ Actions   ⤢ |
+| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫ Split           |
 |╭ 長い title 長い t…   □  × ╮│╭ ]0;evil長い title 長い ti… ╮|
-|│                           │││                            │|
 |│                           │││                            │|
 |│                           ││╰────────────────────────────╯|
 |│                           ││ ❯ 3  ×  +  ◫ Split ──────────|
@@ -8,21 +8,22 @@
 |╰───────────────────────────╯│╰────────────────────────────╯|
 | ◖                                                          |
 
-|aaaaaaaabbbbbbbbbbbbcccccccccdeeeeeeeebbbbbbcccbbbcbbbbbbbbb|
-|fcg g gggggggg g gggccbbbbbbfddcdddddddd d dddddddd d ddddcd|
-|fcccccccccccccccccccccccccccfddccccccccccccccccccccccccccccd|
-|fcccccccccccccccccccccccccccfddccccccccccccccccccccccccccccd|
-|fcccccccccccccccccccccccccccfddddddddddddddddddddddddddddddd|
-|fcccccccccccccccccccccccccccfdeeeeeeeebbbbbbbbbbbbdddddddddd|
-|fcccccccccccccccccccccccccccfddddddddddddddddddddddddddddddd|
-|fffffffffffffffffffffffffffffddddddddddddddddddddddddddddddd|
-|cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbcccccccccccbccc|
+|ddddddddccccccccccccbbbbbbbbbeffffffffccccccccccccbbbbbbbbbb|
+|gbh h hhhhhhhh h hhhbbccccccgeebeeeeeeee e eeeeeeee e eeeebe|
+|gbbbbbbbbbbbbbbbbbbbbbbbbbbbgeebbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|gbbbbbbbbbbbbbbbbbbbbbbbbbbbgeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|gbbbbbbbbbbbbbbbbbbbbbbbbbbbgeffffffffcccccccccccceeeeeeeeee|
+|gbbbbbbbbbbbbbbbbbbbbbbbbbbbgeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|gggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[1;7;96;40m"
-b "\x1b[2;7;97;40m"
-c "\x1b[97;40m"
-d "\x1b[90;40m"
-e "\x1b[7;97;40m"
-f "\x1b[96;40m"
-g "\x1b[1;96;40m"
+a "\x1b[1;2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[90;40m"
+f "\x1b[7;97;40m"
+g "\x1b[96;40m"
+h "\x1b[1;96;40m"
 cursor none

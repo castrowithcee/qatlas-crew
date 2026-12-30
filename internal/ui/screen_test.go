@@ -45,7 +45,7 @@ func cursorAt(x, y uint16) func(*proto.Screen) {
 }
 
 func TestOnePaneHasNoFrame(t *testing.T) {
-	f := start(t, 30, 7, onePane)
+	f := start(t, 30, 8, onePane)
 	f.show(f.client.Focused(), func(s *proto.Screen) {
 		s.Cursor = proto.Cursor{X: 2, Y: 4, Visible: true, Blinking: true, Shape: proto.CursorBar}
 		red := proto.Color{Kind: proto.ColorIndexed, A: 1}
@@ -60,7 +60,7 @@ func TestOnePaneHasNoFrame(t *testing.T) {
 
 // Programs erase whole areas in a color.
 func TestColoredAreas(t *testing.T) {
-	f := start(t, 30, 7, onePane)
+	f := start(t, 30, 8, onePane)
 	f.show(f.client.Focused(), func(s *proto.Screen) {
 		cols := int(s.Cols)
 		for i := range s.Cells {
@@ -141,13 +141,13 @@ func TestWideCharacters(t *testing.T) {
 		row[11] = proto.Cell{Text: "|"}                        //
 		row[26] = proto.Cell{Text: "尾", Attrs: proto.AttrWide} // cut off
 	}
-	f := start(t, 28, 7, onePane)
+	f := start(t, 28, 8, onePane)
 	f.show(f.client.Focused(), odd, lines...)
 	f.snapshot("wide_wc")
 	f.send(tea.ModeReportMsg{Mode: ansi.ModeUnicodeCore, Value: ansi.ModeReset})
 	f.snapshot("wide_grapheme")
 
-	f = start(t, 28, 11, panes)
+	f = start(t, 28, 12, panes)
 	f.show(f.paneIDs()[0], nil, lines...)
 	f.snapshot("wide_split")
 }
