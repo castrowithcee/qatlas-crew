@@ -42,7 +42,8 @@ var about = map[string]look.Action{
 	"Done": {Desc: "Back to the list as it was"}, "More": {Desc: "Further actions of this folder"}, "Preview in browser": {Desc: "See this file in your browser"},
 	"Safe preview": {Desc: "Without scripts and Internet"}, "Stop preview": {Desc: "End the preview in the browser"},
 	"Blame": {Desc: "Who changed each line last"}, "Hide blame": {Desc: "Only the text"},
-	"Newer version": {Desc: "Back to where you came from"},
+	"Newer version":    {Desc: "Back to where you came from"},
+	"Clone repository": {Desc: "Opened as a space"},
 }
 
 // uncounted is label without what it counts.
@@ -95,7 +96,9 @@ func (a *Area) MenuEntries() []ui.MenuEntry {
 	if p := a.at; !slices.ContainsFunc(a.headButtons(), opensMenu) && !(p.browsing() && p.count() > 0) {
 		return nil
 	}
-	return ui.MenuEntries(a.choices(a.at.about()), a.describe)
+	// The list of actions has "Clone repository" everywhere, so the one of the menu would show twice there.
+	return ui.MenuEntries(slices.DeleteFunc(a.choices(a.at.about()), func(c ui.Choice) bool { return c.Msg == cloneMsg{} }),
+		a.describe)
 }
 
 // openMenu opens a menu of the list with the keys of what it offers.

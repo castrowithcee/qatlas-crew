@@ -22,6 +22,7 @@ var actionIcons = map[string]tui.IconName{
 	"Sort": icons.SortDescending, "Settings": icons.Settings, "New tab": icons.Plus, "New agent": icons.Plus, "New worktree": IconGit,
 	// secrets
 	"Generate": icons.Wand, "Generate a password or key": icons.Wand, "Fill values": icons.Sparkles, "Another": IconRefresh,
+	"Clone repository": icons.Files, "Clones": icons.Files,
 	// files
 	"New": icons.Plus, "New file": icons.Plus, "New folder": icons.Plus, "Edit": icons.Edit, "Rename": icons.Pencil,
 	"Find": icons.Search, "Find name": icons.Search, "Find text": icons.Search, "New search": icons.Search,

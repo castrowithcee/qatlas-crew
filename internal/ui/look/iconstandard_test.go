@@ -28,6 +28,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningBack:       {"Back", "Back to space", "Back to the list"},
 	tui.MeaningCheck:      {"Check server key"},
 	tui.MeaningClear:      {"Clear filter", "Clear the screen", "Clear pane name", "Clear screen"},
+	tui.MeaningClone:      {"Clone repository", "Clones"},
 	tui.MeaningClose:      {"Close", "Close the pane", "Close the tab", "Close the view", "Close the space", "Close pane", "Close tab", "Close space"},
 	tui.MeaningCollapse:   {"Collapse"},
 	tui.MeaningColumns:    {"Columns"},

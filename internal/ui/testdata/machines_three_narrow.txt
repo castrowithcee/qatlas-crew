@@ -1,82 +1,82 @@
 |     ❖ Spaces 4          ⚇ Agents 2     |
 |────────────────────────────────────────|
-| ▾ this machine                         |
-| · home                                 |
-|   one                        ! sign in |
-| · on one                               |
-| ▾ two                        ○ offline |
-| · on two                               |
-| ▾ three                              ● |
-| · on three                             |
-| tabs in home ──────────────────────────|
-|  · ❯ 1                                 |
-|  · ❯ 2                                 |
-|  + new tab                             |
-|  + new agent                           |
-| menu ──────────────────────────────────|
-|  Files                                 |
-|  Actions                               |
-|  Settings                              |
-|  + new space                           |
-|  Pane…                                 |
-|  Group…                                |
-|  Tab…                                  |
-|  Space…                                |
-|  Go to                                 |
-|  Snippets                              |
-|  Previous agent                        |
-|  Next agent                            |
-|  Go to notification                    |
-|  Transfers                             |
-|  Full screen                           |
-|  Keys                                  |
-|  Reload config                         |
-|  Doctor                                |
-|  Leftover processes                    |
-|  Trash                                 |
-|  Detach                                |
-|                                        |
+| ▾ this machine                        ▐|
+| · home                                ▐|
+|   one                       ! sign in ▐|
+| · on one                              ▐|
+| ▾ two                       ○ offline ▐|
+| · on two                              ▐|
+| ▾ three                             ● ▐|
+| · on three                            ▐|
+| tabs in home ─────────────────────────▐|
+|  · ❯ 1                                ▐|
+|  · ❯ 2                                ▐|
+|  + new tab                            ▐|
+|  + new agent                          ▐|
+| menu ─────────────────────────────────▐|
+|  Files                                ▐|
+|  Actions                              ▐|
+|  Settings                             ▐|
+|  + new space                          ▐|
+|  Pane…                                ▐|
+|  Group…                               ▐|
+|  Tab…                                 ▐|
+|  Space…                               ▐|
+|  Go to                                ▐|
+|  Snippets                             ▐|
+|  Previous agent                       ▐|
+|  Next agent                           ▐|
+|  Go to notification                   ▐|
+|  Transfers                            ▐|
+|  Clone repository…                    ▐|
+|  Clones                               ▐|
+|  Full screen                          ▐|
+|  Keys                                 ▐|
+|  Reload config                        ▐|
+|  Doctor                               ▐|
+|  Leftover processes                   ▐|
+|  Trash                                ▕|
 | × Close   home · ❯ 1                   |
 | 0 waiting · 1 working                  |
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
-|deeffffffffffffddddddddddddddddddddddddd|
-|ggghhhhggggggggggggggggggggggggggggggggg|
-|deefffddddddddddddddddddddddddiiiiiiiiid|
-|djdddddddddddddddddddddddddddddddddddddd|
-|deefffddddddddddddddddddddddddcccccccccd|
-|djdddddddddddddddddddddddddddddddddddddd|
-|deefffffddddddddddddddddddddddddddddddkd|
-|djdddddddddddddddddddddddddddddddddddddd|
+|deeffffffffffffddddddddddddddddddddddddc|
+|ggghhhhggggggggggggggggggggggggggggggggc|
+|deefffdddddddddddddddddddddddiiiiiiiiidc|
+|djdddddddddddddddddddddddddddddddddddddc|
+|deefffdddddddddddddddddddddddcccccccccdc|
+|djdddddddddddddddddddddddddddddddddddddc|
+|deefffffdddddddddddddddddddddddddddddkdc|
+|djdddddddddddddddddddddddddddddddddddddc|
 |fffffffffffffccccccccccccccccccccccccccc|
-|gggggggggggggggggggggggggggggggggggggggg|
-|ddjddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
+|gggggggggggggggggggggggggggggggggggggggc|
+|ddjddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
 |fffffccccccccccccccccccccccccccccccccccc|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddj|
 |llllllllllllllllllllllllllllllllllllllll|
 |llllllllllllllllllllllllllllllllllllllll|
 
