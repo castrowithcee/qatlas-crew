@@ -10,6 +10,9 @@ worktree_id := sha256(justfile_directory())
 # The Go build cache notices neither a rebuilt library nor one in another worktree, so both are part of the cgo flags.
 export CGO_CPPFLAGS := "-DQCREW_WORKTREE=" + worktree_id + " -DQCREW_VT_BUILD=" + `ls -a build/libghostty-vt 2>/dev/null | grep '^\.built-' | tail -n 1 || true`
 
+# The default of go test, 10 minutes per package, is too short for internal/ui. Stays below the limit of the CI jobs.
+test_timeout := "20m"
+
 # Build libghostty-vt from third_party and fetch the ConPTY runtime for Windows (both once), then fetch Go modules.
 deps:
     go run ./tools/buildvt
@@ -32,12 +35,12 @@ rule-index:
 test-fast *pkgs='./...':
     test -z "$(gofmt -l .)" || { gofmt -l .; echo "gofmt: files need formatting" >&2; exit 1; }
     go vet {{pkgs}}
-    go test -count=1 {{pkgs}}
+    go test -count=1 -timeout {{test_timeout}} {{pkgs}}
 
 # All tests, as in the final check.
 test:
     go vet ./...
-    go test -count=1 ./...
+    go test -count=1 -timeout {{test_timeout}} ./...
 
 # What a pull request runs: everything compiles, and the fast tests of the packages changed since base.
 test-changed base='origin/main':
@@ -103,7 +106,7 @@ test-repeat base='origin/main':
 
 # Rewrite screen snapshots (tests read QCREW_SNAP_UPDATE).
 snap-update:
-    QCREW_SNAP_UPDATE=1 go test -count=1 ./...
+    QCREW_SNAP_UPDATE=1 go test -count=1 -timeout {{test_timeout}} ./...
 
 # Build qcrew into build/dist for all targets this system can build: Linux and Windows on Linux, macOS on macOS.
 build-all:
