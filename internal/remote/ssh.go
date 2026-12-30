@@ -191,12 +191,16 @@ func (s SSH) command(ctx context.Context, interactive bool, remoteCommand string
 		return nil, err
 	}
 	cmd := exec.CommandContext(ctx, program, s.arguments(interactive, remoteCommand)...)
-	// ssh is to ask in the terminal itself or not at all.
-	cmd.Env = append(slices.DeleteFunc(os.Environ(), func(kv string) bool {
-		return strings.HasPrefix(kv, "SSH_ASKPASS=") || strings.HasPrefix(kv, "SSH_ASKPASS_REQUIRE=")
-	}), neverAskpass)
+	cmd.Env = environ()
 	cmd.WaitDelay = pipeGrace
 	return cmd, nil
+}
+
+// environ is that of ssh, which is to ask in the terminal itself or not at all.
+func environ() []string {
+	return append(slices.DeleteFunc(os.Environ(), func(kv string) bool {
+		return strings.HasPrefix(kv, "SSH_ASKPASS=") || strings.HasPrefix(kv, "SSH_ASKPASS_REQUIRE=")
+	}), neverAskpass)
 }
 
 // quote makes s one word for a POSIX shell.

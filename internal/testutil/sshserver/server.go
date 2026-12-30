@@ -27,7 +27,8 @@ type Options struct {
 	KeyExchanges []string
 }
 
-// Server lets in the one key that ClientConfig writes. It answers every command with "ran COMMAND" and status 0.
+// Server lets in the one key that ClientConfig writes. It answers every command with "ran COMMAND" and status 0, and
+// forwards connections, as a jump host does.
 type Server struct {
 	config    *ssh.ServerConfig
 	port      int
@@ -111,6 +112,17 @@ const Target = "crew-test"
 // With it, ssh reaches the server as Target and uses no file of the user.
 func (s *Server) ClientConfig(t testing.TB) string {
 	t.Helper()
+	path := filepath.Join(t.TempDir(), "config")
+	if err := os.WriteFile(path, []byte(s.HostBlock(t, Target)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+// HostBlock is the part of an ssh configuration that reaches the server as name, with lines added to it. Its files
+// are written anew for each call.
+func (s *Server) HostBlock(t testing.TB, name string, lines ...string) string {
+	t.Helper()
 	dir := t.TempDir()
 	write := func(name string, data []byte) string {
 		path := filepath.Join(dir, name)
@@ -122,8 +134,8 @@ func (s *Server) ClientConfig(t testing.TB) string {
 	key := write("key", s.clientPEM)
 	known := write("known_hosts", fmt.Appendf(nil, "[127.0.0.1]:%d %s", s.port, ssh.MarshalAuthorizedKey(s.hostKey)))
 	quoted := func(path string) string { return `"` + filepath.ToSlash(path) + `"` }
-	return write("config", []byte(strings.Join([]string{
-		"Host " + Target,
+	return strings.Join(append(append([]string{
+		"Host " + name,
 		"HostName 127.0.0.1",
 		"Port " + strconv.Itoa(s.port),
 		"User test",
@@ -132,8 +144,38 @@ func (s *Server) ClientConfig(t testing.TB) string {
 		"IdentityAgent none",
 		"UserKnownHostsFile " + quoted(known),
 		"GlobalKnownHostsFile " + quoted(known),
-		"",
-	}, "\n  ")))
+	}, lines...), ""), "\n  ") + "\n"
+}
+
+// forward connects a channel to the address it asks for, on this machine only.
+func (s *Server) forward(offered ssh.NewChannel) {
+	var to struct {
+		Host string
+		Port uint32
+		From string
+		Orig uint32
+	}
+	if ssh.Unmarshal(offered.ExtraData(), &to) != nil || to.Host != "127.0.0.1" {
+		_ = offered.Reject(ssh.Prohibited, "only to this machine")
+		return
+	}
+	conn, err := net.Dial("tcp", net.JoinHostPort(to.Host, strconv.Itoa(int(to.Port))))
+	if err != nil {
+		_ = offered.Reject(ssh.ConnectionFailed, "cannot connect")
+		return
+	}
+	defer conn.Close()
+	channel, requests, err := offered.Accept()
+	if err != nil {
+		return
+	}
+	defer channel.Close()
+	s.wait.Go(func() { ssh.DiscardRequests(requests) })
+	s.wait.Go(func() {
+		_, _ = io.Copy(conn, channel)
+		_ = conn.Close()
+	})
+	_, _ = io.Copy(channel, conn)
 }
 
 func (s *Server) accept(listener net.Listener) {
@@ -157,8 +199,12 @@ func (s *Server) serve(conn net.Conn) {
 	}
 	s.wait.Go(func() { ssh.DiscardRequests(requests) })
 	for offered := range channels {
+		if offered.ChannelType() == "direct-tcpip" {
+			s.wait.Go(func() { s.forward(offered) })
+			continue
+		}
 		if offered.ChannelType() != "session" {
-			_ = offered.Reject(ssh.UnknownChannelType, "only sessions")
+			_ = offered.Reject(ssh.UnknownChannelType, "only sessions and forwards")
 			continue
 		}
 		channel, asked, err := offered.Accept()

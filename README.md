@@ -1455,8 +1455,9 @@ qcrew doctor --output json   # the findings for scripts
 
 `qcrew doctor` checks the versions of `qcrew` and of the servers of your sessions, `config.yaml`, the rights and free
 space of the [data folder](#settings-and-data), what your terminal can do, `git`, `ssh`, the installed
-[integrations](#integrations), [Sentinel](#sentinel) and the saved [machines](#other-machines). Each finding says what
-is wrong and what to do next, and what cannot be determined is shown as `unknown`, in the other formats as `unchecked`.
+[integrations](#integrations), [Sentinel](#sentinel) and the saved [machines](#other-machines), with their
+[key exchange](#other-machines). Each finding says what is wrong and what to do next, and what cannot be determined is
+shown as `unknown`, in the other formats as `unchecked`.
 The report names the ID of everything there is to mend, and `qcrew doctor ID` limits the run to it.
 
 At a terminal it can then replace older servers, whose programs go on, update outdated integrations and set the rights
@@ -1520,6 +1521,12 @@ the reason shown, and no other file takes its place. Once such a machine is save
 another one for every connection to other machines, without changing your system: choose one of the programs found, with
 its version, or type a path. It is saved as `ssh_program`. If that program is missing, `qcrew` says so and takes no
 other one. On Windows, the `ssh` of Git for Windows cannot use the SSH agent service of Windows.
+
+**Post-quantum key exchange:** `qcrew doctor` names the key exchange of each saved machine that is on, and whether it is
+post-quantum, so that traffic recorded today cannot be read with a quantum computer later. If it is not, it says which
+side offers no such method: choose a newer `ssh` here, or update OpenSSH there. This is a hint, the connection works as
+before. It is about the key exchange only, not the signatures used to log in. For this, `ssh` connects once more and
+stops before any login.
 
 **Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
 missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
