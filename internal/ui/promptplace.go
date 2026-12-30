@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	// promptCols is the least width of the window, which its upper line needs, and that of the terminal beside it.
+	// promptCols is the least width of the window, which its upper line needs.
 	promptCols = 40
 	// promptMostCols keeps the lines of the text below the terminal easy to read.
 	promptMostCols = 92
@@ -26,7 +26,6 @@ type promptPlace struct {
 	room   Rect     // of its terminal or view, which it never leaves
 	as     string   // a value of prompt_layout, "" if the user cannot choose
 	fits   []string // the layouts there is room for
-	inset  int      // the columns it takes from the program
 	rows   int      // the rows it takes from it, whatever its layout
 	covers bool     // nothing of the terminal shows
 }
@@ -35,8 +34,8 @@ type promptPlace struct {
 type promptChoice struct{ over, as string }
 
 func promptLayouts() []settingChoice {
-	return []settingChoice{{"line", config.PromptLine}, {"below", config.PromptBelow}, {"beside", config.PromptBeside},
-		{"sidebar", config.PromptSidebar}, {"free", config.PromptFree}, {"large", config.PromptLarge}}
+	return []settingChoice{{"line", config.PromptLine}, {"below", config.PromptBelow}, {"sidebar", config.PromptSidebar},
+		{"free", config.PromptFree}, {"large", config.PromptLarge}}
 }
 
 func (m *Model) savedPromptLayout() string {
@@ -173,11 +172,6 @@ func (m *Model) placePrompt(w *promptWindow, t *tile, area Rect) promptPlace {
 		height := min(max(cmp.Or(w.size.below, r.Height/3), promptRows, m.promptNeeds(w, width)), r.Height-promptOutput)
 		p.box = Rect{r.X + (r.Width-width)/2, r.Y + r.Height - height, width, height}
 		cutBelow(t, p.box.Y)
-	case config.PromptBeside:
-		width := min(max(cmp.Or(w.size.beside, r.Width/2), promptCols), r.Width-promptCols)
-		p.box = Rect{r.X + r.Width - width, r.Y, width, r.Height}
-		p.inset = t.outer.X + t.outer.Width - p.box.X
-		t.outer.Width, t.inner.Width = t.outer.Width-p.inset, max(t.inner.Width-p.inset, 0)
 	case config.PromptFree:
 		p.box = freeBox(r, w.size.free, m.promptNeeds(w, cmp.Or(w.size.free.Width, r.Width*62/100)))
 	default:
@@ -249,9 +243,6 @@ func (m *Model) layoutsAt(r Rect) (fits []string) {
 	}
 	if r.Height >= promptRows+promptOutput {
 		fits = append(fits, config.PromptBelow)
-	}
-	if r.Width >= 2*promptCols && m.client.Can(proto.CapPaneInset) {
-		fits = append(fits, config.PromptBeside)
 	}
 	if r.Width > promptCols || r.Height > promptRows {
 		fits = append(fits, config.PromptFree)

@@ -1,7 +1,7 @@
 | ≡ Qatlas Crew ▾   + New space                                                                                                          ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 1  │ ⚇ 1  ×   +   ◫ Split                                                             │ ✎ Prompt  ×   ⊞   ▱   ⎇               ⋯ |
 | · one                   │row 0                                                                             │claude                                   |
-|   1 repos               │row 1                                                                             │ ↶   ↷   ⌕   ❐   ▁   ▄   ▐   ◨   ❏   □   |
+|   1 repos               │row 1                                                                             │ ↶   ↷   ⌕   ❐   ▁   ▄   ▐   ❏   □       |
 |                         │row 2                                                                             │one                                      |
 |                         │row 3                                                                             │two                                      |
 |                         │row 4                                                                             │                                         |
@@ -42,7 +42,7 @@
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbedddddddddddddbgggbgggbgggbbbbbbbbbbbbbccc|
 |fffhhhfffffffffffffffffffe.................................................................................beiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|fffjjjjjjjfffffffffffffffe.................................................................................becccbcccbcccbcccbcccbcccbcccbdddbcccbcccbb|
+|fffjjjjjjjfffffffffffffffe.................................................................................becccbcccbcccbcccbcccbcccbdddbcccbcccbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................................bebbbkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

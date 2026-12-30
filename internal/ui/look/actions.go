@@ -64,7 +64,7 @@ var actionIcons = map[string]tui.IconName{
 	// the prompt editor
 	"Undo": IconUndo, "Redo": IconRedo, "Search": icons.Search, "Copy all": icons.Copy, "Copy report": icons.Copy,
 	"Type in the agent": IconAgent, "Layout": IconFree, "Send": icons.Send, "Close": icons.Cross,
-	"Line": IconLine, "Below": IconBelow, "Beside": IconBeside, "Sidebar": IconAtRight, "Free": IconFree, "Large": IconLarge,
+	"Line": IconLine, "Below": IconBelow, "Sidebar": IconBeside, "Free": IconFree, "Large": IconLarge,
 	// the other actions of the list, by their names there
 	"Focus the group on the left": icons.Location, "Focus the group below": icons.Location,
 	"Focus the group above": icons.Location, "Focus the group on the right": icons.Location,
@@ -114,7 +114,7 @@ var actionIcons = map[string]tui.IconName{
 }
 
 // iconOnly are the actions that show their icon alone, whatever room there is.
-var iconOnly = []string{"Undo", "Redo", "Search", "Line", "Below", "Beside", "Sidebar", "Free", "Large"}
+var iconOnly = []string{"Undo", "Redo", "Search", "Line", "Below", "Sidebar", "Free", "Large"}
 
 // ActionIcon is the icon of the action with that label, "" for none. What a label counts or chooses, a sign before it
 // and the dots of one that asks more do not change it.

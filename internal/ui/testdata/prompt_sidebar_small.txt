@@ -1,7 +1,7 @@
 | ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 1  │ ⚇ 1  ×  +  ◫ Split                         │ ✎ Prompt  ×   ⊞   ▱   ⎇   ⋯ |
 | · one                   │row 0                                       │claude                       |
-|   1 repos               │row 1                                       │ ↶   ↷   ⌕   ❐   ▁   ▄   ◨   |
+|   1 repos               │row 1                                       │ ↶   ↷   ⌕   ❐   ▁   ▄   ▐   |
 |                         │row 2                                       │ ❏   □                       |
 |                         │row 3                                       │one                          |
 |                         │row 4                                       │two                          |

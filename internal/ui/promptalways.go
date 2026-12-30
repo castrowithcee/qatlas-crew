@@ -57,7 +57,7 @@ func (m *Model) standLines() {
 			w = m.addLine(t.id)
 		}
 		if w != nil && w.stays && !standsIn(t, g.at) {
-			m.tellInset(w, 0, 0)
+			m.tellInset(w, 0)
 		}
 	}
 }
@@ -79,7 +79,7 @@ func (m *Model) followLine(w *promptWindow, on api.Pane, always bool) {
 		}
 		w.stays = false
 		w.idle = w.idle || on.Agent == "" // the shell gets the keyboard
-		m.tellInset(w, w.told.cols, 0)
+		m.tellInset(w, 0)
 	}
 }
 

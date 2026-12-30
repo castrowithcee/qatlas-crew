@@ -414,7 +414,7 @@ func TestLayoutsFromTheView(t *testing.T) {
 	f := inSidebar(t, 200, 40, onePane)
 	f.press("ctrl+e")
 	f.typeText("!")
-	for _, as := range []string{config.PromptBelow, config.PromptFree, config.PromptLarge, config.PromptBeside, config.PromptLine} {
+	for _, as := range []string{config.PromptBelow, config.PromptFree, config.PromptLarge, config.PromptLine} {
 		f.moveWindow(as)
 		if got := f.placed().as; got != as || f.model.side.Dock.holds(kindPrompt) || !strings.HasSuffix(f.promptText(), "!") {
 			t.Fatalf("%s: %q\n%s", as, got, f.screen())
@@ -838,5 +838,22 @@ func TestTheViewWithoutTheField(t *testing.T) {
 	f.isOpen()
 	if len(f.model.prompts) != 0 {
 		t.Errorf("screen\n%s", f.screen())
+	}
+}
+
+// A client before an update may have held a window in a layout that is gone.
+func TestHeldPromptOfTheEarlierLayoutGoesToTheSidebar(t *testing.T) {
+	f := inSidebar(t, 200, 40, onePane)
+	f.model.side.Prompts.Dir = t.TempDir()
+	at, id := homeOf(f.model.machine.now), f.client.Focused()
+	held := heldPrompt{Machine: at.id, Target: at.target, SSHConfig: at.sshConfig, Session: at.session, Pane: id,
+		Text: "kept", Line: 1, Column: 5, As: "beside"}
+	if err := writeHeld(f.model.side.Prompts.Dir, []heldPrompt{held}); err != nil {
+		t.Fatal(err)
+	}
+	f.model.restorePrompts()
+	f.model.relayout()
+	if got := f.shownText(); got != "kept" || f.model.prompts[0].as != config.PromptSidebar {
+		t.Errorf("%q in %q\n%s", got, f.model.prompts[0].as, f.screen())
 	}
 }

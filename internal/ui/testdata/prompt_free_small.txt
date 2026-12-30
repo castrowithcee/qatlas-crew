@@ -4,7 +4,7 @@
 |                         │row 1                                                                           |
 |                         │row 2                                                                           |
 |                         │row 3          ╭ Edit prompt claude ──────────────────────── × ╮                |
-|                         │row 4          │ ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □    │                |
+|                         │row 4          │ ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ❏   □        │                |
 |                         │row 5          │one                                            │                |
 |                         │row 6          │two                                            │                |
 |                         │row 7          │                                               │                |
@@ -25,7 +25,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...............hiiiiiiiiiiiiijjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhccch...............b|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...............hcccbcccbcccbccccccccccccbcccbcccbcccbdddbcccbbbh...............b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............hcccbcccbcccbccccccccccccbcccbcccbdddbcccbbbbbbbh...............b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...............hbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh...............b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...............hbbbkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh...............b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...............hbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh...............b|

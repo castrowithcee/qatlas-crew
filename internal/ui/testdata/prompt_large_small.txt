@@ -1,6 +1,6 @@
 | ≡ Qatlas Crew ▾   + New space                                                              ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 1  │ ⚇ 1  ×   +   ◫ Split                                                           |
-| · one                   │╭ Edit prompt claude ─────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ╮|
+| · one                   │╭ Edit prompt claude ─────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ❏   □  × ╮|
 |                         ││one                                                                           │|
 |                         ││two                                                                           │|
 |                         ││                                                                              │|
@@ -21,7 +21,7 @@
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|fffgggfffffffffffffffffffehiiiiiiiiiiiiijjjjjjjhhhhhhhhhhhcccbcccbcccbccccccccccccbcccbcccbcccbcccbdddccch|
+|fffgggfffffffffffffffffffehiiiiiiiiiiiiijjjjjjjhhhhhhhhhhhhhhhcccbcccbcccbccccccccccccbcccbcccbcccbdddccch|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehbbbkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbehbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|

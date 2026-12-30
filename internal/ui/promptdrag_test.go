@@ -137,28 +137,6 @@ func TestDraggingThePromptBelow(t *testing.T) {
 	f.want()
 }
 
-func TestDraggingThePromptBesideResizesOnRelease(t *testing.T) {
-	f, id := writing(t, 150, 40, 0, onePane)
-	f.press("ctrl+e")
-	f.moveWindow(config.PromptBeside)
-	f.server.Requests()
-	box := f.placed().box
-	f.press1(box.X, box.Y+5)
-	f.dragTo(box.X-4, box.Y+5)
-	f.dragTo(box.X-10, box.Y+5)
-	f.settle()
-	f.want()
-	f.letGo(box.X-10, box.Y+5)
-	room := f.placed().room
-	f.want(inset(id, box.Width+10))
-	box = f.placed().box
-	f.drag(box.X, box.Y+5, [2]int{-5, box.Y + 5})
-	f.settle()
-	if got := f.placed().box.Width; got != room.Width-promptCols {
-		t.Errorf("width %d", got)
-	}
-}
-
 // freeWindow is a free window in a wide terminal and a check that it is all within the room of that.
 func freeWindow(t *testing.T) (*fixture, state.ID, func(string) Rect) {
 	t.Helper()
@@ -262,15 +240,15 @@ func TestPaneAroundAFreePromptWindow(t *testing.T) {
 func TestDragOfAPromptWindowThatGoesAway(t *testing.T) {
 	f, _ := writing(t, 150, 40, 0, onePane)
 	f.press("ctrl+e")
-	f.moveWindow(config.PromptBeside)
+	f.moveWindow(config.PromptFree)
 	box := f.placed().box
-	f.press1(box.X, box.Y+5)
-	f.dragTo(box.X-10, box.Y+5)
+	f.press1(box.X+2, box.Y)
+	f.dragTo(box.X-8, box.Y)
 	f.model.removePrompt(f.model.prompt())
 	f.model.relayout()
 	f.settle()
 	if f.model.drag.prompt.w != nil {
 		t.Error("the drag goes on")
 	}
-	f.letGo(box.X-10, box.Y+5)
+	f.letGo(box.X-8, box.Y)
 }

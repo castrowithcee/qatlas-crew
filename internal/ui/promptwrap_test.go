@@ -14,7 +14,7 @@ const germanSentence = "Bitte überprüfe anschließend sämtliche Konfiguration
 	"gemeinsam die Änderungen veröffentlichen und allen Beteiligten ausführlich Bescheid geben."
 
 func TestPromptWrapsBetweenWords(t *testing.T) {
-	for _, as := range []string{"", config.PromptBelow, config.PromptBeside} { // "" is the factory layout, Line
+	for _, as := range []string{"", config.PromptBelow} { // "" is the factory layout, Line
 		for _, width := range []int{wide, 97, 113, 150} {
 			t.Run(fmt.Sprintf("%q %d", as, width), func(t *testing.T) {
 				f, _ := writing(t, width, 40, 0, onePane)
