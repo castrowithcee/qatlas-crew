@@ -155,5 +155,5 @@ func (m *Model) askSudo(w *sudoWait, s api.SudoState) {
 		q.title, q.noInput = "Use sudo?", true
 		q.lines = append(q.lines, "sudo needs no password here.")
 	}
-	m.askSecret(machineName(one), q)
+	m.askSecret(m.placeName(&machineView{one, w.client}), q)
 }
