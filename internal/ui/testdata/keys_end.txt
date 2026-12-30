@@ -8,8 +8,6 @@
 |     │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │     |
 |     │ ┃ ⌕ Search key or action                                                                   ┃ │     |
 |     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
-|     │  Back                                    esc    ─────────────────────────────────────────── ▕│     |
-|     │                                                 Move a border              h j k l, ← ↓ ↑ → ▕│     |
 |     │  Files                                          Leave                             esc enter ▕│     |
 |     │  ───────────────────────────────────────────                                                ▕│     |
 |     │  New file, new folder                    n N    Navigate mode                               ▕│     |
@@ -27,11 +25,13 @@
 |     │  Wrap lines, line numbers                w #                                                ▕│     |
 |     │  Parent, top folder, back to the space                                                      ▕│     |
 |     │                                        u t b                                                ▕│     |
-|     │  Sort, reverse, folders first          s S o                                                ▐│     |
-|     │  Hidden entries, columns                 . v                                                ▐│     |
+|     │  Sort, reverse, folders first          s S o                                                ▕│     |
+|     │  Hidden entries, columns                 . v                                                ▕│     |
 |     │  Switch a column                       space                                                ▐│     |
 |     │  Stop a search                             x                                                ▐│     |
-|     │  End sudo                             ctrl+l                                                ▐│     |
+|     │  Type a path, in the Files window     ctrl+l                                                ▐│     |
+|     │  Complete a typed path                   tab                                                ▐│     |
+|     │  Back, forward, up         alt+← alt+→ alt+↑                                                ▐│     |
 |     │                                                                                             ▐│     |
 |     ╰──────────────────────────────────────────────────────────────────────────────────────────────╯     |
 |                         │                                                                                |
@@ -49,8 +49,6 @@
 |bbbbbhbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbhbbbbb|
 |bbbbbhbkbbbllllllllllllllllllllbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkbhbbbbb|
 |bbbbbhbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbhbbbbb|
-|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebehbbbbb|
-|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkkkbehbbbbb|
 |bbbbbhbbiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkbehbbbbb|
 |bbbbbhbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkbbbbiiiiiiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
@@ -68,11 +66,13 @@
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
 |bbbbbhbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
-|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
-|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
+|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
+|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
+|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
+|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
 |bbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

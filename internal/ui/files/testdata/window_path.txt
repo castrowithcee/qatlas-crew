@@ -1,0 +1,24 @@
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
+ ‹ Back to demo          │ ▱ demo ×   +
+                         │‹ › ↑  /e
+ Machines                │  etc/
+▎● this machine          │Tab completes, Enter goes there, Esc cancels.
+                         │                                       + New   ⌕ Find   ☐ Select   ⋯ More
+ Places                  │──────────────────────────────────────────────────────────────────────────
+ ⌂ Home                  │    NAME ▲               SIZE  MODIFIED  OWNER
+ ▥ Whole disk            │    ──────────────────────────────────────────
+ ⌫ Trash                 │>     ..
+                         │  ▸ ▱ current -> docs
+                         │  ▸ ▱ docs/           •
+                         │    ▯ logo.png           12 B
+                         │    ▯ main.go         M  12 B
+                         │    ▯ notes.txt          12 B
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+ this machine  /work/demo

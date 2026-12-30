@@ -1153,6 +1153,12 @@ space changes with it, and other clients do not see it.
   goes there. `+` opens another tab with the same folder, `×` closes one. The status line names machine and folder.
 - A double-click or `Enter` goes into a folder, the arrow before it opens it in place, and `..` or `Parent folder` (`u`)
   leads up, to the root of the file system or on Windows to the list of drives.
+- Above the list are back (`alt+left`), forward (`alt+right`), the folder above (`alt+up`) and the path, every part of
+  which a click opens. A long path loses parts in front. Each tab has its own history.
+- The pencil or `ctrl+l` turns the path into a field for an absolute path, one that starts with `~`, or a Windows drive.
+  It suggests what the machine of the tab has there, and `Tab` completes, `Enter` goes there and `Esc` cancels. The path
+  of a file opens its folder with the file marked. A path that is not there is named up to the first part that is
+  missing.
 - The sidebar shows `Machines`, `Places` and `Recent` in place of spaces and agents. A machine opens with your home
   folder there, and one that is not connected says why: a click signs in or connects it. `Places` are those of the
   machine of the tab: `Home`, `Downloads` if there is such a folder, `Whole disk` and `Trash`. `Recent` holds the last 8
@@ -1205,9 +1211,9 @@ editor, so `$EDITOR` is never started with `sudo` for such a file. The password 
   deletes for good.
 - `Undo` also takes back what was done with `sudo`, and asks for the password again if `sudo` is no longer open.
 - `sudo_keep` (settings, `Files`) says how long it stays open: `once`, `5m` (default), `15m` or `connection`. While it
-  is open, `Files` and the open files say so, and `End sudo` (`ctrl+l`) ends it at once. It also ends when you
-  disconnect. The tab of such a file then keeps what it shows, or after a restart asks nothing by itself: `Use sudo`
-  (`u`) reads the file again.
+  is open, `Files` and the open files say so, and `End sudo` ends it at once. It also ends when you disconnect. The
+  tab of such a file then keeps what it shows, or after a restart asks nothing by itself: `Use sudo` (`u`) reads the
+  file again.
 - It holds only for the window you typed the password in. Commands, scripts and agents never get it.
 - What still runs with `sudo` stops when `sudo` ends, also with the time of `sudo_keep`. `once` is for one action with
   all its questions, for one minute at most. What was not done is named, and you can start it again.

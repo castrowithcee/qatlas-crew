@@ -120,6 +120,10 @@ func (f *File) Typing() bool { return f.Editing() || f.searching() }
 
 // do runs an action that has no key.
 func (f *File) do(id string) bool {
+	if id == doEndSudo {
+		f.stopSudo()
+		return true
+	}
 	switch id {
 	case doBlame:
 		if !f.client.Blames() {

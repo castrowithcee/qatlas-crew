@@ -16,10 +16,11 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 	p := a.at
 	defer a.takeCopy()
 	switch {
+	case p.path != nil:
+		a.pathKey(p, msg)
 	case msg.Keystroke() == "ctrl+v" && a.at.field() != nil:
 		a.host.Paste()
-	case msg.String() == keyEndSudo && a.sudoOpen():
-		a.stopSudo()
+	case a.navKey(p, msg):
 	case p.cmp != nil:
 		a.cmpKey(p, msg)
 	case p.drives != nil:
@@ -180,6 +181,9 @@ func (a *Area) closeGrep(p *place) {
 func (a *Area) paste(text string) {
 	p := a.at
 	switch {
+	case p.path != nil:
+		p.path.line.Insert(text)
+		a.typed(p, p.path)
 	case p.cmp != nil:
 	case p.pick != nil:
 		a.pickPaste(p.pick, text)

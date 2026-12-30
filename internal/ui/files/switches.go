@@ -30,7 +30,7 @@ func (a *Area) switches() config.FileSwitches {
 }
 
 func (a *Area) startHidden() tui.FileHidden {
-	if a.switches().ShowHidden {
+	if a.switches().ShowHidden || a.at.peek {
 		return tui.FileHiddenShown
 	}
 	return tui.FileHiddenOff
@@ -48,7 +48,7 @@ func (a *Area) switching() *tui.FileBrowser {
 // from sight then, so nothing stays selected.
 func (a *Area) follows() {
 	p, now := a.at, a.switches()
-	if b := a.switching(); b != nil && b.ShowsHidden() != now.ShowHidden {
+	if b := a.switching(); b != nil && b.ShowsHidden() != (now.ShowHidden || p.peek) {
 		b.Act(keyHidden)
 		p.unselect()
 	}
@@ -70,7 +70,7 @@ func (a *Area) keepHidden(b *tui.FileBrowser) func() {
 		if b == nil || b != a.switching() || b.ShowsHidden() == was {
 			return
 		}
-		a.own.ShowHidden = !was
+		a.own.ShowHidden, a.at.peek = !was, false
 		a.save("files_show_hidden", !was)
 	}
 }

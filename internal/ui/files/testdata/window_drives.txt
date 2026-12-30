@@ -1,11 +1,11 @@
  ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
  ‹ Back to demo          │ ▱ Drives ×   +
-                         │Drives
- Machines                │──────────────────────────────────────────────────────────────────────────
-▎● this machine          │  NAME
-                         │  ────
- Places                  │> C:\
- ⌂ Home                  │  D:\
+                         │‹ › ↑  Drives ✐
+ Machines                │  NAME
+▎● this machine          │  ────
+                         │> C:\
+ Places                  │  D:\
+ ⌂ Home                  │
  ▥ Whole disk            │
  ⌫ Trash                 │
                          │

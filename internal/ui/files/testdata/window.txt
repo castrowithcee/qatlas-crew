@@ -1,16 +1,16 @@
  ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
  ‹ Back to demo          │ ▱ demo ×   +
-                         │  demo                                 + New   ⌕ Find   ☐ Select   ⋯ More
- Machines                │──────────────────────────────────────────────────────────────────────────
-▎● this machine          │    NAME ▲               SIZE  MODIFIED  OWNER
-                         │    ──────────────────────────────────────────
- Places                  │>     ..
- ⌂ Home                  │  ▸ ▱ current -> docs
- ▥ Whole disk            │  ▸ ▱ docs/           •
- ⌫ Trash                 │    ▯ logo.png           12 B
+                         │‹ › ↑  /work/demo ✐
+ Machines                │                                       + New   ⌕ Find   ☐ Select   ⋯ More
+▎● this machine          │──────────────────────────────────────────────────────────────────────────
+                         │    NAME ▲               SIZE  MODIFIED  OWNER
+ Places                  │    ──────────────────────────────────────────
+ ⌂ Home                  │>     ..
+ ▥ Whole disk            │  ▸ ▱ current -> docs
+ ⌫ Trash                 │  ▸ ▱ docs/           •
+                         │    ▯ logo.png           12 B
                          │    ▯ main.go         M  12 B
                          │    ▯ notes.txt          12 B
-                         │
                          │
                          │
                          │
