@@ -54,6 +54,7 @@ type place struct {
 	git        bool       // the browser was given .git
 	pick       *picker    // of the folder to move to, in place of the list
 	cmp        *comparing // in place of the list
+	usage      *usage     // what takes the room in a folder, in place of the list
 }
 
 // New returns the area of the files.
@@ -71,6 +72,7 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case ui.AreaShown:
 		a.show(msg)
 	case ui.AreaHidden:
+		a.pauseUsage()
 		a.hide()
 	case ui.AreaSynced:
 		a.synced()
@@ -120,6 +122,7 @@ func (a *Area) show(msg ui.AreaShown) {
 	p.space, p.tab = msg.Place, msg.Tab
 	a.git, _ = a.client.Git(p.space)
 	a.takeWanted(p)
+	a.resumeUsage(p)
 	if p.cmp != nil {
 		a.compared(comparedMsg{p.cmp}) // what came while the area was away is lost
 	}
@@ -144,6 +147,7 @@ func (a *Area) ShowDir(dir []string) { a.at.wanted = &dir }
 // takeWanted starts over in the folder ShowDir asked for.
 func (a *Area) takeWanted(p *place) {
 	if p.wanted != nil {
+		a.closeUsage(p)
 		a.endCompare(p)
 		p.outside, p.root, p.browser, p.grep, p.note, p.pick = "", "", nil, nil, "", nil
 		p.open = nil
@@ -156,7 +160,7 @@ func (a *Area) takeWanted(p *place) {
 // tick asks again for what is on the screen.
 func (a *Area) tick(msg tickMsg) {
 	p := a.at
-	if !a.ticks(msg) || p.grep != nil || p.searching() || p.cmp != nil {
+	if !a.ticks(msg) || p.grep != nil || p.searching() || p.cmp != nil || p.usage != nil {
 		return
 	}
 	a.refresh(p)
