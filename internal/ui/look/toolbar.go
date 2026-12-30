@@ -100,15 +100,18 @@ func toolbarLabels(theme Theme, width int, actions []Action) []string {
 		if a.Icon != "" {
 			name = strings.TrimSpace(a.Icon + " " + name)
 		}
-		out[i] = styles.Truncate(" "+name+" ", width)
+		out[i] = " " + name + " "
 		total += lipgloss.Width(out[i])
 	}
 	for i := len(actions) - 1; i >= 0 && total > width; i-- {
 		if icon := actions[i].Icon; icon != "" {
-			short := styles.Truncate(" "+icon+" ", width)
+			short := " " + icon + " "
 			total -= lipgloss.Width(out[i]) - lipgloss.Width(short)
 			out[i] = short
 		}
+	}
+	for i := range out {
+		out[i] = styles.Truncate(out[i], width)
 	}
 	return out
 }

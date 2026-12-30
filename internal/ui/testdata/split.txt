@@ -1,7 +1,7 @@
-| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫     ≡   Actions |
+| ≡ Qatlas Crew ▾   + New space                ↯ Actions   ⤢ |
+| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫ Split           |
 |left                         │upper right                   |
 |pane                         │                              |
-|                             │                              |
 |                             │                              |
 |                             │                              |
 |                             │                              |
@@ -12,23 +12,24 @@
 |                             │                              |
 | ◖                                                          |
 
-|aaaaaaaabbbbbbbbbbbbcccccccccdeeeeeeeebbbbbbcccbbbcbbbbbbbbb|
-|............................cd.............................c|
-|............................cd.............................c|
-|............................cd.............................c|
-|............................cd.............................c|
-|............................cd.............................c|
-|............................cd.............................c|
-|............................cdeeeeeeeebbbbbbbbbbbbdddddddddd|
-|............................cdcccccccccccccccccccccccccccccc|
-|............................cdcccccccccccccccccccccccccccccc|
-|............................cdcccccccccccccccccccccccccccccc|
-|............................cdcccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbcccccccccccbccc|
+|ddddddddccccccccccccbbbbbbbbbeffffffffccccccccccccbbbbbbbbbb|
+|............................be.............................b|
+|............................be.............................b|
+|............................be.............................b|
+|............................be.............................b|
+|............................be.............................b|
+|............................beffffffffcccccccccccceeeeeeeeee|
+|............................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|............................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|............................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|............................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[1;7;96;40m"
-b "\x1b[2;7;97;40m"
-c "\x1b[97;40m"
-d "\x1b[90;40m"
-e "\x1b[7;97;40m"
-cursor 3,2 shape 0 blink false
+a "\x1b[1;2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[90;40m"
+f "\x1b[7;97;40m"
+cursor 3,3 shape 0 blink false

@@ -8,6 +8,7 @@ import (
 // layout is where the parts of the screen are. An empty Rect is a part that
 // does not show.
 type layout struct {
+	menu   Rect // the row over everything with what is about all of Crew
 	main   Rect // all beside the sidebar and above the status line, in the wide view
 	foot   Rect // of the narrow view, below the terminal
 	side   Rect // spaces and agents
@@ -26,31 +27,32 @@ type layout struct {
 	covered bool
 }
 
-// arrange splits a terminal. side is the width of the sidebar.
-func arrange(width, height int, full bool, side int) layout {
-	if full { // the status line stays, with the way back, even in a single row
-		foot := min(height, 1)
-		return layout{panes: Rect{0, 0, width, height - foot}, status: Rect{0, height - foot, width, foot}}
-	}
-	main := width - side
-	return layout{
-		main: Rect{side, 0, main, height},
-		side: Rect{0, 0, side, height}, row: Rect{side, 0, main, min(height, 1)},
-		panes: Rect{side, 1, main, max(height-1, 0)},
-	}
+// fullArrange splits a terminal for full screen. The status line stays, with the way back, even in a single row.
+func fullArrange(width, height int) layout {
+	foot := min(height, 1)
+	return layout{panes: Rect{0, 0, width, height - foot}, status: Rect{0, height - foot, width, foot}}
 }
 
-// minStatusHeight is the lowest terminal that has a row left for the status line.
-const minStatusHeight = 3
+// The lowest terminals that have a row left for the menu, and with it for the status line.
+const (
+	minMenuHeight   = 3
+	minStatusHeight = 4
+)
 
-// wideArrange is arrange for the wide view, with the status line under it if
-// there is one. Full screen always has it.
-func wideArrange(width, height int, full bool, side int, status bool) layout {
-	if full || !status || height < minStatusHeight {
-		return arrange(width, height, full, side)
+// wideArrange splits a terminal for the wide view. side is the width of the sidebar.
+func wideArrange(width, height, side int, status bool) layout {
+	var l layout
+	top, end := 0, height
+	if height >= minMenuHeight {
+		top, l.menu = 1, Rect{0, 0, width, 1}
 	}
-	l := arrange(width, height-1, false, side)
-	l.status = Rect{0, height - 1, width, 1}
+	if status && height >= minStatusHeight {
+		end, l.status = height-1, Rect{0, height - 1, width, 1}
+	}
+	l.main, l.side = Rect{side, top, width - side, end - top}, Rect{0, top, side, end - top}
+	l.row, l.panes = l.main, l.main
+	l.row.Height = min(l.main.Height, 1)
+	l.panes.Y, l.panes.Height = top+l.row.Height, l.main.Height-l.row.Height
 	return l
 }
 
@@ -61,10 +63,13 @@ func (m *Model) hasStatusLine() bool {
 
 func (m *Model) layout() layout {
 	var l layout
-	if m.narrow() {
-		l = narrowArrange(m.width, m.height, m.full, m.leadsBack())
-	} else {
-		l = wideArrange(m.width, m.height, m.full, m.sideWidth(), m.side.statusLine())
+	switch {
+	case m.full:
+		l = fullArrange(m.width, m.height)
+	case m.narrow():
+		l = narrowArrange(m.width, m.height, m.leadsBack())
+	default:
+		l = wideArrange(m.width, m.height, m.sideWidth(), m.side.statusLine())
 		l.giveDock(&m.side.Dock, m.dockRoom())
 	}
 	l.room = roomOf(l.panes)
@@ -87,11 +92,11 @@ func (m *Model) sideWidth() int {
 func PaneRoom(width, height int, side *Sidebar) api.Size {
 	side.start()
 	if width <= side.narrowLimit() {
-		room := roomOf(narrowArrange(width, height, false, false).panes)
+		room := roomOf(narrowArrange(width, height, false).panes)
 		room.OneTab = true
 		return room
 	}
-	l := wideArrange(width, height, false, sideWidth(width, side), side.statusLine())
+	l := wideArrange(width, height, sideWidth(width, side), side.statusLine())
 	l.giveDock(&side.Dock, side.Dock.size(l.main))
 	return roomOf(l.panes)
 }

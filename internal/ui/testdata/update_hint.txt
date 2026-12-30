@@ -1,34 +1,34 @@
-| ≡ Menu ↑   + New space  │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫ Split       ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │                                       │                                        |
+| ≡ Qatlas Crew ↑ ▾   + New space                                                            ↯ Actions   ⤢ |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫ Split                     |
 | · one                   │                                       │                                        |
+|                         │                                       │                                        |
 |                         │                                       │                                        |
 |                         │                                       │                                        |
 |                         │                                       │                                        |
 |                         │                                       │ ❯ 3  ×  +  ◫ Split ────────────────────|
 |                         │                                       │                                        |
 |                         │                                       │                                        |
-|                         │                                       │                                        |
 |        « Collapse                                               │                                        |
 | ◖                                                                                   Update 1.0.0 → 1.1.0 |
 
-|aaaaaaaabacaaaaaaaaaaaaacdeeeeeeeeaaaaaaaaaaaacccccccccccccccccccdffffffffaaaaaaaaaaaacccccaaacaaaaaaaaaaa|
-|eeeeeeeeeeeeaaaaaaaaaaaaadcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|fffgggfffffffffffffffffffdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdffffffffaaaaaaaaaaaadddddddddddddddddddd|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|aaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccccccccccccdcccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccchhhhhhhhhhhhhhhhhhhhhh|
+|aaaaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbbbb|
+|fffgggfffffffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeffffffffcccccccccccceeeeeeeeeeeeeeeeeeee|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|ccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhhhhh|
 
-a "\x1b[2;7;97;40m"
-b "\x1b[1;2;7;97;40m"
-c "\x1b[97;40m"
-d "\x1b[90;40m"
-e "\x1b[1;7;96;40m"
+a "\x1b[1;2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[90;40m"
 f "\x1b[7;97;40m"
 g "\x1b[1;7;97;40m"
 h "\x1b[1;96;40m"

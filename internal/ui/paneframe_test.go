@@ -40,7 +40,7 @@ func TestAgentLabelsOnBorders(t *testing.T) {
 	id := f.paneIDs()[0]
 	f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: "claude", Title: "the task", Dir: "/w/site"})
 	f.settle()
-	upper := func() string { return strings.Split(f.model.View().Content, "\n")[1] }
+	upper := func() string { return strings.Split(f.model.View().Content, "\n")[2] }
 	if got := upper(); !strings.Contains(got, "claude · /w/site") || strings.Contains(got, "the task") {
 		t.Fatalf("by default %q", got)
 	}

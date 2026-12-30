@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │  ❯ 1     +                                                                              ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │ ⊞ Overview                                                                                                   ❯ With terminal   ⋯   ×
- · demo                  │╭──────────────────────────────────────────────╮                                                                  ⊞ Cards   ↻ Refresh
-   main                  ││ ⌕ filter by name, folder, branch, language   │ ● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
+ ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     +                                                                                              ⊞ Overview   ▱ Files   ⎇ Git
+ · demo                  │ ⊞ Overview                                                                                                   ❯ With terminal   ⋯   ×
+   main                  │╭──────────────────────────────────────────────╮                                                                  ⊞ Cards   ↻ Refresh
+                         ││ ⌕ filter by name, folder, branch, language   │ ● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
                          │╰──────────────────────────────────────────────╯
                          │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last
@@ -11,7 +12,6 @@
                          │  demo                                             main                          3         ↑1 ↓2    ████████████████████  ~12.3k    3d
                          │  └ worktree tree                                  feature                       clean     none
                          │  └ worktree far                                   fix                           clean     =
-                         │
                          │
                          │
                          │

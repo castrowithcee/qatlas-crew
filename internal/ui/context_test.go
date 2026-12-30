@@ -364,7 +364,7 @@ func TestMenusAndDialogsCloseWithTheirObject(t *testing.T) {
 }
 
 func TestMenuAndDialogScreens(t *testing.T) {
-	f := start(t, wide, 16, panes)
+	f := start(t, wide, 17, panes)
 	ids := f.paneIDs()
 	x, y := f.find("pane:" + string(ids[2]))
 	right := func(x, y int) {

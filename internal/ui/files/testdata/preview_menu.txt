@@ -1,15 +1,15 @@
- ≡ Menu   + New space    │ ╭──────────────────────────────────╮   ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │ │ ✎ Edit                         e ▐
+ ≡ Qatlas Crew ▾   + New sp╭──────────────────────────────────╮             ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │ │ ✎ Edit                         e ▐                   ▱ Files
  · demo                  │ │ ↗ Open                     enter ▐
-                         │─│ ☻ Blame                          ▐───────────────────────────
-                         │ │ ◍ Preview in browser             ▐ED  OWNER
-                         │ │ ⛨ Safe preview                   ▐─────────
-                         │ │ + New file                     n ▐
+                         │ │ ☻ Blame                          ▐
+                         │─│ ◍ Preview in browser             ▐───────────────────────────
+                         │ │ ⛨ Safe preview                   ▐ED  OWNER
+                         │ │ + New file                     n ▐─────────
                          │ │ + New folder                   N ▐
                          │ │ ⧉ Clone repository               ▐
                          │ │ ▽ Filter                       / ▐
-                         │>│ ⌕ Find text                    f ▐
-                         │ │ ◔ Disk usage                     ▐
+                         │ │ ⌕ Find text                    f ▐
+                         │>│ ◔ Disk usage                     ▐
                          │ │ ⇡ Parent folder                u ▐
                          │ ├──────────────────────────────────▐
                          │ │ ➜ Move                           ▐

@@ -216,7 +216,7 @@ func (m *Model) dockRoom() int {
 
 // mainRoom is the room for the groups and the second sidebar in the wide view.
 func (m *Model) mainRoom() Rect {
-	return wideArrange(m.width, m.height, false, m.sideWidth(), m.side.statusLine()).main
+	return wideArrange(m.width, m.height, m.sideWidth(), m.side.statusLine()).main
 }
 
 // giveDock leaves the second sidebar its room of the main one. The row at the upper right goes on over it.

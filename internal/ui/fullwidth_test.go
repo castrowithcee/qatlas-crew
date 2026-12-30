@@ -38,7 +38,7 @@ func TestFullWidthAndBack(t *testing.T) {
 		if now := f.toolbar(); !slices.Equal(now, at) {
 			t.Errorf("%s: the buttons went from %v to %v", name, at, now)
 		}
-		if body := f.docked("areabody:git"); body != (Rect{left, 2, 160 - left, 21}) {
+		if body := f.docked("areabody:git"); body != (Rect{left, 3, 160 - left, 20}) {
 			t.Errorf("%s: the view is at %+v", name, body)
 		}
 		for _, tab := range f.model.space().Tabs {
@@ -77,11 +77,11 @@ func TestFullWidthAndBack(t *testing.T) {
 func TestTheProgramsWrapOnlyForWhatShows(t *testing.T) {
 	f, _, _ := withAreas(t, 160, 12)
 	f.on("area:files")
-	f.want(resize(89, 10))
+	f.want(resize(89, 9))
 	f.on("viewsize")
 	f.want()
 	f.on("viewclose:files") // to the terminal alone
-	f.want(resize(134, 10))
+	f.want(resize(134, 9))
 
 	// It opens in full width again, for which the terminal behind it keeps its size.
 	f.on("area:files")
@@ -97,14 +97,14 @@ func TestTheProgramsWrapOnlyForWhatShows(t *testing.T) {
 	f.on("area:files")
 	f.press("esc")
 	f.isLarge(false)
-	f.want(resize(89, 10))
+	f.want(resize(89, 9))
 	f.model.do(actFullWidth)
 	f.isLarge(true)
 	f.on("viewsize")
 	f.want()
 	f.on("viewsize")
 	f.send(tea.WindowSizeMsg{Width: 150, Height: 14})
-	f.want(resize(82, 12))
+	f.want(resize(82, 11))
 	f.on("viewsize")
 	f.want()
 }

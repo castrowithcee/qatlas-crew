@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │  ⚇ 1     ⊞ Overview ×   +   ◫   ⊞ Overview   ▱ Files   ⎇   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 1  │╭─────────────────────────────────────────────────╮   ⊞ Cards   ↻ Refresh
- ● demo                  ││ ⌕ filter by name, folder, branch, language      │
-   main                  │╰─────────────────────────────────────────────────╯
+ ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 1  │  ⚇ 1     ⊞ Overview ×   +   ◫ Split         ⊞ Overview   ▱ Files   ⎇ Git
+ ● demo                  │╭─────────────────────────────────────────────────╮   ⊞ Cards   ↻ Refresh
+   main                  ││ ⌕ filter by name, folder, branch, language      │
+                         │╰─────────────────────────────────────────────────╯
                          │● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
                          │──────────────────────────────────────────────────────────────────────────
                          │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
@@ -29,6 +30,5 @@
                          │  logcut            main        clean     =        █████████    2.7k   12d
                          │  mailcheck         main        3         =        █████████    5.2k   13d
                          │  timer             next        clean     =        █████████    1.8k   14d
-                         │  漢字-repo         main        clean     =        █████████     100   15d
-        « Collapse
+        « Collapse          漢字-repo         main        clean     =        █████████     100   15d
 
