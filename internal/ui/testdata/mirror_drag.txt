@@ -23,37 +23,39 @@
 |        « Collapse        ╰────────────╯╰─────────────────────────────╯              │                                                            |
 |                                                                                                                                                  |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.....................................bdddeddddddddd.aaa.aaaaaaaaa..................aaa.aaaaaaaaaaa|
-|aaaaaaaaaaaacccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............b............................................................|
-|............bbbbbbbbbbbb.bb............bb.............................b..............b............................................................|
-|.f.gggggbbbb.............bb............bb.............................b..............b............................................................|
-|...bbbbbb................bb............bb.............aaa.............b..............b............................................................|
-|.........................bb............bb.............................b..............b............................................................|
-|.........................bb............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............b............................................................|
-|.........................bb............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............b............................................................|
-|.........................bb............bb.............................b..............b............................................................|
-|.........................bb............bb.............................b..............b............................................................|
-|.........................bb............bb.............................b..............b............................................................|
-|.........................bb............bb.............................b..............b............................................................|
-|.........................bbddddaaadddddbbddddddddaaaaaaaaaaaadddddddddbddddddddddddddb............................................................|
-|.........................bbddddddddddddbbdddddddddddddddddddddddddddddbddddddddddddddb............................................................|
-|.........................bbddddddddddddbbdddddddddddddddddddddddddddddbddddddddddddddb............................................................|
-|.........................bbddddddddddddbbdddddddddddddddddddddddddddddbddddddddddddddb............................................................|
-|.........................bbddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddddddddb............................................................|
-|.........................bbddddddddddddbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhddddddddddddddb............................................................|
-|.........................bbddddddddddddbhdddddddddddddddddddddddddddddhddddddddddddddb............................................................|
-|.........................bbddddddddddddbhdddddddddddddddddddddddddddddhddddddddddddddb............................................................|
-|.........................bbddddddddddddbhdddddddddddddcccdddddddddddddhddddddddddddddb............................................................|
-|.........................bbddddddddddddbhdddddddddddddddddddddddddddddhddddddddddddddb............................................................|
-|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhddddddddddddddb............................................................|
-|..................................................................................................................................................|
+|aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbceeefeeeeeeeeebaaabaaaaaaaaabbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
+|aaaaaaaaaaaadddddddddddddcccccccccccccccccccccccccccccccccccccccccccccc..............c............................................................|
+|bbbbbbbbbbbbggggggggggggbcc............cc.............................c..............c............................................................|
+|bhbiiiiiggggbbbbbbbbbbbbbcc............cc.............................c..............c............................................................|
+|bbbggggggbbbbbbbbbbbbbbbbcc............cc.............aaa.............c..............c............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcc............cc.............................c..............c............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcc............cccccccccccccccccccccccccccccccc..............c............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcc............cccccccccccccccccccccccccccccccc..............c............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcc............cc.............................c..............c............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcc............cc.............................c..............c............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcc............cc.............................c..............c............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcc............cc.............................c..............c............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcceeeeaaaeeeeecceeeeeeeeaaaaaaaaaaaaeeeeeeeeeceeeeeeeeeeeeeec............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcceeeeeeeeeeeecceeeeeeeeeeeeeeeeeeeeeeeeeeeeeceeeeeeeeeeeeeec............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcceeeeeeeeeeeecceeeeeeeeeeeeeeeeeeeeeeeeeeeeeceeeeeeeeeeeeeec............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcceeeeeeeeeeeecceeeeeeeeeeeeeeeeeeeeeeeeeeeeeceeeeeeeeeeeeeec............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcceeeeeeeeeeeecccccccccccccccccccccccccccccccceeeeeeeeeeeeeec............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcceeeeeeeeeeeecjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjeeeeeeeeeeeeeec............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcceeeeeeeeeeeecjeeeeeeeeeeeeeeeeeeeeeeeeeeeeejeeeeeeeeeeeeeec............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcceeeeeeeeeeeecjeeeeeeeeeeeeeeeeeeeeeeeeeeeeejeeeeeeeeeeeeeec............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcceeeeeeeeeeeecjeeeeeeeeeeeeedddeeeeeeeeeeeeejeeeeeeeeeeeeeec............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcceeeeeeeeeeeecjeeeeeeeeeeeeeeeeeeeeeeeeeeeeejeeeeeeeeeeeeeec............................................................|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjeeeeeeeeeeeeeec............................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[2;7m"
-b "\x1b[90m"
-c "\x1b[1;7;34m"
-d "\x1b[7m"
-e "\x1b[1;7m"
-f "\x1b[33m"
-g "\x1b[1m"
-h "\x1b[34m"
+a "\x1b[2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[90;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[7;97;40m"
+f "\x1b[1;7;97;40m"
+g "\x1b[37;40m"
+h "\x1b[93;40m"
+i "\x1b[1;97;40m"
+j "\x1b[96;40m"
 cursor none

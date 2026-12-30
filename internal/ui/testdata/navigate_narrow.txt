@@ -11,19 +11,20 @@
 | NAVIGATE web                           |
 | ↑   ↓   ⏎   list   ×                   |
 
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|aaaaaaaaaaaaa...........................|
-|bbb.bbb.bbb.bbbbbb.bbb..................|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|bbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|cccacccacccaccccccacccaaaaaaaaaaaaaaaaaa|
 
-a "\x1b[30;43m"
-b "\x1b[2;7m"
+a "\x1b[97;40m"
+b "\x1b[30;103m"
+c "\x1b[2;7;97;40m"
 cursor none

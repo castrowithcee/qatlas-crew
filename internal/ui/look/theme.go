@@ -16,8 +16,8 @@ import (
 
 // The themes auto picks.
 const (
-	autoDark  = "catppuccin mocha"
-	autoLight = "catppuccin latte"
+	autoDark  = "qatlas dark"
+	autoLight = "qatlas light"
 )
 
 // Theme is every color of the user interface: Kit for the widgets and areas,
@@ -54,7 +54,8 @@ type Theme struct {
 }
 
 var set = sync.OnceValue(func() *tui.ThemeSet {
-	s, err := tui.NewThemeSet(append(ownThemes(), themes()...))
+	s, err := tui.NewThemeSet(append(themes(),
+		tui.DarkTheme(autoDark), tui.PastelTheme("qatlas pastel"), tui.LightTheme(autoLight)))
 	if err != nil {
 		panic(err) // the themes are fixed
 	}
@@ -78,17 +79,12 @@ func Use(t Theme) { current.Store(&t) }
 func Styles() tui.Styles { return Current().Kit }
 
 // Resolve returns the theme of a setting on a terminal with the given color
-// profile and state. auto is the terminal theme until the terminal has told
-// whether it is light or dark.
+// profile and state. auto is dark until the terminal has told that it is light.
 func Resolve(name string, profile tui.ColorProfile, term appearance.State) Theme {
 	if name == "" || name == config.ThemeAuto {
-		switch term.Scheme {
-		case appearance.Dark:
-			name = autoDark
-		case appearance.Light:
+		name = autoDark
+		if term.Scheme == appearance.Light {
 			name = autoLight
-		default:
-			name = tui.ThemeTerminal
 		}
 	}
 	var reported *tui.TerminalColors
@@ -119,12 +115,20 @@ func themeOf(kit tui.Styles) Theme {
 	if known(p.Surface) {
 		t.Field = filled(p.Surface, p.Text)
 	}
-	t.Series = [...]color.Color{t.Done, t.Working, t.Idle, colorOf(p.Brand[4]), t.Blocked, colorOf(p.Accent)}
+	for i, c := range []tui.ElementColor{tui.ElementTurquoise, tui.ElementOrange, tui.ElementViolet, tui.ElementGreen,
+		tui.ElementPink, tui.ElementBlue} {
+		t.Series[i] = t.Element(c).Fg
+	}
 	t.Head.Attrs, t.Notice.Attrs = uv.AttrBold, t.Notice.Attrs|uv.AttrBold
 	if kit.Paints() {
 		t.Ground = uv.Style{Fg: colorOf(p.Text), Bg: colorOf(p.Base)}
 	}
 	return t
+}
+
+// Element is text or an icon in a color that tells kinds apart, and never a state. It says nothing alone.
+func (t Theme) Element(c tui.ElementColor) uv.Style {
+	return uv.Style{Fg: colorOf(t.Kit.Palette().Elements[c].Full)}
 }
 
 // colorOf is nil for the default of the terminal.

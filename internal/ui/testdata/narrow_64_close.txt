@@ -15,26 +15,28 @@
 | ≡ Switch   one · ❯ 1                                           |
 | 1 waiting · 0 working                                          |
 
-|................................................................|
-|................................................................|
-|................................................................|
-|................................................................|
-|....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....|
-|....a.bbbbbbbbbbbbc........................................a....|
-|....a.cccccccccccccccccccccccccccccccccccccccccccccccccccc.a....|
-|....a......................................................a....|
-|....a......................................................a....|
-|....a.....................................dddddddd.eeeeeee.a....|
-|....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....|
-|................................................................|
-|................................................................|
-|................................................................|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|...............................................................a|
+|...............................................................a|
+|...............................................................a|
+|...............................................................a|
+|....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...a|
+|....baccccccccccccdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab...a|
+|....baeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeab...a|
+|....baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab...a|
+|....baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab...a|
+|....baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffagggggggab...a|
+|....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...a|
+|...............................................................a|
+|...............................................................a|
+|...............................................................a|
+|gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
+|gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
 
-a "\x1b[34m"
-b "\x1b[1m"
-c "\x1b[90m"
-d "\x1b[2;7m"
-e "\x1b[1;7;34m"
+a "\x1b[97;40m"
+b "\x1b[96;40m"
+c "\x1b[1;97;40m"
+d "\x1b[37;40m"
+e "\x1b[90;40m"
+f "\x1b[2;7;97;40m"
+g "\x1b[1;7;96;40m"
 cursor none

@@ -48,13 +48,13 @@
 |aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
-a "\x1b[38;2;205;214;244;48;2;51;52;70m"
-b "\x1b[38;2;205;214;244;48;2;30;30;46m"
-c "\x1b[38;2;79;82;101;48;2;30;30;46m"
-d "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
-e "\x1b[38;2;205;214;244;48;2;65;67;86m"
-f "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
-g "\x1b[38;2;137;180;250;48;2;30;30;46m"
-h "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
-i "\x1b[38;2;135;140;165;48;2;30;30;46m"
+a "\x1b[38;2;221;229;238;48;2;39;44;50m"
+b "\x1b[38;2;221;229;238;48;2;17;21;27m"
+c "\x1b[38;2;74;79;86;48;2;17;21;27m"
+d "\x1b[1;38;2;17;21;27;48;2;37;197;220m"
+e "\x1b[38;2;221;229;238;48;2;60;65;71m"
+f "\x1b[1;38;2;221;229;238;48;2;60;65;71m"
+g "\x1b[38;2;37;197;220;48;2;17;21;27m"
+h "\x1b[1;38;2;221;229;238;48;2;17;21;27m"
+i "\x1b[38;2;152;158;166;48;2;17;21;27m"
 cursor 29,10 shape 0 blink true

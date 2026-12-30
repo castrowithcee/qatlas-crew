@@ -6,13 +6,14 @@
 | ≡ Switch   one · ❯ 1                   |
 | 1 waiting · 0 working · feature/a-ra… 3|
 
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[1;7;34m"
+a "\x1b[97;40m"
+b "\x1b[1;7;96;40m"
 cursor none
