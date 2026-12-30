@@ -16,6 +16,7 @@ const (
 	MethodGitPull         = "git.pull"          // GitSync, GitStarted
 	MethodGitPush         = "git.push"          // GitSync, GitStarted
 	MethodGitClone        = "git.clone"         // GitClone, GitStarted
+	MethodGitClones       = "git.clones"        // GitClones
 	MethodGitJobRead      = "git.job.read"      // GitJobRead, GitJob
 	MethodGitJobCancel    = "git.job.cancel"    // GitJobRef
 )
@@ -24,6 +25,19 @@ const (
 // Git on the machine of the server. The job goes on if the client leaves.
 type GitClone struct {
 	// Address is https://, ssh:// or user@host:path and holds no password.
+	Address string `json:"address"`
+	Dir     string `json:"dir"`
+	Name    string `json:"name"`
+}
+
+// GitClones are the clones that run, the oldest first.
+type GitClones struct {
+	Clones []GitCloneRun `json:"clones,omitempty"`
+}
+
+// GitCloneRun is a clone that runs. Address holds no password.
+type GitCloneRun struct {
+	Job     string `json:"job"`
 	Address string `json:"address"`
 	Dir     string `json:"dir"`
 	Name    string `json:"name"`
@@ -117,7 +131,7 @@ type GitJobRead struct {
 }
 
 // GitJob is how a job stands. Lines and Progress are untrusted and hold no credentials of remote addresses. A job
-// that has ended is forgotten once it was read with Done.
+// that has ended is forgotten once it was read with Done, except a clone, which others may follow too.
 type GitJob struct {
 	Lines    []string `json:"lines,omitempty"`
 	Next     int      `json:"next"`

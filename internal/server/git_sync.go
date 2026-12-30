@@ -81,6 +81,7 @@ func (s *Server) lockRepo(ctx context.Context, root string) (unlock func(), err 
 type gitJob struct {
 	id     string
 	cancel context.CancelFunc
+	clone  *api.GitCloneRun // nil unless it is a clone, without the job
 	// explain says what to do next after a failure.
 	explain func(ctx context.Context, err error) string
 
@@ -122,6 +123,13 @@ func (j *gitJob) report() git.Report {
 	}}
 }
 
+// ended reports whether the job is over, which read says only along with the last lines.
+func (j *gitJob) ended() bool {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.done
+}
+
 // read is the state from line from on, and a channel that closes with the next change.
 func (j *gitJob) read(from int) (api.GitJob, <-chan struct{}) {
 	j.mu.Lock()
@@ -146,7 +154,7 @@ func (c *client) startJob(at api.GitAt, fn func(ctx context.Context, root string
 			return nil, err
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), syncDeadline)
-		j, err := c.s.addJob(cancel)
+		j, err := c.s.addJob(cancel, nil)
 		if err != nil {
 			cancel()
 			return nil, err
@@ -157,7 +165,7 @@ func (c *client) startJob(at api.GitAt, fn func(ctx context.Context, root string
 	})
 }
 
-func (s *Server) addJob(cancel context.CancelFunc) (*gitJob, error) {
+func (s *Server) addJob(cancel context.CancelFunc, clone *api.GitCloneRun) (*gitJob, error) {
 	s.syncs.mu.Lock()
 	defer s.syncs.mu.Unlock()
 	if len(s.syncs.jobs) >= maxJobs {
@@ -177,7 +185,8 @@ func (s *Server) addJob(cancel context.CancelFunc) (*gitJob, error) {
 	}
 	s.paneWork.Add(1) // the stop waits for git to end
 	s.syncs.last++
-	j := &gitJob{id: strconv.FormatUint(s.syncs.last, 10), cancel: cancel, news: make(chan struct{})}
+	j := &gitJob{id: strconv.FormatUint(s.syncs.last, 10), cancel: cancel, clone: clone,
+		news: make(chan struct{})}
 	s.syncs.jobs = append(s.syncs.jobs, j)
 	return j, nil
 }
@@ -299,7 +308,8 @@ func (c *client) gitJobRead(p api.GitJobRead) (any, error) {
 			}
 			out, _ = j.read(p.From)
 		}
-		if out.Done {
+		// Every client that follows a clone has to learn how it ended. addJob makes room.
+		if out.Done && j.clone == nil {
 			c.s.dropJob(j)
 		}
 		return out, nil

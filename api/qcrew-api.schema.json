@@ -135,6 +135,10 @@
         "summary": "the server clones repositories and opens them as spaces"
       },
       {
+        "name": "git.clones",
+        "summary": "the server says which clones run, so that a client that connects can follow them"
+      },
+      {
         "name": "git.compare",
         "summary": "the server compares two commits or branches"
       },
@@ -396,6 +400,7 @@
             "git.pull",
             "git.push",
             "git.clone",
+            "git.clones",
             "git.job.read",
             "git.job.cancel",
             "files.write",
@@ -6528,6 +6533,47 @@
         "required": [
           "job"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "git.clones",
+      "summary": "List the clones that run",
+      "protocol_only": true,
+      "result": {
+        "properties": {
+          "clones": {
+            "description": "clones that run, the oldest first",
+            "items": {
+              "properties": {
+                "address": {
+                  "description": "address that is cloned, without a password",
+                  "type": "string"
+                },
+                "dir": {
+                  "description": "folder the new one goes into",
+                  "type": "string"
+                },
+                "job": {
+                  "description": "job to read with git.job.read",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "name of the new folder",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "job",
+                "address",
+                "dir",
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
         "type": "object"
       }
     },

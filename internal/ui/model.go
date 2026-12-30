@@ -154,8 +154,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request(), tea.RequestImageSupport,
-		m.startSnippetSync())
+	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request(), tea.RequestImageSupport, m.startSnippetSync())
 }
 
 // Update implements tea.Model.
@@ -230,6 +229,7 @@ func (m *Model) finish() tea.Cmd {
 		m.dropModal() // it could not be closed
 	}
 	m.askTransfers()
+	m.askClones()
 	m.showAddress()
 	m.followSetup()
 	m.followSources()
