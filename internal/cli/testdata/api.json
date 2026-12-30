@@ -5580,6 +5580,10 @@
         "root": {
           "description": "folder the path is relative to",
           "type": "string"
+        },
+        "undo": {
+          "description": "names the change for files.undo, only with the capability files.undo",
+          "type": "string"
         }
       },
       "required": [
@@ -5623,6 +5627,10 @@
         },
         "root": {
           "description": "folder the path is relative to",
+          "type": "string"
+        },
+        "undo": {
+          "description": "names the change for files.undo, only with the capability files.undo",
           "type": "string"
         }
       },
@@ -5814,6 +5822,88 @@
             }
           ],
           "description": "one for each path, in the order asked for"
+        },
+        "root": {
+          "description": "folder the paths are relative to",
+          "type": "string"
+        },
+        "undo": {
+          "description": "names the change for files.undo, only with the capability files.undo and if an entry was moved",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "entries"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.undo",
+    "summary": "Take back a create, rename or move of this connection",
+    "args": {
+      "properties": {
+        "delete": {
+          "description": "delete a new entry for good if no trash takes it; ask the person first",
+          "type": "boolean"
+        },
+        "undo": {
+          "description": "change to take back, from an answer on this connection",
+          "type": "string"
+        }
+      },
+      "required": [
+        "undo"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "entries": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "path": {
+                    "description": "path the change gave the entry",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "description": "why the entry stays",
+                    "type": "string"
+                  },
+                  "replaced": {
+                    "description": "the change had replaced an entry, which does not come back",
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "description": "undone, kept, or no_trash for a new entry that stays because no trash takes it",
+                    "enum": [
+                      "undone",
+                      "kept",
+                      "no_trash"
+                    ],
+                    "type": "string"
+                  },
+                  "to": {
+                    "description": "path the entry has again, none for a new entry, which is gone",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "status"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "one for each entry that was created, renamed or moved by itself and is not undone yet"
         },
         "root": {
           "description": "folder the paths are relative to",

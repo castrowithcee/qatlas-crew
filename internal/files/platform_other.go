@@ -11,6 +11,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/castrowithcee/qatlas-kit/fsys"
 	"github.com/pkg/sftp"
 	"golang.org/x/sys/unix"
 )
@@ -188,4 +189,13 @@ var (
 	noRoom   = []error{syscall.ENOSPC, syscall.EDQUOT}
 	tooLarge = []error{syscall.EFBIG}
 	badName  = []error{syscall.ENAMETOOLONG, syscall.EILSEQ, syscall.EINVAL}
+	notEmpty = []error{syscall.ENOTEMPTY}
+	inUse    []error
 )
+
+// describe adds to info what this system knows besides.
+func describe(info *fsys.Info, st fs.FileInfo) {
+	if sys, ok := st.Sys().(*syscall.Stat_t); ok {
+		info.UID, info.GID = int(sys.Uid), int(sys.Gid)
+	}
+}

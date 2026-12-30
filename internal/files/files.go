@@ -21,7 +21,12 @@ var (
 )
 
 // Tree is one folder and everything below it.
-type Tree struct{ root *os.Root }
+type Tree struct {
+	root *os.Root
+	dir  string // absolute path of the folder, for Access
+	// change is what the last Create, Rename or Move did.
+	change *Change
+}
 
 // Open opens the folder dir, an absolute path.
 func Open(dir string) (*Tree, error) {
@@ -36,7 +41,7 @@ func Open(dir string) (*Tree, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Tree{root: root}, nil
+	return &Tree{root: root, dir: dir}, nil
 }
 
 // Close releases the folder.

@@ -75,6 +75,7 @@ var values = map[string][]string{
 	"api.FileRemoved.status":       {FileGone, FileNotEmpty},
 	"api.EntryMoved.status":        {FileMoved, FileExists, FileFailed, FileApart},
 	"api.EntryRemoved.status":      {FileGone, FileNotEmpty, FileFailed},
+	"api.EntryUndone.status":       {FileUndone, FileKept, FileNoTrash},
 	"api.SudoStart.keep":           sudoKeeps,
 	"api.SudoState.keep":           sudoKeeps,
 	"api.SudoState.status":         {SudoClosed, SudoAsksPassword, SudoAsksConsent, SudoOpen},
