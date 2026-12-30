@@ -34,7 +34,7 @@
 |  Transfers                            ▐|
 |  Clone repository…                    ▐|
 |  Clones                               ▐|
-|  Full screen                          ▐|
+|  Full screen                          ▕|
 |  Keys                                 ▕|
 | × Close   home · ❯ 1                   |
 | 0 waiting · 0 working                  |
@@ -75,7 +75,7 @@
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
-|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddi|
 |dddddddddddddddddddddddddddddddddddddddi|
 |kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk|
 |kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk|

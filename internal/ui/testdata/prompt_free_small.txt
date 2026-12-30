@@ -17,7 +17,7 @@
 |                         │row 15                                                                          |
 |                         │row 16                                                                          |
 |        « Collapse        end                                                                             |
-|                                                                                            ✎ Edit prompt |
+| ◖                                                                                          ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaac...............................................................................b|

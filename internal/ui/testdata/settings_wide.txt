@@ -21,7 +21,7 @@
 |   │  Notifications    │ A short note that goes away by itself                                       ▕│   |
 |   │  Updates          │                                                                             ▕│   |
 |   │                   │                                                                              │   |
-|   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
+| ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
 |cccbdeeeeeeeeffffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|

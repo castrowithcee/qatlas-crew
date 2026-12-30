@@ -78,6 +78,8 @@ func (a *testArea) Update(msg tea.Msg) (tea.Cmd, bool) {
 		a.got = append(a.got, "paste "+msg.Content)
 	case FilesArrived:
 		a.got = append(a.got, "files arrived")
+	case CompareStarted:
+		a.got = append(a.got, "compare "+msg.Left.Name+":"+folderOf(msg.Left.At)+" with "+msg.Right.Name+":"+folderOf(msg.Right.At))
 	case Gesture:
 		if msg.Kind == Click {
 			a.got = append(a.got, fmt.Sprintf("click %d,%d", msg.LX, msg.LY))

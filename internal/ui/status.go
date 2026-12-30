@@ -71,14 +71,41 @@ func (m *Model) statusParts(r Rect) []statusPart {
 	return out
 }
 
-// standParts lays out what the status line says in r: the stand of the focused pane on the left, only as wide as its text,
-// the icons of the snippets, "Edit prompt", what is being copied and the version or the update on the right. In little
-// room the folder is cut first, then the version goes, then the icons of the snippets, then the branch is cut. The
-// others stay.
+// standParts lays out what the status line says in r, first where right-clicks go. The words for that are the first to go
+// in little room, its icon stays.
 func (m *Model) standParts(r Rect) []statusPart {
 	if r.Height == 0 {
 		return nil
 	}
+	mouse := m.statusMousePart(true)
+	if m.standWidth()+mouse.at.Width > r.Width {
+		mouse = m.statusMousePart(false)
+	}
+	if mouse.at.Width == 0 {
+		return m.gitParts(r)
+	}
+	mouse.at.X, mouse.at.Y = r.X, r.Y
+	return append([]statusPart{mouse}, m.gitParts(Rect{r.X + mouse.at.Width, r.Y, r.Width - mouse.at.Width, 1})...)
+}
+
+// standWidth is the room the parts of gitParts take uncut.
+func (m *Model) standWidth() int {
+	text := m.statusText()
+	width := 2 + m.spansWidth(text.spans) + m.method.StringWidth(text.dir)
+	if len(text.spans) > 0 && text.dir != "" {
+		width += statusGap
+	}
+	for _, p := range append([]statusPart{m.statusVersion(), m.statusTransfer(), m.statusEditPrompt()}, m.statusSnippetParts()...) {
+		width += p.at.Width
+	}
+	return width
+}
+
+// gitParts lays out the rest of the status line in r: the stand of the focused pane on the left, only as wide as its text,
+// the icons of the snippets, "Edit prompt", what is being copied and the version or the update on the right. In little
+// room the folder is cut first, then the version goes, then the icons of the snippets, then the branch is cut. The
+// others stay.
+func (m *Model) gitParts(r Rect) []statusPart {
 	text := m.statusText()
 	right, transfers, prompt := m.statusVersion(), m.statusTransfer(), m.statusEditPrompt()
 	clone := m.statusCloning()
@@ -256,6 +283,8 @@ func (m *Model) drawStatusLine(c *canvas, r Rect) {
 		switch p.action {
 		case statusUnfull:
 			m.markIcons(c, p.at, look.IconZoom)
+		case statusMouse:
+			m.markIcons(c, p.at, look.IconMouse)
 		case statusPrompt:
 			m.markIcons(c, p.at, look.IconPrompt)
 		case statusSync, statusSnippets:
@@ -277,12 +306,13 @@ func barFill(s uv.Style) uv.Style {
 }
 
 func (m *Model) placeStatus(r Rect, add func(Surface, target)) {
-	if m.full && m.narrow() && r.Height > 0 { // a phone cannot hit a small button
+	phone := m.full && m.narrow() && r.Height > 0
+	if phone { // it cannot hit a small button, so the whole line leads back but for the mouse
 		add(Surface{ID: statusUnfull, Rect: r}, target{kind: onUnfull})
-		return
 	}
 	for _, p := range m.statusParts(r) {
 		switch {
+		case phone && p.action != statusMouse:
 		case p.action == statusUnfull:
 			add(Surface{ID: statusUnfull, Rect: p.at}, target{kind: onUnfull})
 		case p.action != "":
@@ -295,6 +325,8 @@ func (m *Model) statusClick(action string) {
 	switch action {
 	case statusKeys:
 		m.showActions()
+	case statusMouse:
+		m.togglePassRight(m.statusTerminal())
 	case statusRepo:
 		m.openArea(state.KindGit)
 	case statusFolder:

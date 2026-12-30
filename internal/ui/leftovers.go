@@ -36,19 +36,11 @@ type leftoverList struct {
 // showLeftovers opens the list of the processes that terminals left behind.
 func (m *Model) showLeftovers() {
 	w := &leftoverList{}
-	title := leftoversTitle
-	if m.side.Host != "" {
-		name := clean(m.side.Host, false)
-		if one := m.machine.now; one.Name != "" {
-			name = clean(one.Name, false)
-		}
-		title += " on " + name
-	}
 	can := func(id string) bool {
 		return w.busy == "" && slices.ContainsFunc(w.list, func(one api.Leftover) bool { return rowID(one) == id })
 	}
 	w.window = &searchList{
-		title: title, hint: "Search processes", height: leftoversHigh, pickOnly: true,
+		title: m.titleHere(leftoversTitle), hint: "Search processes", height: leftoversHigh, pickOnly: true,
 		below: []string{"Known services stay unless you end them one by one."},
 		rows:  w.rows,
 		buttons: []listButton{

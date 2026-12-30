@@ -27,7 +27,7 @@
 |                         │                                                                          |
 |                         │                                                                          |
 |        « Collapse                                                                                  |
-|                                                                                  Clone tool failed |
+| ◖                                                                                Clone tool failed |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

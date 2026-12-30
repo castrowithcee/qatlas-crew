@@ -1,7 +1,9 @@
 package clienttest
 
 import (
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"maps"
 	"path"
 	"slices"
@@ -83,6 +85,8 @@ func (f *Files) Serve(s *Server) {
 	s.Answer(api.MethodTransferCheck, serving(f, f.check))
 	s.Answer(api.MethodTransferFinish, serving(f, f.finish))
 	s.Answer(api.MethodFilesMove, serving(f, f.move))
+	s.Answer(api.MethodFilesSum, serving(f, f.sum))
+	s.Answer(api.MethodFilesReadable, serving(f, f.readable))
 	s.Answer(api.MethodTransferPut, func(raw json.RawMessage) (any, string) {
 		f.mu.Lock()
 		hold := f.hold
@@ -130,7 +134,11 @@ func (f *Files) list(p api.FilesList) any {
 	dir := f.at(p.FilesAt, "")
 	for _, one := range slices.Sorted(maps.Keys(f.all)) {
 		if path.Dir(one) == dir && one != dir {
-			out.Entries = append(out.Entries, api.FileEntry{Name: path.Base(one), Kind: f.kind(one)})
+			e := api.FileEntry{Name: path.Base(one), Kind: f.kind(one)}
+			if e.Kind == api.FileKindFile {
+				e.Size = int64(len(f.all[one]))
+			}
+			out.Entries = append(out.Entries, e)
 			out.Revision += one + "\n"
 		}
 	}
@@ -168,6 +176,18 @@ func (f *Files) read(p api.TransferRead) any {
 		out.Parts = append(out.Parts, api.TransferData{Status: api.TransferDone, Data: []byte(all[:min(w.Size, len(all))])})
 	}
 	return out
+}
+
+func (f *Files) sum(p api.FilesSum) any {
+	out := api.FileSums{}
+	for _, name := range p.Paths {
+		out.Sums = append(out.Sums, api.FileSum{Sum: fmt.Sprintf("%x", sha256.Sum256([]byte(f.all[f.at(p.FilesAt, name)])))})
+	}
+	return out
+}
+
+func (f *Files) readable(p api.FilesSum) any {
+	return api.FileSums{Sums: make([]api.FileSum, len(p.Paths))}
 }
 
 func (f *Files) check(p api.TransferCheck) any {

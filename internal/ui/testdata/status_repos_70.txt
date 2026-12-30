@@ -5,7 +5,7 @@
 |                         │                                            |
 |                         │                                            |
 |        « Collapse                                                    |
-| 12 repos  4 with changes  2 to push  1 to pull         ✎ Edit prompt |
+| ◖  12 repos  4 with changes  2 to push  1 to pull      ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddaaaaaabbbaaabaaabaaabaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
@@ -14,7 +14,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bhhhhhhhhbbiiiiiiiiiiiiiibbjjjjjjjjjbbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbhhhhhhhhbbiiiiiiiiiiiiiibbjjjjjjjjjbbkkkkkkkkkbbbbbbbbbbbbbbbbbbbb|
 
 a "\x1b[2;7;97;40m"
 b "\x1b[97;40m"

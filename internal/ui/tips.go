@@ -237,6 +237,8 @@ func (m *Model) statusTip(action string) (text, key string) {
 			key = keys[0]
 		}
 		return Tip("", "Find everything you can do", key, 0)
+	case statusMouse:
+		return m.mouseTip(), ""
 	case statusRepo:
 		return "Open Git for this folder", ""
 	case statusFolder:

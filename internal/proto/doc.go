@@ -125,6 +125,16 @@
 // requests, in parts far below MaxFrame. Parts and answers may pass each other.
 // What has not arrived completely is gone with the connection.
 //
+// # Comparing folders
+//
+// With the capability CapFileSums the server answers the method "files.sum",
+// see package api. A client compares the folders of two machines itself: it
+// lists them with "files.list" and has each machine compute the checksums of its
+// own files, so no content is transferred for that. Files that count as the same
+// by size and time are only checked with "files.readable", which a server has
+// with CapFilesReadable. It uses the connection it has
+// for files to and from other machines.
+//
 // # Image frames
 //
 // Both kinds are only sent when the capability CapScreenImages was agreed; a

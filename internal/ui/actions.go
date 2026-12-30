@@ -82,6 +82,7 @@ func makeActions() map[string]func(*Model) {
 		actClone:    (*Model).cloneRepository, "clones": (*Model).showClones,
 		"doctor":    (*Model).showDoctor,
 		"leftovers": (*Model).showLeftovers,
+		trashAct:    (*Model).showTrash,
 		actSession:  (*Model).showSessions,
 		"snippets":  func(m *Model) { m.showSnippets(m.terminal()) },
 

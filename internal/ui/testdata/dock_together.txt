@@ -37,7 +37,7 @@
 |                         │                     │                      │                             |
 |                         │                     │                      │                             |
 |        « Collapse                             │                      │                             |
-|                                                                                                    |
+| ◖                                                                                                  |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcaaddddddddaaaaaaaabbbcddddddddaaaaaaaaaaaabbbbbbbbbeeebaaabaaabaaaaaaaaaaa|
 |eeeeeeeeeeeeaaaaaaaaaaaaac.....................c......................caaabaaabeeebbbbbbbaaabaaabaaa|

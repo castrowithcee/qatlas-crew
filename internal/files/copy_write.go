@@ -86,7 +86,7 @@ func (t *Tree) Sub(rel string) (*Tree, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Tree{root: root}, nil
+	return &Tree{root: root, dir: filepath.Join(t.dir, filepath.FromSlash(name))}, nil
 }
 
 // checkArrival returns the path of a new entry if this system can hold each of its names.
@@ -195,7 +195,7 @@ func partName(name string) string {
 
 // replaceable refuses to replace old, which has the name.
 func (t *Tree) replaceable(name string, old fs.FileInfo, replace bool) error {
-	kind := kindOf(old)
+	kind := kindOf(old.Mode())
 	switch {
 	case kind != KindFile && kind != KindLink:
 		return ErrOtherKind

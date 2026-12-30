@@ -229,7 +229,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
 on), `toggle_sidebar`, `fullscreen`, `full_width`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`,
-`leftovers`.
+`leftovers`, `trash`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
@@ -339,15 +339,16 @@ command has no terminal to type into, and what it leaves running ends with it, a
   offers the same.
 - `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
 - `⤢` at the right of the top row shows only the terminals and the status line. `⤢ Exit full screen` at its left
-  end leads back; in the narrow view, a tap anywhere on the line does.
+  end leads back; in the narrow view, a tap anywhere on the line but the mouse does.
 - The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. At its right end are the [icons of the snippets](#snippets), `Edit prompt` for a pane with an agent and
-  the version, or `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the
-  version give way.
-  `status_line: false` turns it off. The narrow view has none. Full screen always has the line, in the narrow view
-  too. `Git` in the top row shows the number of changed files of the space.
+  repositories. At its left end a [mouse](#mouse) tells whether right-clicks in the terminal go to its program, then
+  in violet and with `Right-click to program`. At its right end are the [icons of the snippets](#snippets),
+  `Edit prompt` for a pane with an agent and the version, or `Update VERSION → VERSION` to install a newer one. Where
+  the line is narrow, first the words beside the mouse, then the folder and the version give way. `status_line: false`
+  turns it off. The narrow view has none. Full screen always has the line, in the narrow view too. `Git` in the top
+  row shows the number of changed files of the space.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
   with more than one group, one to zoom its group.
 - `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or
@@ -358,10 +359,12 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
   Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
   programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
-- A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
-  right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
-  with a modifier key held. `right_click_passthrough_modifier`, such as `alt` or `ctrl+alt`, names keys that send
-  one right click to the program without them; `shift` cannot be used, and the default is none.
+- A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button.
+  `Send right-clicks to pane` in the menu of a pane hands it that button too, for this pane only. The menu then opens
+  on the frame of the pane, with a modifier key held, such as `ctrl`, or while the program does not use the mouse. The
+  mouse at the left end of the status line says where right-clicks in the active terminal go, and a click on it
+  switches that. `right_click_passthrough_modifier`, such as `alt` or `ctrl+alt`, names keys that send one right click
+  to the program without them; `shift` cannot be used, and the default is none.
 - `mouse_scroll_lines` is how many lines a step of the wheel moves the output of a pane, 3 by default.
 - `mouse_capture: false` leaves the mouse to your terminal, except while the focused program asks for it. Menus, the
   sidebar, the second sidebar, the tab row, borders, the status line, Ctrl+click and the tabs with files, git and the
@@ -1032,12 +1035,32 @@ of the worktree.
 - If you rename, move or delete a file that is open, its tab stays with the old name and says that the file is no longer
   there. Unsaved text is kept, `Create again` (`ctrl+n`) writes it under that name.
 - `New` (`n`, folder `N`), or `More` (`m`), a right-click or a long press on an entry, create a file or folder, edit,
-  move, rename (`f2`) or delete (`delete`). A new entry goes into the marked folder, or beside the marked file. Deleting
-  always asks.
+  move, rename (`f2`) or delete (`delete`). A new entry goes into the marked folder, or beside the marked file.
+- `Delete` puts what is marked or selected into the trash of the machine it lies on, without a question. It is the
+  trash of the system, so other programs show it too. If no trash takes an entry, as on some file systems, `qcrew` names
+  the reason and asks before it deletes the entry for good. If the server there is too old for the trash, deleting
+  always asks and is for good. The API methods `files.remove` and `files.remove.many` delete for good.
+- `Trash`, in the menus of the list and in the list of actions, shows what the trash of the machine holds, with the
+  place and the time of each entry. `Restore` (`Enter`) puts the chosen one back exactly there. If another file has the
+  name by now, a file comes back beside it with a number in its name. If a folder is involved or the folder it was in is
+  gone, it says so. It never replaces anything. `Delete for good` (`delete`) and `Empty` (`ctrl+e`) ask first.
+  `Empty` takes only what the list has shown.
+- After creating, renaming, deleting or moving within a file system, a hint offers `Undo`, and `ctrl+z` in the list
+  takes back one change after the other, also on another machine. What has changed since stays as it is, and `qcrew`
+  names it. A file that a move replaced does not come back. A new file or folder goes into the trash, and without one
+  `qcrew` asks before it deletes it. Undo ends with the connection, and is missing if the server there is too old. It
+  does not cover what was copied to another file system or deleted for good.
 - `Select` (`x`), `space` or `ctrl`+click select several entries, also of several open folders. Then `Move` (`ctrl+x`),
   `Copy` (`ctrl+c`), `Copy paths` and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. What a
   selected folder holds goes with it. Closing a folder with selected entries, going to another one with `..`, filtering
   or switching hidden entries also ends it.
+- `Rename` (`f2`) with several entries selected opens one line for each name, in the order of the list, and renames
+  all of them at once (`ctrl+s`). Two entries may swap their names, and a name may change only in case. All names are
+  checked first: a wrong number of lines, or a name that is not usable, used twice or taken, is named and nothing is
+  renamed. Nothing is replaced. If renaming stops halfway, `qcrew` names every entry that did not get its name,
+  also one left with an interim name. `Undo` takes all names back together, or none if one of the entries has changed
+  since. Names that a line cannot hold, such as with a line break, are renamed one at a time. If the server there is
+  too old, `qcrew` offers to update it.
 - `Copy` (`ctrl+c`) takes the selected entries, or else the marked one, folders with all they hold, and `Paste here`
   (`ctrl+v`) puts them into the marked folder, or beside the marked file. That works on the same and
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.
@@ -1062,8 +1085,24 @@ of the worktree.
   complete and on the disk, and a folder stays as a whole if something in it cannot be copied. What changes meanwhile
   stays too, and `Try again` copies it anew. Rights that the other file system does not know are lost, and rights that
   follow from the folder, as on Windows, are those of the new one. On another machine nothing of it goes over the network.
+- `Compare with...`, in the menu of an entry, compares a folder with a folder or a file with a file, on this or another
+  machine, the same path being offered first. With two entries selected it compares these two, also from above the
+  selection. The result shows in `Files` with the sizes of both sides and filters for `changes`, `different` (`≠`),
+  `only left` (`←`), `only right` (`→`) and `same` (`=`); `?` marks what cannot be read, which never counts as the
+  same. Files of the same size and time count as the same without their content being read, once both machines have
+  said that they can read them. Those of the same size with other times are compared by their content. A click or
+  `Enter` on a changed file shows its diff in the tab for diffs, unless it is too large or not text. `Stop` ends the
+  comparison, `Refresh` repeats it, and `Back` or `esc` returns to the list. Comparing only reads and never uses
+  `sudo`.
 - `Preview in browser`, in the menu of a file and over the open one, shows an HTML, SVG or PDF file or a picture
   [in your browser](#preview-in-the-browser), `Safe preview` in the menu does so without scripts and Internet.
+- `Disk usage`, in the menu of a folder or of the list and among the actions, shows what takes the room in the marked
+  folder, or else in the shown one, the largest first, each with a bar. A click on a folder goes into it, `Up` (`u`) back
+  up, `Refresh` (`r`) counts anew and `Back` (`esc`) returns to the list. The machine of the folder counts, only when you
+  ask: the sizes grow while it does, and leaving the view stops it. One count runs per connection. It stays on the file
+  system of the folder and follows no links. A folder that cannot be read says so, and sizes with `≥` are only the least.
+  On Windows the sizes are those of the files, not the room they take on disk. It needs a server with a newer version,
+  else `qcrew` offers the update, and it does not use `sudo`.
 - List and files follow changes on their own.
 - A file that belongs to someone else shows its owner in the list and in the editor.
 - `esc` steps back and at last goes to the terminal used last.
@@ -1127,8 +1166,10 @@ or a long press opens the menu of a row.
     diff, click a line or drag over the line numbers and signs (a click on a `@@` head takes the whole hunk) and press
     `Stage lines`, or move with the arrows, mark with `space` and press `s`; `S` stages the hunk. A drag over the text
     selects it for [copying](#copying), side by side only within the half where it began.
-  - `Discard` (`delete` or `d`) gives up what is not staged, after asking. The server keeps a copy in its state folder
-    and removes it at a start 30 days later.
+  - `Discard` (`delete` or `d`) gives up what is not staged, after asking. The file as it was goes to the
+    [trash](#files) of its machine, and a hint offers `Undo`. Undo replaces the file only if it has not changed since. If no
+    trash takes the file, nothing changes and `qcrew` names the reason. A server too old for that keeps a copy in its
+    state folder instead. Such copies are removed at a start 30 days later.
   - `Commit` (`c`) opens the message. `Commit` below it, `ctrl+enter` or `ctrl+s` commits, `Cancel` or `esc` keeps the
     message for later and `Discard message` (`ctrl+d`) drops it. `Amend last commit` (`C`) changes the last commit; one
     that is already on a remote needs a second yes, since there is no force push. Git cannot ask for input here: a
@@ -1503,6 +1544,12 @@ neither has to be the one you sit at. On your own machine, `Send to` picks anoth
 - Both machines need a version of `qcrew` that can copy files. If one is too old, `qcrew` names it and offers the update,
   see [In the user interface](#in-the-user-interface).
 - With `--remote`, files can be copied within the target, uploaded to it and downloaded from it.
+
+#### Comparing between machines
+
+`Compare with...` in [`Files`](#files) also takes a folder or file of another connected machine. Each machine computes
+the checksums of its own files, so contents go over the network only for a diff you open. If `qcrew` on one of them is
+too old for this, it is named and offered the update.
 
 #### Upload and download
 

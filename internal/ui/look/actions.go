@@ -30,7 +30,9 @@ var actionIcons = map[string]tui.IconName{
 	"Upload": icons.FileUpload, "Upload folder": icons.FileUpload, "Download": icons.Download,
 	"Pack": icons.Archive, "Unpack": icons.Package, "Download as ZIP": icons.Download, "Send to": icons.Send,
 	"Copy": icons.Copy, "Copy path": icons.Copy, "Copy paths": icons.Copy, "Insert path": IconInsert,
-	"Paste here": IconInsert, "Delete": icons.Trash, "More": IconMore, "Back to space": icons.Stack,
+	"Paste here": IconInsert, "Delete": icons.Trash, "Trash": icons.Trash, "Restore": IconUndo, "Delete for good": icons.Trash,
+	"Empty": icons.CircleCross, "More": IconMore, "Back to space": icons.Stack,
+	"Disk usage": icons.ChartPie, "Up": IconUp, "Back": icons.SkipBack,
 	"Blame": icons.User, "Hide blame": icons.User, "Newer version": IconUndo,
 	"Use sudo": icons.Key, "End sudo": icons.CircleCross, "Preview in browser": icons.Globe, "Safe preview": icons.Shield, "Stop preview": icons.Stop,
 	// the options below the list of files
@@ -104,7 +106,7 @@ var actionIcons = map[string]tui.IconName{
 	"Filter": icons.Filter, "Upload here": icons.FileUpload,
 	"Upload folder here": icons.FileUpload, "Parent folder": IconUp, "Top folder": icons.Home,
 	"Stage hunk": icons.CirclePlus, "Unstage hunk": icons.CircleMinus, "Stage all": icons.Plus, "Unstage all": IconUndo,
-	"Amend last commit": icons.Check, "Show diff": icons.FileDiff, "Diff": icons.FileDiff, "Show commit": icons.Eye, "Details": icons.Eye,
+	"Amend last commit": icons.Check, "Compare with": icons.FileDiff, "Show diff": icons.FileDiff, "Diff": icons.FileDiff, "Show commit": icons.Eye, "Details": icons.Eye,
 	"Back to the list": icons.SkipBack, "Copy name": icons.Copy, "Mark line": IconSelect,
 }
 
