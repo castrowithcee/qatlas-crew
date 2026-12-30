@@ -23,6 +23,11 @@ const (
 // listIcons are all icons in the rows of a list.
 var listIcons = look.IconNames()
 
+// kindColors tell the kinds of snippets apart, by their icons.
+var kindColors = map[tui.IconName]tui.ElementColor{
+	look.IconTerminal: tui.ElementTurquoise, look.IconText: tui.ElementBlue, look.IconCode: tui.ElementViolet,
+}
+
 // icon is that of its kind.
 func (e snippetEntry) icon() tui.IconName {
 	switch {
@@ -65,7 +70,7 @@ func (m *Model) sourceSpans(b snippetBook, source string, most int) (spans []spa
 func (m *Model) snippetRow(b snippetBook, e snippetEntry, width int) []listRow {
 	id, bold := e.key(), uv.Style{Attrs: uv.AttrBold}
 	icons := m.iconWidth()
-	icon := span{" " + m.pad(m.iconStyles().Icon(e.icon()), icons), look.Current().Quiet}
+	icon := span{" " + m.pad(m.iconStyles().Icon(e.icon()), icons), look.Current().Element(kindColors[e.icon()])}
 	name := func(w int) string { return m.method.Truncate(clean(e.Name, false), max(w, 0), "…") }
 	at := icons + 1 // where the name begins
 	if m.narrow() {
@@ -119,7 +124,7 @@ func (m *Model) tagSpans(tags []string, x, width int) (spans []span, links []row
 			break
 		}
 		w := m.method.StringWidth(text)
-		spans = append(spans, span{text, look.Current().Accent}, span{text: "  "})
+		spans = append(spans, span{text, look.Current().Element(tui.ElementSecondary)}, span{text: "  "})
 		links = append(links, rowLink{x: x, width: w, name: tag})
 		x, width = x+w+2, width-w-2
 	}

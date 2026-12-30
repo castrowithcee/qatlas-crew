@@ -3,9 +3,10 @@
 |                  |
 
 |aaabbbbbbbbbbbbbbb|
-|..................|
-|..................|
+|cccccccccccccccccc|
+|cccccccccccccccccc|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
+a "\x1b[1;7;96;40m"
+b "\x1b[2;7;97;40m"
+c "\x1b[97;40m"
 cursor none
