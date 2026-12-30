@@ -3,7 +3,7 @@
 |                                        |
 |                                        |
 |                                        |
-| ≡ Switch   one · ❯ 1                   |
+| ≡ Switch   one · ⚇ 1                   |
 | 1 waiting · 0 working · feature/a-ra… 3|
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|

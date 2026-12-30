@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ⚇ 1  ×   +   ◫ Split                   ⤢   ↯ Actions |
 | ❖ Spaces 5  ⚇ Agents 4  │                                                      |
 |            ⇅ by space ▾ │                                                      |
 | × waits · 1             │                                                      |
