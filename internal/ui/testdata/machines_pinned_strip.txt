@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                                                              ↯ Actions   ⤢ |
-|★ P │ ❯ 1  ×   +   ◫ Split                             │ ❯ 2  ×   +   ◫ Split                     ▱ Files |
+|★ P │ ❯ 1  ×   +   ◫ Split                             │ ❯ 2  ×   +   ◫ Split                           ▱ |
 |· h │                                                  │                                                  |
 |· o │                                                  │                                                  |
 |· o │                                                  │                                                  |
@@ -24,7 +24,7 @@
 | ◖                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|dbebfggggggggbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbfhhhhhhhhbcccbcccccccccbbbbbbbbbbbbbbbbbbbccccccccc|
+|dbebfggggggggbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbfhhhhhhhhbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbccc|
 |hhhhfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

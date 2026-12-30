@@ -91,7 +91,7 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 		}
 		return n == len(targets)+1
 	})
-	f.click("Files")
+	f.click("▱")
 	return f
 }
 
@@ -110,8 +110,8 @@ func (f *abroad) goTo(target string) {
 	f.t.Helper()
 	f.click("demo " + target)
 	f.until("the other machine", func() bool { return f.all.Selected().Target == target })
-	row := f.screen()[2]
-	f.tap(utf8.RuneCountInString(row[:strings.LastIndex(row, "Files")]), 2) // for the keyboard
+	row := f.screen()[1]
+	f.tap(utf8.RuneCountInString(row[:strings.LastIndex(row, "Files")]), 1) // for the keyboard
 	f.settle()
 	f.see("docs/")
 }

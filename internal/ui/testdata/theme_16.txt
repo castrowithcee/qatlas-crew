@@ -1,9 +1,9 @@
 | ≡ Qatlas Crew ▾   + New space                                                              ↯ Actions   ⤢ |
-| ❖ Spaces 2  ⚇ Agents 0  │ ❯ 1  ×    ❯ 2      ❯ 3      ❯ 4     +   ◫ Split   ⊞ Overview   ▱ Files   ⎇ Git |
-| · app                  ▾│                                                  │ ▱ Files           □   ⋯   × |
-|   1 repos               │                                                  │                             |
-|   ├─ · login            ╭──────────────────────────────────────────────────────╮2 focused true           |
-|   └─ · search           │ Close space?                                       × │ evil                    |
+| ❖ Spaces 2  ⚇ Agents 0  │ ❯ 1  ×    ❯ 2      ❯ 3      ❯ 4     +   ◫ Split  │ ▱ Files  ×   ⊞   ⎇    □   ⋯ |
+| · app                  ▾│                                                  │                             |
+|   1 repos               │                                                  │29x13 focused true           |
+|   ├─ · login            ╭──────────────────────────────────────────────────────╮ evil                    |
+|   └─ · search           │ Close space?                                       × │                         |
 | · docs                  │ ──────────────────────────────────────────────────── │                         |
 |   1 repos               │ All programs in "app" will end.                      │                         |
 |                         │                                                      │                         |
@@ -16,8 +16,8 @@
 | ◖                                                                                                        |
 
 |aaaaaaaaaaaaaaaaa.bbbbbbbbbbbbb............................................................bbbbbbbbbbb.bbb|
-|ccccccccccccbbbbbbbbbbbbbdeeeeeeee.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbb.bbbbbbbbb.bbbbbbbbbbbb.ccccccccc.bbbbbbb|
-|eeefffeeeeeeeeeeeeeeeeeegd..................................................dccccccccc.........bbb.bbb.bbb|
+|ccccccccccccbbbbbbbbbbbbbdeeeeeeee.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbb.bbbbbbbbb.dcccccccccccc.ddd.ddd..bbb.bbb|
+|eeefffeeeeeeeeeeeeeeeeeegd..................................................d.............................|
 |eeegggggggeeeeeeeeeeeeeeed..................................................d.............................|
 |.dddddd..................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.........................|
 |.dddddd..................h.iiiiiiiiiiiid........................................h.........................|

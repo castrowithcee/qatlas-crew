@@ -22,7 +22,7 @@ func (d *Dock) dragTo(main Rect, x, y int) int {
 	case DockLeft:
 		return x + 1 - main.X
 	case DockTop:
-		return y - main.Y - 1
+		return y - main.Y
 	case DockBottom:
 		return main.Y + main.Height - y
 	}

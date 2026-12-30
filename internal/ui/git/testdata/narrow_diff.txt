@@ -1,5 +1,5 @@
  ≡ Qatlas Crew ▾   + New space                                    ↯ Actions   ⤢
- ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ⎇ Git ×   +   ◫    ⊞ Overview   ▱ Files   ⎇
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ⎇ Git ×   +   ◫ Split             ⊞   ▱   ⎇
  · demo                  │‹ Changes  demo  main
    main                  │ + Stage   ⌫ Discard   ✓ Commit   ⌕   ⎇   ◷   ▤   ⋯
                          │──────────────────────────────────────────────────────

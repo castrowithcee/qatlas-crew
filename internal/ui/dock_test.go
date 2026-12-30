@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -56,20 +57,21 @@ func TestButtonsOpenViewsAndNoTabs(t *testing.T) {
 		if f.shownKind() != kind || len(*made) != i+1 {
 			t.Errorf("%s shows of %d views", f.shownKind(), len(*made))
 		}
-		if now := f.toolbar(); !slices.Equal(now, at) {
-			t.Errorf("the buttons went from %v to %v", at, now)
-		}
+		f.mustHave(false, "area:"+string(kind)) // it is a tab now
+		f.mustHave(true, "view:"+string(kind))
 	}
 	edge, body := f.docked("dockedge"), f.docked("areabody:git")
-	if want := (Rect{160 - 44, 3, 44, 16}); body != want || edge != (Rect{115, 2, 1, 17}) {
+	if want := (Rect{160 - 44, 2, 44, 17}); body != want || edge != (Rect{115, 1, 1, 18}) {
 		t.Errorf("the view is at %+v, want %+v, the line at %+v", body, want, edge)
 	}
 	f.snapshot("dock_160")
 
-	// A tab brings its view to the front, a click on the button of that one closes it.
+	// A tab brings its view to the front, and only its sign closes it.
 	f.on("view:overview")
 	f.took(&(*made)[2].testArea, "shown", "hidden")
-	f.on("area:overview")
+	f.on("view:overview")
+	f.isOpen(all...)
+	f.on("viewclose:overview")
 	f.isOpen(state.KindFiles, state.KindGit)
 	if f.shownKind() != state.KindFiles {
 		t.Errorf("%s follows", f.shownKind())
@@ -86,36 +88,94 @@ func TestButtonsOpenViewsAndNoTabs(t *testing.T) {
 	}
 }
 
-// No button moves with the sidebar, whatever room the groups and their tabs leave.
-func TestToolbarStaysWithTheSecondSidebar(t *testing.T) {
+// A view is one click away, in the tab row or in that of the views and never in both.
+func TestEveryViewStandsOnce(t *testing.T) {
 	for name := range groupsOf {
 		for _, width := range []int{80, 97, 104, 120, 133, 150, 200} {
 			f := startGroups(t, width, 30, name)
-			at := func() (out []Surface) {
-				for _, s := range f.model.router.surfaces {
-					if s.Rect.Y == 1 && f.model.targets[s.ID].stack == "" && f.model.targets[s.ID].kind != onBorder &&
-						slices.Contains([]targetKind{onArea, onButton}, f.model.targets[s.ID].kind) {
-						out = append(out, s)
+			once := func(when string) {
+				t.Helper()
+				f.settle()
+				for _, kind := range []string{"overview", "files", "git"} {
+					if f.has("area:"+kind) == f.has("view:"+kind) {
+						t.Errorf("%s in %d %s: %s in the tab row: %t, as a tab: %t", name, width, when, kind,
+							f.has("area:"+kind), f.has("view:"+kind))
 					}
 				}
-				return out
 			}
-			before := at()
-			for range 2 {
-				f.on("area:files")
-				f.settle()
-				if now := at(); !slices.Equal(now, before) {
-					t.Errorf("%s in %d: %+v, before %+v", name, width, now, before)
-				}
-				if f.model.do(actFullWidth); f.model.fitsBoth() {
-					f.isLarge(true)
-				}
-				if now := at(); !slices.Equal(now, before) {
-					t.Errorf("%s in %d in full width: %+v, before %+v", name, width, now, before)
+			once("closed")
+			f.on("area:files")
+			once("open")
+			if f.model.do(actFullWidth); f.model.fitsBoth() {
+				f.isLarge(true)
+			}
+			once("in full width")
+			f.on("area:git")
+			once("with two")
+		}
+	}
+}
+
+// Beside and below a second sidebar the row of the groups is narrower, and keeps what only it offers.
+func TestTheToolsStayInTheRowOfTheGroups(t *testing.T) {
+	for _, side := range []DockSide{DockRight, DockTop} {
+		for _, width := range []int{67, 80, 100, 160} {
+			saved := savedSidebar(t, filepath.Join(t.TempDir(), "client.json"))
+			saved.Dock = *dockOf("files")
+			saved.Dock.Side = side
+			saved.StatusLine = func() bool { return false }
+			f := startSide(t, width, 30, saved, inGroups("2"))
+			f.offer(&testArea{title: "Files"})
+			f.agent(f.model.space().Tabs[0], "claude", api.AgentIdle)
+			f.settle()
+			f.mustHave(true, "prompt") // also in the narrow row of one of several groups
+			f.model.do(actZoom)
+			f.settle()
+			row := 1
+			if side == DockTop {
+				row += f.model.dockSize()
+			}
+			for _, id := range []string{"prompt", "unzoom"} {
+				if at := f.docked(id); at.Y != row || at.Width < 1 {
+					t.Errorf("%s in %d: %s is at %+v, the row is %d", dockNames[side], width, id, at, row)
 				}
 			}
 		}
 	}
+}
+
+func TestTheClosedViewsStandInTheLastColumn(t *testing.T) {
+	f := arranged(t, 160, 30, DockRight, "git|overview")
+	row, last := f.docked("area:files"), f.docked("view:overview")
+	if row.Y != last.Y || row.X <= last.X {
+		t.Errorf("files is at %+v, the last column has its tab at %+v", row, last)
+	}
+	if got := f.model.targets["area:files"].tip; got != "Files. "+areaTips["Files"] {
+		t.Errorf("tooltip %q", got)
+	}
+	f.on("area:files")
+	f.isArranged("git files*|overview")
+}
+
+func TestTheNumberOfChangesStandsAtEveryGitIcon(t *testing.T) {
+	f := startGroups(t, 160, 30, "1")
+	f.server.SetGit(f.model.space().ID, api.Git{Branch: "main", Files: 3})
+	git := func(id, when string) {
+		t.Helper()
+		f.settle()
+		at := f.docked(id)
+		row := []rune(strings.Split(f.text(), "\n")[at.Y])
+		if got := string(row[at.X : at.X+at.Width]); !strings.Contains(got, " 3 ") {
+			t.Errorf("%s: %q", when, got)
+		}
+	}
+	git("area:git", "in the tab row")
+	f.on("area:files")
+	git("area:git", "dimmed")
+	f.on("area:git")
+	git("view:git", "as the tab in front")
+	f.on("view:files")
+	git("view:git", "as a tab behind")
 }
 
 func TestSecondSidebarByDragging(t *testing.T) {

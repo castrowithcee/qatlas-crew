@@ -1,5 +1,5 @@
  ≡ Qatlas Crew ▾   + New space                                              ↯ Actions   ⤢
- ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ ● secret.conf ×   +   ◫ Split     ▱ Files
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ ● secret.conf ×   +   ◫ Split           ▱
  · demo                  │secret.conf                                          ✧ Generate
                          │────────────────────────────────────────────────────────────────
                          │Sudo is open for 5 more minutes.

@@ -1,12 +1,12 @@
 | ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢ |
-| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   ❯ ]0;evillogs   +   ◫    ⊞ Overview   ▱ Files   ⎇ Git |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   ❯ ]0;evillogs   +   ◫ Split                 ⊞   ▱   ⎇ |
 | · one                   │                                                                          |
 |   1 repos               │                                                                          |
 |        « Collapse                                                                                  |
 | ◖                                                                                            1.0.0 |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccccccccccceddddddddbcccccccccbcccccccccccccccbcccbcccbbccccccccccccbcccccccccbccccccc|
+|ddddddddddddccccccccccccceddddddddbcccccccccbcccccccccccccccbcccbcccccccccbbbbbbbbbbbbbbbcccbcccbccc|
 |fffgggfffffffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffhhhhhhhfffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |ccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

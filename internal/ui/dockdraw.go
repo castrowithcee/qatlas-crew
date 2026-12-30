@@ -3,6 +3,7 @@ package ui
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -11,66 +12,109 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// dockItems are the tabs of a group of views and at the right end what changes the size of the one in front and closes
-// it. In little width tabs lose their names, the last one first and that of the view in front last.
-func (m *Model) dockItems(b dockBox) (out []barItem) {
-	tools := []barItem{m.viewOptions(b.Front), {id: "viewclose:" + string(b.Front),
-		target: target{kind: onViewClose, action: string(b.Front)}, w: 3, text: " × ", style: look.Current().Button}}
+// dockItems are the row of a group of views: its tabs, the one in front with its name and the sign that closes it, then
+// in one group the views that are not open, and at the right end what changes the size of the one in front.
+func (m *Model) dockItems(b dockBox) []barItem {
+	tools := []barItem{m.viewOptions(b.Front)}
 	if m.fitsBoth() {
 		tools = slices.Insert(tools, 0, m.sizeButton(b.Front))
 	}
-	taken := len(tools) - 1 // for the gaps
-	for _, it := range tools {
-		taken += it.w
-	}
-	labels, total := make([]string, len(b.Views)), taken
+	room := b.row.Width
 	if b.isLine() {
-		total += gripWidth
+		room -= gripWidth
 	}
-	for i, k := range b.Views {
-		labels[i] = " " + look.Labeled(m.iconStyles(), kindTitle(k)) + " "
-		total += m.method.StringWidth(labels[i]) + 1
+	tabs := m.dockTabs(b, true)
+	if rowEnd(tabs)+1+toolsWidth(tools) > room {
+		tabs = m.dockTabs(b, false)
 	}
-	shorten := func(i int) {
-		if icon := m.iconStyles().Icon(look.ActionIcon(kindTitle(b.Views[i]))); icon != "" && total > b.row.Width {
-			short := " " + icon + " "
-			total -= m.method.StringWidth(labels[i]) - m.method.StringWidth(short)
-			labels[i] = short
-		}
+	// A view is worth more than these, which the menu of a tab and the keys offer too.
+	for len(tools) > 0 && rowEnd(tabs)+1+toolsWidth(tools) > room {
+		tools = tools[1:]
 	}
-	front := slices.Index(b.Views, b.Front)
-	for i := len(labels) - 1; i >= 0; i-- {
-		if i != front {
-			shorten(i)
-		}
+	x := b.row.Width - toolsWidth(tools)
+	for _, it := range tools {
+		it.x = x
+		tabs = append(tabs, it)
+		x += it.w + 1
 	}
-	shorten(front)
-	x, end := 0, b.row.Width-taken
-	for i, k := range b.Views {
+	return clipped(tabs, b.row.Width)
+}
+
+func rowEnd(items []barItem) int {
+	if len(items) == 0 {
+		return 0
+	}
+	return items[len(items)-1].x + items[len(items)-1].w
+}
+
+func toolsWidth(tools []barItem) (width int) {
+	for _, it := range tools {
+		width += it.w + 1
+	}
+	return max(width-1, 0)
+}
+
+// dockTabs lays out the left end of the row of a group, with the name of the view in front if named.
+func (m *Model) dockTabs(b dockBox, named bool) (out []barItem) {
+	x := 0
+	add := func(it barItem) {
+		it.x = x
+		out = append(out, it)
+		x += it.w + 1
+	}
+	for _, k := range b.Views {
+		front, keys := k == b.Front, k == m.viewWithKeys()
 		style := look.Current().Button
 		switch {
-		case k == m.viewWithKeys():
+		case keys:
 			style = look.Current().ButtonAccent
-		case i == front:
+		case front:
 			style = look.Current().Selected
 		}
-		w := min(m.method.StringWidth(labels[i]), end-x)
-		if w <= 0 {
-			break
+		tab := m.viewTab("view:"+string(k), k, target{kind: onView, action: string(k)}, named && front)
+		tab.style = style
+		if keys { // the count has no color of its own on the accent
+			tab.count = ""
 		}
-		out = append(out, barItem{id: "view:" + string(k), target: target{kind: onView, action: string(k)}, x: x, w: w,
-			text: labels[i], style: style, icon: true})
-		x += w + 1
+		add(tab)
+		if front {
+			x-- // the sign is part of the tab
+			add(barItem{id: "viewclose:" + string(k), target: target{kind: onViewClose, action: string(k)}, w: 3,
+				text: " × ", style: style})
+		}
 	}
-	if end < 0 {
-		return out
-	}
-	for _, it := range tools {
-		it.x = end
-		out = append(out, it)
-		end += it.w + 1
+	for _, k := range m.closedViews(b) {
+		closed := m.viewTab("area:"+string(k), k, target{kind: onArea, action: string(k)}, false)
+		closed.style = look.Current().Quiet
+		add(closed)
 	}
 	return out
+}
+
+// viewTab is the icon of a view with the number of changes for git, and its name if named or where there are no icons.
+func (m *Model) viewTab(id string, kind state.Kind, t target, named bool) barItem {
+	title, count := kindTitle(kind), m.viewCount(kind)
+	label := m.iconStyles().Icon(look.ActionIcon(title))
+	switch {
+	case label == "":
+		label = title
+	case named:
+		label += " " + title
+	default:
+		t.tip = iconTip(title)
+	}
+	text := " " + strings.TrimSpace(label+" "+count) + " "
+	return barItem{id: id, target: t, w: m.method.StringWidth(text), text: text, count: count, icon: true}
+}
+
+// closedViews are the views that are not open, if the row of b is the one that lists them: that of the first group of
+// the last column.
+func (m *Model) closedViews(b dockBox) []state.Kind {
+	columns := m.side.Dock.Columns
+	if len(columns) == 0 || !slices.Contains(b.Views, columns[len(columns)-1][0].Front) {
+		return nil
+	}
+	return slices.DeleteFunc(m.offered(), m.side.Dock.holds)
 }
 
 // drawDock draws the second sidebar and returns the cursor of the view with the keyboard.
@@ -85,6 +129,9 @@ func (m *Model) drawDock(c *canvas, l layout) (at *tea.Cursor) {
 				c.text(r.X, r.Y, r.Width, it.text, it.style)
 				if it.icon {
 					m.markIcons(c, r, look.IconNames()...)
+				}
+				if it.count != "" && it.w == m.method.StringWidth(it.text) {
+					c.tint(r.X+r.Width-1-len(it.count), r.Y, len(it.count), look.Current().Working)
 				}
 			}
 		}
@@ -130,10 +177,10 @@ func (m *Model) drawDockLines(cells borderCells, l layout) (focused Rect) {
 		}
 		from, to := 0, b.row.Width // between the tabs and the buttons
 		for _, it := range m.dockItems(b) {
-			if it.target.kind == onView {
-				from = it.x + it.w
-			} else {
+			if it.target.kind == onViewSize || it.target.kind == onViewOptions {
 				to = min(to, it.x)
+			} else {
+				from = max(from, it.x+it.w)
 			}
 		}
 		for x := from; x < to; x++ {

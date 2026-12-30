@@ -62,9 +62,6 @@ func (m *Model) bar(g group) []barItem {
 		return nil
 	}
 	gap := barGap(width)
-	if g.last {
-		gap = barGap(g.tools)
-	}
 	var out []barItem
 	left := 0
 	if g.first && m.side.Hidden && m.side.gone() && !m.full && m.width > max(narrowWidth, m.side.narrowLimit()) {
@@ -107,17 +104,10 @@ func clipped(items []barItem, width int) []barItem {
 	return kept
 }
 
-// toolbar is that of the row of g behind left columns. Over a view it is as in the row of the group at the upper right,
-// so that no button moves.
+// toolbar is that of the row of g behind left columns.
 func (m *Model) toolbar(g group, left int) ([]barItem, int) {
-	if g.corner != nil {
-		if g = *g.corner; !g.first {
-			left = 0
-		}
-	}
-	gap := barGap(g.tools)
-	need, least := m.tabNeed(g, gap)
-	return m.toolItems(max(g.tools-left, 0), gap, need, least)
+	gap := barGap(g.row.Width)
+	return m.toolItems(max(g.row.Width-left, 0), gap, m.tabNeed(g, gap))
 }
 
 func barGap(width int) int {
@@ -212,7 +202,7 @@ func (m *Model) splitLabels() (long, short string) {
 
 // splitLabel is that of the button in the row of g, which has room for it. Over a view there is nothing to split.
 func (m *Model) splitLabel(g group, room int) string {
-	if g.corner != nil {
+	if g.all {
 		return ""
 	}
 	long, short := m.splitLabels()
@@ -222,21 +212,18 @@ func (m *Model) splitLabel(g group, room int) string {
 	return long
 }
 
-// tabNeed is the room the tabs of a group and what follows them ask for, up to the toolbar, and the least that keeps
-// the active tab and all buttons in reach.
-func (m *Model) tabNeed(g group, gap int) (need, least int) {
+// tabNeed is the room the tabs of a group and what follows them ask for, up to the toolbar.
+func (m *Model) tabNeed(g group, gap int) int {
 	sp := m.space()
 	if sp == nil || g.tab == nil {
-		return 0, 0
+		return 0
 	}
-	need = m.tabWidths(sp, g, gap).total + gap
-	least = tabExtra + closeWidth + 1 + gap + 2*(arrowWidth(gap)+gap) + gap
+	need := m.tabWidths(sp, g, gap).total + gap
 	if m.mouseSettings().Capture {
 		_, short := m.splitLabels() // "Split" gives up its name before the toolbar does
 		need += newWidth + gap + m.method.StringWidth(short)
-		least = min(least+newWidth+gap+m.method.StringWidth(short), need)
 	}
-	return need, min(least, need)
+	return need
 }
 
 // tabWidths are the widths of the tabs of a group, each with the gap behind it.
@@ -248,7 +235,7 @@ type tabWidths struct {
 
 func (m *Model) tabWidths(sp *state.Space, g group, gap int) tabWidths {
 	w := tabWidths{tabs: sp.StackTabs(g.id)}
-	if g.corner != nil {
+	if g.all {
 		w.tabs = sp.Tabs
 	}
 	for _, t := range w.tabs {
@@ -328,7 +315,7 @@ func (m *Model) tabItems(g group, width, gap int) []barItem {
 // closes reports whether a tab has the close sign in the row of g. Over a view the tabs only lead back.
 func (m *Model) closes(g group, t *state.Tab) bool {
 	sign := m.tabSettings().CloseSign
-	return g.corner == nil && (sign == config.CloseSignEvery || t.ID == g.tab.ID && sign == config.CloseSignActive)
+	return !g.all && (sign == config.CloseSignEvery || t.ID == g.tab.ID && sign == config.CloseSignActive)
 }
 
 func (m *Model) tabWidth(sp *state.Space, t *state.Tab, closes bool) int {
@@ -347,7 +334,7 @@ func (m *Model) tabWidth(sp *state.Space, t *state.Tab, closes bool) int {
 // addTab adds a tab of w cells and the gap behind it: its name in the middle and the close sign, or
 // its name as the user types it. The accent is for the active group alone.
 func (m *Model) addTab(row *rowItems, g group, t *state.Tab, w int) {
-	style, active := look.Current().Button, t.ID == g.tab.ID && g.corner == nil
+	style, active := look.Current().Button, t.ID == g.tab.ID && !g.all
 	switch {
 	case active && g.keys:
 		style = look.Current().ButtonAccent

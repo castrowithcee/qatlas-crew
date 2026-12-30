@@ -1,19 +1,19 @@
 | ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢ |
-| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split                │ ❯ 2  ×   +   ◫ Split                                       ⊞ Overview   ▱ Files   ⎇ Git |
-| · one                   │pane pn_5                                   │pane pn_8                                   │ ▱ Files╭──────────────────────────────────╮|
-|   1 repos               │$                                           │$                                           │        │ □ Full width                     │|
-|                         │0123456789012345678901234567890123456789012 │0123456789012345678901234567890123456789012 │44x26 fo├──────────────────────────────────┤|
-|                         │                                            │                                            │bold evi│ ➜ Move right                     │|
-|                         │                                            │                                            │        │ ⇠ Move left                      │|
-|                         │                                            │                                            │        │ ⇡ Move up                        │|
-|                         │                                            │                                            │        │ ⇣ Move down                      │|
-|                         │                                            │                                            │        ├──────────────────────────────────┤|
-|                         │                                            │                                            │        │ ◧ Sidebar left                   │|
-|                         │                                            │                                            │        │ ⬒ Sidebar top                    │|
-|                         │                                            │                                            │        │ ⬓ Sidebar bottom                 │|
-|                         │                                            │                                            │        ├──────────────────────────────────┤|
-|                         │                                            │                                            │        │ ✕ Close           ctrl+b shift+x │|
-|                         │                                            │                                            │        ╰──────────────────────────────────╯|
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split                │ ❯ 2  ×  +  ◫ Split                         │ ▱  ╭──────────────────────────────────╮  ⋯ |
+| · one                   │pane pn_5                                   │pane pn_8                                   │    │ □ Full width                     │    |
+|   1 repos               │$                                           │$                                           │44x2├──────────────────────────────────┤    |
+|                         │0123456789012345678901234567890123456789012 │0123456789012345678901234567890123456789012 │bold│ ➜ Move right                     │    |
+|                         │                                            │                                            │    │ ⇠ Move left                      │    |
+|                         │                                            │                                            │    │ ⇡ Move up                        │    |
+|                         │                                            │                                            │    │ ⇣ Move down                      │    |
+|                         │                                            │                                            │    ├──────────────────────────────────┤    |
+|                         │                                            │                                            │    │ ◧ Sidebar left                   │    |
+|                         │                                            │                                            │    │ ⬒ Sidebar top                    │    |
+|                         │                                            │                                            │    │ ⬓ Sidebar bottom                 │    |
+|                         │                                            │                                            │    ├──────────────────────────────────┤    |
+|                         │                                            │                                            │    │ ✕ Close           ctrl+b shift+x │    |
+|                         │                                            │                                            │    ╰──────────────────────────────────╯    |
+|                         │                                            │                                            │                                            |
 |                         │                                            │                                            │                                            |
 |                         │                                            │                                            │                                            |
 |                         │                                            │                                            │                                            |
@@ -30,21 +30,21 @@
 | ◖                                                                                                                                                              |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccccccccccceffffffffcccccccccccccccccccccbbbbbbbbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccbcccccccccbddddddd|
-|fffgggfffffffffffffffffffe...........................................be...........................................becccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
-|fffiiiiiiifffffffffffffffe...........................................be...........................................bebbbbbbbbhffffffffffffffffffffffffffffffffffh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bejjjjbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkbh|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
+|ddddddddddddccccccccccccceffffffffcccccccccccccccccccccbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbecccbggggggggggggggggggggggggggggggggggggbccc|
+|fffhhhfffffffffffffffffffe...........................................be...........................................bebbbbgffffffffffffffffffffffffffffffffffgbbbb|
+|fffiiiiiiifffffffffffffffe...........................................be...........................................bebbbbggggggggggggggggggggggggggggggggggggbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bejjjjgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbggggggggggggggggggggggggggggggggggggbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbggggggggggggggggggggggggggggggggggggbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbgbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkbgbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbggggggggggggggggggggggggggggggggggggbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
@@ -66,8 +66,8 @@ c "\x1b[2;7;97;40m"
 d "\x1b[1;7;96;40m"
 e "\x1b[90;40m"
 f "\x1b[7;97;40m"
-g "\x1b[1;7;97;40m"
-h "\x1b[96;40m"
+g "\x1b[96;40m"
+h "\x1b[1;7;97;40m"
 i "\x1b[7;96;40m"
 j "\x1b[1;97;40m"
 k "\x1b[37;40m"

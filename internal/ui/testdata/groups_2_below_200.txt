@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                                                                                                                                                            ↯ Actions   ⤢ |
-| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   +   ◫ Split                                                                                                                  ⊞ Overview   ▱ Files   ⎇ Git |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   +   ◫ Split                                                                                                                                     ⊞   ▱   ⎇ |
 | · one                   │pane pn_5                                                                                                                                                                     |
 |   1 repos               │$                                                                                                                                                                             |
 |                         │01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012 |
@@ -14,7 +14,7 @@
 | ◖                                                                                                                                                                                                      |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccccccccccceddddddddbcccccccccbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccbcccccccccbccccccc|
+|ddddddddddddccccccccccccceddddddddbcccccccccbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbcccbccc|
 |fffgggfffffffffffffffffffe.............................................................................................................................................................................b|
 |fffhhhhhhhfffffffffffffffe.............................................................................................................................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.............................................................................................................................................................................b|

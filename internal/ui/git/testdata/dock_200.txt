@@ -1,8 +1,7 @@
  ≡ Qatlas Crew ▾   + New space                                                                                                                                                            ↯ Actions   ⤢
- ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                                                                                                                            ⊞ Overview   ▱ Files   ⎇ Git
- · demo                  │                                                                                                                   │ ⎇ Git                                          □   ⋯   ×
-   main                  │                                                                                                                   │demo  main  ↑2 to push ↓1 to pull
-                         │                                                                                                                   │ + Stage   ✓ Commit   ⇡ Push ↑2   ⇣   ⌕   ⎇   ◷   ▤   ⋯
+ ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                                                                                              │ ⎇ Git  ×   ⊞   ▱                                   □   ⋯
+ · demo                  │                                                                                                                   │demo  main  ↑2 to push ↓1 to pull
+   main                  │                                                                                                                   │ + Stage   ✓ Commit   ⇡ Push ↑2   ⇣   ⌕   ⎇   ◷   ▤   ⋯
                          │                                                                                                                   │──────────────────────────────────────────────────────────
                          │                                                                                                                   │Conflicts
                          │                                                                                                                   │  ! bad.go
@@ -14,6 +13,7 @@
                          │                                                                                                                   │  M docs/guide.md
                          │                                                                                                                   │Untracked
                          │                                                                                                                   │  ? new.txt
+                         │                                                                                                                   │
                          │                                                                                                                   │
                          │                                                                                                                   │
         « Collapse                                                                                                                           │

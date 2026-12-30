@@ -30,14 +30,11 @@ func TestFullWidthAndBack(t *testing.T) {
 		f.on("area:git")
 		f.settle()
 		f.server.Requests()
-		at, stack := f.toolbar(), f.client.Stack()
+		stack := f.client.Stack()
 
 		f.on("viewsize")
 		f.isLarge(true)
 		f.want() // no program gets another size
-		if now := f.toolbar(); !slices.Equal(now, at) {
-			t.Errorf("%s: the buttons went from %v to %v", name, at, now)
-		}
 		if body := f.docked("areabody:git"); body != (Rect{left, 3, 160 - left, 20}) {
 			t.Errorf("%s: the view is at %+v", name, body)
 		}
@@ -48,19 +45,19 @@ func TestFullWidthAndBack(t *testing.T) {
 		f.snapshot("large_" + name)
 		f.on("view:files")
 		f.isLarge(true)
-		f.on("area:git")
+		f.on("view:git")
 		f.isLarge(true)
 
 		f.on("viewsize")
 		f.isLarge(false)
 		f.want()
-		if now := f.toolbar(); f.shownKind() != state.KindGit || !slices.Equal(now, at) || f.client.Stack() != stack {
-			t.Errorf("%s: %s has the keyboard, the buttons are at %v", name, f.shownKind(), now)
+		if f.shownKind() != state.KindGit || f.client.Stack() != stack {
+			t.Errorf("%s: %s has the keyboard in the stack %s", name, f.shownKind(), f.client.Stack())
 		}
 
 		// Every tab leads back, also that of another group.
 		for _, tab := range f.model.space().Tabs {
-			f.on("area:git") // which is in front, so it closes
+			f.on("viewclose:git")
 			f.on("area:git")
 			f.on("viewsize")
 			f.isLarge(true)

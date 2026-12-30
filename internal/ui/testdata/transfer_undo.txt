@@ -1,9 +1,9 @@
 | ≡ Qatlas Crew ▾   + New space                                                              ↯ Actions   ⤢ |
-| ❖ Spaces 3  ⚇ Agents 0  │ ❯ 1  ×  +  ◫ Split     │ ❯ 2  ×  +  ◫ Split                            ▱ Files |
-| ▾ this machine          │                        │                         │ ▱ Files           □   ⋯   × |
-| · home                  │                        │                         │                             |
-| ▾ one                 ● │                        │                         │29x20 focused true           |
-| · on one                │                        │                         │bold evil                    |
+| ❖ Spaces 3  ⚇ Agents 0  │ ❯ 1  ×  +  ◫ Split     │ ❯ 2  ×  +  ◫ Split      │ ▱ Files  ×            □   ⋯ |
+| ▾ this machine          │                        │                         │                             |
+| · home                  │                        │                         │29x21 focused true           |
+| ▾ one                 ● │                        │                         │bold evil                    |
+| · on one                │                        │                         │                             |
 | ▾ two                 ● │                        │                         │                             |
 | · on two                │                        │                         │                             |
 |                         │                        │                         │                             |
@@ -24,11 +24,11 @@
 | ◖                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccccccccccceffffffffccccccccccccbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbggggggggg|
-|bhhiiiiiiiiiiiibbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbedddddddddbbbbbbbbbcccbcccbccc|
+|ddddddddddddccccccccccccceffffffffccccccccccccbbbbeffffffffccccccccccccbbbbbeddddddddddddbbbbbbbbbbcccbggg|
+|bhhiiiiiiiiiiiibbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bebbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bhhiiibbbbbbbbbbbbbbbbbjbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|fffkkkkkkffffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbellllbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bhhiiibbbbbbbbbbbbbbbbbjbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbekkkkbbbbbbbbbbbbbbbbbbbbbbbbb|
+|fffllllllffffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bhhiiibbbbbbbbbbbbbbbbbjbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bebbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
@@ -41,7 +41,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbejjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbejjjlllllllllllllllllllllllllllllllllllllllllllljbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbejjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbejjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbdffffffffffffffffffffffffffddddfebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
@@ -54,10 +54,10 @@ c "\x1b[2;7;97;40m"
 d "\x1b[1;7;96;40m"
 e "\x1b[90;40m"
 f "\x1b[7;97;40m"
-g "\x1b[1;7;4;96;40m"
+g "\x1b[1;2;7;4;97;40m"
 h "\x1b[96;40m"
 i "\x1b[1;37;40m"
 j "\x1b[92;40m"
-k "\x1b[1;7;97;40m"
-l "\x1b[1;97;40m"
-cursor 78,4 shape 0 blink true
+k "\x1b[1;97;40m"
+l "\x1b[1;7;97;40m"
+cursor 78,3 shape 0 blink true

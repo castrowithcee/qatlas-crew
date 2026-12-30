@@ -1,8 +1,7 @@
  ≡ Qatlas Crew ▾   + New space                                                                            ↯ Actions   ⤢
- ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                                            ⊞ Overview   ▱ Files   ⎇ Git
- · demo                  │                                                               │ ⊞ Overview         □   ⋯   ×
-   main                  │                                                               │╭────────────────────────────╮
-                         │                                                               ││ ⌕ filter by name, folder,… │
+ ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                                          │ ⊞  ×   ▱   ⎇           □   ⋯
+ · demo                  │                                                               │╭────────────────────────────╮
+   main                  │                                                               ││ ⌕ filter by name, folder,… │
                          │                                                               │╰────────────────────────────╯
                          │                                                               │● all 3  ○ changed 1
                          │                                                               │○ to push 1  ○ to pull 1
@@ -15,6 +14,7 @@
                          │                                                               │  demo      main      3
                          │                                                               │  └ workt…  feature   clean
                          │                                                               │  └ workt…  fix       clean
+                         │                                                               │
                          │                                                               │
                          │                                                               │
                          │                                                               │

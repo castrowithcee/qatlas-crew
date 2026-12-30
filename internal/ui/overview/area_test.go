@@ -361,7 +361,7 @@ func TestNothingNewIsReadAfterLeaving(t *testing.T) {
 	f := start(t, 100, 40, d)
 	t.Cleanup(release) // runs before the server is closed
 	f.server.Requests()
-	f.click("Overview")
+	f.click("⊞")
 	f.wait("the first requests", func() bool { return f.area.running == parallel })
 	f.area.Update(ui.AreaHidden{})
 	release()

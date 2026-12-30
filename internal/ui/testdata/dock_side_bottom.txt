@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢ |
-| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   +   ◫ Split                                   │ ❯ 2  ×   +   ◫ Split                 ⊞ Overview   ▱ Files   ⎇ Git |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   +   ◫ Split                                   │ ❯ 2  ×   +   ◫ Split                                              |
 | · one                   │pane pn_5                                                         │pane pn_8                                                          |
 |   1 repos               │$                                                                 │$                                                                  |
 |                         │01234567890123456789012345678901234567890123456789012345678901234 │012345678901234567890123456789012345678901234567890123456789012345 |
@@ -17,12 +17,12 @@
 |                         │                                                                  │                                                                   |
 |                         │                                                                  │                                                                   |
 |                         │                                                                  │                                                                   |
-|                         │ ⎇ Git ───────────────────────────────────────────────── □   ⋯   × │ ⊞ Overview ─────────────────────────────────────────── □   ⋯   × |
+|                         │ ⎇ Git  × ────────────────────────────────────────────────── □   ⋯ │ ⊞ Overview  × ──────────────────────────────────────────── □   ⋯ |
 |                         │                                                                   │                                                                  |
 |                         │67x9 focused false                                                 │66x4 focused false                                                |
 |                         │bold evil                                                          │bold evil                                                         |
 |                         │                                                                   │                                                                  |
-|                         │                                                                   │ ▱ Files ────────────────────────────────────────────── □   ⋯   × |
+|                         │                                                                   │ ▱ Files  × ─────────────────────────────────────────────── □   ⋯ |
 |                         │                                                                   │                                                                  |
 |                         │                                                                   │66x4 focused true                                                 |
 |                         │                                                                   │bold evil                                                         |
@@ -30,7 +30,7 @@
 | ◖                                                                                                                                                              |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccccccccccceffffffffbcccccccccbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbbddddddddddddbdddddddddbddddddd|
+|ddddddddddddccccccccccccceffffffffbcccccccccbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffgggfffffffffffffffffffe.................................................................be..................................................................b|
 |fffhhhhhhhfffffffffffffffe.................................................................be..................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................be..................................................................b|
@@ -48,12 +48,12 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................be..................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................be..................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................be..................................................................b|
-|bbbbbbbbbbbbbbbbbbbbbbbbbefffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccbcccbccceffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccbcccbccc|
+|bbbbbbbbbbbbbbbbbbbbbbbbbeffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccbcccefffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccbccc|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbeiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbedddddddddjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjcccbcccbccc|
+|bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeddddddddddddjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjcccbccc|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

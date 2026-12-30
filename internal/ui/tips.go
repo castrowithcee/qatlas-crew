@@ -169,14 +169,14 @@ func (m *Model) surfaceTip(id string, t target, r Rect) (text, key string) {
 func (m *Model) viewTip(t target, width int) (text, key string) {
 	kind := state.Kind(t.action)
 	title := kindTitle(kind)
-	switch {
-	case t.kind == onViewClose:
+	if t.kind == onViewClose {
 		return Tip("", "Close "+title, "", 0)
-	case t.kind == onArea && m.viewShows(kind):
-		return "Close " + title, ""
 	}
 	return Tip(title, areaTips[title], "", width)
 }
+
+// iconTip is the tooltip of an icon of a view that stands without its name.
+func iconTip(title string) string { return title + ". " + areaTips[title] }
 
 // menuNames are those of the buttons of the menu row, for where that shows only their icons.
 var menuNames = map[targetKind]string{onMenu: "Menu", onNewSpace: newSpaceLabel, onFull: fullLabel}

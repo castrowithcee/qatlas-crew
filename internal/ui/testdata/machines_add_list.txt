@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                                                              ↯ Actions   ⤢ |
-| ❖ Spaces 2  ⚇ Ag╭──────────────────────────────────────────────────────────────────────╮         ▱ Files |
+| ❖ Spaces 2  ⚇ Ag╭──────────────────────────────────────────────────────────────────────╮               ▱ |
 | ▾ this machine  │ Add machine                                                        × │                 |
 | · home          │ ──────────────────────────────────────────────────────────────────── │                 |
 | ▾ one           │  From your ssh config    Enter by hand                               │                 |
@@ -24,7 +24,7 @@
 | ◖                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbccccccccc|
+|ddddddddddddccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbccc|
 |beeffffffffffffbbebggggggggggghbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbb|
 |iiijjjjiiiiiiiiiiebkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbebbbbbbbbbbbbbbbbb|
 |beefffbbbbbbbbbbbebddddddddddddddddddddddbbcccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbb|

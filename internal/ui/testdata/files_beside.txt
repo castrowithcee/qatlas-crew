@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                                                                            ↯ Actions   ⤢ |
-| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                         │ ▱ Files ×   +   ◫    ⊞ Overview   ▱ Files   ⎇ |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                         │ ▱ Files ×   +   ◫ Split             ⊞   ▱   ⎇ |
 | · one                   │a terminal                                    │                                               |
 |   1 repos               │$                                             │47x13 focused true                             |
 |                         │                                              │bold evil                                      |
@@ -16,7 +16,7 @@
 |                                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccccccccccceffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbedddddddddddbcccbcccbbccccccccccccbcccccccccbccc|
+|ddddddddddddccccccccccccceffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbedddddddddddbcccbcccccccccbbbbbbbbbbbcccbcccbccc|
 |fffgggfffffffffffffffffffe..............................................ebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffhhhhhhhfffffffffffffffe..............................................ebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe..............................................eiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

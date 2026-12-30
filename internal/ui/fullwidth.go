@@ -102,18 +102,11 @@ func (m *Model) toggleFullWidth() {
 }
 
 // spaceRow is the row over a view that covers the groups: the tabs of all of them.
-func (m *Model) spaceRow(l *layout) group {
+func (m *Model) spaceRow(main Rect) group {
 	_, tab := m.client.Tab()
-	row := l.main
+	row := main
 	row.Height = min(row.Height, 1)
-	corner := group{id: tab.Stack, tab: tab, first: true, last: true, tools: row.Width}
-	if i := slices.IndexFunc(l.groups, func(g group) bool { return g.last }); i >= 0 {
-		corner = l.groups[i]
-		if corner.corner != nil {
-			corner = *corner.corner
-		}
-	}
-	return group{tab: tab, row: row, first: true, last: true, tabs: row.Width, tools: row.Width, corner: &corner}
+	return group{tab: tab, row: row, first: true, last: true, tabs: row.Width, all: true}
 }
 
 // sizeButton changes the size of a view. The way back has its name, for it is what leads to the terminals.

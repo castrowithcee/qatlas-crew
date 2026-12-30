@@ -1,11 +1,10 @@
  ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢
- ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ± guide.md ×   +   ◫ Split                                                                     ⊞ Overview   ▱ Files   ⎇ Git
- · demo                  │docs/guide.md                                                                    + Stage │ ⎇ Git                            □   ⋯   ×
-   main                  │─────────────────────────────────────────────────────────────────────────────────────────│demo  main
-                         │>@@ -1,2 +1,2 @@                                                                         │ + Stage   ⌫   ✓   ⌕   ⎇   ◷   ▤   ⋯
-                         │   1    - # Guide                                                                        │────────────────────────────────────────────
-                         │      1 + # The guide                                                                    │Conflicts
-                         │                                                                                         │  ! bad.go
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ± guide.md ×   +   ◫ Split                                                     │ ⎇ Git  ×   ⊞   ▱                     □   ⋯
+ · demo                  │docs/guide.md                                                                    + Stage │demo  main
+   main                  │─────────────────────────────────────────────────────────────────────────────────────────│ + Stage   ⌫   ✓   ⌕   ⎇   ◷   ▤   ⋯
+                         │>@@ -1,2 +1,2 @@                                                                         │────────────────────────────────────────────
+                         │   1    - # Guide                                                                        │Conflicts
+                         │      1 + # The guide                                                                    │  ! bad.go
                          │                                                                                         │Staged
                          │                                                                                         │  M main.go
                          │                                                                                         │  R old.go -> moved.go
@@ -14,6 +13,7 @@
                          │                                                                                         │  M docs/guide.md
                          │                                                                                         │Untracked
                          │                                                                                         │  ? new.txt
+                         │                                                                                         │
                          │                                                                                         │
                          │                                                                                         │
                          │                                                                                         │

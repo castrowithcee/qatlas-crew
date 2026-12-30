@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space                                                         ↯ Actions  ⤢ |
-| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split        │ ❯ 2  ×  +  ◫       ⊞ Overview  ▱  ⎇ |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split        │ ❯ 2  ×  +  ◫ Split          ⊞  ▱  ⎇ |
 | · one                   │pane pn_5                           │╭───────╮╭─────────────────╮╭───────╮|
 |   1 repos               │$                                   ││       ││                 ││       │|
 |                         │01234567890123456789012345678901234 ││1234567││0123456 ↑ 0123456││9012345│|
@@ -20,7 +20,7 @@
 | ◖                                                                                                  |
 
 |aaaaaaaaaaaaaaabacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdddddddddddddd|
-|eeeeeeeeeeeedddddddddddddfeeeeeeeedddddddddddddddddddddcccccccfddddddddddddddcccccdddddddddddddddddd|
+|eeeeeeeeeeeedddddddddddddfeeeeeeeedddddddddddddddddddddcccccccfddddddddddddddddddddccccccccddddddddd|
 |dgdhhhdddddddddddddddddddf...................................cffffffffffffffffffffffffffffffffffffff|
 |dddddddddddddddddddddddddf...................................cffdddddddffdddddddddddddddddffdddddddf|
 |cccccccccccccccccccccccccf...................................cffdddddddffdddddddddddddddddffdddddddf|

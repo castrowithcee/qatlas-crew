@@ -1,9 +1,8 @@
 | ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢ |
-| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split         │ ❯ 2  ×   +   ◫ Split                                              ⊞ Overview   ▱ Files   ⎇ Git |
-| · one                   │pane pn_5                            │pane pn_8                             │ ⎇ Git            □   ⋯   × │ ⊞ Overview       □   ⋯   × |
-|   1 repos               │$                                    │$                                     │                            │                            |
-|                         │012345678901234567890123456789012345 │0123456789012345678901234567890123456 │28x26 focused false         │28x13 focused false         |
-|                         │                                     │                                      │bold evil                   │bold evil                   |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split         │ ❯ 2  ×  +  ◫ Split                   │ ⎇ Git  ×             □   ⋯ │ ⊞ Overview  ×        □   ⋯ |
+| · one                   │pane pn_5                            │pane pn_8                             │                            │                            |
+|   1 repos               │$                                    │$                                     │28x27 focused false         │28x13 focused false         |
+|                         │012345678901234567890123456789012345 │0123456789012345678901234567890123456 │bold evil                   │bold evil                   |
 |                         │                                     │                                      │                            │                            |
 |                         │                                     │                                      │                            │                            |
 |                         │                                     │                                      │                            │                            |
@@ -14,10 +13,11 @@
 |                         │                                     │                                      │                            │                            |
 |                         │                                     │                                      │                            │                            |
 |                         │                                     │                                      │                            │                            |
-|                         │                                     │                                      │                            │ ▱ Files ──────── □   ⋯   × |
+|                         │                                     │                                      │                            │ ▱ Files  × ───────── □   ⋯ |
 |                         │                                     │                                      │                            │                            |
-|                         │                                     │                                      │                            │28x12 focused true          |
+|                         │                                     │                                      │                            │28x13 focused true          |
 |                         │                                     │                                      │                            │bold evil                   |
+|                         │                                     │                                      │                            │                            |
 |                         │                                     │                                      │                            │                            |
 |                         │                                     │                                      │                            │                            |
 |                         │                                     │                                      │                            │                            |
@@ -30,10 +30,9 @@
 | ◖                                                                                                                                                              |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|ddddddddddddccccccccccccceffffffffcccccccccccccccccccccbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddddddbdddddddddbddddddd|
-|fffgggfffffffffffffffffffe....................................be.....................................befffffffbbbbbbbbbbcccbcccbccceffffffffffffbbbbbcccbcccbccc|
+|ddddddddddddccccccccccccceffffffffcccccccccccccccccccccbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbbeffffffffffbbbbbbbbbbbcccbcccefffffffffffffffbbbbbbcccbccc|
+|fffgggfffffffffffffffffffe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffhhhhhhhfffffffffffffffe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................beiiiibbbbbbbbbbbbbbbbbbbbbbbbeiiiibbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
@@ -45,10 +44,11 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbedddddddddjjjjjjjjcccbcccbccc|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeddddddddddddjjjjjjjjjcccbccc|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbeiiiibbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
@@ -70,4 +70,4 @@ g "\x1b[1;7;97;40m"
 h "\x1b[7;96;40m"
 i "\x1b[1;97;40m"
 j "\x1b[96;40m"
-cursor 133,18 shape 0 blink true
+cursor 133,17 shape 0 blink true
