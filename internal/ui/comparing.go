@@ -18,6 +18,15 @@ const (
 	notCompared    = "Not compared"
 )
 
+// CompareHost is what an area asks the frame for to compare.
+type CompareHost interface {
+	// Compare compares two entries of the machine, or asks for the other folder, or file if file says so, of any
+	// machine to compare one with. The area then gets CompareStarted.
+	Compare(at []api.FilesAt, file bool)
+	// CompareOutdated says that the server of a machine cannot compare yet and offers the update.
+	CompareOutdated(machine string)
+}
+
 // CompareStarted has an area compare two places, each a folder or a file of a machine.
 type CompareStarted struct{ Left, Right transfer.Place }
 
