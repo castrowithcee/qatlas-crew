@@ -23,7 +23,8 @@ type folder struct {
 	files      *remotefs.FS
 }
 
-// find opens the git project around the file, or else the folder of the file, and makes sure that the file can be read.
+// find opens the git project around the file, or else and for o.Alone the folder of the file, and makes sure that the
+// file can be read.
 func find(ctx context.Context, o Order) (folder, error) {
 	if strings.HasPrefix(o.File, ".") {
 		return folder{}, ErrHidden
@@ -38,11 +39,14 @@ func find(ctx context.Context, o Order) (folder, error) {
 	l := &line{first: first, dial: o.From.Open}
 	defer l.close()
 	all := []folder{{path: o.Folder, name: o.File}}
-	switch project, err := around(ctx, first, o); {
-	case err != nil:
-		return folder{}, err
-	case project.path != "" && project.path != o.Folder:
-		all = []folder{project, all[0]}
+	if !o.Alone {
+		project, err := around(ctx, first, o)
+		if err != nil {
+			return folder{}, err
+		}
+		if project.path != "" && project.path != o.Folder {
+			all = []folder{project, all[0]}
+		}
 	}
 	for _, one := range all {
 		one.files = remotefs.New(one.path, l.open)
