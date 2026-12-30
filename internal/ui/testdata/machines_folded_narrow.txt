@@ -41,54 +41,56 @@
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
-|.ddeeeeeeeeeeee.........................|
-|fffggggfffffffffffffffffffffffffffffffff|
-|hiijjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkh|
-|eeeeeeeeeeeeeccccccccccccccccccccccccccc|
-|ffffffffffffffffffffffffffffffffffffffff|
-|..c.....................................|
-|........................................|
-|........................................|
-|eeeeeccccccccccccccccccccccccccccccccccc|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
+|deeffffffffffffddddddddddddddddddddddddd|
+|ggghhhhggggggggggggggggggggggggggggggggg|
+|ijjkkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiili|
+|fffffffffffffccccccccccccccccccccccccccc|
+|gggggggggggggggggggggggggggggggggggggggg|
+|ddmddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|fffffccccccccccccccccccccccccccccccccccc|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
-c "\x1b[90m"
-d "\x1b[34m"
-e "\x1b[1;90m"
-f "\x1b[7m"
-g "\x1b[1;7m"
-h "\x1b[1;4m"
-i "\x1b[1;4;34m"
-j "\x1b[1;4;90m"
-k "\x1b[1;4;32m"
+a "\x1b[1;7;96;40m"
+b "\x1b[2;7;97;40m"
+c "\x1b[37;40m"
+d "\x1b[97;40m"
+e "\x1b[96;40m"
+f "\x1b[1;37;40m"
+g "\x1b[7;97;40m"
+h "\x1b[1;7;97;40m"
+i "\x1b[1;4;97;40m"
+j "\x1b[1;4;96;40m"
+k "\x1b[1;4;37;40m"
+l "\x1b[1;4;92;40m"
+m "\x1b[90;40m"
 cursor none

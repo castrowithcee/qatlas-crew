@@ -53,6 +53,9 @@ func (f *fixture) marked(x, y int) bool {
 	cells := uv.NewScreenBuffer(f.area.drawn*2, 1)
 	uv.NewStyledString(lines[y]).Draw(cells, cells.Bounds())
 	want := look.Current().Selected
+	if ground := look.Current().Ground; want.Bg == nil { // what the theme paints below it
+		want.Fg, want.Bg = ground.Fg, ground.Bg
+	}
 	return cells.CellAt(x, 0).Style.String() == want.String()
 }
 

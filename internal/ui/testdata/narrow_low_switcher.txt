@@ -8,19 +8,20 @@
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
-|dddeeeddddddddddddddddddddddddddddddddd.|
-|dddfffffffffffffffffffffffffffffffffggdc|
-|hhhhhhhhhhhhcccccccccccccccccccccccccccc|
-|iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii|
-|iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii|
+|dddeeedddddddddddddddddddddddddddddddddc|
+|dddfffffffffffffffffffffffffffffffffggdh|
+|iiiiiiiiiiiiccccccccccccccccccccccccccch|
+|jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj|
+|jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
-c "\x1b[90m"
-d "\x1b[7m"
-e "\x1b[1;7m"
-f "\x1b[7;34m"
-g "\x1b[7;33m"
-h "\x1b[1;90m"
-i "\x1b[1;7;4;34m"
+a "\x1b[1;7;96;40m"
+b "\x1b[2;7;97;40m"
+c "\x1b[37;40m"
+d "\x1b[7;97;40m"
+e "\x1b[1;7;97;40m"
+f "\x1b[7;96;40m"
+g "\x1b[7;93;40m"
+h "\x1b[90;40m"
+i "\x1b[1;37;40m"
+j "\x1b[1;7;4;96;40m"
 cursor none
