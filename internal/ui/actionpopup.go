@@ -7,6 +7,7 @@ import (
 	"unicode"
 
 	"github.com/castrowithcee/qatlas-kit/snippets/snippetlist"
+	"github.com/castrowithcee/qatlas-kit/tui"
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
@@ -274,6 +275,12 @@ func (m *Model) iconWidth() int {
 	return m.method.StringWidth(m.iconStyles().Icon(look.IconActions)) + 1
 }
 
+// commandColors tell what is found apart from the actions, whose icons have the accent. The rows name the kind too.
+var commandColors = map[string]tui.ElementColor{
+	"Space": tui.ElementBlue, "Tab": tui.ElementTurquoise, "Agent": tui.ElementPink, "Setting": tui.ElementOrange,
+	"Snippet": tui.ElementViolet,
+}
+
 // commandRow is one line of name, description and key, in the narrow view a
 // line of name and key and one of the description.
 func (m *Model) commandRow(c command, width int) []listRow {
@@ -284,6 +291,9 @@ func (m *Model) commandRow(c command, width int) []listRow {
 	styles := m.iconStyles()
 	icons := m.iconWidth()
 	icon := span{" " + m.pad(styles.Icon(c.icon), icons), accent}
+	if kind, ok := commandColors[c.kind]; ok {
+		icon.style = look.Current().Element(kind)
+	}
 	if m.narrow() {
 		room := width - keyWidth - icons - 3
 		return []listRow{

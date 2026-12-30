@@ -13,22 +13,23 @@
 | ≡ Switch   work · ❯ 1                  |
 | 0 waiting · 0 working                  |
 
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........aaaaaaaaaaaaaaaaaaaaaaa.........|
-|........aaabbbbbbbbbbbbbbbbbbba.........|
-|........aaaaaaaaaaaaaaaaaaaaaaa.........|
-|cccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaa|
+|aaaaaaaabbbcccccccccccccccccccbaaaaaaaaa|
+|aaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaa|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
 
-a "\x1b[32m"
-b "\x1b[1m"
-c "\x1b[1;7;34m"
+a "\x1b[97;40m"
+b "\x1b[92;40m"
+c "\x1b[1;97;40m"
+d "\x1b[1;7;96;40m"
 cursor none

@@ -29,42 +29,44 @@
 | them one by one.                       |
 |                 End all   End   Close  |
 
-|.aaaaaaaaaaaaaaaaaab....................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.cccccccccccccccccccccccccccccccccccccc.|
-|.c...dddddddddddddddd.................c.|
-|.cccccccccccccccccccccccccccccccccccccc.|
-|.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
-|.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
-|.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
-|......ccccccccccccccc...................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
-|........................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.bbbbbbbbbbbbbbbbbbbbb..................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
-|.bbbbbbbbbbbbbbbb.......................|
-|................fffffffff.fffff.ggggggg.|
+|abbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaa|
+|adddddddddddddddddddddddddddddddddddddda|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aeaaaffffffffffffffffaaaaaaaaaaaaaaaaaea|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|agggggggggggggggggggggggggggggggggggggga|
+|agggggggggggggggggggggggggggggggggggggga|
+|agggggggggggggggggggggggggggggggggggggga|
+|aaaaaaeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaa|
+|acccccccccccccccccccccccccccccccccccccaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|acccccccccccccccccccccccccccccccccccccca|
+|acccccccccccccccccccccaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|accccccccccccccccccccccccccccccccccaaaaa|
+|accccccccccccccccaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaahhhhhhhhhahhhhhaiiiiiiia|
 
-a "\x1b[1m"
-b "\x1b[90m"
-c "\x1b[1;34m"
-d "\x1b[1;3;34m"
-e "\x1b[7m"
-f "\x1b[2;7m"
-g "\x1b[1;7;34m"
+a "\x1b[97;40m"
+b "\x1b[1;97;40m"
+c "\x1b[37;40m"
+d "\x1b[90;40m"
+e "\x1b[1;96;40m"
+f "\x1b[1;3;96;40m"
+g "\x1b[7;97;40m"
+h "\x1b[2;7;97;40m"
+i "\x1b[1;7;96;40m"
 cursor 5,3 shape 0 blink true
