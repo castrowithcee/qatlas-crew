@@ -130,7 +130,7 @@ func (f *fixture) lineOf(text string) int {
 
 func TestSuggestionsAndCompletion(t *testing.T) {
 	f := inPath(t)
-	f.click("✐")
+	f.click("✎")
 	f.see("/work/demo/")
 	f.press(tea.Key{Code: 'a', Mod: tea.ModCtrl})
 	f.type_("/e")
