@@ -86,6 +86,11 @@ jobs:
           name: ${{ matrix.artifact }}
           path: build/dist
 
+      # The scenarios use packages that embed these files on Windows.
+      - name: Fetch ConPTY
+        if: runner.os == 'Windows'
+        run: go run ./tools/fetchconpty
+
       - name: Install sshd
         if: runner.os == 'Linux'
         run: test -x /usr/sbin/sshd || { sudo apt-get update && sudo apt-get install -y openssh-server; }
