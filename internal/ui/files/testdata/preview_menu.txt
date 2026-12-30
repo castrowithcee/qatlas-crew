@@ -3,12 +3,13 @@
  · demo                  │ ╭──────────────────────────────────╮
                          │─│ ✎ Edit                         e │───────────────────────────
                          │ │ ↗ Open                     enter │ED  OWNER
-                         │ │ ◍ Preview in browser             │─────────
+                         │ │ ◷ Blame                          │─────────
+                         │ │ ◍ Preview in browser             │
                          │ │ ⛨ Safe preview                   │
                          │ │ + New file                     n │
                          │ │ + New folder                   N │
-                         │ │ ▽ Filter                       / │
-                         │>│ ⌕ Find text                    f │
+                         │>│ ▽ Filter                       / │
+                         │ │ ⌕ Find text                    f │
                          │ │ ⇡ Parent folder                u │
                          │ ├──────────────────────────────────┤
                          │ │ ➜ Move                           │
@@ -19,6 +20,5 @@
                          │ │ ❐ Copy path                      │
                          │ │ ↦ Insert path into shell         │
                          │ ├──────────────────────────────────┤
-                         │ │ ⌫ Delete                  delete │
-        « Collapse         ╰──────────────────────────────────╯rs first   ◉   ⎇   ▦
-
+        « Collapse         │ ⌫ Delete                  delete │rs first   ◉   ⎇   ▦
+                           ╰──────────────────────────────────╯

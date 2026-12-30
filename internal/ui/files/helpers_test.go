@@ -189,9 +189,9 @@ func (f *fixture) paced(msg tea.Msg) tea.Msg {
 	return msg
 }
 
-func start(t *testing.T, width, height int, d *disk) *fixture {
+func start(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 	t.Helper()
-	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") })
+	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") }, lacks...)
 	server.Answer(api.MethodFilesList, d.list)
 	server.Answer(api.MethodFilesRead, d.read)
 	server.Answer(api.MethodFilesMarks, d.gitMarks)

@@ -1,6 +1,6 @@
  ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ main.go ×   +   ◫       ▱   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │main.go
- · demo                  │ ✎ Edit   ❐ Copy path   ↦ Insert path
+ · demo                  │ ✎ Edit   ☻ Blame   ❐ Copy path   ↦ Insert path
                          │────────────────────────────────────────────────────────────────
                          │  1 package main
                          │  2

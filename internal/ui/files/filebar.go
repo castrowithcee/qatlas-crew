@@ -26,12 +26,16 @@ func (f *File) headButtons() (out []look.Action) {
 	if f.Editing() {
 		return nil // the editor has its buttons below
 	}
+	if f.older() {
+		return f.blameButtons([]look.Action{{Key: barCopyPath, Label: "Copy path"}})
+	}
 	if f.editable() {
 		out = append(out, look.Action{Key: "e", Label: "Edit"})
 	}
 	if f.needsSudo() {
 		out = append(out, look.Action{Key: barUseSudo, Label: "Use sudo"})
 	}
+	out = f.blameButtons(out)
 	out = append(out, f.previewButtons()...)
 	return f.sudoButtons(append(out, look.Action{Key: barCopyPath, Label: "Copy path"},
 		look.Action{Key: barInsertPath, Label: "Insert path"}))
@@ -79,7 +83,27 @@ func (f *File) Actions() []look.Action {
 	if !f.Editing() && canPreview(f.path) { // above the file there is one button for the preview
 		out = append(out, look.Action{ID: doSafePreview, Label: previewLabels[doSafePreview]})
 	}
+	if f.blame == nil && !f.Editing() && f.doc.view != nil && !f.client.Blames() {
+		out = append(out, look.Action{ID: doBlame, Label: "Blame"}) // which offers the update
+	}
 	return f.described(out)
+}
+
+// blameButtons adds what turns the commits of the lines on and off.
+func (f *File) blameButtons(out []look.Action) []look.Action {
+	switch {
+	case f.blame == nil:
+		if f.doc.view != nil && f.client.Blames() {
+			out = append(out, look.Action{ID: doBlame, Label: "Blame"})
+		}
+		return out
+	case f.loading():
+		out = append(out, look.Action{ID: doStopBlame, Label: "Stop"})
+	}
+	if f.older() {
+		out = append(out, look.Action{ID: doNewer, Label: "Newer version"})
+	}
+	return append(out, look.Action{ID: doHideBlame, Label: "Hide blame"})
 }
 
 // MenuEntries implements ui.ActionLister.
@@ -90,6 +114,24 @@ func (f *File) Typing() bool { return f.Editing() || f.searching() }
 
 // do runs an action that has no key.
 func (f *File) do(id string) bool {
+	switch id {
+	case doBlame:
+		if !f.client.Blames() {
+			f.host.Outdated("Blame")
+			return true
+		}
+		f.startBlame()
+		return true
+	case doHideBlame:
+		f.endBlame()
+		return true
+	case doNewer:
+		f.newer()
+		return true
+	case doStopBlame:
+		f.stopBlame()
+		return true
+	}
 	switch {
 	case previewLabels[id] == "":
 		return false
@@ -126,7 +168,7 @@ func (f *File) withPath(insert bool) {
 }
 
 // hasText implements textArea.
-func (f *File) hasText() bool { return !f.Editing() && f.doc.view != nil }
+func (f *File) hasText() bool { return !f.Editing() && f.shownDoc().view != nil }
 
 // scrollRow implements textArea.
 func (f *File) scrollRow(step int) {
@@ -134,5 +176,5 @@ func (f *File) scrollRow(step int) {
 	if step < 0 {
 		key = keyUp
 	}
-	f.doc.view.Act(key)
+	f.shownDoc().view.Act(key)
 }

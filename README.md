@@ -1132,6 +1132,15 @@ or a long press opens the menu of a row.
     force push. Git and ssh cannot ask for input here: load keys with `ssh-add` or set up a credential helper.
 - `Stashes` lists the stash. `Stash changes` (`z`, with new files `Z`) saves the changes, `Apply` (`a`) and `Pop` (`p`)
   bring them back, `Drop` (`delete` or `d`) deletes an entry after asking.
+- `Blame` shows who changed each line of a file last. It is above an open file, in the menu of a file in `Files` and
+  `Git` and in the list of actions. Before each line stand the commit, its date and its author, once for the lines of
+  one commit in a row, in little width only the commit. Lines that are not committed say `not yet`.
+  - A click on a commit shows it in the tab for diffs. A right click or a long press on a line offers `Show commit`,
+    `Before this commit` and `Copy hash`.
+  - `Before this commit` shows the file as it was before that commit, under its name of then. `Newer version` or `esc`
+    leads back, and `Hide blame` or `esc` to the text alone.
+  - The text shows at once and the commits follow, `Stop` or `esc` ends loading them. Blame covers the first 20000
+    lines. With a server of an earlier version there is no `Blame`, the list of actions offers the update.
 
 ### Copying
 

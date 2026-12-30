@@ -65,7 +65,7 @@ func (f *fixture) offered() (keys []string) {
 		buttons = file.buttons()
 	}
 	for _, b := range buttons {
-		if b.Key != barMore { // its menu opens at the pointer
+		if b.Key != barMore && b.Key != "" { // its menu opens at the pointer
 			keys = append(keys, b.Key)
 		}
 	}

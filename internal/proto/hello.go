@@ -72,6 +72,9 @@ const (
 	// only the folder. For a client that only knows CapTabKinds it is a tab of an
 	// unknown kind.
 	CapTabDiffs = "tab.diffs"
+	// CapGitBlame means that the server tells who changed each line of a file, see
+	// the methods "git.blame" of package api.
+	CapGitBlame = "git.blame"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

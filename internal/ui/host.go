@@ -96,6 +96,8 @@ type Host interface {
 	// for diffs. With open the tab comes up, a new one if there is none, else only one that is there changes. The view
 	// keeps the keyboard.
 	ShowDiff(what any, open bool)
+	// ShowCommit opens the tab for diffs with a commit of a repository of the folder of the area.
+	ShowCommit(c CommitShown)
 	// EditedElsewhere goes to another tab where the file of this one is being edited, and reports whether there is one.
 	EditedElsewhere() bool
 	// OpenFiles opens the files of the same space with a folder in it, named by its parts.
