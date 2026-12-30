@@ -11,8 +11,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -236,23 +238,27 @@ func syncHint(ctx context.Context, root string, err error) string {
 		return "Git may have asked for input, which nothing here can give. Load the key with ssh-add or set up a " +
 			"credential helper, or run the command once in a pane, which also accepts an unknown host."
 	}
-	if w, err := git.Status(ctx, root); err == nil && slices.ContainsFunc(w.Changes, func(c git.Change) bool { return c.Unmerged }) {
+	if w, err := git.Status(ctx, githost.Local, githost.Path(root)); err == nil && slices.ContainsFunc(w.Changes, func(c git.Change) bool { return c.Unmerged }) {
 		return "There are conflicts. Resolve them in the files, then commit."
 	}
 	return switchHint(ctx, root, said)
 }
 
-func (c *client) gitFetch(p api.GitAt) (any, error) { return c.startJob(p, git.Fetch) }
+func (c *client) gitFetch(p api.GitAt) (any, error) {
+	return c.startJob(p, func(ctx context.Context, root string, r git.Report) error {
+		return git.Fetch(ctx, githost.Local, githost.Path(root), r)
+	})
+}
 
 func (c *client) gitPull(p api.GitSync) (any, error) {
 	return c.startJob(p.GitAt, func(ctx context.Context, root string, r git.Report) error {
-		return git.Pull(ctx, root, p.Branch, r)
+		return git.Pull(ctx, githost.Local, githost.Path(root), p.Branch, r)
 	})
 }
 
 func (c *client) gitPush(p api.GitSync) (any, error) {
 	return c.startJob(p.GitAt, func(ctx context.Context, root string, r git.Report) error {
-		return git.Push(ctx, root, p.Branch, r)
+		return git.Push(ctx, githost.Local, githost.Path(root), p.Branch, r)
 	})
 }
 

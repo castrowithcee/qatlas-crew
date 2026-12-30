@@ -4,9 +4,11 @@ import (
 	"context"
 	"path/filepath"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 )
 
 func (c *client) filesFind(p api.FilesSearch) (any, error) { return c.fileSearch(p, false) }
@@ -66,7 +68,7 @@ func ignoredBelow(ctx context.Context, root, start string) func(string, bool) bo
 	load := func(repo string) {
 		ctx, cancel := context.WithTimeout(ctx, gitTimeout)
 		defer cancel()
-		paths, err := git.Ignored(ctx, repo)
+		paths, err := git.Ignored(ctx, githost.Local, githost.Path(repo))
 		if err != nil {
 			return
 		}
@@ -82,7 +84,7 @@ func ignoredBelow(ctx context.Context, root, start string) func(string, bool) bo
 		if ignored[path] {
 			return true
 		}
-		if dir && git.IsRoot(path) {
+		if dir && githost.IsRoot(path) {
 			load(path)
 		}
 		return false

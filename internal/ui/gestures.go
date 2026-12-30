@@ -103,6 +103,7 @@ type target struct {
 	row     int // of the picker
 	prompt  *promptWindow
 	tip     string // of the tooltip, where the kind alone does not tell it
+	tipKey  string // the key it names
 }
 
 // drag is what the held button moves. grab is where in the border or thumb it

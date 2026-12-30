@@ -8,9 +8,11 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 )
 
 // maxMarkedRepos bounds the repositories that are asked for a folder outside of every repository.
@@ -78,7 +80,7 @@ func repoMarks(ctx context.Context, repo, dir string, out marks) (ignored bool) 
 	if rel != "." {
 		prefix = filepath.ToSlash(rel) + "/"
 	}
-	if work, err := git.Status(ctx, repo); err == nil {
+	if work, err := git.Status(ctx, githost.Local, githost.Path(repo)); err == nil {
 		for _, change := range work.Changes {
 			if rest, ok := strings.CutPrefix(change.Path, prefix); ok {
 				name, _, _ := strings.Cut(rest, "/")
@@ -86,7 +88,7 @@ func repoMarks(ctx context.Context, repo, dir string, out marks) (ignored bool) 
 			}
 		}
 	}
-	paths, err := git.Ignored(ctx, repo)
+	paths, err := git.Ignored(ctx, githost.Local, githost.Path(repo))
 	if err != nil {
 		return false
 	}
@@ -108,13 +110,13 @@ func childMarks(ctx context.Context, dir string, entries []files.Entry, out mark
 	asked := 0
 	for _, e := range entries {
 		path := filepath.Join(dir, e.Name)
-		if e.Kind != files.KindDir || e.Broken || !git.IsRoot(path) {
+		if e.Kind != files.KindDir || e.Broken || !githost.IsRoot(path) {
 			continue
 		}
 		if asked++; asked > maxMarkedRepos {
 			return
 		}
-		if work, err := git.Status(ctx, path); err == nil {
+		if work, err := git.Status(ctx, githost.Local, githost.Path(path)); err == nil {
 			for _, change := range work.Changes {
 				out.add(e.Name, changeMark(change))
 			}

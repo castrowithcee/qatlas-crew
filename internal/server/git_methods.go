@@ -9,8 +9,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -56,7 +58,7 @@ func (c *client) repository(at api.GitAt) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	root, ok := git.Repo(dir, at.Repo)
+	root, ok := githost.Repo(dir, at.Repo)
 	if around, rel := repoAround(dir); rel != "" && rel == at.Repo {
 		root, ok = around, true
 	}
@@ -112,7 +114,7 @@ func (c *client) gitRepos(p api.GitReposList) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		found, err := git.Repos(ctx, dir)
+		found, err := githost.Repos(ctx, dir)
 		if err != nil {
 			return nil, err
 		}
@@ -125,7 +127,7 @@ func (c *client) gitRepos(p api.GitReposList) (any, error) {
 			if rel = filepath.ToSlash(rel); rel == "." {
 				rel = ""
 			}
-			if _, ok := git.Repo(dir, rel); err == nil && ok {
+			if _, ok := githost.Repo(dir, rel); err == nil && ok {
 				all = append(all, rel)
 			}
 		}
@@ -169,11 +171,15 @@ func findChange(changes []git.Change, path string) (git.Change, error) {
 
 func (c *client) gitStatus(p api.GitStatusRead) (any, error) {
 	return c.repoLater(p.GitAt, func(ctx context.Context, root string) (any, error) {
-		w, err := git.Status(ctx, root)
+		w, err := git.Status(ctx, githost.Local, githost.Path(root))
 		if err != nil {
 			return nil, err
 		}
-		rev := revision([]any{root, w, git.Stamp(root, w.Changes)})
+		stamp, err := git.Stamp(ctx, githost.Local, githost.Path(root), w.Changes)
+		if err != nil {
+			return nil, err
+		}
+		rev := revision([]any{root, w, stamp})
 		if rev == p.Revision {
 			return api.GitStatus{Revision: rev, Unchanged: true}, nil
 		}
@@ -183,11 +189,15 @@ func (c *client) gitStatus(p api.GitStatusRead) (any, error) {
 			Changes: fitting(wireChanges(w.Changes)), Total: len(w.Changes),
 		}
 		out.Truncated = len(out.Changes) < out.Total
-		staged, err := git.Staged(ctx, root)
+		staged, err := git.Staged(ctx, githost.Local, githost.Path(root))
 		if err != nil {
 			return nil, err
 		}
-		for i, rev := range fileRevisions(root, w.Changes[:len(out.Changes)], staged) {
+		revs, err := fileRevisions(ctx, root, w.Changes[:len(out.Changes)], staged)
+		if err != nil {
+			return nil, err
+		}
+		for i, rev := range revs {
 			out.Changes[i].Revision = rev
 		}
 		out.Staged = stagedRevision(w, staged)
@@ -197,7 +207,7 @@ func (c *client) gitStatus(p api.GitStatusRead) (any, error) {
 
 func (c *client) gitDiff(p api.GitDiffRead) (any, error) {
 	return c.repoLater(p.GitAt, func(ctx context.Context, root string) (any, error) {
-		w, err := git.Status(ctx, root)
+		w, err := git.Status(ctx, githost.Local, githost.Path(root))
 		if err != nil {
 			return nil, err
 		}
@@ -211,7 +221,7 @@ func (c *client) gitDiff(p api.GitDiffRead) (any, error) {
 		if strings.HasSuffix(change.Path, "/") {
 			return nil, invalid("the path is a repository of its own")
 		}
-		d, err := git.Compare(ctx, root, change, p.Staged)
+		d, err := git.Compare(ctx, githost.Local, githost.Path(root), change, p.Staged)
 		if err != nil {
 			return nil, err
 		}
@@ -221,7 +231,7 @@ func (c *client) gitDiff(p api.GitDiffRead) (any, error) {
 
 func (c *client) gitBranches(p api.GitBranchesRead) (any, error) {
 	return c.repoLater(p.GitAt, func(ctx context.Context, root string) (any, error) {
-		all, err := git.Branches(ctx, root)
+		all, err := git.Branches(ctx, githost.Local, githost.Path(root))
 		if err != nil {
 			return nil, err
 		}
