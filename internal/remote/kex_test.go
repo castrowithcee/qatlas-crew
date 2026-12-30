@@ -5,11 +5,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil/sshserver"
@@ -180,35 +178,9 @@ func TestKeyExchangeThroughProxyJump(t *testing.T) {
 
 // An open shared connection is not negotiated anew, so the question takes one of its own and leaves that one be.
 func TestKeyExchangeWithOpenSharedConnection(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("no shared connection here")
-	}
 	server := sshserver.Start(t, sshserver.Options{})
 	s := kexSSH(t, server.HostBlock(t, sshserver.Target, "KexAlgorithms "+classicKex))
-	root, err := os.MkdirTemp("", "q") // short enough for a socket
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.RemoveAll(root) })
-	s.Layout, s.Managed, s.ReadOnly = store.Layout{Root: root}, true, false
-	if !s.Shares() {
-		t.Skip("the temporary folder is too deep for a socket")
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	control := func(operation string) error {
-		args := []string{"-F", s.Config, "-S", s.controlPath(), "-O", operation, s.Target}
-		return exec.CommandContext(ctx, s.Program, args...).Run()
-	}
-	cmd, err := s.command(ctx, false, "hello")
-	if err != nil {
-		t.Fatal(err)
-	}
-	background(cmd)
-	if err := cmd.Run(); err != nil && control("check") != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = control("exit") })
+	control := openShared(t, &s)
 	attempts, commands := server.Attempts(), server.Commands()
 	if got, err := ask(t, s); err != nil || got.Name != classicKex {
 		t.Errorf("%+v, %v", got, err)
