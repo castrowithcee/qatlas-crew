@@ -44,6 +44,11 @@ func (c *client) filesPermissionsRead(p api.FilesPermissionsRead) (any, error) {
 		return nil, err
 	}
 	return c.inTree(p.FilesAt, func(tree *files.Tree, _ string) (any, error) {
+		for _, path := range p.Paths {
+			if tree.InArchive(path, false) {
+				return nil, files.ErrInArchive
+			}
+		}
 		out := api.FilesPermissions{Entries: make([]api.EntryPermissions, len(p.Paths)), Sudo: sudoMissing() == nil}
 		for i, path := range p.Paths {
 			is, err := tree.Permissions(path)
@@ -123,6 +128,9 @@ func (c *client) filesPermissionsSet(p api.FilesPermissionsSet) (any, error) {
 		return nil, err
 	}
 	return c.atRoot(p.FilesAt, func(root string) (any, error) {
+		if err := files.Writable(root, nil, p.Paths...); err != nil {
+			return nil, err
+		}
 		order, err := permissionsOrder(p)
 		if err != nil {
 			return nil, err

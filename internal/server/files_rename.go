@@ -13,6 +13,13 @@ func init() { methods[api.MethodFilesRenameMany] = handle((*client).filesRenameM
 
 func (c *client) filesRenameMany(p api.FilesRenameMany) (any, error) {
 	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		paths := make([]string, len(p.Entries))
+		for i, e := range p.Entries {
+			paths[i] = e.Path
+		}
+		if err := files.Writable(w.root, nil, paths...); err != nil {
+			return nil, err
+		}
 		w.goesOn(p.Undo)
 		named, err := w.rename(ctx, p.Entries)
 		if err != nil {

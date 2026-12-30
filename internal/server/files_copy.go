@@ -37,6 +37,9 @@ func (c *client) filesCopy(p api.FilesCopy) (any, error) {
 		if err != nil {
 			return nil, err
 		}
+		if err := copyWritable(to, from, p); err != nil {
+			return nil, err
+		}
 		t, err := files.NewTransfer(files.TransferOrder{
 			From: from, To: to, Into: p.Path, Paths: p.Paths, Move: p.Move, Taken: taken, Asked: p.Names,
 		})
@@ -59,6 +62,14 @@ func (c *client) filesCopy(p api.FilesCopy) (any, error) {
 		}
 		return out, err
 	})
+}
+
+// copyWritable refuses a copy into an archive and a move out of one.
+func copyWritable(to, from string, p api.FilesCopy) error {
+	if err := files.Writable(to, []string{p.Path}); err != nil || !p.Move {
+		return err
+	}
+	return files.Writable(from, nil, p.Paths...)
 }
 
 // startCopy starts the job for t, or with ask says which names are taken.

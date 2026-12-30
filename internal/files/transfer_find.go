@@ -3,8 +3,11 @@ package files
 import (
 	"cmp"
 	"context"
+	"io/fs"
 	"path"
 	"strings"
+
+	"github.com/castrowithcee/qatlas-kit/fsys/archivefs"
 )
 
 // open finds the entries and the folder they go to, with the rights of this process or with those of more.
@@ -31,6 +34,7 @@ func (t *Transfer) open(ctx context.Context, more *Elevated) (err error) {
 		trees = append(trees, tree)
 		return tree.Access(ctx, false)
 	}
+	t.packed = nil // it reads through the source of before
 	if t.source, err = enter(t.order.From); err != nil {
 		return err
 	}
@@ -44,6 +48,7 @@ func (t *Transfer) open(ctx context.Context, more *Elevated) (err error) {
 	}
 	if t.items == nil || more != nil {
 		t.find()
+		t.limit(ctx)
 	}
 	return nil
 }
@@ -69,7 +74,7 @@ func (t *Transfer) find() {
 			}
 			continue
 		}
-		name, err := t.source.Path(it.path)
+		name, err := t.locate(it)
 		if it.err = err; err != nil {
 			continue
 		}
@@ -93,4 +98,47 @@ func (t *Transfer) find() {
 			names[strings.ToLower(name)] = true
 		}
 	}
+}
+
+// locate is the path for the kit of the entry it, which may lie in an archive. Nothing moves out of one.
+func (t *Transfer) locate(it *transferItem) (string, error) {
+	archive, inner, ok := splitArchive(it.path, false, func(prefix string) (fs.FileMode, error) {
+		info, err := t.source.Stat(context.Background(), path.Join(t.source.top(), prefix))
+		return info.Mode, err
+	})
+	switch {
+	case !ok:
+		return t.source.Path(it.path)
+	case t.order.Move:
+		return "", ErrInArchive
+	}
+	at, err := t.source.Path(archive)
+	it.packed = err == nil
+	return path.Join(at, inner), err
+}
+
+// limit leaves out what would be copied out of archives if it is more than can be at once.
+func (t *Transfer) limit(ctx context.Context) {
+	var count TransferCount
+	within := true
+	for _, it := range t.items {
+		if it.packed && it.by == nil && within {
+			way, err := t.unpacked(it)
+			within = err != nil || count.size(ctx, way, it.at)
+		}
+	}
+	for _, it := range t.items {
+		if it.packed && !within {
+			it.err = ErrArchiveTooLarge
+		}
+	}
+}
+
+// unpacked is the way to copy the entry it out of its archive.
+func (t *Transfer) unpacked(it *transferItem) (unpacked, error) {
+	var err error
+	if t.packed == nil {
+		t.packed, err = archivefs.New(&intoArchives{t.source}, archivefs.Options{})
+	}
+	return unpacked{FS: t.packed, base: path.Dir(it.at)}, err
 }

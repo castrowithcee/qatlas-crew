@@ -107,6 +107,10 @@
         "summary": "several files can be renamed at once"
       },
       {
+        "name": "files.archive",
+        "summary": "archives are listed and read like folders"
+      },
+      {
         "name": "files.copy",
         "summary": "the server copies and moves files within its machine by itself"
       },
@@ -168,6 +172,10 @@
                 "sudo_wrong",
                 "sudo_unavailable",
                 "sudo_closed",
+                "archive_read_only",
+                "archive_damaged",
+                "archive_password",
+                "archive_too_large",
                 "handshake_failed"
               ],
               "type": "string"
@@ -596,6 +604,10 @@
                 "sudo_wrong",
                 "sudo_unavailable",
                 "sudo_closed",
+                "archive_read_only",
+                "archive_damaged",
+                "archive_password",
+                "archive_too_large",
                 "handshake_failed"
               ],
               "type": "string"
@@ -2892,6 +2904,10 @@
               {
                 "items": {
                   "properties": {
+                    "archive": {
+                      "description": "a file, or a link to one, that files.list opens like a folder, only with the capability files.archive",
+                      "type": "boolean"
+                    },
                     "broken": {
                       "description": "the name is not valid UTF-8 and cannot be used in a path",
                       "type": "boolean"
@@ -2952,6 +2968,10 @@
           "next": {
             "description": "offset of the next part, 0 after the last",
             "type": "integer"
+          },
+          "read_only": {
+            "description": "the folder is an archive or lies in one, nothing in it can be changed",
+            "type": "boolean"
           },
           "revision": {
             "description": "changes with the entries of the folder",
@@ -3037,6 +3057,10 @@
           "owner": {
             "description": "user the file belongs to, none for the one of the server, untrusted",
             "type": "string"
+          },
+          "read_only": {
+            "description": "the file lies in an archive and cannot be changed",
+            "type": "boolean"
           },
           "revision": {
             "description": "changes with the content",
@@ -17224,6 +17248,22 @@
     {
       "name": "sudo_closed",
       "summary": "no sudo is open on this connection: never opened, over or ended"
+    },
+    {
+      "name": "archive_read_only",
+      "summary": "the path lies in an archive, which is read only"
+    },
+    {
+      "name": "archive_damaged",
+      "summary": "the content of the archive cannot be read"
+    },
+    {
+      "name": "archive_password",
+      "summary": "the entry of the archive needs a password"
+    },
+    {
+      "name": "archive_too_large",
+      "summary": "the archive, or what is wanted of it, goes beyond the limits"
     },
     {
       "name": "handshake_failed",

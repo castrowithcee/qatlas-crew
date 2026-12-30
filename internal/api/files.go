@@ -72,6 +72,8 @@ type FileList struct {
 	Truncated bool        `json:"truncated,omitempty"`
 	// Sudo says that only sudo could list the folder.
 	Sudo bool `json:"sudo,omitempty"`
+	// ReadOnly says that the folder is an archive or lies in one.
+	ReadOnly bool `json:"read_only,omitempty"`
 }
 
 // FileEntry is one entry of a folder. Names and targets are untrusted.
@@ -86,6 +88,8 @@ type FileEntry struct {
 	Broken   bool   `json:"broken,omitempty"`
 	// Owner is empty for the user of the server and where it is not known.
 	Owner string `json:"owner,omitempty"`
+	// Archive marks a file that can be listed like a folder.
+	Archive bool `json:"archive,omitempty"`
 }
 
 // FilesRead asks for the content of a file.
@@ -112,6 +116,8 @@ type FileContent struct {
 	Sudo bool `json:"sudo,omitempty"`
 	// Owner is as FileEntry.Owner.
 	Owner string `json:"owner,omitempty"`
+	// ReadOnly says that the file lies in an archive.
+	ReadOnly bool `json:"read_only,omitempty"`
 }
 
 // FilesSearch searches below the folder Path, for names or contents. A new search of a connection ends the one

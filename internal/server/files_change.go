@@ -46,6 +46,11 @@ func (c *client) inTree(at api.FilesAt, fn func(tree *files.Tree, root string) (
 
 // changeFailed is fileError for a change.
 func changeFailed(err error) error {
+	for _, known := range files.ArchiveErrors {
+		if errors.Is(err, known) {
+			return known // which has a code of its own
+		}
+	}
 	for _, known := range []error{
 		files.ErrReadOnly, files.ErrRights, files.ErrHardLinked, files.ErrText, files.ErrTooLarge,
 		files.ErrExists, files.ErrName, files.ErrNotEmpty, files.ErrRoot, files.ErrApart,
@@ -62,6 +67,9 @@ func changeFailed(err error) error {
 
 func (c *client) filesCreate(p api.FilesCreate) (any, error) {
 	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		if err := files.Writable(w.root, nil, p.Path); err != nil {
+			return nil, err
+		}
 		var rev string
 		err := w.one(ctx, func(t *files.Tree) (err error) { rev, err = t.Create(p.Path, p.Folder); return err },
 			func(f *files.ElevatedFolder) (err error) { rev, err = f.Create(ctx, p.Path, p.Folder); return err })
@@ -74,6 +82,9 @@ func (c *client) filesCreate(p api.FilesCreate) (any, error) {
 
 func (c *client) filesRename(p api.FilesRename) (any, error) {
 	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		if err := files.Writable(w.root, nil, p.Path); err != nil {
+			return nil, err
+		}
 		var path string
 		err := w.one(ctx, func(t *files.Tree) (err error) { path, err = t.Rename(p.Path, p.Name); return err },
 			func(f *files.ElevatedFolder) (err error) { path, err = f.Rename(ctx, p.Path, p.Name); return err })
@@ -96,6 +107,9 @@ func (c *client) filesCount(p api.FilesAt) (any, error) {
 
 func (c *client) filesRemove(p api.FilesRemove) (any, error) {
 	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		if err := files.Writable(w.root, nil, p.Path); err != nil {
+			return nil, err
+		}
 		out := api.FileRemoved{Root: w.root, Status: api.FileGone}
 		err := w.one(ctx, func(t *files.Tree) error { return t.Remove(p.Path, p.All) },
 			func(f *files.ElevatedFolder) error { return f.RemoveMany(ctx, []string{p.Path}, p.All)[0].Err })
@@ -111,6 +125,9 @@ func (c *client) filesRemove(p api.FilesRemove) (any, error) {
 
 func (c *client) filesMove(p api.FilesMove) (any, error) {
 	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		if err := files.Writable(w.root, []string{p.Into}, p.Paths...); err != nil {
+			return nil, err
+		}
 		w.goesOn(p.Undo)
 		moved, err := w.each(ctx, p.Paths,
 			func(t *files.Tree) ([]files.Outcome, error) { return t.Move(p.Paths, p.Into, p.Replace) },
@@ -146,6 +163,9 @@ func (w *fileChange) movedEntry(m files.Outcome) api.EntryMoved {
 
 func (c *client) filesRemoveMany(p api.FilesRemoveMany) (any, error) {
 	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		if err := files.Writable(w.root, nil, p.Paths...); err != nil {
+			return nil, err
+		}
 		removed, err := w.each(ctx, p.Paths,
 			func(t *files.Tree) ([]files.Outcome, error) { return t.RemoveMany(p.Paths, p.All), nil },
 			func(f *files.ElevatedFolder, left []string) ([]files.Outcome, error) {

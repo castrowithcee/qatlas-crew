@@ -11,6 +11,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/fileops"
 	"github.com/castrowithcee/qatlas-kit/fsys"
+	"github.com/castrowithcee/qatlas-kit/fsys/archivefs"
 	"github.com/castrowithcee/qatlas-kit/jobs"
 )
 
@@ -57,6 +58,7 @@ type Transfer struct {
 	// The rest is for one use.
 	source, target reach
 	into           string // for the kit
+	packed         *archivefs.FS
 	close          func()
 }
 
@@ -65,7 +67,8 @@ type transferItem struct {
 	at   string // for the kit
 	err  error  // why it cannot be found
 	// by is the one that takes it along, nil for one that goes by itself.
-	by *transferItem
+	by     *transferItem
+	packed bool // it lies in an archive
 	// first says that no earlier one has the same name, and asked that the person decided about it.
 	first, asked bool
 
@@ -393,6 +396,9 @@ func (t *Transfer) result() TransferResult {
 
 // transferError is err in the words of this package, without what the system says.
 func transferError(err error) error {
+	if said := archiveFailed(err); slices.Contains(ArchiveErrors, said) {
+		return said
+	}
 	for _, known := range []error{
 		errUnwritten, ErrNoCopy, ErrExists, ErrMeanwhile, ErrOtherKind, ErrLink, ErrRoot, ErrOutside, ErrName, ErrReadOnly,
 		ErrRights, ErrNoRoom, ErrLargeFile, ErrSpecialBits,

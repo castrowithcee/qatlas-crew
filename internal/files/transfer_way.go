@@ -25,6 +25,12 @@ func below(dir, at, name string) string {
 // way is how the kit reaches the entry it and the folder it goes to.
 func (t *Transfer) way(it *transferItem) fsys.FS {
 	switch {
+	case it.packed:
+		from, err := t.unpacked(it)
+		if err == nil {
+			return &between{reach: t.target, from: from, src: it.at, into: t.into}
+		}
+		return t.target // only a negative limit is an error
 	case t.order.Move:
 		return newMover(t.target, it.at, t.into, it.apart)
 	case t.source != t.target:
@@ -37,11 +43,11 @@ func (t *Transfer) way(it *transferItem) fsys.FS {
 // changes something is for the latter alone.
 type between struct {
 	reach
-	from      reach
+	from      fsys.FS
 	src, into string
 }
 
-func (b *between) side(name string) reach {
+func (b *between) side(name string) fsys.FS {
 	switch {
 	case under(name, b.src) && (!under(name, b.into) || len(b.into) < len(b.src)):
 		return b.from
@@ -49,6 +55,16 @@ func (b *between) side(name string) reach {
 		return b.reach
 	}
 	return b.from
+}
+
+// ArchiveOf implements fsys.Archiver.
+func (b *between) ArchiveOf(ctx context.Context, name string) string {
+	return fsys.ArchiveOf(ctx, b.from, name)
+}
+
+// Sequence implements fsys.Archiver.
+func (b *between) Sequence(ctx context.Context, archive string, paths []string) []string {
+	return fsys.Sequence(ctx, b.from, archive, paths)
 }
 
 // List implements fsys.FS.

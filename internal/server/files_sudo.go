@@ -255,10 +255,11 @@ func (c *client) filesList(p api.FilesList) (any, error) {
 			return nil, err
 		}
 		var entries []files.Entry
-		var more bool
+		var more, archived bool
 		tree, err := files.Open(root)
 		if err == nil {
 			entries, more, err = tree.List(p.Path)
+			archived = tree.InArchive(p.Path, true)
 			_ = tree.Close()
 		}
 		if p.Sudo && lacksRights(err) {
@@ -270,7 +271,9 @@ func (c *client) filesList(p api.FilesList) (any, error) {
 		if err != nil {
 			return nil, (*sudoGrant)(nil).refused(err, fileError)
 		}
-		return exchange.ListPart(root, entries, more, p), nil
+		out := exchange.ListPart(root, entries, more, p)
+		out.ReadOnly = archived
+		return out, nil
 	})
 }
 

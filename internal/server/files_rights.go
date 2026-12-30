@@ -50,25 +50,33 @@ func fileFailed(err error, elevated bool, plain func(error) error) error {
 func (c *client) filesRead(p api.FilesRead) (any, error) {
 	return c.atRoot(p.FilesAt, func(root string) (any, error) {
 		var f files.Content
+		var archived bool
 		elevated, err := c.onFile(root, p.Sudo,
-			func(t *files.Tree) (err error) { f, err = t.Read(p.Path); return err },
+			func(t *files.Tree) (err error) {
+				archived = t.InArchive(p.Path, false)
+				f, err = t.Read(p.Path)
+				return err
+			},
 			func(e *files.Elevated) (err error) { f, err = e.Read(root, p.Path); return err })
 		if err != nil {
 			return nil, fileFailed(err, elevated, fileError)
 		}
 		c.s.noteSudo(root, p.Path, elevated)
 		if f.Revision == p.Revision {
-			return api.FileContent{Root: root, Revision: f.Revision, Unchanged: true, Sudo: elevated}, nil
+			return api.FileContent{Root: root, Revision: f.Revision, Unchanged: true, Sudo: elevated, ReadOnly: archived}, nil
 		}
 		return api.FileContent{
 			Root: root, Revision: f.Revision, Status: string(f.Status), Text: f.Text, Encoding: f.Encoding, EOL: f.EOL,
-			Size: f.Size, Modified: millis(f.Modified), Sudo: elevated, Owner: f.Owner,
+			Size: f.Size, Modified: millis(f.Modified), Sudo: elevated, Owner: f.Owner, ReadOnly: archived,
 		}, nil
 	})
 }
 
 func (c *client) filesWrite(p api.FilesWrite) (any, error) {
 	return c.atRoot(p.FilesAt, func(root string) (any, error) {
+		if err := files.Writable(root, nil, p.Path); err != nil {
+			return nil, err
+		}
 		var saved files.Saved
 		edit := files.Edit{Text: p.Text, Encoding: p.Encoding, EOL: p.EOL, Revision: p.Revision}
 		elevated, err := c.onFile(root, p.Sudo,
@@ -99,6 +107,9 @@ func (s *Server) noteSudo(root, rel string, elevated bool) {
 
 // draftable refuses to keep a text that only sudo can read.
 func (s *Server) draftable(root, rel string) error {
+	if err := files.Writable(root, nil, rel); err != nil {
+		return err
+	}
 	if _, secret := s.onlySudo.Load(absolute(root, rel)); secret {
 		return errOnlySudo
 	}

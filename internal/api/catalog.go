@@ -87,6 +87,10 @@ var Errors = []Entry{
 	{CodeSudoWrong, "sudo took none of the passwords"},
 	{CodeSudoUnavailable, "sudo cannot be used here, the message says why"},
 	{CodeSudoClosed, "no sudo is open on this connection: never opened, over or ended"},
+	{CodeArchiveReadOnly, "the path lies in an archive, which is read only"},
+	{CodeArchiveDamaged, "the content of the archive cannot be read"},
+	{CodeArchiveEncrypted, "the entry of the archive needs a password"},
+	{CodeArchiveTooLarge, "the archive, or what is wanted of it, goes beyond the limits"},
 	{proto.CodeHandshakeFailed, "the negotiation failed, the connection ends"},
 }
 
@@ -117,6 +121,7 @@ var Capabilities = []Entry{
 	{proto.CapFilesTrash, "files can be put into the trash, which can be listed, restored from and emptied"},
 	{proto.CapFilesUsage, "what takes the room in a folder can be counted"},
 	{proto.CapFilesRenameMany, "several files can be renamed at once"},
+	{proto.CapFilesArchive, "archives are listed and read like folders"},
 	{proto.CapFilesCopy, "the server copies and moves files within its machine by itself"},
 	{proto.CapFilesPermissions, "owner, group and permissions of files can be changed, but not on Windows"},
 	{proto.CapFilesSudo, "all changes of files, their undo, the trash of root and lists of folders can use sudo"},
