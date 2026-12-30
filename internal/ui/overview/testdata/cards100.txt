@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  ❯ 1     ⊞ Overview ×   +   ◫   ⊞ Overview   ▱ Files   ⎇   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  ⚇ 1     ⊞ Overview ×   +   ◫   ⊞ Overview   ▱ Files   ⎇   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 1  │╭──────────────────────────────────╮   ▦ Table   ↻ Refresh   ⇅ Sort: Name
  ● demo                  ││ ⌕ filter by name, folder, branc… │
    main                  │╰──────────────────────────────────╯
