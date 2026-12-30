@@ -23,6 +23,7 @@ type key struct {
 	path   string
 	staged bool
 	commit string
+	span   string // of a comparison
 }
 
 type entry struct {

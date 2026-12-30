@@ -97,6 +97,8 @@ const (
 	CapGitBlame = "git.blame"
 	// CapGitClone means that the server clones repositories, see "git.clone".
 	CapGitClone = "git.clone"
+	// CapGitCompare means that the server compares two commits or branches.
+	CapGitCompare = "git.compare"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

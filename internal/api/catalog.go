@@ -119,4 +119,5 @@ var Capabilities = []Entry{
 	{proto.CapFilesRenameMany, "several files can be renamed at once"},
 	{proto.CapGitBlame, "the server tells who changed each line of a file"},
 	{proto.CapGitClone, "the server clones repositories and opens them as spaces"},
+	{proto.CapGitCompare, "the server compares two commits or branches"},
 }

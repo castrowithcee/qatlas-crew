@@ -20,6 +20,9 @@ func (a *Area) head(g *page, p *place) {
 		return
 	}
 	lines, targets := look.Head(a.iconStyles(), g.width, a.barActions(g.width), func(room int) []string {
+		if c, ok := a.current().(*compare); ok {
+			return []string{c.headLine(g, p, room)}
+		}
 		return []string{a.headLine(g, p, room)}
 	})
 	g.targets = append(g.targets, tui.OffsetTargets(targets, 0, len(g.lines))...)
