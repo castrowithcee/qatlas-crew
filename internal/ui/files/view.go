@@ -48,6 +48,8 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 		a.viewCompare(g, p.cmp)
 	case p.pick != nil:
 		a.viewPick(g, p.pick)
+	case p.usage != nil:
+		a.viewUsage(g, p)
 	case p.grep != nil:
 		cursor = a.viewGrep(g, p.grep, focused)
 	default:

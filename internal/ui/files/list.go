@@ -230,6 +230,7 @@ func (a *Area) adopt(p *place, f *fetch, root string) {
 
 // follow shows the folder a space moved to.
 func (a *Area) follow(p *place) {
+	a.closeUsage(p)
 	p.browser, p.open = nil, nil
 	a.open(p, nil)
 }
@@ -312,6 +313,7 @@ func reason(err error) string {
 
 // leave shows another folder outside the space, "" for that of the space.
 func (a *Area) leave(p *place, root string) {
+	a.closeUsage(p)
 	p.outside, p.root, p.browser, p.list, p.grep, p.note = root, "", nil, listing{seq: p.list.seq}, nil, ""
 	p.selecting, p.pick, p.open = false, nil, nil
 	p.forget()
