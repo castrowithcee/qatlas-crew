@@ -22,6 +22,9 @@ type batch struct {
 	entries []batched
 	unnamed int // selected entries whose names the server cannot take back
 	linked  int // selected entries that are only seen through a selected link
+	// noTrash is why no trash takes the entries, which are then deleted for good, and failed what else stays.
+	noTrash string
+	failed  []string
 }
 
 func (b batch) path(name string) string { return entryPath(b.dir, name) }
@@ -175,7 +178,7 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 	case barMove:
 		a.startPick(p.selected())
 	case barDeleteMany:
-		a.askRemoveMany(p.selected())
+		a.deleteEntries(p.selected())
 	}
 }
 
@@ -196,7 +199,7 @@ func (a *Area) selectionChoices(p *place) []ui.Choice {
 		out = append(out, choice("Compare with...", doCompareWith))
 	}
 	return append(out, choice("Copy paths", doCopyPaths), ui.Choice{}, choice("Done", barDone),
-		ui.Choice{}, choice("Delete", barDeleteMany))
+		ui.Choice{}, a.host.TrashChoice(), choice("Delete", barDeleteMany))
 }
 
 func (a *Area) copyPaths(p *place) {

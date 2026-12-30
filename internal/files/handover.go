@@ -185,7 +185,7 @@ func (t *Tree) holds(to string, old fs.FileInfo, h Handed) error {
 
 // is reports whether the entry name, which info describes, is the one of h.
 func (t *Tree) is(name string, info fs.FileInfo, h Handed) bool {
-	if kindOf(info) != h.Kind {
+	if kindOf(info.Mode()) != h.Kind {
 		return false
 	}
 	switch h.Kind {

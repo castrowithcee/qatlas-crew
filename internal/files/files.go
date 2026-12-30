@@ -24,7 +24,7 @@ var (
 type Tree struct {
 	root *os.Root
 	dir  string // absolute path of the folder, for Access
-	// change is what the last Create, Rename or Move did.
+	// change is what the last Create, Rename, Move or Trash did.
 	change *Change
 }
 

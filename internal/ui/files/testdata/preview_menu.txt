@@ -1,15 +1,14 @@
  ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │  demo
- · demo                  │ ╭──────────────────────────────────╮
-                         │─│ ✎ Edit                         e │───────────────────────────
-                         │ │ ↗ Open                     enter │ED  OWNER
-                         │ │ ◍ Preview in browser             │─────────
-                         │ │ ⛨ Safe preview                   │
+ ❖ Spaces 1  ⚇ Agents 0  │ ╭──────────────────────────────────╮
+ · demo                  │ │ ✎ Edit                         e │
+                         │─│ ↗ Open                     enter │───────────────────────────
+                         │ │ ◍ Preview in browser             │ED  OWNER
+                         │ │ ⛨ Safe preview                   │─────────
                          │ │ + New file                     n │
                          │ │ + New folder                   N │
                          │ │ ▽ Filter                       / │
-                         │>│ ⌕ Find text                    f │
-                         │ │ ⇡ Parent folder                u │
+                         │ │ ⌕ Find text                    f │
+                         │>│ ⇡ Parent folder                u │
                          │ ├──────────────────────────────────┤
                          │ │ ➜ Move                           │
                          │ │ ✐ Rename                      f2 │
@@ -20,5 +19,6 @@
                          │ │ ❐ Copy path                      │
                          │ │ ↦ Insert path into shell         │
                          │ ├──────────────────────────────────┤
+                         │ │ ⌫ Trash                          │
         « Collapse         │ ⌫ Delete                  delete │rs first   ◉   ⎇   ▦
                            ╰──────────────────────────────────╯

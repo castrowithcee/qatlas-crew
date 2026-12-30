@@ -107,10 +107,10 @@ func (a *Area) choices(t target) []ui.Choice {
 		paths = a.host.PathChoices(t.at())
 		paths[0].Msg = opMsg{t, opCopyPath} // so that the entry can be pasted too
 	}
-	groups := [][]ui.Choice{append(a.entryChoices(t), p.viewChoices(t)...), nil, paths, nil}
+	groups := [][]ui.Choice{append(a.entryChoices(t), p.viewChoices(t)...), nil, paths, {a.host.TrashChoice()}}
 	if t.name != "" {
 		groups[1] = []ui.Choice{{Label: "Move", Msg: opMsg{t, opMove}}, {Label: "Rename", Msg: opMsg{t, opRename}}}
-		groups[3] = []ui.Choice{{Label: "Delete", Msg: opMsg{t, opDelete}}}
+		groups[3] = append(groups[3], ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
 	}
 	if p.browsing() {
 		groups[1] = append(append(groups[1], a.copyChoices(t)...), compareChoice(t))
@@ -257,15 +257,7 @@ func (a *Area) operate(msg opMsg) {
 	case opCopy, opCopyPath, opPaste, opSend, opUpload, opUploadFolder, opDownload:
 		a.copyOp(msg)
 	case opDelete:
-		if t.kind == api.FileKindDir {
-			a.countAndAsk(t)
-			return
-		}
-		lines := []string{"Delete " + t.path(t.name) + "?"}
-		if t.kind == api.FileKindLink {
-			lines = append(lines, "Only the link is removed.")
-		}
-		a.confirmDelete(t, lines, false)
+		a.deleteEntry(t)
 	default:
 		a.previewOp(msg)
 	}

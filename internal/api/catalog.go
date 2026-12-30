@@ -113,4 +113,5 @@ var Capabilities = []Entry{
 	{proto.CapTabMirrors, "a tab can show the terminal of a tab in another space"},
 	{proto.CapTabDiffs, "a tab can show the diff or commit that is chosen in git"},
 	{proto.CapFilesUndo, "creating, renaming and moving files can be undone on the connection that did it"},
+	{proto.CapFilesTrash, "files can be put into the trash, which can be listed, restored from and emptied"},
 }

@@ -28,8 +28,8 @@
 |  Reload config                         |
 |  Doctor                                |
 |  Leftover processes                    |
+|  Trash                                 |
 |  Detach                                |
-|                                        |
 |                                        |
 |                                        |
 |                                        |

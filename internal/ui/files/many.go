@@ -85,9 +85,9 @@ func (a *Area) confirmRemoveMany(b batch, sum api.FileCount) {
 	if !a.shown {
 		return
 	}
-	lines := []string{fmt.Sprintf("Delete %d entries?", len(b.entries))}
-	if len(b.entries) == 1 {
-		lines = []string{"Delete " + b.entries[0].name + "?"}
+	title, lines := "Delete?", []string{"Delete " + entriesOf(b.entries) + "?"}
+	if b.noTrash != "" {
+		title, lines = "Delete for good?", b.forGood()
 	}
 	held := sum.Files+sum.Folders > 0 || sum.More
 	if held {
@@ -103,7 +103,10 @@ func (a *Area) confirmRemoveMany(b batch, sum api.FileCount) {
 	if out := b.leftOut(); out != "" {
 		lines = append(lines, out)
 	}
-	a.host.Ask(ui.Question{Title: "Delete?", Lines: lines, Choices: []ui.Choice{
+	if len(b.failed) > 0 {
+		lines = append(append(lines, "Not deleted:"), shortened(b.failed)...)
+	}
+	a.host.Ask(ui.Question{Title: title, Lines: lines, Choices: []ui.Choice{
 		{Label: "Delete", Msg: removeManyMsg{b, held}}, {Label: "Cancel"},
 	}})
 }
@@ -148,7 +151,7 @@ func (a *Area) removeMany(b batch, all bool) {
 		switch {
 		case len(filled) > 0 && len(failed) == 0 && a.shown:
 			again := b
-			again.entries, again.unnamed, again.linked = filled, 0, 0
+			again.entries, again.unnamed, again.linked, again.failed = filled, 0, 0, nil
 			a.askRemoveMany(again)
 		case len(filled)+len(failed) > 0: // one question or report at a time
 			for _, e := range filled {
