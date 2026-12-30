@@ -29,7 +29,7 @@ const (
 	IconMore     = tui.IconName("more")
 	IconClear    = tui.IconName("clear")
 	IconAgent    = tui.IconName("agent")
-	IconZoom     = tui.IconName("zoom")
+	IconZoom     = icons.FullScreen
 	IconResize   = tui.IconName("resize")
 	IconSnippet  = tui.IconName("snippet")
 	IconDetach   = tui.IconName("detach")
@@ -65,7 +65,7 @@ var symbols = map[tui.IconName]string{
 	icons.CircleMinus: "⊖", icons.CircleCross: "⊗", icons.Send: "➤", icons.Settings: "✲",
 	icons.Location: "⌖", icons.Globe: "◍", icons.Shield: "⛨", icons.Tool: "⚒", icons.LayoutSidebar: "◧", icons.Sparkles: "✦",
 	icons.Pin: "⚲", icons.Server: "▥", icons.Filter: "▽", icons.Home: "⌂", icons.ExternalLink: "↗", icons.FileDiff: "±",
-	icons.Eye: "◉", icons.SkipBack: "⇤",
+	icons.Eye: "◉", icons.SkipBack: "⇤", IconZoom: "⤢",
 }
 
 // NewIcons returns the icon set of the terminal environ describes: that of the kit and what it lacks. Every icon takes
@@ -106,8 +106,6 @@ func ownIcons() []tui.Icon {
 		own(IconClear, "⌦", "\U000f01fe", strokes("9,3 13.5,7.5 7.5,13.5 5,13.5 2.5,11 9,3", "6,6 10.5,10.5")),
 		own(IconAgent, "⚇", "\U000f06a9", strokes("3,5.5 13,5.5 13,12.5 3,12.5 3,5.5", "8,5.5 8,2.5",
 			"6,8.5 6,9.5", "10,8.5 10,9.5", "1.5,8 1.5,10.5", "14.5,8 14.5,10.5")),
-		own(IconZoom, "⤢", "\U000f0616", strokes("9.5,2.5 13.5,2.5 13.5,6.5", "13.5,2.5 9,7",
-			"6.5,13.5 2.5,13.5 2.5,9.5", "2.5,13.5 7,9")),
 		own(IconResize, "↔", "\U000f084e", strokes("2,8 14,8", "5,5 2,8 5,11", "11,5 14,8 11,11")),
 		own(IconSnippet, "§", "\U000f0169", strokes("6,2.5 4.5,3.5 4.5,6.5 2.5,8 4.5,9.5 4.5,12.5 6,13.5",
 			"10,2.5 11.5,3.5 11.5,6.5 13.5,8 11.5,9.5 11.5,12.5 10,13.5")),

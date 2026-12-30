@@ -60,11 +60,11 @@ func (m *Model) sessionButtons() []listButton {
 			m.leaveFor(id)
 		}
 	}
-	open := listButton{key: "enter", label: "Switch", tip: "Leave this session and open the chosen one (enter)",
+	open := listButton{key: "enter", label: "Switch", tip: "Leave this session and open the chosen one",
 		main: true, with: other, run: enter}
-	again := listButton{label: "Start again", tip: "Start the stopped session and open it (enter)",
+	again := listButton{key: "enter", label: "Start again", tip: "Start the stopped session and open it",
 		main: true, with: stopped, run: enter}
-	leave := listButton{key: "esc", free: true, label: "Leave Crew", tip: "Close this window of Crew (esc)",
+	leave := listButton{key: "esc", free: true, label: "Leave Crew", tip: "Close this window of Crew",
 		with: func(string) bool { return m.sessions.ended && m.sessions.busy == "" },
 		run: func(m *Model, _ *searchList, _ string) {
 			if m.sessions.ended {
@@ -73,16 +73,16 @@ func (m *Model) sessionButtons() []listButton {
 				m.closePopup()
 			}
 		}}
-	fresh := button("ctrl+t", "New", "Start another session and open it (ctrl+t)",
+	fresh := button("ctrl+t", "New", "Start another session and open it",
 		func(string) bool { return m.sessions.busy == "" },
 		func(m *Model, _ string) { m.askNewSession(m.sessions.win) })
 	fresh.free = true
 	return []listButton{open, again, leave, fresh,
-		button("ctrl+r", "Restart", "Replace the server, the programs go on (ctrl+r)",
+		button("ctrl+r", "Restart", "Replace the server, the programs go on",
 			idle(func(one SessionInfo) bool { return runs(one) && !(current(one.Name) && m.sessions.ended) }),
 			(*Model).askRestartSession),
-		button("ctrl+s", "Stop", "End the session with its programs (ctrl+s)", idle(runs), (*Model).askStopSession),
-		button("delete", "Delete", "Remove the files of a session that does not run (delete)",
+		button("ctrl+s", "Stop", "End the session with its programs", idle(runs), (*Model).askStopSession),
+		button("delete", "Delete", "Remove the files of a session that does not run",
 			idle(func(one SessionInfo) bool { return !runs(one) && !current(one.Name) }), (*Model).askDeleteSession),
 	}
 }

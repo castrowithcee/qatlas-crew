@@ -1,6 +1,6 @@
  ≡ Menu   + New space    │  ❯ 1     ⎇ Git ×   +   ◫ Split                  ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │‹ Changes  demo  Branches  main
- · demo                  │ ◷ Show history   + New branch   ↻ Fetch   ⇣ Pull ↓1   ⇡ Push ↑2
+ · demo                  │ ◷ Show history   + New branch   ◛ Fetch   ⇣ Pull ↓1   ⇡ Push ↑2
    main                  │──────────────────────────────────────────────────────────────────────────────────────────────
                          │main and origin/main: 2 ahead, 1 behind.
                          │Only 3 of 4 branches.

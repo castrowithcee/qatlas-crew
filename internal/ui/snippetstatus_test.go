@@ -57,7 +57,7 @@ func TestStatusLineSaysHowTheSnippetsStand(t *testing.T) {
 			if got := f.textOf("status:sync"); !strings.Contains(got, c.sign) {
 				t.Errorf("sign %q, want %q", got, c.sign)
 			}
-			if got := f.model.statusTip(statusSync); !strings.Contains(got, c.cause) || strings.Contains(got, "invented") {
+			if got, _ := f.model.statusTip(statusSync); !strings.Contains(got, c.cause) || strings.Contains(got, "invented") {
 				t.Errorf("tip %q, want %q", got, c.cause)
 			}
 			if got := f.toastTitle(); strings.Contains(got, "Snippet sync") != c.toast || strings.Contains(got, "invented") {
