@@ -18,9 +18,13 @@ import (
 type withinMachines struct {
 	on      map[int]*client.Client // by transfer, the connection of its last try
 	waiting []*waitingRequest
+	denied  []transfer.Job // as they ended for want of rights, until sudo can be asked for
+	fresh   map[int]bool   // sudo was just opened for the last try
 }
 
-func newWithinMachines() withinMachines { return withinMachines{on: map[int]*client.Client{}} }
+func newWithinMachines() withinMachines {
+	return withinMachines{on: map[int]*client.Client{}, fresh: map[int]bool{}}
+}
 
 type waitingRequest struct {
 	client *client.Client
@@ -42,13 +46,13 @@ func (m *Model) staysWithin(o *transfer.Order) bool {
 }
 
 // moveFiles moves entries of the machine that shows to another of its file systems.
-func (m *Model) moveFiles(at []api.FilesAt, into api.FilesAt) {
+func (m *Model) moveFiles(at []api.FilesAt, into api.FilesAt, sudo bool) {
 	if len(at) == 0 {
 		return
 	}
 	machine := m.machine.now.ID
 	o := transfer.Order{From: transfer.Place{Machine: machine, At: api.FilesAt{Root: at[0].Root}},
-		To: transfer.Place{Machine: machine, At: into}, Move: true}
+		To: transfer.Place{Machine: machine, At: into}, Move: true, Sudo: sudo}
 	for _, one := range at {
 		o.Paths = append(o.Paths, one.Path)
 	}
@@ -57,9 +61,9 @@ func (m *Model) moveFiles(at []api.FilesAt, into api.FilesAt) {
 	}
 }
 
-func (h areaHost) MoveFiles(at []api.FilesAt, into api.FilesAt) {
+func (h areaHost) MoveFiles(at []api.FilesAt, into api.FilesAt, sudo bool) {
 	if !h.gone() {
-		h.m.moveFiles(at, into)
+		h.m.moveFiles(at, into, sudo)
 	}
 }
 
@@ -80,6 +84,66 @@ func (m *Model) forgetTransfer(id int) {
 	m.passRequests() // while the connection of the transfer is known
 	delete(m.transfers.states, id)
 	delete(m.transfers.within.on, id)
+	delete(m.transfers.within.fresh, id)
+	m.transfers.within.denied = slices.DeleteFunc(m.transfers.within.denied, func(j transfer.Job) bool { return j.ID == id })
+}
+
+// lacksSudo reports that j waits for sudo now, since a try without it has left something for want of rights. One
+// question is enough for a try.
+func (m *Model) lacksSudo(j transfer.Job) bool {
+	w := &m.transfers.within
+	c, fresh := w.on[j.ID], w.fresh[j.ID]
+	delete(w.fresh, j.ID)
+	closed := j.Sudo && !fresh && refusedWith(j.Err, api.CodeSudoClosed)
+	if c == nil || j.State == transfer.Stopped || !closed && (j.Sudo || !j.NoRights) {
+		return false
+	}
+	if closed {
+		c.Sudo.Open = false
+	}
+	w.denied = append(w.denied, j)
+	m.transfers.unseen = transferVerb(j.Order) + " waits for sudo"
+	return true
+}
+
+// askTransfers asks what the transfers wait for.
+func (m *Model) askTransfers() {
+	m.askTransferSudo()
+	m.askTaken()
+}
+
+// askTransferSudo opens sudo for what waits for it, with a question only once nothing else has the keyboard.
+func (m *Model) askTransferSudo() {
+	w := &m.transfers.within
+	if len(w.denied) == 0 {
+		return
+	}
+	j := w.denied[0]
+	c := w.on[j.ID]
+	if _, live := m.undoMachine(c); live && !c.Sudo.Usable() && !m.free() && !m.transfersShow() {
+		return
+	}
+	w.denied = w.denied[1:]
+	m.transfers.unseen = ""
+	what := path.Base(j.Order.Paths[0])
+	if n := len(j.Order.Paths); n > 1 {
+		what = strconv.Itoa(n) + " entries"
+	}
+	m.withSudoOn(c, Unlock{
+		About: transferVerb(j.Order) + " " + what + " to " + folderOf(j.Order.To.At), Verb: transferVerb(j.Order),
+		Run: func(fresh bool) {
+			w.fresh[j.ID] = fresh
+			m.transfers.states[j.ID] = transfer.Preparing
+			m.transfers.all.RetryWithSudo(j.ID)
+			m.followTransfers()
+		},
+		Fail: func(why string) {
+			if m.tellTransfer(j); why != "" {
+				m.hintRefused(notDone(j.Order) + ": " + why)
+			}
+			m.followTransfers()
+		},
+	})
 }
 
 // passRequests sends what the transfers ask their machines for.

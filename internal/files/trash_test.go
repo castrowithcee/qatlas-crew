@@ -196,7 +196,7 @@ func TestListTrash(t *testing.T) {
 		t.Fatalf("%+v", got) // though the trash has given one of them another name
 	}
 
-	for _, wrong := range []Shown{{first.ID, first.From + "x"}, {"other", first.From}, {}} {
+	for _, wrong := range []Shown{{ID: first.ID, From: first.From + "x"}, {ID: "other", From: first.From}, {}} {
 		if _, err := Restore(context.Background(), wrong); !errors.Is(err, ErrBinned) {
 			t.Errorf("%v: %v", wrong, err)
 		}

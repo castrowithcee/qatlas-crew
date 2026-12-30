@@ -1,7 +1,8 @@
 package api
 
-// Methods that lend a connection the rights of root for reading and saving files and for changing their permissions.
-// They hold for no other connection and only for requests that ask for them. No command of qcrew uses them.
+// Methods that lend a connection the rights of root for its files: to list folders, to read and save files, to create,
+// rename, move, copy and delete, for the trash, for undo and for permissions. They hold for no other connection and only
+// for requests that ask for them. No command of qcrew uses them.
 const (
 	MethodSudoStart  = "files.sudo.start"  // SudoStart, SudoState
 	MethodSudoAnswer = "files.sudo.answer" // SudoAnswer, SudoState
@@ -11,7 +12,7 @@ const (
 
 // How long sudo stays open: SudoStart.Keep.
 const (
-	SudoOnce           = "once" // for the next request that asks for it
+	SudoOnce           = "once" // for one action: a request that asks for it, and what follows a question of its answer
 	SudoFiveMinutes    = "5m"
 	SudoFifteenMinutes = "15m"
 	SudoConnection     = "connection"

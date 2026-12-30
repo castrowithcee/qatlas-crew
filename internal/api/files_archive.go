@@ -63,7 +63,7 @@ type FileJob struct {
 	// Entries and Undo are for files.copy at its end. There is one entry for each path, in the order asked for.
 	Entries []EntryCopied `json:"entries,omitempty"`
 	Undo    string        `json:"undo,omitempty"` // for FilesUndo.Undo
-	// NoRights is for files.permissions.set: some entries need more rights, which sudo may give.
+	// NoRights is for files.permissions.set and files.copy: some entries need more rights, which sudo may give.
 	NoRights bool `json:"no_rights,omitempty"`
 }
 

@@ -91,7 +91,7 @@ func (m *Model) transfersShow() bool {
 	return ok
 }
 
-// transferEnded says how a transfer went, and has the files that show read again.
+// transferEnded has the files that show read again, and says how a transfer went or goes on with sudo.
 func (m *Model) transferEnded(j transfer.Job) {
 	here := j.Order.To.Machine == m.machine.now.ID
 	if (here || j.Order.To.Machine == hereFiles && m.machine.now.ID == machines.Own) && !m.away() {
@@ -101,13 +101,20 @@ func (m *Model) transferEnded(j transfer.Job) {
 		}
 		m.broadcast(FilesArrived{Root: root, Moved: j.Moved, Made: j.Made})
 	}
+	if !m.lacksSudo(j) {
+		m.tellTransfer(j)
+	}
+}
+
+// tellTransfer says how a transfer went.
+func (m *Model) tellTransfer(j transfer.Job) {
 	if j.State == transfer.Failed || j.Trouble > 0 {
 		if m.transfers.unseen = ""; !m.transfersShow() {
 			m.transfers.unseen = transferVerb(j.Order) + " incomplete"
 		}
 	}
 	if !m.offerTransferUndo(j) { // which says it
-		m.hintEnded(j, here)
+		m.hintEnded(j, j.Order.To.Machine == m.machine.now.ID)
 	}
 	m.tellCopyOutdated(j)
 }

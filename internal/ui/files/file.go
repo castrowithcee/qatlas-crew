@@ -90,10 +90,6 @@ func (f *File) answered(msg tea.Msg) {
 		f.chosen(msg)
 	case draftMsg:
 		f.draftDue(msg)
-	case sudoAnswerMsg:
-		f.answerSudo(msg)
-	case sudoCancelMsg:
-		f.cancelSudo(msg.u)
 	case editHereMsg:
 		f.load(msg.doc)
 	case restoreMsg:

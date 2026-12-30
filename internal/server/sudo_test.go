@@ -266,10 +266,10 @@ func TestSudoServesNobodyElse(t *testing.T) {
 		who.must(api.MethodSudoStop, nil, nil)
 	}
 	command.wantCode(api.CodeNotAttached, api.MethodSudoStart, api.SudoStart{Keep: api.SudoConnection})
-	// Nothing but reading and saving gets more rights.
+	// See TestSudoActions for the other methods.
 	sealed := api.FilesAt{Root: h.dir, Path: "etc/new"}
-	c.wantCode(api.CodeInvalid, api.MethodFilesCreate, api.FilesCreate{FilesAt: sealed})
-	c.wantCode(api.CodeInvalid, api.MethodFilesRemove, api.FilesRemove{FilesAt: h.file})
+	c.wantCode(api.CodeNoRights, api.MethodFilesCreate, api.FilesCreate{FilesAt: sealed})
+	c.wantCode(api.CodeNoRights, api.MethodFilesRemove, api.FilesRemove{FilesAt: h.file})
 	if got := c.sudo(api.MethodSudoState, nil); got.Status != api.SudoOpen || h.content(t) != secretText {
 		t.Errorf("%+v, content %q", got, h.content(t))
 	}

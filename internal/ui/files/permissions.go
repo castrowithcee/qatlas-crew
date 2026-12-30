@@ -192,10 +192,10 @@ func (s *permitting) withSudo(res api.FileJob) {
 	if len(s.batch.entries) > 1 {
 		what = "Permissions of " + s.about
 	}
-	a.withSudo(&unlock{
-		about: what, verb: "Apply",
-		wanted: func() bool { return a.shown },
-		run: func(fresh bool) {
+	a.host.WithSudo(ui.Unlock{
+		About: what, Verb: "Apply",
+		Wanted: func() bool { return a.shown },
+		Run: func(fresh bool) {
 			s.req.Sudo = true
 			s.start(func(err error) {
 				switch {
@@ -208,7 +208,7 @@ func (s *permitting) withSudo(res api.FileJob) {
 				}
 			})
 		},
-		fail: func(why string) {
+		Fail: func(why string) {
 			s.report(res)
 			if why != "" {
 				s.failed(why + ".")

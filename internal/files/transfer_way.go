@@ -14,11 +14,11 @@ import (
 
 // rel is name below the open folder.
 func (a *Access) rel(name string) string {
-	return strings.TrimPrefix(strings.TrimPrefix(name, strings.TrimSuffix(a.root, "/")), "/")
+	return relTo(a.root, name)
 }
 
 // below is the path of name, which lies in the folder at, for one who knows that folder as dir.
-func (a *Access) below(dir, at, name string) string {
+func below(dir, at, name string) string {
 	return path.Join(dir, strings.TrimPrefix(strings.TrimPrefix(name, at), "/"))
 }
 
@@ -28,25 +28,25 @@ func (t *Transfer) way(it *transferItem) fsys.FS {
 	case t.order.Move:
 		return newMover(t.target, it.at, t.into, it.apart)
 	case t.source != t.target:
-		return &between{Access: t.target, from: t.source, src: it.at, into: t.into}
+		return &between{reach: t.target, from: t.source, src: it.at, into: t.into}
 	}
 	return t.target
 }
 
-// between copies the entry src from the folder of from into the folder into of the embedded Access. Everything that
+// between copies the entry src from the folder of from into the folder into of the embedded one. Everything that
 // changes something is for the latter alone.
 type between struct {
-	*Access
-	from      *Access
+	reach
+	from      reach
 	src, into string
 }
 
-func (b *between) side(name string) *Access {
+func (b *between) side(name string) reach {
 	switch {
 	case under(name, b.src) && (!under(name, b.into) || len(b.into) < len(b.src)):
 		return b.from
-	case under(name, b.root) || under(b.root, name):
-		return b.Access
+	case under(name, b.top()) || under(b.top(), name):
+		return b.reach
 	}
 	return b.from
 }
@@ -79,7 +79,7 @@ func (b *between) Open(ctx context.Context, name string) (fsys.File, error) {
 // mover moves the entry src into the folder dir. Where the kit has to copy, it adds what the kit leaves out: a new
 // entry gets the access list and attributes of its original, and no original goes before its copy is on the disk.
 type mover struct {
-	*Access
+	reach
 	src, dir string
 	// again are folders the kit makes again, which have no original.
 	again map[string]bool
@@ -88,40 +88,38 @@ type mover struct {
 
 	mu     sync.Mutex
 	made   map[string]bool // new folders
-	filled map[string]bool // folders with something new, below the open one
+	filled map[string]bool // folders with something new
 	synced map[string]error
 }
 
-func newMover(a *Access, src, dir string, apart map[string]bool) *mover {
-	return &mover{Access: a, src: src, dir: dir, apart: apart, again: map[string]bool{}, made: map[string]bool{},
+func newMover(way reach, src, dir string, apart map[string]bool) *mover {
+	return &mover{reach: way, src: src, dir: dir, apart: apart, again: map[string]bool{}, made: map[string]bool{},
 		filled: map[string]bool{}, synced: map[string]error{}}
 }
+
+// Root implements fsys.Rooted: what cannot come back goes to the trash of root if the way has its rights.
+func (m *mover) Root() bool { return elevated(m.reach) }
 
 func (m *mover) note(name string, folder bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.made[name] = folder
-	m.filled[path.Dir(m.rel(name))] = true
+	m.filled[path.Dir(name)] = true
 }
 
-// hand gives the copy at, which becomes to, what the original has besides its content.
-func (m *mover) hand(at, to string) error {
-	from := m.rel(m.src + strings.TrimPrefix(to, entryBelow(m.dir, to)))
-	info, err := m.tree.root.Lstat(from)
-	if err != nil || !info.IsDir() && !info.Mode().IsRegular() {
-		return err
-	}
-	return m.tree.handRights(m.tree, from, m.rel(at), info)
+// handOver gives the copy at, which becomes to, what the original has besides its content.
+func (m *mover) handOver(ctx context.Context, at, to string) error {
+	return m.hand(ctx, m.src+strings.TrimPrefix(to, entryBelow(m.dir, to)), at)
 }
 
-// named calls rename, for a finished copy after hand.
-func (m *mover) named(from, to string, rename func() error) error {
+// named calls rename, for a finished copy after handOver.
+func (m *mover) named(ctx context.Context, from, to string, rename func() error) error {
 	whole := path.Dir(from) != path.Dir(to)
 	if whole && m.apart[from] {
 		return refusal(fsys.OpRename, from, otherDevice)
 	}
 	if !whole {
-		if err := m.hand(from, to); err != nil {
+		if err := m.handOver(ctx, from, to); err != nil {
 			return refusal(fsys.OpRename, to, err)
 		}
 	}
@@ -137,17 +135,17 @@ func (m *mover) named(from, to string, rename func() error) error {
 
 // Rename implements fsys.FS.
 func (m *mover) Rename(ctx context.Context, from, to string) error {
-	return m.named(from, to, func() error { return m.Access.Rename(ctx, from, to) })
+	return m.named(ctx, from, to, func() error { return m.reach.Rename(ctx, from, to) })
 }
 
 // RenameOver implements fsys.FS.
 func (m *mover) RenameOver(ctx context.Context, from, to string) error {
-	return m.named(from, to, func() error { return m.Access.RenameOver(ctx, from, to) })
+	return m.named(ctx, from, to, func() error { return m.reach.RenameOver(ctx, from, to) })
 }
 
 // Mkdir implements fsys.FS.
 func (m *mover) Mkdir(ctx context.Context, name string, perm fs.FileMode) error {
-	err := m.Access.Mkdir(ctx, name, perm)
+	err := m.reach.Mkdir(ctx, name, perm)
 	if err == nil {
 		m.note(name, !m.again[name])
 	}
@@ -160,29 +158,29 @@ func (m *mover) SetModTime(ctx context.Context, name string, when time.Time) err
 	folder := m.made[name]
 	m.mu.Unlock()
 	if folder {
-		if err := m.hand(name, name); err != nil {
+		if err := m.handOver(ctx, name, name); err != nil {
 			return refusal(fsys.OpSetModTime, name, err)
 		}
 	}
-	return m.Access.SetModTime(ctx, name, when)
+	return m.reach.SetModTime(ctx, name, when)
 }
 
 // Remove implements fsys.FS.
 func (m *mover) Remove(ctx context.Context, name string) error {
 	if under(name, m.src) {
-		if err := m.sync(); err != nil {
+		if err := m.sync(ctx); err != nil {
 			return refusal(fsys.OpRemove, name, err)
 		}
 	}
-	return m.Access.Remove(ctx, name)
+	return m.reach.Remove(ctx, name)
 }
 
 // sync writes the folders with something new to the disk, each once.
-func (m *mover) sync() error {
+func (m *mover) sync(ctx context.Context) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for dir := range m.filled {
-		if err := m.tree.keep(dir, m.synced); err != nil {
+		if err := m.settle(ctx, dir, m.synced); err != nil {
 			return err
 		}
 	}

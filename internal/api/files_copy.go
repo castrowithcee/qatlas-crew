@@ -8,7 +8,7 @@ import "maps"
 // has left out. A server without proto.CapFilesCopy lacks both.
 const (
 	MethodFilesCopy     = "files.copy"
-	MethodFilesJobAgain = "files.job.again" // FileJobRef
+	MethodFilesJobAgain = "files.job.again" // FileJobAgain
 )
 
 // MaxCopyEntries is how many paths one FilesCopy names.
@@ -39,6 +39,14 @@ type FilesCopy struct {
 	// and the answer names them. What gets in the way later is never replaced.
 	Taken string   `json:"taken,omitempty"`
 	Names []string `json:"names,omitempty"`
+	// Sudo lets the open sudo of the connection do what the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
+}
+
+// FileJobAgain names a job that goes on with what it left out. FileJob.NoRights says that Sudo may help with that.
+type FileJobAgain struct {
+	Job  string `json:"job"`
+	Sudo bool   `json:"sudo,omitempty"`
 }
 
 // FilesCopying is the job, or the names to decide about first.

@@ -21,9 +21,9 @@ func (a *base) offerUndo(c *client.Client, id, said string) {
 }
 
 // movedSaid says what a move has done on the file system. What went to another one is not part of its undo.
-func movedSaid(res api.FilesMoved, into string, replace bool) string {
+func movedSaid(entries []api.EntryMoved, into string, replace bool) string {
 	var names []string
-	for _, e := range res.Entries {
+	for _, e := range entries {
 		if e.Status == api.FileMoved {
 			names = append(names, path.Base(e.Path))
 		}

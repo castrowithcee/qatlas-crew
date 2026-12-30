@@ -6,7 +6,7 @@ import "maps"
 const (
 	MethodFilesTrash   = "files.trash"         // FilesTrash, FilesTrashed
 	MethodTrashList    = "files.trash.list"    // TrashList, Trash
-	MethodTrashRestore = "files.trash.restore" // TrashEntryAt, TrashOutcome
+	MethodTrashRestore = "files.trash.restore" // TrashRestore, TrashOutcome
 	MethodTrashErase   = "files.trash.erase"   // TrashErase, TrashErased
 )
 
@@ -20,6 +20,10 @@ const (
 type FilesTrash struct {
 	FilesAt
 	Paths []string `json:"paths"`
+	// Sudo is as in FilesMove. What it moves goes into the trash of root.
+	Sudo bool `json:"sudo,omitempty"`
+	// Undo names the change of an earlier part of the same action, which then is undone together with this one.
+	Undo string `json:"undo,omitempty"`
 }
 
 // FilesTrashed says what became of each entry, in the order asked for.
@@ -31,14 +35,17 @@ type FilesTrashed struct {
 
 // EntryTrashed is what became of one entry.
 type EntryTrashed struct {
-	Path   string `json:"path"`
-	Status string `json:"status"`
-	Reason string `json:"reason,omitempty"`
+	Path     string `json:"path"`
+	Status   string `json:"status"`
+	Reason   string `json:"reason,omitempty"`
+	NoRights bool   `json:"no_rights,omitempty"` // as in EntryMoved
 }
 
 // TrashList asks for what the trash holds, the newest first, from Offset on.
 type TrashList struct {
 	Offset int `json:"offset,omitempty"`
+	// Sudo also lists the trash of root, with the open sudo of the connection.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // Trash is a part of what the trash holds. Next is the offset of the following part, 0 for none.
@@ -62,11 +69,20 @@ type TrashEntry struct {
 type TrashEntryAt struct {
 	ID   string `json:"id"`
 	From string `json:"from,omitempty"`
+	// Root says that the entry lies in the trash of root, which only a request with Sudo reaches.
+	Root bool `json:"root,omitempty"`
+}
+
+// TrashRestore puts an entry of the trash back to where it was.
+type TrashRestore struct {
+	TrashEntryAt
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // TrashErase deletes entries of the trash for good. Only a person decides that.
 type TrashErase struct {
 	Entries []TrashEntryAt `json:"entries"`
+	Sudo    bool           `json:"sudo,omitempty"`
 }
 
 // TrashErased says what became of each entry, in the order asked for.
@@ -80,6 +96,8 @@ type TrashOutcome struct {
 	Reason string `json:"reason,omitempty"`
 	// Beside is where a restored file is if another file has its old place.
 	Beside string `json:"beside,omitempty"`
+	// NoRights says that the entry lies in the trash of root and that sudo is missing or has ended.
+	NoRights bool `json:"no_rights,omitempty"`
 }
 
 func init() {

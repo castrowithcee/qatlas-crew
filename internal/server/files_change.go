@@ -13,7 +13,6 @@ func init() {
 	methods[api.MethodFilesWrite] = handle((*client).filesWrite)
 	methods[api.MethodFilesCreate] = handle((*client).filesCreate)
 	methods[api.MethodFilesRename] = handle((*client).filesRename)
-	methods[api.MethodFilesRenameMany] = handle((*client).filesRenameMany)
 	methods[api.MethodFilesCount] = handle((*client).filesCount)
 	methods[api.MethodFilesRemove] = handle((*client).filesRemove)
 	methods[api.MethodFilesMove] = handle((*client).filesMove)
@@ -62,53 +61,26 @@ func changeFailed(err error) error {
 }
 
 func (c *client) filesCreate(p api.FilesCreate) (any, error) {
-	return c.inTree(p.FilesAt, func(tree *files.Tree, root string) (any, error) {
-		rev, err := tree.Create(p.Path, p.Folder)
+	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		var rev string
+		err := w.one(ctx, func(t *files.Tree) (err error) { rev, err = t.Create(p.Path, p.Folder); return err },
+			func(f *files.ElevatedFolder) (err error) { rev, err = f.Create(ctx, p.Path, p.Folder); return err })
 		if err != nil {
-			return nil, changeFailed(err)
+			return nil, w.g.refused(err, changeFailed)
 		}
-		return api.FileCreated{Root: root, Revision: rev, Undo: c.undoable(root, tree)}, nil
+		return api.FileCreated{Root: w.root, Revision: rev, Undo: w.undoable()}, nil
 	})
 }
 
 func (c *client) filesRename(p api.FilesRename) (any, error) {
-	return c.inTree(p.FilesAt, func(tree *files.Tree, root string) (any, error) {
-		path, err := tree.Rename(p.Path, p.Name)
+	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		var path string
+		err := w.one(ctx, func(t *files.Tree) (err error) { path, err = t.Rename(p.Path, p.Name); return err },
+			func(f *files.ElevatedFolder) (err error) { path, err = f.Rename(ctx, p.Path, p.Name); return err })
 		if err != nil {
-			return nil, changeFailed(err)
+			return nil, w.g.refused(err, changeFailed)
 		}
-		return api.FileRenamed{Root: root, Path: path, Undo: c.undoable(root, tree)}, nil
-	})
-}
-
-func (c *client) filesRenameMany(p api.FilesRenameMany) (any, error) {
-	ctx, cancel := context.WithCancel(context.Background())
-	return c.fileLater(ctx, cancel, func(ctx context.Context) (any, error) {
-		tree, root, err := c.openFiles(p.FilesAt)
-		if err != nil {
-			return nil, err
-		}
-		defer func() { _ = tree.Close() }()
-		asked := make([]files.NewName, len(p.Entries))
-		for i, e := range p.Entries {
-			asked[i] = files.NewName(e)
-		}
-		named, err := tree.RenameMany(ctx, asked)
-		var refused files.RefusedNames
-		if errors.As(err, &refused) {
-			return nil, invalid("%s", refused)
-		}
-		if err != nil {
-			return nil, changeFailed(err)
-		}
-		out := api.FilesRenamed{Root: root, Entries: make([]api.EntryRenamed, len(named)), Undo: c.undoable(root, tree)}
-		for i, n := range named {
-			out.Entries[i] = api.EntryRenamed{Path: n.Path, Status: api.FileDoneRenaming, To: n.To}
-			if n.Err != nil {
-				out.Entries[i].Status, out.Entries[i].Reason = api.FileFailed, files.WhyKept(n.Err)
-			}
-		}
-		return out, nil
+		return api.FileRenamed{Root: w.root, Path: path, Undo: w.undoable()}, nil
 	})
 }
 
@@ -123,54 +95,74 @@ func (c *client) filesCount(p api.FilesAt) (any, error) {
 }
 
 func (c *client) filesRemove(p api.FilesRemove) (any, error) {
-	return c.inTree(p.FilesAt, func(tree *files.Tree, root string) (any, error) {
-		out := api.FileRemoved{Root: root, Status: api.FileGone}
-		switch err := tree.Remove(p.Path, p.All); {
+	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		out := api.FileRemoved{Root: w.root, Status: api.FileGone}
+		err := w.one(ctx, func(t *files.Tree) error { return t.Remove(p.Path, p.All) },
+			func(f *files.ElevatedFolder) error { return f.RemoveMany(ctx, []string{p.Path}, p.All)[0].Err })
+		switch {
 		case errors.Is(err, files.ErrNotEmpty):
-			out.Status = api.FileNotEmpty
+			out.Status, w.question = api.FileNotEmpty, true
 		case err != nil:
-			return nil, changeFailed(err)
+			return nil, w.g.refused(err, changeFailed)
 		}
 		return out, nil
 	})
 }
 
 func (c *client) filesMove(p api.FilesMove) (any, error) {
-	return c.inTree(p.FilesAt, func(tree *files.Tree, root string) (any, error) {
-		moved, err := tree.Move(p.Paths, p.Into, p.Replace)
+	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		w.goesOn(p.Undo)
+		moved, err := w.each(ctx, p.Paths,
+			func(t *files.Tree) ([]files.Outcome, error) { return t.Move(p.Paths, p.Into, p.Replace) },
+			func(f *files.ElevatedFolder, left []string) ([]files.Outcome, error) {
+				return f.Move(ctx, left, p.Into, p.Replace, w.done)
+			})
 		if err != nil {
-			return nil, changeFailed(err)
+			return nil, w.g.refused(err, changeFailed)
 		}
-		out := api.FilesMoved{Root: root, Entries: make([]api.EntryMoved, len(moved)), Undo: c.undoable(root, tree)}
+		out := api.FilesMoved{Root: w.root, Entries: make([]api.EntryMoved, len(moved)), Undo: w.undoable()}
 		for i, m := range moved {
-			e := api.EntryMoved{Path: m.Path, Status: api.FileMoved, To: m.To}
-			switch {
-			case errors.Is(m.Err, files.ErrExists):
-				e.Status = api.FileExists
-			case errors.Is(m.Err, files.ErrApart) && !errors.Is(m.Err, files.ErrAside):
-				e.Status, e.Reason = api.FileApart, entryReason(m.Err)
-			case errors.Is(m.Err, files.ErrLeft):
-				e.Reason = m.Err.Error()
-			case m.Err != nil:
-				e.Status, e.Reason = api.FileFailed, entryReason(m.Err)
-			}
-			out.Entries[i] = e
+			out.Entries[i] = w.movedEntry(m)
 		}
 		return out, nil
 	})
 }
 
+func (w *fileChange) movedEntry(m files.Outcome) api.EntryMoved {
+	e := api.EntryMoved{Path: m.Path, Status: api.FileMoved, To: m.To}
+	switch {
+	case errors.Is(m.Err, files.ErrExists):
+		e.Status, w.question = api.FileExists, true
+	case errors.Is(m.Err, files.ErrApart) && !errors.Is(m.Err, files.ErrAside):
+		e.Status, e.Reason, w.question = api.FileApart, entryReason(m.Err), true
+	case errors.Is(m.Err, files.ErrLeft):
+		e.Reason = m.Err.Error()
+	case m.Err != nil:
+		e.Status = api.FileFailed
+		e.Reason, e.NoRights = w.g.left(m.Err, entryReason)
+	}
+	return e
+}
+
 func (c *client) filesRemoveMany(p api.FilesRemoveMany) (any, error) {
-	return c.inTree(p.FilesAt, func(tree *files.Tree, root string) (any, error) {
-		removed := tree.RemoveMany(p.Paths, p.All)
-		out := api.FilesRemoved{Root: root, Entries: make([]api.EntryRemoved, len(removed))}
+	return c.changing(p.FilesAt, p.Sudo, func(ctx context.Context, w *fileChange) (any, error) {
+		removed, err := w.each(ctx, p.Paths,
+			func(t *files.Tree) ([]files.Outcome, error) { return t.RemoveMany(p.Paths, p.All), nil },
+			func(f *files.ElevatedFolder, left []string) ([]files.Outcome, error) {
+				return f.RemoveMany(ctx, left, p.All), nil
+			})
+		if err != nil {
+			return nil, w.g.refused(err, changeFailed)
+		}
+		out := api.FilesRemoved{Root: w.root, Entries: make([]api.EntryRemoved, len(removed))}
 		for i, r := range removed {
 			e := api.EntryRemoved{Path: r.Path, Status: api.FileGone}
 			switch {
 			case errors.Is(r.Err, files.ErrNotEmpty):
-				e.Status = api.FileNotEmpty
+				e.Status, w.question = api.FileNotEmpty, true
 			case r.Err != nil:
-				e.Status, e.Reason = api.FileFailed, entryReason(r.Err)
+				e.Status = api.FileFailed
+				e.Reason, e.NoRights = w.g.left(r.Err, entryReason)
 			}
 			out.Entries[i] = e
 		}
@@ -185,7 +177,7 @@ func entryReason(err error) string {
 	}
 	for _, known := range []error{
 		files.ErrReadOnly, files.ErrName, files.ErrRoot, files.ErrInside, files.ErrHolds, files.ErrTwice,
-		files.ErrOutside, files.ErrKind, files.ErrApart,
+		files.ErrOutside, files.ErrKind, files.ErrApart, files.ErrUnfinished,
 	} {
 		if errors.Is(err, known) {
 			return known.Error()

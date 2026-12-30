@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"path"
 	"slices"
 	"time"
@@ -42,8 +41,22 @@ type Change struct{ steps []*step }
 // Done reports whether everything is undone.
 func (c *Change) Done() bool { return len(c.steps) == 0 }
 
+// Elevated reports whether some of it was done with more rights, which it takes to undo it.
+func (c *Change) Elevated() bool {
+	return slices.ContainsFunc(c.steps, func(s *step) bool { return s.elevated })
+}
+
+// With is c and what was done before it, as one change. Either may be nil.
+func (c *Change) With(before *Change) *Change {
+	if c == nil || before == nil {
+		return cmp.Or(c, before)
+	}
+	return &Change{steps: slices.Concat(before.steps, c.steps)}
+}
+
 // step is one entry of a Change.
 type step struct {
+	elevated bool // see Change.Elevated
 	// from and to are its paths as the call named them. A new entry has no from.
 	from, to string
 	// was and is are the same without a link on the way.
@@ -52,7 +65,7 @@ type step struct {
 	replaced bool
 	over     fs.FileInfo // what was put in its old place, see Covered
 	spare    func(context.Context) bool
-	info     fs.FileInfo
+	mark     mark
 	record   fileops.Record
 	journal  *fileops.Journal
 	many     []*step       // the entries of RenameMany, which go back together
@@ -62,47 +75,44 @@ type step struct {
 // Change returns what the last Create, Rename, Move or Trash of t did, nil if that cannot be undone.
 func (t *Tree) Change() *Change { return t.change }
 
-// note keeps what host did with the one entry to, which was from.
-func (t *Tree) note(host fileops.Host, from, to string) {
-	t.change = nil
-	s := &step{from: from, to: to, journal: host.Journal}
+// changed is what the kit has just done with the one entry to, which was from.
+func changed(ctx context.Context, way reach, journal *fileops.Journal, from, to string) *Change {
+	s := &step{from: from, to: to, journal: journal}
 	var ok bool
-	if s.record, ok = host.Journal.Last(); !ok || !t.stands(s) {
-		return
+	if s.record, ok = journal.Last(); !ok || !s.stands(ctx, way) {
+		return nil
 	}
 	if from != "" {
 		s.was = path.Join(path.Dir(s.is), path.Base(from))
 	}
-	t.change = &Change{steps: []*step{s}}
+	return &Change{steps: []*step{s}}
 }
 
 // stands finds out what is where the entry of s is now.
-func (t *Tree) stands(s *step) bool {
-	var err error
-	if s.is, err = t.unlinked(s.to); err == nil {
-		s.info, err = t.root.Lstat(s.is)
+func (s *step) stands(ctx context.Context, way reach) bool {
+	at, err := way.Path(s.to)
+	if err == nil {
+		s.is, s.elevated = way.rel(at), elevated(way)
+		s.mark, err = way.mark(ctx, at)
 	}
 	return err == nil
 }
 
-// noteMove adds what Move did with one entry. The caller holds writes.
-func (t *Tree) noteMove(kit *Access, s *step) {
-	if kit == nil || s.was == "" || !t.stands(s) {
-		return
+// moved is c with what a move did with the entry of s.
+func (c *Change) moved(ctx context.Context, way reach, s *step) *Change {
+	if s.was == "" || !s.stands(ctx, way) {
+		return c
 	}
-	at := path.Join(kit.root, s.is)
-	info, err := kit.Lstat(context.Background(), at)
+	at := path.Join(way.top(), s.is)
+	info, err := way.Lstat(ctx, at)
 	if err != nil {
-		return
+		return c
 	}
 	s.journal = &fileops.Journal{}
 	s.record = fileops.Record{Kind: fileops.Move, Entries: []fileops.Entry{{
-		Path: at, State: info, From: path.Join(kit.root, s.was), Whole: info.Mode.IsDir(), Replaced: s.replaced,
+		Path: at, State: info, From: path.Join(way.top(), s.was), Whole: info.Mode.IsDir(), Replaced: s.replaced,
 	}}}
-	if t.change == nil {
-		t.change = &Change{}
-	}
-	t.change.steps = append(t.change.steps, s)
+	return (&Change{steps: []*step{s}}).With(c)
 }
 
 // Undone is what became of one entry of a Change.
@@ -118,59 +128,86 @@ type Undone struct {
 // its old place if that is free, and a new one goes into the trash. One that no trash takes stays with ErrNoTrash, or
 // with remove is deleted for good. What stays is left in c for another try. It overwrites nothing.
 func (t *Tree) Undo(ctx context.Context, c *Change, remove bool) []Undone {
+	return c.undo(ctx, remove, func(s *step) (reach, error) {
+		if s.elevated {
+			return nil, ErrDenied
+		}
+		return t.Access(ctx, s.trashed())
+	})
+}
+
+// trashed reports whether the undo of s needs the trash.
+func (s *step) trashed() bool {
+	return s.record.Kind == fileops.Create || s.bin != "" || s.transfer != nil
+}
+
+func (c *Change) undo(ctx context.Context, remove bool, to func(*step) (reach, error)) []Undone {
 	if !c.ofTransfer() {
 		writes.Lock()
 		defer writes.Unlock()
 	}
-	if len(c.steps) == 1 && c.steps[0].many != nil {
-		return t.undoMany(ctx, c, c.steps[0])
-	}
-	out := make([]Undone, len(c.steps))
+	out := make([][]Undone, len(c.steps))
 	var left []*step
 	var gone []Undone
 	for i, s := range slices.Backward(c.steps) { // the last may have moved what an earlier one goes back into
-		out[i] = Undone{Path: s.to, Replaced: s.replaced}
-		if out[i].Err = t.undo(ctx, s, remove); out[i].Err != nil {
+		way, err := to(s)
+		if s.many != nil {
+			var back bool
+			if out[i], back = undoMany(ctx, way, s, err); !back {
+				left = append(left, s)
+			}
+			continue
+		}
+		one := Undone{Path: s.to, Replaced: s.replaced}
+		if err == nil {
+			err = undo(ctx, way, s, remove)
+		}
+		if one.Err = err; err != nil {
+			leftOver(ctx, way)
 			left = append(left, s)
 		} else {
-			out[i].To = s.from
+			one.To = s.from
 			if s.transfer != nil {
 				gone = append(gone, s.transfer.gone...)
 			}
 		}
+		out[i] = []Undone{one}
 	}
 	slices.Reverse(left)
 	c.steps = left
-	return append(out, gone...)
+	return append(slices.Concat(out...), gone...)
 }
 
-func (t *Tree) undo(ctx context.Context, s *step, remove bool) error {
-	if err := t.asLeft(s); err != nil {
+func undo(ctx context.Context, way reach, s *step, remove bool) error {
+	if err := asLeft(ctx, way, s); err != nil {
 		return err
 	}
 	if s.transfer != nil {
-		return t.takeTransferBack(ctx, s, remove)
+		return takeTransferBack(ctx, way, s, remove)
 	}
+	if s.over == nil {
+		return takeBack(ctx, way, s, remove)
+	}
+	t := way.(*Access).tree
 	aside, err := t.uncover(ctx, s)
 	if err != nil {
 		return err
 	}
-	return t.cover(s, aside, t.takeBack(ctx, s, remove))
+	return t.cover(s, aside, takeBack(ctx, way, s, remove))
 }
 
-func (t *Tree) takeBack(ctx context.Context, s *step, remove bool) error {
+func takeBack(ctx context.Context, way reach, s *step, remove bool) error {
 	ctx, stop := context.WithTimeout(ctx, undoTime)
 	defer stop()
-	a, err := t.Access(ctx, s.record.Kind == fileops.Create || s.bin != "")
-	if err != nil {
-		return err
-	}
 	var why error
 	undo := fileops.NewUndo(fileops.UndoSpec{
 		Record: s.record, Journal: s.journal, TempPrefix: tempPrefix,
-		Connect: func(context.Context, string) (fsys.FS, error) { return a, nil },
+		Connect: func(context.Context, string) (fsys.FS, error) { return way, nil },
 		Ask: func(_ context.Context, n fileops.NoTrash) (bool, error) {
 			why = n.Why
+			if remove {
+				forGood(way)
+			}
 			return remove, nil
 		},
 	})
@@ -182,12 +219,13 @@ func (t *Tree) takeBack(ctx context.Context, s *step, remove bool) error {
 		return fmt.Errorf("%w: %w", ErrNoTrash, why)
 	case len(status.Failures) > 0:
 		f := status.Failures[0]
-		return undoError(f.Err, f.Path == cmp.Or(s.bin, path.Join(a.root, s.is)))
+		return undoError(f.Err, f.Path == cmp.Or(s.bin, path.Join(way.top(), s.is)))
 	}
-	return errors.Join(status.Err, ctx.Err(), errUnfinished)
+	return errors.Join(serviceError(status.Err), ctx.Err(), ErrUnfinished)
 }
 
-var errUnfinished = errors.New("it was stopped")
+// ErrUnfinished says that an entry was not reached.
+var ErrUnfinished = errors.New("it was stopped")
 
 // finished runs a job of the kit and returns how it ended.
 func finished(ctx context.Context, run func(context.Context, *jobs.Progress) error) jobs.Status {
@@ -219,37 +257,29 @@ func followed(ctx context.Context, run func(context.Context, *jobs.Progress) err
 }
 
 // asLeft checks what the kit does not: that the entry is the same one, and that no link has come into the way.
-func (t *Tree) asLeft(s *step) error {
+func asLeft(ctx context.Context, way reach, s *step) error {
 	for _, rel := range []string{s.is, s.was} {
 		if rel == "" {
 			continue
 		}
-		now, err := t.unlinked(rel)
+		at, err := way.Path(rel)
 		switch {
 		case err != nil:
 			return undoError(err, rel == s.is)
-		case now != rel:
+		case at != path.Join(way.top(), rel):
 			return ErrLink
 		}
 	}
-	info, err := t.where(s)
-	if errors.Is(err, fs.ErrNotExist) && s.bin != "" {
+	now, err := way.mark(ctx, cmp.Or(s.bin, path.Join(way.top(), s.is)))
+	switch {
+	case missing(err) && s.bin != "":
 		return ErrBinned
-	}
-	if err != nil {
+	case err != nil:
 		return undoError(err, true)
-	}
-	if !os.SameFile(info, s.info) {
+	case !now.same(s.mark):
 		return ErrSince
 	}
 	return nil
-}
-
-func (t *Tree) where(s *step) (fs.FileInfo, error) {
-	if s.bin != "" {
-		return os.Lstat(fsys.Native("", s.bin))
-	}
-	return t.root.Lstat(s.is)
 }
 
 // undoError says why an entry stays. here says that err is about the entry, not about its old place.
@@ -257,6 +287,8 @@ func undoError(err error, here bool) error {
 	switch {
 	case errors.Is(err, ErrLink):
 		return ErrLink
+	case errors.Is(err, context.Canceled):
+		return ErrUnfinished
 	case errors.Is(err, fsys.ErrChanged):
 		return ErrSince
 	case errors.Is(err, fsys.ErrExist):
@@ -267,9 +299,9 @@ func undoError(err error, here bool) error {
 		}
 		return ErrNoFolder
 	case errors.Is(err, fs.ErrPermission), errors.Is(err, fsys.ErrPermission):
-		return ErrReadOnly
+		return ErrDenied
 	}
-	return err
+	return serviceError(err)
 }
 
 // WhyKept says why Undo, Trash, Restore or Erase left an entry, without what the system says, which may quote names.
@@ -278,10 +310,10 @@ func WhyKept(err error) string {
 		return err.Error() // with the name it has now, which is one of our own
 	}
 	for _, known := range []error{
-		ErrSince, ErrGone, ErrTaken, ErrNoFolder, ErrLink, ErrReadOnly, errUnfinished, ErrBinned, ErrNoOrigin, ErrApart,
+		ErrSince, ErrGone, ErrTaken, ErrNoFolder, ErrLink, ErrReadOnly, ErrUnfinished, ErrBinned, ErrNoOrigin, ErrApart,
 		ErrRoot, ErrOutside,
 		ErrTogether,
-		ErrNoRoom,
+		ErrNoRoom, ErrEnded,
 		trash.ErrForeign, trash.ErrFileSystem, trash.ErrInTrash, trash.ErrOff, trash.ErrTooLarge,
 	} {
 		if errors.Is(err, known) {

@@ -23,9 +23,6 @@ type base struct {
 	keys   *tui.Keymap
 	text   tui.Translator
 	after  func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
-	now    func() time.Time
-	// SudoKeep is how long sudo stays open, one of the values of api.SudoStart.Keep, nil for five minutes.
-	SudoKeep func() string
 
 	shown bool
 	beat  int // which chain of refreshes counts
@@ -46,7 +43,7 @@ type tickMsg struct{ beat int }
 
 func newBase(c *client.Client) base {
 	keys := keymap()
-	return base{client: c, styles: look.Styles(), keys: keys, text: texts(keys), after: tea.Tick, now: time.Now,
+	return base{client: c, styles: look.Styles(), keys: keys, text: texts(keys), after: tea.Tick,
 		busy: map[string]func(json.RawMessage, error){}}
 }
 

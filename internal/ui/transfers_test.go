@@ -503,7 +503,7 @@ func TestMoveToAnotherFileSystem(t *testing.T) {
 		area := f.opened()
 		area.take()
 		at := []api.FilesAt{{Root: "/srv", Path: "a.txt"}, {Root: "/srv", Path: "b.txt"}}
-		f.host(func(h areaHost) { h.MoveFiles(at, api.FilesAt{Root: "/srv", Path: "mnt"}) })
+		f.host(func(h areaHost) { h.MoveFiles(at, api.FilesAt{Root: "/srv", Path: "mnt"}, false) })
 		f.has("one", map[string]string{"/srv/mnt/a.txt": "a", "/srv/mnt/b.txt": "b", "/srv/a.txt": "", "/srv/b.txt": "b"})
 		if f.model.hint.text != "Not all could be moved, see Transfers" {
 			t.Errorf("hint %q", f.model.hint.text)

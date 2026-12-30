@@ -13,54 +13,41 @@ import (
 // maxSecret is the longest secret that can be typed. The buffer never grows, so no copy of it is left behind.
 const maxSecret = 1023
 
-// SecretQuestion asks for a password, or with NoInput only for consent. The frame shows a mark for each typed
-// character, never the text, and adds the machine it is about. Exactly one of Answer and Cancel comes back to Update.
-type SecretQuestion struct {
-	Title   string
-	Lines   []string // may hold untrusted names
-	Problem string   // why it is asked again, "" at first
-	Accept  string   // the label of the button that answers
-	NoInput bool
-	// Answer makes the message with what was typed, nil with NoInput. The bytes are overwritten once Update returns.
-	Answer func(secret []byte) tea.Msg
-	Cancel tea.Msg
+// secretQuestion asks for a password, or with noInput only for consent. The frame shows a mark for each typed
+// character, never the text, and adds the machine it is about. Exactly one of answer and cancel is called.
+type secretQuestion struct {
+	title   string
+	lines   []string // may hold untrusted names
+	problem string   // why it is asked again, "" at first
+	accept  string   // the label of the button that answers
+	noInput bool
+	// answer gets what was typed, nil with noInput. The bytes are overwritten once it returns.
+	answer func(secret []byte)
+	cancel func()
+	lost   func() bool // nobody waits for it any more
 }
 
-// secretAsk is the window of a SecretQuestion.
+// secretAsk is the window of a secretQuestion.
 type secretAsk struct {
 	*dialog
-	value  []byte // nil with NoInput and once it was answered
-	answer func(*Model, []byte)
-	cancel func(*Model)
+	value  []byte // nil with noInput and once it was answered
+	answer func([]byte)
+	cancel func()
 }
 
-// AskSecret implements Host.
-func (h areaHost) AskSecret(q SecretQuestion) {
-	if h.gone() {
-		return
-	}
-	area, client := h.of, h.m.client.Client
-	tell := func(m *Model, msg tea.Msg) {
-		// The area itself, also once another machine shows, so that it can end what it started on its connection.
-		if cmd, _ := area.Update(msg); cmd != nil {
-			m.later = append(m.later, area.brings(cmd))
-		}
-		m.dirty = true
-	}
-	d := &dialog{title: q.Title, problem: q.Problem, buttons: []string{q.Accept, "Cancel"}}
-	for _, l := range append(q.Lines, "Machine: "+machineName(h.m.machine.now)) {
+// askSecret opens a question about the machine with that name, whose answer is never shown.
+func (m *Model) askSecret(machine string, q secretQuestion) {
+	d := &dialog{title: q.title, problem: q.problem, buttons: []string{q.accept, "Cancel"}, tips: []string{"Go on with sudo"}, under: m.pop}
+	for _, l := range append(q.lines, "Machine: "+machine) {
 		d.lines = append(d.lines, clean(l, false))
 	}
-	d.lost = func(m *Model) bool { return h.gone() || m.client.Client != client }
-	s := &secretAsk{dialog: d,
-		answer: func(m *Model, secret []byte) { tell(m, q.Answer(secret)) },
-		cancel: func(m *Model) { tell(m, q.Cancel) },
-	}
-	if !q.NoInput {
+	d.lost = func(*Model) bool { return q.lost() }
+	s := &secretAsk{dialog: d, answer: q.answer, cancel: q.cancel}
+	if !q.noInput {
 		s.value, d.input = make([]byte, 0, maxSecret), &renaming{Line: line.Line{Secret: true}}
 	}
-	h.m.show(s)
-	h.m.secret = s
+	m.show(s)
+	m.secret = s
 }
 
 // dropSecret wipes a question for a secret that left the screen without an answer, and tells who asked.
@@ -73,11 +60,12 @@ func (m *Model) dropSecret() {
 		if !s.lost(m) {
 			return
 		}
-		m.closePopup()
+		s.close(m)
 	}
 	m.secret = nil
 	s.wipe()
-	s.cancel(m)
+	s.cancel()
+	m.dirty = true
 }
 
 func (s *secretAsk) wipe() { clear(s.value[:cap(s.value)]) }
@@ -85,12 +73,15 @@ func (s *secretAsk) wipe() { clear(s.value[:cap(s.value)]) }
 func (s *secretAsk) submit(m *Model) {
 	value := s.value
 	s.value, m.secret = nil, nil
-	m.closePopup()
+	s.close(m)
 	m.client.Ordered(func() {
 		defer clear(value[:cap(value)])
-		if !s.lost(m) {
-			s.answer(m, value)
+		if s.lost(m) {
+			s.cancel()
+		} else {
+			s.answer(value)
 		}
+		m.dirty = true
 	})
 }
 
@@ -156,7 +147,7 @@ func (s *secretAsk) edit(m *Model, k tea.Key) {
 func (s *secretAsk) key(m *Model, k tea.Key) {
 	switch {
 	case k.Code == tea.KeyEscape:
-		m.closePopup()
+		s.close(m)
 	case k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter:
 		s.choose(m, s.at)
 	case s.moveChoice(k):
@@ -176,7 +167,7 @@ func (s *secretAsk) choose(m *Model, button int) {
 		s.submit(m)
 		return
 	}
-	m.closePopup()
+	s.close(m)
 }
 
 func (s *secretAsk) gesture(m *Model, t target, g Gesture) {
@@ -186,7 +177,7 @@ func (s *secretAsk) gesture(m *Model, t target, g Gesture) {
 	case t.action == actField && m.fieldGesture(s.input, g):
 		m.relayout()
 	case g.Kind == Click && t.kind == onOutside:
-		m.closePopup()
+		s.close(m)
 	case g.Kind == Click && g.Button == Left && t.kind == onItem:
 		s.choose(m, t.row)
 	}

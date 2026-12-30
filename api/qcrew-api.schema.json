@@ -115,6 +115,10 @@
         "summary": "owner, group and permissions of files can be changed, but not on Windows"
       },
       {
+        "name": "files.sudo",
+        "summary": "all changes of files, their undo, the trash of root and lists of folders can use sudo"
+      },
+      {
         "name": "git.blame",
         "summary": "the server tells who changed each line of a file"
       },
@@ -2873,6 +2877,10 @@
           "space": {
             "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
             "type": "string"
+          },
+          "sudo": {
+            "description": "use the sudo opened on this connection if the rights of the server are not enough",
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -2952,6 +2960,10 @@
           "root": {
             "description": "the root that was used",
             "type": "string"
+          },
+          "sudo": {
+            "description": "only sudo could list the folder",
+            "type": "boolean"
           },
           "total": {
             "description": "number of entries in all parts",
@@ -6828,6 +6840,10 @@
           "space": {
             "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
             "type": "string"
+          },
+          "sudo": {
+            "description": "let the sudo opened on this connection do what the rights of the server are not enough for",
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -6874,6 +6890,10 @@
           "space": {
             "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
             "type": "string"
+          },
+          "sudo": {
+            "description": "let the sudo opened on this connection do what the rights of the server are not enough for",
+            "type": "boolean"
           }
         },
         "required": [
@@ -6948,6 +6968,14 @@
           "space": {
             "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
             "type": "string"
+          },
+          "sudo": {
+            "description": "let the sudo opened on this connection do what the rights of the server are not enough for",
+            "type": "boolean"
+          },
+          "undo": {
+            "description": "undo of an earlier part of the same action, which covers this one too then",
+            "type": "string"
           }
         },
         "required": [
@@ -6962,6 +6990,10 @@
               {
                 "items": {
                   "properties": {
+                    "no_rights": {
+                      "description": "only the rights are missing: the same request with sudo for these entries, by the path they have now, goes on",
+                      "type": "boolean"
+                    },
                     "path": {
                       "description": "path as asked for",
                       "type": "string"
@@ -7079,6 +7111,10 @@
           "space": {
             "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
             "type": "string"
+          },
+          "sudo": {
+            "description": "let the sudo opened on this connection do what the rights of the server are not enough for",
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -7144,6 +7180,14 @@
           "space": {
             "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
             "type": "string"
+          },
+          "sudo": {
+            "description": "let the sudo opened on this connection do what the rights of the server are not enough for",
+            "type": "boolean"
+          },
+          "undo": {
+            "description": "undo of an earlier part of the same action, which covers this one too then",
+            "type": "string"
           }
         },
         "required": [
@@ -7158,6 +7202,10 @@
               {
                 "items": {
                   "properties": {
+                    "no_rights": {
+                      "description": "only the rights are missing: the same request with sudo for these entries goes on with them",
+                      "type": "boolean"
+                    },
                     "path": {
                       "description": "path as asked for",
                       "type": "string"
@@ -7272,6 +7320,10 @@
             "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
             "type": "string"
           },
+          "sudo": {
+            "description": "let the sudo opened on this connection do what the rights of the server are not enough for",
+            "type": "boolean"
+          },
           "taken": {
             "description": "what to do with the names given: both, replace or skip; without it taken names come back first",
             "type": "string"
@@ -7324,6 +7376,10 @@
             "description": "delete a new entry for good if no trash takes it; ask the person first",
             "type": "boolean"
           },
+          "sudo": {
+            "description": "undo a change that was made with sudo, which has to be open on this connection again",
+            "type": "boolean"
+          },
           "undo": {
             "description": "change to take back, from an answer on this connection",
             "type": "string"
@@ -7341,6 +7397,10 @@
               {
                 "items": {
                   "properties": {
+                    "no_rights": {
+                      "description": "sudo ended before the entry was reached",
+                      "type": "boolean"
+                    },
                     "path": {
                       "description": "path the change gave the entry, or the one it had before it went into the trash",
                       "type": "string"
@@ -7424,6 +7484,14 @@
           "space": {
             "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
             "type": "string"
+          },
+          "sudo": {
+            "description": "let the sudo opened on this connection do what the rights of the server are not enough for; it goes into the trash of root",
+            "type": "boolean"
+          },
+          "undo": {
+            "description": "undo of an earlier part of the same action, which covers this one too then",
+            "type": "string"
           }
         },
         "required": [
@@ -7438,6 +7506,10 @@
               {
                 "items": {
                   "properties": {
+                    "no_rights": {
+                      "description": "only the rights are missing: the same request with sudo for these entries goes on with them",
+                      "type": "boolean"
+                    },
                     "path": {
                       "description": "path as asked for",
                       "type": "string"
@@ -7495,6 +7567,10 @@
           "offset": {
             "description": "entries to leave out at the start",
             "type": "integer"
+          },
+          "sudo": {
+            "description": "also list the trash of root with the sudo opened on this connection",
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -7531,6 +7607,10 @@
                     "name": {
                       "description": "name the entry had",
                       "type": "string"
+                    },
+                    "root": {
+                      "description": "the entry lies in the trash of root, which only a request with sudo reaches",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -7577,6 +7657,14 @@
           "id": {
             "description": "names the entry until it changes, from files.trash.list",
             "type": "string"
+          },
+          "root": {
+            "description": "the entry lies in the trash of root, which only a request with sudo reaches",
+            "type": "boolean"
+          },
+          "sudo": {
+            "description": "restore from the trash of root with the sudo opened on this connection",
+            "type": "boolean"
           }
         },
         "required": [
@@ -7589,6 +7677,10 @@
           "beside": {
             "description": "path of a restored file beside its old place, only if another file is there",
             "type": "string"
+          },
+          "no_rights": {
+            "description": "the entry lies in the trash of root and no sudo is asked for, or it has ended",
+            "type": "boolean"
           },
           "reason": {
             "description": "why the entry stays in the trash",
@@ -7628,6 +7720,10 @@
                     "id": {
                       "description": "names the entry until it changes, from files.trash.list",
                       "type": "string"
+                    },
+                    "root": {
+                      "description": "the entry lies in the trash of root, which only a request with sudo reaches",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -7642,6 +7738,10 @@
               }
             ],
             "description": "entries to delete for good, as files.trash.list gave them; ask the person first"
+          },
+          "sudo": {
+            "description": "delete from the trash of root with the sudo opened on this connection",
+            "type": "boolean"
           }
         },
         "required": [
@@ -7659,6 +7759,10 @@
                     "beside": {
                       "description": "path of a restored file beside its old place, only if another file is there",
                       "type": "string"
+                    },
+                    "no_rights": {
+                      "description": "the entry lies in the trash of root and no sudo is asked for, or it has ended",
+                      "type": "boolean"
                     },
                     "reason": {
                       "description": "why the entry stays in the trash",
@@ -7729,6 +7833,10 @@
           "space": {
             "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
             "type": "string"
+          },
+          "sudo": {
+            "description": "let the sudo opened on this connection do what the rights of the server are not enough for",
+            "type": "boolean"
           }
         },
         "required": [
@@ -7743,6 +7851,10 @@
               {
                 "items": {
                   "properties": {
+                    "no_rights": {
+                      "description": "only the rights are missing: the same request with sudo for these entries goes on with them",
+                      "type": "boolean"
+                    },
                     "path": {
                       "description": "path as asked for",
                       "type": "string"
@@ -8925,7 +9037,7 @@
             "type": "boolean"
           },
           "no_rights": {
-            "description": "of files.permissions.set: the rights of the server were not enough, sudo may help",
+            "description": "of files.permissions.set and files.copy: the rights of the server were not enough, sudo may help",
             "type": "boolean"
           },
           "path": {
@@ -9005,8 +9117,12 @@
       "args": {
         "properties": {
           "job": {
-            "description": "job of files.pack, files.unpack, files.pack.download or files.copy",
+            "description": "job that has ended, from files.copy",
             "type": "string"
+          },
+          "sudo": {
+            "description": "let the sudo opened on this connection do what the rights of the server are not enough for",
+            "type": "boolean"
           }
         },
         "required": [
@@ -17095,7 +17211,7 @@
     },
     {
       "name": "no_rights",
-      "summary": "the user of the server may not read or save the file, sudo may help"
+      "summary": "the user of the server may not do this, sudo may help"
     },
     {
       "name": "sudo_wrong",

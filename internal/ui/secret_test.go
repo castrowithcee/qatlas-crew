@@ -12,15 +12,16 @@ import (
 func TestSecretIsWiped(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f := newFleet(t, "one")
-		var got string
+		var got, said string // said is what came back, which has to be one thing
 		f.on("area:files")
 		f.settle()
 		of := f.model.activeArea()
 		ask := func() []byte {
-			got, f.areas[0].text = "", ""
-			areaHost{f.model, of}.AskSecret(SecretQuestion{
-				Title: "Password for sudo", Accept: "Open", Cancel: loadedMsg{"Files given up"},
-				Answer: func(secret []byte) tea.Msg { got = string(secret); return loadedMsg{"Files answered"} },
+			got, said = "", ""
+			f.model.askSecret("this machine", secretQuestion{
+				title: "Password for sudo", accept: "Open", cancel: func() { said += "given up" },
+				answer: func(secret []byte) { got = string(secret); said += "answered" },
+				lost:   func() bool { return (areaHost{f.model, of}).gone() },
 			})
 			f.send(tea.PasteMsg{Content: "hunter-moon\n"})
 			if s := f.model.secret; !strings.Contains(s.input.String(), "***********") || string(s.value) != "hunter-moon" {
@@ -31,8 +32,8 @@ func TestSecretIsWiped(t *testing.T) {
 		want := func(what string, typed []byte, answer, text string) {
 			t.Helper()
 			f.settle()
-			if got != answer || f.areas[0].text != text || f.model.pop != nil || f.model.secret != nil {
-				t.Errorf("%s: answer %q, the area got %q", what, got, f.areas[0].text)
+			if got != answer || said != text || f.model.pop != nil || f.model.secret != nil {
+				t.Errorf("%s: answer %q, %q", what, got, said)
 			}
 			if len(bytes.Trim(typed[:cap(typed)], "\x00")) > 0 {
 				t.Errorf("%s: what was typed stays in memory", what)
@@ -40,28 +41,22 @@ func TestSecretIsWiped(t *testing.T) {
 		}
 		typed := ask()
 		f.send(tea.KeyPressMsg{Code: tea.KeyEnter})
-		want("enter", typed, "hunter-moon", "Files answered")
+		want("enter", typed, "hunter-moon", "answered")
 		typed = ask()
 		f.send(tea.KeyPressMsg{Code: tea.KeyEscape})
-		want("esc", typed, "", "Files given up")
+		want("esc", typed, "", "given up")
 		typed = ask()
 		f.goTo("one")
 		f.opened()
-		want("another machine", typed, "", "Files given up")
-		if f.areas[1].text != "" {
-			t.Errorf("the area of the other machine got %q", f.areas[1].text)
-		}
+		want("another machine", typed, "", "given up")
 	})
 }
 
 // The keys and the mouse work as in every field, on the bytes behind the marks.
 func TestSecretIsEdited(t *testing.T) {
 	f := start(t, wide, 24, onePane)
-	f.offer(&testArea{title: "Files"})
-	f.on("area:files")
-	f.settle()
-	areaHost{f.model, f.model.activeArea()}.AskSecret(SecretQuestion{
-		Title: "Password for sudo", Accept: "Open", Answer: func([]byte) tea.Msg { return nil },
+	f.model.askSecret("this machine", secretQuestion{
+		title: "Password for sudo", accept: "Open", answer: func([]byte) {}, lost: func() bool { return false },
 	})
 	want := func(what, value string) {
 		t.Helper()

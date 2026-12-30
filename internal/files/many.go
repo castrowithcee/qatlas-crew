@@ -54,8 +54,11 @@ func (t *Tree) Move(paths []string, into string, replace bool) ([]Outcome, error
 	}
 	out, covered, order := t.selection(paths)
 	t.change = nil
-	kit, _ := t.Access(context.Background(), false) // without it, only the undo is missing
-	var moved []fs.FileInfo                         // what this call has put into the folder
+	var kit reach // without it, only the undo is missing
+	if a, err := t.Access(context.Background(), false); err == nil {
+		kit = a
+	}
+	var moved []fs.FileInfo // what this call has put into the folder
 	for _, i := range order {
 		out[i].To, out[i].Err = t.moveInto(kit, out[i].Path, folder, info, replace, &moved)
 	}
@@ -157,7 +160,7 @@ func (t *Tree) holder(p string, at map[string]int, folders map[string]bool) (by 
 }
 
 // moveInto moves rel into folder, which dest describes, and returns its path then.
-func (t *Tree) moveInto(kit *Access, rel, folder string, dest fs.FileInfo, replace bool, moved *[]fs.FileInfo) (string, error) {
+func (t *Tree) moveInto(kit reach, rel, folder string, dest fs.FileInfo, replace bool, moved *[]fs.FileInfo) (string, error) {
 	if rel == "" {
 		return "", ErrRoot
 	}
@@ -187,7 +190,9 @@ func (t *Tree) moveInto(kit *Access, rel, folder string, dest fs.FileInfo, repla
 		return "", err
 	}
 	*moved = append(*moved, info)
-	t.noteMove(kit, &step{from: from, to: to, was: was, replaced: free == nil})
+	if kit != nil {
+		t.change = t.change.moved(context.Background(), kit, &step{from: from, to: to, was: was, replaced: free == nil})
+	}
 	return to, err
 }
 

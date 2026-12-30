@@ -76,6 +76,9 @@ func (j *job) alone(ctx context.Context) error {
 	paths := slices.Concat(j.Order.Paths, j.below)
 	ref, err := j.startWithin(ctx, w, paths)
 	if err != nil {
+		if code(err) == api.CodeNoRights {
+			j.change(func() { j.NoRights = true })
+		}
 		return blame(j.Order.From, err)
 	}
 	j.change(func() { j.State = Copying })
@@ -96,14 +99,16 @@ func (j *job) alone(ctx context.Context) error {
 // startWithin does not end with a Stop, as startRemote.
 func (j *job) startWithin(ctx context.Context, w asker, paths []string) (api.FileJobRef, error) {
 	if ref := (api.FileJobRef{Job: j.rest}); j.rest != "" {
-		err := w.ask(j.m.ctx, api.MethodFilesJobAgain, ref, nil)
-		if _, forgotten := refused(err); !forgotten {
+		err := w.ask(j.m.ctx, api.MethodFilesJobAgain, api.FileJobAgain{Job: j.rest, Sudo: j.Sudo}, nil)
+		if _, forgotten := refused(err); !forgotten || j.Sudo && code(err) != api.CodeNotFound {
 			return ref, err
 		}
 		j.rest = ""
+		j.change(func() { j.Undo, j.Names = "", nil })
 	}
 	o := j.Order
-	p := api.FilesCopy{FilesAt: o.To.At, From: api.FilesAt{Space: o.From.At.Space, Root: o.From.At.Root}, Paths: paths, Move: o.Move}
+	p := api.FilesCopy{FilesAt: o.To.At, From: api.FilesAt{Space: o.From.At.Space, Root: o.From.At.Root}, Paths: paths,
+		Move: o.Move, Sudo: j.Sudo}
 	var got api.FilesCopying
 	if err := w.ask(j.m.ctx, api.MethodFilesCopy, p, &got); err != nil {
 		return api.FileJobRef{}, err
@@ -136,6 +141,7 @@ func (j *job) placed(got api.FileJob, ref api.FileJobRef, paths []string) error 
 		return blame(j.Order.From, errAnswer)
 	}
 	j.change(func() {
+		j.Names, j.NoRights = nil, got.NoRights
 		if j.rest = ""; got.Failed || got.LeftCount > 0 {
 			j.rest = ref.Job
 		}

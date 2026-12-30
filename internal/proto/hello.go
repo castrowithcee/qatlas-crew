@@ -98,6 +98,10 @@ const (
 	// CapFilesPermissions means that the server knows the methods "files.permissions" of
 	// package api, which one on Windows refuses.
 	CapFilesPermissions = "files.permissions"
+	// CapFilesSudo means that the methods that create, rename, move, copy, delete and
+	// list files, "files.undo" and those for the trash take a request for the sudo of the
+	// connection, and that their answers say what it would help with.
+	CapFilesSudo = "files.sudo"
 	// CapGitBlame means that the server tells who changed each line of a file, see
 	// the methods "git.blame" of package api.
 	CapGitBlame = "git.blame"

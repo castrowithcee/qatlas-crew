@@ -65,6 +65,9 @@ func (a *Area) viewList(g *page, p *place) {
 	if p.outside != "" {
 		g.text(a.styles, tui.StyleWarn, "Outside the space: "+p.outside)
 	}
+	if slices.ContainsFunc(a.closed(p), func(l *listing) bool { return l.failed == "" }) {
+		g.text(a.styles, tui.StyleWarn, "Only sudo can read what shows here as it was read last.")
+	}
 	if p.note != "" {
 		g.text(a.styles, tui.StyleWarn, p.note)
 	}

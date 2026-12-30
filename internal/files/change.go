@@ -78,32 +78,30 @@ func (t *Tree) Create(rel string, dir bool) (string, error) {
 	writes.Lock()
 	defer writes.Unlock()
 	ctx := context.Background()
-	host, at, err := t.host(ctx, name)
+	a, err := t.Access(ctx, false)
 	if err != nil {
 		return "", err
 	}
-	create := host.CreateFile
-	if dir {
-		create = host.CreateFolder
-	}
-	if err := create(ctx, path.Dir(at), path.Base(at)); err != nil {
-		return "", changeError(err)
-	}
-	t.note(host, "", rel)
-	if dir {
-		return "", nil
+	if t.change, err = create(ctx, a, name, dir); err != nil || dir {
+		return "", err
 	}
 	return hashOf(nil), nil
 }
 
-// host is what the kit makes one change with, and the path of the entry name for it.
-func (t *Tree) host(ctx context.Context, name string) (fileops.Host, string, error) {
-	a, err := t.Access(ctx, false)
+func create(ctx context.Context, way reach, rel string, dir bool) (*Change, error) {
+	at, err := way.Path(rel)
 	if err != nil {
-		return fileops.Host{}, "", err
+		return nil, changeError(err)
 	}
-	at, err := a.Path(name)
-	return fileops.Host{Files: a, Journal: &fileops.Journal{}}, at, changeError(err)
+	host := fileops.Host{Files: way, Journal: &fileops.Journal{}}
+	make := host.CreateFile
+	if dir {
+		make = host.CreateFolder
+	}
+	if err := make(ctx, path.Dir(at), path.Base(at)); err != nil {
+		return nil, changeError(err)
+	}
+	return changed(ctx, way, host.Journal, "", rel), nil
 }
 
 func changeError(err error) error {
@@ -111,7 +109,7 @@ func changeError(err error) error {
 	case errors.Is(err, fs.ErrExist), errors.Is(err, fsys.ErrExist):
 		return ErrExists
 	case errors.Is(err, fs.ErrPermission), errors.Is(err, fsys.ErrPermission):
-		return ErrReadOnly
+		return ErrDenied
 	case errors.Is(err, otherDevice):
 		return ErrApart
 	}
@@ -139,15 +137,27 @@ func (t *Tree) Rename(rel, newName string) (string, error) {
 		return to, err
 	}
 	ctx := context.Background()
-	host, at, err := t.host(ctx, from)
+	a, err := t.Access(ctx, false)
 	if err != nil {
 		return "", err
 	}
-	if err := host.Rename(ctx, at, newName); err != nil {
-		return "", changeError(err)
+	if t.change, err = rename(ctx, a, from, to); err != nil {
+		return "", err
 	}
-	t.note(host, from, to)
 	return to, nil
+}
+
+// rename gives the entry from the path to in the same folder.
+func rename(ctx context.Context, way reach, from, to string) (*Change, error) {
+	at, err := way.Path(from)
+	if err != nil {
+		return nil, changeError(err)
+	}
+	host := fileops.Host{Files: way, Journal: &fileops.Journal{}}
+	if err := host.Rename(ctx, at, path.Base(to)); err != nil {
+		return nil, changeError(err)
+	}
+	return changed(ctx, way, host.Journal, from, to), nil
 }
 
 // rename gives the entry from the path to and replaces nothing. A change of only the case is the same entry where the
@@ -273,6 +283,9 @@ func (t *Tree) Remove(rel string, all bool) error {
 // remove is Remove for the entry name, which info describes. The caller holds writes.
 func (t *Tree) remove(name string, info fs.FileInfo, all bool) error {
 	if info.IsDir() && all {
+		if !mayChange(fsys.Native("", path.Join(t.dir, path.Dir(name)))) { // or all it holds would go and it would stay
+			return ErrDenied
+		}
 		return changeError(t.root.RemoveAll(name))
 	}
 	err := t.root.Remove(name) // refuses a folder with entries

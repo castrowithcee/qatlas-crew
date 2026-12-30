@@ -108,7 +108,7 @@ func TestMoveWithinAMachine(t *testing.T) {
 		disk := f.disk("one")
 		disk.Refuse("/srv/b.txt", "there is no room left")
 		at := []api.FilesAt{{Root: "/srv", Path: "a.txt"}, {Root: "/srv", Path: "b.txt"}}
-		f.host(func(h areaHost) { h.MoveFiles(at, api.FilesAt{Root: "/srv", Path: "mnt"}) })
+		f.host(func(h areaHost) { h.MoveFiles(at, api.FilesAt{Root: "/srv", Path: "mnt"}, false) })
 		f.has("one", map[string]string{"/srv/mnt/a.txt": "a", "/srv/a.txt": "", "/srv/b.txt": "b"})
 		if j := f.job(); !slices.Equal(j.Moved, []transfer.Moved{{From: "a.txt", To: "mnt/a.txt"}}) || j.Trouble != 1 {
 			t.Errorf("%+v", j)

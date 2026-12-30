@@ -41,7 +41,7 @@ func (a *Area) headButtons() []look.Action {
 	case p.grep != nil:
 		return a.sudoButtons(p.grep.headButtons())
 	}
-	return a.sudoButtons(p.headButtons(a.exchanges(p)))
+	return a.sudoButtons(a.closedButton(p, p.headButtons(a.exchanges(p))))
 }
 
 // footButtons confirm and cancel, at the bottom right. The main one is Active.

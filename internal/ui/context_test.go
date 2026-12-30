@@ -51,6 +51,8 @@ func (f *fixture) title() string {
 	switch d := f.model.pop.(type) {
 	case *dialog:
 		return d.title
+	case *secretAsk:
+		return d.title
 	case *searchList:
 		return d.title
 	case *snippetFill:

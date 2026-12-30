@@ -63,6 +63,11 @@ func (t *Tree) List(rel string) (entries []Entry, more bool, err error) {
 	for _, d := range found {
 		entries = append(entries, t.entry(rel, d))
 	}
+	sortEntries(entries)
+	return entries, more, nil
+}
+
+func sortEntries(entries []Entry) {
 	slices.SortFunc(entries, func(a, b Entry) int {
 		if a.IsFolder() != b.IsFolder() {
 			if a.IsFolder() {
@@ -72,7 +77,6 @@ func (t *Tree) List(rel string) (entries []Entry, more bool, err error) {
 		}
 		return cmp.Or(strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)), strings.Compare(a.Name, b.Name))
 	})
-	return entries, more, nil
 }
 
 func (t *Tree) entry(dir string, d fs.DirEntry) Entry {

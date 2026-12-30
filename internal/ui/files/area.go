@@ -113,10 +113,6 @@ func (a *Area) answered(msg tea.Msg) {
 		a.delete(msg)
 	case compareMsg:
 		a.host.Compare(msg.at, msg.file)
-	case sudoAnswerMsg:
-		a.answerSudo(msg)
-	case sudoCancelMsg:
-		a.cancelSudo(msg.u)
 	default:
 		a.answeredSeveral(msg)
 	}

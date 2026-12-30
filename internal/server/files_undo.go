@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"crypto/rand"
 	"errors"
 	"fmt"
 	"slices"
@@ -53,11 +52,7 @@ func (f *fileUndo) take(id string) (undoable, bool) {
 	return u, true
 }
 
-// undoable keeps what tree has just changed and returns its name for files.undo, "" if there is nothing to take back.
-func (c *client) undoable(root string, tree *files.Tree) string {
-	return c.keepUndo(rand.Text(), root, tree.Change()) // never the name of another connection
-}
-
+// keepUndo keeps change under the name id for files.undo and returns that, "" if there is nothing to take back.
 func (c *client) keepUndo(id, root string, change *files.Change) string {
 	if change == nil || !c.conn.Agreed().Has(proto.CapFilesUndo) {
 		return ""
@@ -78,22 +73,49 @@ func (c *client) filesUndo(p api.FilesUndo) (any, error) {
 				c.undo.keep(u)
 			}
 		}()
-		tree, err := files.Open(u.root)
-		if err != nil {
-			return nil, fileError(err)
+		elevated := u.change.Elevated()
+		switch {
+		case elevated && !p.Sudo:
+			return nil, because{errNoRights, "this was done with sudo, which it takes to undo it"}
+		case p.Sudo && !elevated:
+			defer c.spendSudo()
 		}
-		defer func() { _ = tree.Close() }()
-		undone := tree.Undo(ctx, u.change, p.Delete)
-		out := api.FilesUndone{Root: u.root, Entries: make([]api.EntryUndone, len(undone))}
-		for i, e := range undone {
-			out.Entries[i] = api.EntryUndone{Path: e.Path, Status: api.FileUndone, To: e.To, Replaced: e.Replaced}
-			if e.Err != nil {
-				out.Entries[i].Status, out.Entries[i].Reason = api.FileKept, files.WhyKept(e.Err)
+		return c.runChange(ctx, u.root, elevated, func(ctx context.Context, w *fileChange) (any, error) {
+			undone, err := w.undo(ctx, u.change, p.Delete)
+			if err != nil {
+				return nil, fileError(err)
 			}
-			if errors.Is(e.Err, files.ErrNoTrash) {
-				out.Entries[i].Status = api.FileNoTrash
+			out := api.FilesUndone{Root: u.root, Entries: make([]api.EntryUndone, len(undone))}
+			for i, e := range undone {
+				out.Entries[i] = w.undoneEntry(e)
 			}
-		}
-		return out, nil
+			return out, nil
+		})
 	})
+}
+
+func (w *fileChange) undo(ctx context.Context, change *files.Change, remove bool) (undone []files.Undone, err error) {
+	if w.g != nil {
+		return w.g.files.Undo(ctx, w.root, change, remove), nil
+	}
+	tree, err := files.Open(w.root)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tree.Close() }()
+	return tree.Undo(ctx, change, remove), nil
+}
+
+func (w *fileChange) undoneEntry(e files.Undone) api.EntryUndone {
+	out := api.EntryUndone{Path: e.Path, Status: api.FileUndone, To: e.To, Replaced: e.Replaced}
+	switch {
+	case errors.Is(e.Err, files.ErrNoTrash):
+		out.Status, out.Reason, w.question = api.FileNoTrash, files.WhyKept(e.Err), true
+	case e.Err != nil:
+		out.Status, out.Reason = api.FileKept, files.WhyKept(e.Err)
+		if w.g.ended(e.Err) {
+			out.Reason, out.NoRights = errSudoEnded.text, true
+		}
+	}
+	return out
 }

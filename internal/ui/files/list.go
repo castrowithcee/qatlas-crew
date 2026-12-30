@@ -28,6 +28,8 @@ type listing struct {
 	marks    marks
 	failed   string // why the folder cannot be read
 	reason   string // the same for the user
+	denied   bool   // that is for want of rights, which sudo may give
+	sudo     bool   // only sudo could read it
 }
 
 // fetch collects the parts of one folder.
@@ -40,6 +42,9 @@ type fetch struct {
 	entries []api.FileEntry
 	grow    bool // the parts are shown as they come
 	tries   int
+	sudo    bool
+	asked   bool // the user wants it with sudo
+	fresh   bool // sudo was just opened for it
 }
 
 func (p *place) dir() []string {
@@ -164,12 +169,16 @@ func (a *Area) refresh(p *place) {
 	}
 }
 
+// again reads a folder once more. Nobody has asked for that, so it neither asks for sudo nor uses up one that is for a
+// single action: what only sudo could read stays as it is without an open one.
 func (a *Area) again(p *place, l *listing) {
-	a.get(p, &fetch{list: l, seq: l.seq, known: l.revision})
+	if !l.sudo || a.sudoOpen() {
+		a.get(p, &fetch{list: l, seq: l.seq, known: l.revision, sudo: l.sudo})
+	}
 }
 
 func (a *Area) get(p *place, f *fetch) {
-	req := api.FilesList{FilesAt: p.at(strings.Join(f.list.dir, "/")), Offset: f.offset}
+	req := api.FilesList{FilesAt: p.at(strings.Join(f.list.dir, "/")), Offset: f.offset, Sudo: f.sudo}
 	if f.offset == 0 {
 		req.Revision = f.known
 	}
@@ -178,7 +187,9 @@ func (a *Area) get(p *place, f *fetch) {
 			return
 		}
 		if err != nil {
-			a.listFailed(p, f, err)
+			if !a.sudoClosed(p, f, err) {
+				a.listFailed(p, f, err)
+			}
 			return
 		}
 		a.listed(p, f, res)
@@ -188,6 +199,7 @@ func (a *Area) get(p *place, f *fetch) {
 // listed takes one part of a folder.
 func (a *Area) listed(p *place, f *fetch, res api.FileList) {
 	l := f.list
+	l.sudo = res.Sudo
 	switch {
 	case p.browser == nil:
 		a.adopt(p, f, res.Root)
@@ -242,7 +254,7 @@ func (a *Area) restart(p *place, f *fetch) {
 		l.entries = nil
 		a.replay(p, p.browser.Load(p.browser.Dir()))
 	}
-	a.get(p, &fetch{list: l, seq: l.seq, grow: f.grow, tries: f.tries + 1})
+	a.get(p, &fetch{list: l, seq: l.seq, grow: f.grow, tries: f.tries + 1, sudo: f.sudo, asked: f.asked, fresh: f.fresh})
 }
 
 // complete shows a folder whose parts have all come.
@@ -285,7 +297,7 @@ func (a *Area) probe(p *place, f *fetch, err error) {
 }
 
 func (a *Area) showFailed(p *place, dir []string, err error) {
-	p.list.loading, p.list.revision = false, ""
+	p.list.loading, p.list.revision, p.list.denied = false, "", codeOf(err) == api.CodeNoRights
 	if p.list.failed == err.Error() {
 		return
 	}

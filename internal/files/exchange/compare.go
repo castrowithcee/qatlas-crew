@@ -23,11 +23,11 @@ func (f *Files) Folder(_ context.Context, p api.FilesList) (out api.FileList, er
 	if err != nil {
 		return out, Refused(err)
 	}
-	return listPart(root, entries, more, p), nil
+	return ListPart(root, entries, more, p), nil
 }
 
-// listPart puts as many entries from p.Offset on into the answer as fit.
-func listPart(root string, entries []files.Entry, more bool, p api.FilesList) api.FileList {
+// ListPart puts as many entries from p.Offset on into the answer as fit.
+func ListPart(root string, entries []files.Entry, more bool, p api.FilesList) api.FileList {
 	// The entries hold the time to the nanosecond, so a quick change is not missed.
 	sum := sha256.Sum256(fmt.Appendf(nil, "%#v", entries))
 	out := api.FileList{Root: root, Revision: hex.EncodeToString(sum[:16]), Entries: []api.FileEntry{}}

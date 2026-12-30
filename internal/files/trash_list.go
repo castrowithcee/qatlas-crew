@@ -39,6 +39,8 @@ type Shown struct {
 	// From is where the entry was, as the system writes it. It is empty if the trash does not say, and not exact if it
 	// is not valid UTF-8.
 	From string
+	// Root says that it lies in the trash of root, see Elevated.
+	Root bool
 }
 
 // ListTrash returns what the trashes of the user on this machine hold, the newest first.
@@ -51,9 +53,13 @@ func ListTrash(ctx context.Context) ([]Trashed, error) {
 	if err != nil {
 		return nil, err
 	}
+	return trashed(items), nil
+}
+
+func trashed(items []trash.Item) []Trashed {
 	out := make([]Trashed, len(items))
 	for i, item := range items {
-		t := Trashed{Shown: Shown{ID: shownID(item)}, Name: path.Base(item.Path), Kind: kindOf(item.State.Mode),
+		t := Trashed{Shown: Shown{ID: shownID(item), Root: item.Root}, Name: path.Base(item.Path), Kind: kindOf(item.State.Mode),
 			Deleted: item.Deleted, item: item}
 		if item.From != "" {
 			t.Name, t.From = path.Base(item.From), shownText(fsys.Native("", item.From))
@@ -61,7 +67,7 @@ func ListTrash(ctx context.Context) ([]Trashed, error) {
 		t.Name = shownText(t.Name)
 		out[i] = t
 	}
-	return out, nil
+	return out
 }
 
 func shownText(s string) string { return strings.ToValidUTF8(s, "\uFFFD") }
@@ -118,7 +124,7 @@ func Restore(ctx context.Context, s Shown) (beside string, err error) {
 	} else if real != dir || a.root != dir {
 		return "", ErrLink
 	}
-	if err = a.restore(ctx, item); !errors.Is(err, ErrTaken) || item.State.Mode.IsDir() {
+	if err = restore(ctx, a, item); !errors.Is(err, ErrTaken) || item.State.Mode.IsDir() {
 		return "", err
 	}
 	there := tree.Free([]string{path.Base(item.From)})[0]
@@ -126,16 +132,16 @@ func Restore(ctx context.Context, s Shown) (beside string, err error) {
 		return "", ErrTaken
 	}
 	item.From = path.Join(dir, there.Free)
-	if err = a.restore(ctx, item); err != nil {
+	if err = restore(ctx, a, item); err != nil {
 		return "", err
 	}
 	return shownText(fsys.Native("", item.From)), nil
 }
 
-func (a *Access) restore(ctx context.Context, item trash.Item) error {
+func restore(ctx context.Context, way fsys.FS, item trash.Item) error {
 	return ended(finished(ctx, fileops.NewRestoration(fileops.RestoreSpec{
 		Items:   []trash.Item{item},
-		Connect: func(context.Context, string) (fsys.FS, error) { return a, nil },
+		Connect: func(context.Context, string) (fsys.FS, error) { return way, nil },
 	}).Run))
 }
 
@@ -145,7 +151,7 @@ func ended(status jobs.Status) error {
 	case status.State == jobs.Done:
 		return nil
 	case len(status.Failures) == 0:
-		return errors.Join(status.Err, errUnfinished)
+		return errors.Join(serviceError(status.Err), ErrUnfinished)
 	case errors.Is(status.Failures[0].Err, fsys.ErrUnsupported):
 		return ErrApart
 	}
@@ -175,7 +181,7 @@ func Erase(ctx context.Context, which []Shown) []error {
 		case !there:
 			out[i] = ErrBinned
 		case ctx.Err() != nil:
-			out[i] = errUnfinished
+			out[i] = ErrUnfinished
 		default:
 			if bins[item.Dir] == nil {
 				a, err := openBin(ctx, item.Dir)
@@ -185,7 +191,7 @@ func Erase(ctx context.Context, which []Shown) []error {
 				}
 				bins[item.Dir] = a
 			}
-			out[i] = erase(ctx, bins[item.Dir], item)
+			out[i] = eraseWith(ctx, bins[item.Dir], item)
 		}
 	}
 	return out
@@ -213,8 +219,11 @@ func openBin(ctx context.Context, dir string) (*Access, error) {
 	return a, nil
 }
 
-func erase(ctx context.Context, a *Access, item trash.Item) error {
-	now, err := a.Lstat(ctx, item.Path)
+func eraseWith(ctx context.Context, way fsys.FS, item trash.Item) error {
+	now, err := way.Lstat(ctx, item.Path)
+	if errors.Is(err, fsys.ErrDisconnected) {
+		return ErrEnded
+	}
 	if err != nil {
 		return ErrBinned
 	}
@@ -223,5 +232,5 @@ func erase(ctx context.Context, a *Access, item trash.Item) error {
 		return ErrBinned
 	}
 	return ended(finished(ctx, fileops.NewErasure("", []trash.Item{item},
-		func(context.Context, string) (fsys.FS, error) { return a, nil }).Run))
+		func(context.Context, string) (fsys.FS, error) { return way, nil }).Run))
 }

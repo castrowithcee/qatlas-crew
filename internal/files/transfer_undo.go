@@ -16,8 +16,8 @@ import (
 // maxGoneNamed bounds how many files a Transfer has replaced within a folder are named after its undo.
 const maxGoneNamed = 100
 
-// step is what Undo needs to take back the entry it, nil if nothing of it is new.
-func (t *Transfer) step(ctx context.Context, it *transferItem) *step {
+// stepOf is what Undo needs to take back the entry it, nil if nothing of it is new.
+func (t *Transfer) stepOf(ctx context.Context, it *transferItem) *step {
 	if it.kit == nil {
 		return nil
 	}
@@ -31,7 +31,7 @@ func (t *Transfer) step(ctx context.Context, it *transferItem) *step {
 	if !ok || it.put == "" {
 		return nil
 	}
-	to := t.target.below(t.order.Into, t.into, it.put)
+	to := below(t.order.Into, t.into, it.put)
 	s := &step{to: to, record: record, journal: it.journal, transfer: &transferUndo{apart: map[string]bool{}}}
 	if t.order.Move {
 		s.from, s.was = it.path, t.source.rel(it.at)
@@ -49,7 +49,7 @@ func (t *Transfer) step(ctx context.Context, it *transferItem) *step {
 			s.transfer.gone = append(s.transfer.gone, gone)
 		}
 	}
-	if !t.to.stands(s) {
+	if !s.stands(ctx, t.target) {
 		return nil
 	}
 	return s
@@ -70,16 +70,12 @@ type transferUndo struct {
 func (c *Change) ofTransfer() bool { return len(c.steps) > 0 && c.steps[0].transfer != nil }
 
 // takeTransferBack puts copies into the trash, and moves back what a Transfer has moved.
-func (t *Tree) takeTransferBack(ctx context.Context, s *step, remove bool) error {
-	a, err := t.Access(ctx, true)
-	if err != nil {
-		return err
-	}
+func takeTransferBack(ctx context.Context, way reach, s *step, remove bool) error {
 	u := s.transfer
-	u.files = a
-	at := path.Join(a.root, s.is)
+	u.files = way
+	at := path.Join(way.top(), s.is)
 	if s.record.Kind == fileops.Move {
-		m := newMover(a, at, path.Dir(path.Join(a.root, s.was)), u.apart)
+		m := newMover(way, at, path.Dir(path.Join(way.top(), s.was)), u.apart)
 		for _, e := range s.record.Left {
 			m.again[e.Path] = true
 		}
@@ -93,6 +89,9 @@ func (t *Tree) takeTransferBack(ctx context.Context, s *step, remove bool) error
 			Connect: func(context.Context, string) (fsys.FS, error) { return u.files, nil },
 			Ask: func(_ context.Context, n fileops.NoTrash) (bool, error) {
 				why = n.Why
+				if remove {
+					forGood(way)
+				}
 				return remove, nil
 			},
 		})
@@ -108,7 +107,7 @@ func (t *Tree) takeTransferBack(ctx context.Context, s *step, remove bool) error
 	case why != nil && !remove:
 		// Some may have gone. The rest is checked again before it is deleted.
 		s.record.Entries = slices.DeleteFunc(s.record.Entries, func(e fileops.Entry) bool {
-			_, err := a.Lstat(ctx, e.Path)
+			_, err := way.Lstat(ctx, e.Path)
 			return errors.Is(err, fsys.ErrNotExist)
 		})
 		return fmt.Errorf("%w: %w", ErrNoTrash, why)
@@ -116,7 +115,7 @@ func (t *Tree) takeTransferBack(ctx context.Context, s *step, remove bool) error
 		f := status.Failures[0]
 		return transferKept(f.Err, f.Path, at)
 	}
-	return cmp.Or(ctx.Err(), status.Err, errUnfinished)
+	return cmp.Or(ctx.Err(), serviceError(status.Err), ErrUnfinished)
 }
 
 // transferKept says why the entry at stays because of name, which is it, one below it or an old place.

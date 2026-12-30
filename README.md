@@ -1142,24 +1142,34 @@ files and those below hidden folders are never served; a file in a hidden folder
 
 #### Files that need sudo
 
-On Linux and macOS, when your rights are not enough to open or save a file or to change its permissions, `Files` asks
-for your `sudo` password (or only for your consent, where `sudo` needs none). Your own rights are always tried first,
-and `sudo` runs only the SFTP service of the system, never `qcrew` or an editor, so `$EDITOR` is never started with
-`sudo` for such a file. The password is not stored or logged.
+On Linux and macOS, when your rights are not enough to open, save, create, rename, move, copy or delete a file or
+folder or to change its permissions, `Files` asks for your `sudo` password (or only for your consent, where `sudo` needs
+none). Your own rights are always tried first, and `sudo` runs only the SFTP service of the system, never `qcrew` or an
+editor, so `$EDITOR` is never started with `sudo` for such a file. The password is not stored or logged.
 
+- An action with several entries asks once at most: what you may do yourself is done, and the rest goes on with `sudo`.
+  If you cancel, the rest stays as it is and `qcrew` names it.
+- A folder that only root may read says so in the list. `Use sudo`, at the top, reads it. Refreshing the list never asks
+  for the password: once `sudo` has ended, the folder shows as it was read last until you press `Use sudo` again.
+- `Delete` with `sudo` uses the trash of root. `Trash` lists it while `sudo` is open, each entry marked `Trash of root`,
+  with `Restore` and `Delete for good`. `Empty` takes what the list shows, and its question says how much of that is of
+  root. Root has a trash only where the way to it belongs to root alone. Elsewhere `qcrew` says so and asks before it
+  deletes for good.
+- `Undo` also takes back what was done with `sudo`, and asks for the password again if `sudo` is no longer open.
 - `sudo_keep` (settings, `Files`) says how long it stays open: `once`, `5m` (default), `15m` or `connection`. While it
   is open, `Files` and the open files say so, and `End sudo` (`ctrl+l`) ends it at once. It also ends when you
   disconnect. The tab of such a file then keeps what it shows, or after a restart asks nothing by itself: `Use sudo`
   (`u`) reads the file again.
 - It holds only for the window you typed the password in. Commands, scripts and agents never get it.
-- A change of permissions that still runs with `sudo` stops when `sudo` ends, also with the time of `sudo_keep`. With
-  `once` that is one minute after you typed the password. `Not finished` says so, and you can start it again.
-- With `sudo` nothing outside of the folder is changed and no link is followed. If someone else can write in that
-  folder, do not change it with `sudo` while they do: a link that they put in the way at that very moment is not seen.
+- What still runs with `sudo` stops when `sudo` ends, also with the time of `sudo_keep`. `once` is for one action with
+  all its questions, for one minute at most. What was not done is named, and you can start it again.
+- With `sudo` nothing outside of the folder is changed and no link is followed. Do not work with `sudo` in a folder where
+  someone else writes at the same time: a link that they put in the way at that very moment is not seen.
 - Text that only `sudo` can read is never kept as a draft, so unsaved changes of it are lost when `qcrew` closes.
 - Saving keeps owner, group and rights. It is refused if access control lists or extended attributes would be lost,
   or if you may not enter the folder of the file.
-- Creating, renaming and deleting never use `sudo`. Windows has none.
+- Copying to or from another machine, packing, previews, `Compare with...` and `Disk usage` never use `sudo`. Windows has
+  none. If the server on a machine is too old, only opening, saving and changing permissions use it there.
 
 ### Git
 
@@ -1565,7 +1575,8 @@ neither has to be the one you sit at. On your own machine, `Send to` picks anoth
   narrow view, opens a window with everything that is or was copied. `Stop` ends a transfer, `Try again` goes on with what
   is missing. You can go on working meanwhile, also on another machine.
 - What cannot be copied is named there one by one, and the rest goes on: files you may not read, or names that Windows
-  does not allow. Links are copied as links. Sockets, pipes and devices are left out, and so are files that need `sudo`.
+  does not allow. Links are copied as links. Sockets, pipes and devices are left out, and so are files that need `sudo`,
+  except within one machine, where `qcrew` [asks for it](#files-that-need-sudo).
 - A file gets its name only once it is complete, and nothing half copied is left when you stop or a connection breaks
   off. If the line only falls silent, the target gives the unfinished file up after five minutes. What a crash has left
   there, a `.qcrew-copy-*.tmp` file, goes with a later copy of files into that folder, once it is a day old.

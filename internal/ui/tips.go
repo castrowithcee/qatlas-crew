@@ -41,7 +41,7 @@ var buttonTips = map[string]string{
 	"Stop preview": "End the preview in the browser", "Switch off": "Disconnect and keep the machine",
 	"Try again": "Do it once more", "Update": "Get the newest version", "Update now": "Get the newest version now",
 	"Use ~/.ssh/config": "Read your own ssh config", "Write text": "Write the text into the field",
-	"Install": "Set this up", "Open": "Open the file with sudo", "Upload": "Upload what is marked",
+	"Install": "Set this up", "Upload": "Upload what is marked",
 	"Download here": "Download into the shown folder",
 	"Pack":          "Pack into one archive",
 	"Detach":        "Leave this window, the programs go on", "Switch": "Go to the other machine", "OK": "Do it",

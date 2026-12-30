@@ -54,6 +54,15 @@ func openssh(t *testing.T, name string) *Elevated {
 	return e
 }
 
+func elevatedAt(t *testing.T, e *Elevated, dir string) *ElevatedAccess {
+	t.Helper()
+	a, err := e.Access(t.Context(), dir, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return a
+}
+
 // ways runs a test for each way a change reaches the files.
 func ways(t *testing.T, test func(t *testing.T, way func(dir string) PermissionsWay)) {
 	t.Run("own", func(t *testing.T) {
@@ -72,7 +81,7 @@ func ways(t *testing.T, test func(t *testing.T, way func(dir string) Permissions
 	})
 	t.Run("elevated", func(t *testing.T) {
 		e, _ := service(t)
-		test(t, func(dir string) PermissionsWay { return e.Access(dir) })
+		test(t, func(dir string) PermissionsWay { return elevatedAt(t, e, dir) })
 	})
 	t.Run("openssh", func(t *testing.T) {
 		name := opensshService()
@@ -80,7 +89,7 @@ func ways(t *testing.T, test func(t *testing.T, way func(dir string) Permissions
 			t.Skip("no SFTP service of OpenSSH")
 		}
 		e := openssh(t, name)
-		test(t, func(dir string) PermissionsWay { return e.Access(dir) })
+		test(t, func(dir string) PermissionsWay { return elevatedAt(t, e, dir) })
 	})
 }
 
@@ -305,11 +314,15 @@ func TestSpecialBitsOutliveAStop(t *testing.T) {
 func TestElevatedAccessAfterItsEnd(t *testing.T) {
 	e, stream := service(t)
 	dir := permitted(t)
+	way := elevatedAt(t, e, dir)
 	stream.Close()
 	e.Wait()
 	o := order("top/run")
 	o.Files.Set = 0o040
-	if _, err := ChangePermissions(t.Context(), e.Access(dir), o, quiet); !errors.Is(err, ErrEnded) {
+	if _, err := ChangePermissions(t.Context(), way, o, quiet); !errors.Is(err, ErrEnded) {
+		t.Errorf("got %v", err)
+	}
+	if _, err := e.Access(t.Context(), dir, false); !errors.Is(err, ErrEnded) {
 		t.Errorf("got %v", err)
 	}
 }
@@ -318,13 +331,13 @@ func TestElevatedAccessAfterItsEnd(t *testing.T) {
 func TestElevatedServesBothClients(t *testing.T) {
 	e, _ := service(t)
 	dir := permitted(t)
-	done := make(chan error)
+	way, done := elevatedAt(t, e, dir), make(chan error)
 	go func() {
 		o := order("top")
 		o.Inside, o.Folders.Set = true, 0o020
 		var err error
 		for range 50 {
-			if left, failed := ChangePermissions(context.Background(), e.Access(dir), o, quiet); failed != nil || len(left) > 0 {
+			if left, failed := ChangePermissions(context.Background(), way, o, quiet); failed != nil || len(left) > 0 {
 				err = errors.Join(errors.New("not changed"), failed)
 			}
 		}

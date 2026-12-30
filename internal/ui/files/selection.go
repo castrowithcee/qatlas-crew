@@ -25,6 +25,10 @@ type batch struct {
 	// noTrash is why no trash takes the entries, which are then deleted for good, and failed what else stays.
 	noTrash string
 	failed  []string
+	// sudo says that the action has asked for sudo already, so that it goes on with that.
+	sudo bool
+	// uncounted says that nobody can tell what the folders hold.
+	uncounted bool
 }
 
 func (b batch) path(name string) string { return entryPath(b.dir, name) }

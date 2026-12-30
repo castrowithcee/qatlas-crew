@@ -23,8 +23,10 @@ func hiddenAttr(info fs.FileInfo) bool {
 
 func ownerID(fs.FileInfo) (uint32, bool) { return 0, false }
 
-// replaceable refuses every file: there are no more rights to get here.
+// replaceable refuses every file: there are no more rights to get here. So does plainRights.
 func replaceable(string) error { return ErrRights }
+
+func plainRights(string) error { return ErrRights }
 
 // linkCount is how many names the file of f has.
 func linkCount(f *os.File) (uint64, error) {
@@ -91,6 +93,9 @@ func setMode(f *os.File, mode fs.FileMode) error {
 // handAttributes is keepAttributes for an entry that goes to another drive. Rules that it had from its folder make way
 // for those of the new one, as always here.
 func handAttributes(f, from *os.File) error { return keepAttributes(f, from) }
+
+// mayChange knows nothing here, where no more rights are to get.
+func mayChange(string) bool { return true }
 
 // apart knows nothing here: a move finds out by itself.
 func apart(fs.FileInfo, fs.FileInfo) bool { return false }

@@ -20,6 +20,9 @@ type FilesUndo struct {
 	Undo string `json:"undo"`
 	// Delete deletes a new entry for good if no trash takes it. Only a person decides that.
 	Delete bool `json:"delete,omitempty"`
+	// Sudo is needed for a change that was made with it, with a sudo that is open then. Without it that is
+	// CodeNoRights, and the change can still be undone.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // FilesUndone says what became of each entry. The change is over once all are undone. Until then it can be undone
@@ -38,6 +41,8 @@ type EntryUndone struct {
 	Reason string `json:"reason,omitempty"`
 	// Replaced says that the change had replaced an entry, which does not come back.
 	Replaced bool `json:"replaced,omitempty"`
+	// NoRights says that sudo ended before the entry was reached.
+	NoRights bool `json:"no_rights,omitempty"`
 }
 
 func init() {

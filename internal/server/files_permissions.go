@@ -176,7 +176,10 @@ func (j *fileJob) changePermissions(ctx context.Context, root string, o files.Pe
 	left, err := ownPermissions(ctx, root, o, report)
 	lacking := lacksRights(err) || err == nil && slices.ContainsFunc(left, func(l files.Untransferred) bool { return lacksRights(l.Err) })
 	if lacking && g != nil {
-		left, err = files.ChangePermissions(ctx, g.files.Access(root), o, report)
+		var way *files.ElevatedAccess
+		if way, err = g.files.Access(ctx, root, false); err == nil {
+			left, err = files.ChangePermissions(ctx, way, o, report)
+		}
 	}
 	j.mu.Lock()
 	defer j.mu.Unlock()

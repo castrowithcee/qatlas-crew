@@ -14,6 +14,10 @@ const FileDoneRenaming = "renamed"
 type FilesRenameMany struct {
 	FilesAt
 	Entries []EntryName `json:"entries"`
+	// Sudo lets the open sudo of the connection do what the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
+	// Undo names the change of an earlier part of the same action, which then is undone together with this one.
+	Undo string `json:"undo,omitempty"`
 }
 
 // EntryName is the name an entry gets.
@@ -36,6 +40,8 @@ type EntryRenamed struct {
 	// To is where the entry is now, also after a failure.
 	To     string `json:"to"`
 	Reason string `json:"reason,omitempty"`
+	// NoRights is as in EntryMoved. The entries are asked for by To then.
+	NoRights bool `json:"no_rights,omitempty"`
 }
 
 func init() {

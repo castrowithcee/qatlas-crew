@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"slices"
@@ -49,7 +50,7 @@ type undoStep struct {
 type undoState struct {
 	steps []*undoStep            // oldest first
 	shows *undoStep              // the one the hint is about
-	note  string                 // what the hint says without a step, "" for nothing
+	note  string                 // what the hint says instead of the step, "" for nothing
 	n     int                    // counts hints, so that a late wait leaves a newer one alone
 	busy  map[*client.Client]int // presses that wait while an undo of the connection runs
 }
@@ -72,7 +73,7 @@ func (m *Model) offerUndo(s *undoStep) {
 	m.showUndo(s, "")
 }
 
-// showUndo shows the hint for a while, about the step s or else with note.
+// showUndo shows the hint for a while, about the step s or with note.
 func (m *Model) showUndo(s *undoStep, note string) {
 	m.undos.shows, m.undos.note, m.dirty = s, note, true
 	m.undos.n++
@@ -123,7 +124,7 @@ func (m *Model) undoLast(c *client.Client) {
 		return
 	}
 	if s := m.lastUndo(c); s != nil {
-		m.runUndo(s, false, 0)
+		m.runUndo(s, undoTry{}, 0)
 		return
 	}
 	m.showUndo(nil, "Nothing to undo")
@@ -134,29 +135,35 @@ func (m *Model) clickUndo() {
 	if s == nil {
 		return
 	}
-	m.undos.shows = nil
+	m.undos.shows, m.undos.note = nil, ""
 	if _, busy := m.undos.busy[s.client]; !busy && slices.Contains(m.undos.steps, s) {
-		m.runUndo(s, false, 0)
+		m.runUndo(s, undoTry{}, 0)
 	}
 	m.relayout()
 }
 
-// runUndo takes back s and then as many earlier changes as queued says. drop deletes what no trash takes.
-func (m *Model) runUndo(s *undoStep, drop bool, queued int) {
+// undoTry is one request to undo a change.
+type undoTry struct {
+	drop  bool // delete what no trash takes
+	sudo  bool
+	fresh bool // sudo was just opened for it
+}
+
+// runUndo takes back s and then as many earlier changes as queued says.
+func (m *Model) runUndo(s *undoStep, try undoTry, queued int) {
 	if m.undos.busy == nil {
 		m.undos.busy = map[*client.Client]int{}
 	}
 	m.undos.busy[s.client] = queued
 	if m.undos.shows == s {
-		m.undos.shows = nil
+		m.undos.shows, m.undos.note = nil, ""
 		m.relayout()
 	}
 	if s.transfer != 0 {
 		m.showUndo(nil, undoing)
 	}
-	s.client.Call(api.MethodFilesUndo, api.FilesUndo{Undo: s.id, Delete: drop}, func(res json.RawMessage, err error) {
-		queued := m.undos.busy[s.client]
-		delete(m.undos.busy, s.client)
+	req := api.FilesUndo{Undo: s.id, Delete: try.drop, Sudo: try.sudo}
+	s.client.Call(api.MethodFilesUndo, req, func(res json.RawMessage, err error) {
 		var out api.FilesUndone
 		if err == nil {
 			err = json.Unmarshal(res, &out)
@@ -164,16 +171,40 @@ func (m *Model) runUndo(s *undoStep, drop bool, queued int) {
 		if m.dirty = true; m.undos.note == undoing {
 			m.undos.note = ""
 		}
+		if !try.sudo && refusedWith(err, api.CodeNoRights) || try.sudo && !try.fresh && refusedWith(err, api.CodeSudoClosed) {
+			m.undoWithSudo(s, try)
+			return
+		}
+		queued := m.undos.busy[s.client]
+		delete(m.undos.busy, s.client)
 		if err != nil {
 			m.undoFailed(s, err)
 			return
 		}
-		if !m.undone(s, out) && queued > 0 {
+		if !m.undone(s, out, try.sudo) && queued > 0 {
 			if next := m.lastUndo(s.client); next != nil {
-				m.runUndo(next, false, queued-1)
+				m.runUndo(next, undoTry{}, queued-1)
 			}
 		}
 		m.relayout()
+	})
+}
+
+// undoWithSudo undoes a change that was made with sudo. Until then the change can still be undone, which the hint goes
+// on to offer.
+func (m *Model) undoWithSudo(s *undoStep, try undoTry) {
+	if try.sudo {
+		s.client.Sudo.Open = false
+	}
+	m.withSudoOn(s.client, Unlock{
+		About: undoWord + ": " + s.said, Verb: undoWord,
+		Run: func(fresh bool) {
+			m.runUndo(s, undoTry{drop: try.drop, sudo: true, fresh: fresh}, m.undos.busy[s.client])
+		},
+		Fail: func(why string) {
+			delete(m.undos.busy, s.client)
+			m.showUndo(s, "Not undone: "+cmp.Or(why, "it was done with sudo"))
+		},
 	})
 }
 
@@ -183,19 +214,20 @@ func (m *Model) forgetUndo(s *undoStep) {
 
 func (m *Model) undoFailed(s *undoStep, err error) {
 	var e *proto.Error
-	why := err.Error()
-	if errors.As(err, &e) && e.Code == api.CodeNotFound {
+	switch {
+	case !errors.As(err, &e):
+		m.showUndo(nil, "Not undone: "+err.Error())
+	case e.Code == api.CodeNotFound:
 		m.forgetUndo(s)
-		why = "the change can no longer be undone"
-	} else if e != nil && e.Message != "" {
-		why = e.Message
+		m.showUndo(nil, "Not undone: the change can no longer be undone")
+	default:
+		m.showUndo(s, "Not undone: "+cmp.Or(e.Message, err.Error()))
 	}
-	m.showUndo(nil, "Not undone: "+why)
 }
 
 // undone takes in what became of the change s and reports whether something of it stays, which the user is asked or
-// told about.
-func (m *Model) undone(s *undoStep, out api.FilesUndone) (stays bool) {
+// told about. sudo says that it was allowed.
+func (m *Model) undone(s *undoStep, out api.FilesUndone, sudo bool) (stays bool) {
 	var moved []transfer.Moved
 	var kept, noTrash, replaced []string
 	back := 0
@@ -217,17 +249,18 @@ func (m *Model) undone(s *undoStep, out api.FilesUndone) (stays bool) {
 	}
 	m.tellUndone(s.client, FilesArrived{Root: out.Root, Moved: moved})
 	stays = len(kept)+len(noTrash) > 0
+	stuck := back == 0 && !slices.ContainsFunc(out.Entries, func(e api.EntryUndone) bool { return e.NoRights }) // which may still go
 	switch {
 	case !stays:
 		m.forgetUndo(s)
 	case len(noTrash) > 0:
-		m.askDelete(s, noTrash, kept)
+		m.askDelete(s, noTrash, kept, sudo)
 	default:
-		if s.stayed && back == 0 {
+		if s.stayed && stuck {
 			m.forgetUndo(s) // or it would stand before all earlier changes
 			kept = append(kept, "Undo does not offer this change any more.")
 		}
-		s.stayed = back == 0
+		s.stayed = stuck
 		m.show(&dialog{title: "Not undone", lines: undoLines(kept), buttons: []string{"OK"}, under: m.pop})
 	}
 	switch {
@@ -240,7 +273,7 @@ func (m *Model) undone(s *undoStep, out api.FilesUndone) (stays bool) {
 }
 
 // askDelete asks before the new entries that no trash takes are deleted for good.
-func (m *Model) askDelete(s *undoStep, noTrash, kept []string) {
+func (m *Model) askDelete(s *undoStep, noTrash, kept []string, sudo bool) {
 	lines := append([]string{"No trash takes these. Delete them for good?"}, noTrash...)
 	if len(noTrash) == 1 {
 		lines = []string{"No trash takes " + noTrash[0] + ". Delete it for good?"}
@@ -253,7 +286,7 @@ func (m *Model) askDelete(s *undoStep, noTrash, kept []string) {
 		picks: []func(*Model){
 			func(m *Model) {
 				if _, live := m.undoMachine(s.client); live && slices.Contains(m.undos.steps, s) {
-					m.runUndo(s, true, 0)
+					m.runUndo(s, undoTry{drop: true, sudo: sudo}, 0)
 				}
 			},
 			func(m *Model) { m.forgetUndo(s) }, // the user keeps the entry
@@ -296,7 +329,7 @@ func (m *Model) undoBox(area Rect) (r Rect, said string, button bool) {
 		if !live {
 			return Rect{}, "", false
 		}
-		if said, button = step.said, true; one.ID != m.machine.now.ID {
+		if said, button = cmp.Or(said, step.said), true; one.ID != m.machine.now.ID {
 			said += " on " + machineName(one)
 		}
 		extra += len(undoWord) + 2
