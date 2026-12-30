@@ -27,7 +27,7 @@
 |                         │                                                                          |
 |                         │                                                                          |
 |        « Collapse                                                                                  |
-|                                                                                      ✎ Edit prompt |
+| ◖                                                                                    ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaabaaaaaaaabaaaaaaaabaaabaaaaaaaaabbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

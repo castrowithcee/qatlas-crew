@@ -21,7 +21,7 @@
 |                         ││                                                                              │|
 |                         ││                                                        Cancel   Paste   Send │|
 |        « Collapse        ╰──────────────────────────────────────────────────────────────────────────────╯|
-|                                                                                            ✎ Edit prompt |
+| ◖                                                                                          ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

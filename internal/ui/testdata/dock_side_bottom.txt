@@ -27,7 +27,7 @@
 |                         │                                                                   │66x4 focused true                                                 |
 |                         │                                                                   │bold evil                                                         |
 |        « Collapse                                                                           │                                                                  |
-|                                                                                                                                                                |
+| ◖                                                                                                                                                              |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaaabaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcddddddddbaaabaaabbbbbeeeeeeeeeeeebeeeeeeeeebeeeeeeebaaabaaaaaaaaaaa|
 |eeeeeeeeeeeeaaaaaaaaaaaaac.................................................................bc..................................................................b|

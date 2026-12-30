@@ -1,6 +1,6 @@
 | 1  +  ◫  Actions |
 |                  |
-|                  |
+| ◖                |
 
 |aaabbbbbbbbbbbbbbb|
 |cccccccccccccccccc|

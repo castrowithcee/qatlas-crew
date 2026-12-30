@@ -21,7 +21,7 @@
 |                     │                                                Stop   Close  │                     |
 |                     ╰──────────────────────────────────────────────────────────────╯                     |
 |        « Collapse        ╰──────────────────────────────────────────────╯                                |
-|                                                                                             2 copies 0 % |
+| ◖                                                                                           2 copies 0 % |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbceeeeeeeeaaaaaabaaaaaaaaabaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

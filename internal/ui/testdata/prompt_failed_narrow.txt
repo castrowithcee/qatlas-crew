@@ -27,7 +27,7 @@
 |│                                                │|
 |│                          Cancel   Apply   Send │|
 |╰────────────────────────────────────────────────╯|
-|                                    ✎ Edit prompt |
+| ◖                                  ✎ Edit prompt |
 
 |aaaaaaaabcccbcccccccccbbbbbbbbbbbcccbcccbccccccccc|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
