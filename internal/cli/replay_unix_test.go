@@ -69,7 +69,7 @@ func (p *agentPane) compare(t *testing.T, o *outer) {
 	var got []string
 	o.wait("the picture of "+p.recording, func(string) bool {
 		got = got[:0]
-		for y, line := range o.lines()[1 : 1+len(want)] {
+		for y, line := range o.lines()[2 : 2+len(want)] {
 			cells := []rune(line) // the recordings have no wide characters
 			got = append(got, string(cells[p.left:p.left+len([]rune(want[y]))]))
 		}
@@ -117,7 +117,7 @@ func TestRecordedAgentsInSplitPanes(t *testing.T) {
 	conn := connect(t, l, "default")
 	agents, made := startAgents(t, conn)
 	left, right := made[0], made[1]
-	o := openSession(t, 126, 30)
+	o := openSession(t, 126, 31)
 	o.waitText("│ ❯ 2 ") // the row of the second stack
 	send := func(c *proto.Conn, pane api.Created, b string) {
 		t.Helper()

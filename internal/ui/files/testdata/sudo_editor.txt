@@ -1,12 +1,12 @@
- ≡ Menu   + New space    │ ‹   ▯ ● secret.conf ×   ›   +   ◫            ▱   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │secret.conf                                          ✧ Generate
- · demo                  │────────────────────────────────────────────────────────────────
+ ≡ Qatlas Crew ▾   + New space                                              ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ ● secret.conf ×   +   ◫ Split     ▱ Files
+ · demo                  │secret.conf                                          ✧ Generate
+                         │────────────────────────────────────────────────────────────────
                          │Sudo is open for 5 more minutes.
                          │Belongs to root.
                          │Only sudo can read it, no draft is kept.
                          │1 xlisten 8080
                          │2
-                         │
                          │
                          │
                          │

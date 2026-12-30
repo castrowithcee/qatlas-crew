@@ -94,11 +94,11 @@ func TestPermissionsOfAFile(t *testing.T) {
 	f := opened(t, 100, 30, demo())
 	p := permitted(f)
 	f.permitting(mainGo)
-	f.see("Permissions main.go", "Owner", "ada", "Others", "Run", "As a number 644")
+	f.see("Permissions main.go", "Owner", "ada", "Others", "Run", "As a number   644")
 	f.gone("Also everything inside", "Asks for sudo")
 	f.press(down, right) // the right of the group to write
 	f.space(1)
-	f.see("As a number 664")
+	f.see("As a number   664")
 	f.press(right)
 	f.space(2) // back to what it was
 	f.click("Apply")
@@ -111,12 +111,12 @@ func TestPermissionsOfAFolder(t *testing.T) {
 	f := opened(t, 100, 30, demo())
 	p := permitted(f)
 	f.permitting("docs/")
-	f.see("Open", "As a number 2755", "Setgid stays as it is.", "Also everything inside")
+	f.see("Open", "As a number   755", "Setgid stays as it is.", "Also everything inside")
 	f.snapshot("permissions")
 	f.click("Also everything inside")
 	f.see("▣ stays as it is", "Open is for folders")
-	f.gone("As a number")
-	f.press(tea.Key{Code: tea.KeyTab, Mod: tea.ModShift}) // the last one, whether others may open it
+	f.see("As a number   stays as it is")
+	f.press(backTab, backTab) // past the number to the last switch, whether others may open it
 	f.space(2)
 	f.press(tea.Key{Code: tea.KeyLeft}, tea.Key{Code: tea.KeyLeft})
 	f.space(3) // on, off and back

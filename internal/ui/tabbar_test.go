@@ -40,26 +40,22 @@ func (f *fixture) current() state.ID {
 }
 
 func TestTabRow(t *testing.T) {
-	f := start(t, 60, 3, threeTabs)
+	f := start(t, 60, 4, threeTabs)
 	f.snapshot("row_tabs")
-	f.send(tea.WindowSizeMsg{Width: 18, Height: 3})
+	f.send(tea.WindowSizeMsg{Width: 18, Height: 4})
 	f.snapshot("row_narrow")
 }
 
 func TestThirtyTabs(t *testing.T) {
 	for _, width := range []int{40, 80, 120} {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {
-			f := start(t, width, 3, manyTabs)
+			f := start(t, width, 4, manyTabs)
 			f.offer(&testArea{title: "Files"}, &testArea{title: "Git"})
 			for i, id := range f.tabIDs() {
 				f.model.client.Act("tab.select", map[string]any{"id": id})
 				f.settle()
 				f.find("tab:" + string(id))
-				always := []string{"area:overview", "area:files", "area:git", "new"}
-				if width > 40 {
-					always = append(always, "full")
-				}
-				for _, s := range always {
+				for _, s := range []string{"area:overview", "area:files", "area:git", "new"} {
 					f.find(s)
 				}
 				if i == 15 {
@@ -90,7 +86,7 @@ func TestTabGestures(t *testing.T) {
 	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: tx, Y: y})
 	f.want(fmt.Sprintf(`tab.move {"id":%q,"space":%q,"index":2}`, ids[0], f.model.space().ID))
 
-	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: left + 1, Y: 0})
+	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: left + 1, Y: 1})
 	if got := f.requests(); len(got) != 1 || !strings.HasPrefix(got[0], "tab.select") {
 		t.Errorf("the wheel: %v", got)
 	}
@@ -104,7 +100,7 @@ func TestTabGestures(t *testing.T) {
 }
 
 func TestOverflowArrows(t *testing.T) {
-	f := start(t, 40, 3, manyTabs)
+	f := start(t, 40, 4, manyTabs)
 	ids := f.tabIDs()
 	shows := func(id state.ID) bool {
 		return slices.ContainsFunc(f.model.router.surfaces, func(s Surface) bool { return s.ID == "tab:"+string(id) })
@@ -173,7 +169,7 @@ func named(id state.ID, name string) string {
 }
 
 func TestRenameInPlace(t *testing.T) {
-	f := start(t, 60, 3, threeTabs)
+	f := start(t, 60, 4, threeTabs)
 	ids := f.tabIDs()
 	// The number of an unnamed tab is no name of it.
 	f.send(keys("ctrl+b", "shift+t")...)
@@ -222,13 +218,13 @@ func TestFullScreen(t *testing.T) {
 	f.want()
 	f.snapshot("full")
 	f.on("unfull")
-	f.want(resize(40, 4))
+	f.want(resize(40, 3))
 
 	// The button in the row enters it, the key leaves it.
 	f.on("full")
 	f.want(resize(40, 5))
 	f.send(keys("ctrl+b", "f")...)
-	f.want(resize(40, 4))
+	f.want(resize(40, 3))
 }
 
 func startTabs(t *testing.T, width int, setup func(*state.Session), change func(*config.Tabs)) *fixture {

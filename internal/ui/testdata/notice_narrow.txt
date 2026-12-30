@@ -1,4 +1,5 @@
-| ❯ 1  ×  +  ◫      │ 2 ×  +  ◫  Actions |
+| ≡ Qatlas Crew ▾   + New space    ↯   ⤢ |
+| ❯ 1  ×  +  ◫      │ ❯ 2  ×  +  ◫ Split |
 | The saved session could not be read. × |
 | An older state was restored. A copy    |
 | is in                                  |
@@ -12,30 +13,30 @@
 |                   │                    |
 |                   │                    |
 |                   │                    |
-|                   │                    |
 | ◖                                      |
 
-|aaaaaaaabbbbbbcccccdeeeeebbbbbbbbbbbbbbb|
-|ffffffffffffffffffffffffffffffffffffffff|
-|ffffffffffffffffffffffffffffffffffffffff|
-|ffffffffffffffffffffffffffffffffffffffff|
-|ffffffffffffffffffffffffffffffffffffffff|
-|ffffffffffffffffffffffffffffffffffffffff|
-|..................cdcccccccccccccccccccc|
-|..................cdcccccccccccccccccccc|
-|..................cdeeeeeeeebbbbbbdddddd|
-|..................cdcccccccccccccccccccc|
-|..................cdcccccccccccccccccccc|
-|..................cdcccccccccccccccccccc|
-|..................cdcccccccccccccccccccc|
-|..................cdcccccccccccccccccccc|
-|..................cdcccccccccccccccccccc|
-|cccccccccccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbbcccbccc|
+|ddddddddccccccbbbbbeffffffffcccccccccccc|
+|gggggggggggggggggggggggggggggggggggggggg|
+|gggggggggggggggggggggggggggggggggggggggg|
+|gggggggggggggggggggggggggggggggggggggggg|
+|gggggggggggggggggggggggggggggggggggggggg|
+|gggggggggggggggggggggggggggggggggggggggg|
+|..................bebbbbbbbbbbbbbbbbbbbb|
+|..................bebbbbbbbbbbbbbbbbbbbb|
+|..................beffffffffcccccceeeeee|
+|..................bebbbbbbbbbbbbbbbbbbbb|
+|..................bebbbbbbbbbbbbbbbbbbbb|
+|..................bebbbbbbbbbbbbbbbbbbbb|
+|..................bebbbbbbbbbbbbbbbbbbbb|
+|..................bebbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[1;7;96;40m"
-b "\x1b[2;7;97;40m"
-c "\x1b[97;40m"
-d "\x1b[90;40m"
-e "\x1b[7;97;40m"
-f "\x1b[1;30;103m"
+a "\x1b[1;2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[90;40m"
+f "\x1b[7;97;40m"
+g "\x1b[1;30;103m"
 cursor none

@@ -1,8 +1,8 @@
-| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫     ≡   Actions |
+| ≡ Qatlas Crew ▾   + New space                ↯ Actions   ⤢ |
+| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫ Split           |
 |╭ vim main.go ──────────────╮│╭ editor ─────────────  □  × ╮|
 |│left                       │││upper right                 │|
 |│pane                       │││                            │|
-|│                           │││                            │|
 |│                           │││                            │|
 |│                           ││╰────────────────────────────╯|
 |│                           ││ ❯ 3  ×  +  ◫ Split ──────────|
@@ -12,25 +12,26 @@
 |╰───────────────────────────╯│╰────────────────────────────╯|
 | ◖                                                          |
 
-|aaaaaaaabbbbbbbbbbbbcccccccccdeeeeeeeebbbbbbcccbbbcbbbbbbbbb|
-|dcdddddddddddcddddddddddddddddfcggggggcfffffffffffffcbbbbbbf|
-|d...........................ddf...........................cf|
-|d...........................ddf...........................cf|
-|d...........................ddf...........................cf|
-|d...........................ddf...........................cf|
-|d...........................ddffffffffffffffffffffffffffffff|
-|d...........................ddaaaaaaaabbbbbbbbbbbbdddddddddd|
-|d...........................dddddddddddddddddddddddddddddddd|
-|d...........................dddccccccccccccccccccccccccccccd|
-|d...........................dddccccccccccccccccccccccccccccd|
-|dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbcccccccccccbccc|
+|ddddddddccccccccccccbbbbbbbbbeffffffffccccccccccccbbbbbbbbbb|
+|ebeeeeeeeeeeebeeeeeeeeeeeeeeeegbhhhhhhbgggggggggggggbccccccg|
+|e...........................eeg...........................bg|
+|e...........................eeg...........................bg|
+|e...........................eeg...........................bg|
+|e...........................eegggggggggggggggggggggggggggggg|
+|e...........................eeddddddddcccccccccccceeeeeeeeee|
+|e...........................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|e...........................eeebbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|e...........................eeebbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[7;97;40m"
-b "\x1b[2;7;97;40m"
-c "\x1b[97;40m"
-d "\x1b[90;40m"
-e "\x1b[1;7;96;40m"
-f "\x1b[96;40m"
-g "\x1b[1;96;40m"
-cursor 32,3 shape 0 blink false
+a "\x1b[1;2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[7;97;40m"
+e "\x1b[90;40m"
+f "\x1b[1;7;96;40m"
+g "\x1b[96;40m"
+h "\x1b[1;96;40m"
+cursor 32,4 shape 0 blink false

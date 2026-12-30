@@ -143,7 +143,6 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 	}
 	m.client = m.showing(c)
 	side.start()
-	side.styles = m.iconStyles
 	m.findHome()
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()
@@ -155,8 +154,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request(), tea.RequestImageSupport,
-		m.startSnippetSync())
+	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request(), tea.RequestImageSupport, m.startSnippetSync())
 }
 
 // Update implements tea.Model.
@@ -231,6 +229,7 @@ func (m *Model) finish() tea.Cmd {
 		m.dropModal() // it could not be closed
 	}
 	m.askTransfers()
+	m.askClones()
 	m.showAddress()
 	m.followSetup()
 	m.followSources()
@@ -478,6 +477,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if field != nil {
 		cursor = field
 	}
+	m.drawMenuBar(c, l.menu)
 	m.drawSide(c, l)
 	m.drawStatusLine(c, l.status)
 	m.drawFoot(c, l)

@@ -8,11 +8,11 @@
  Owner    ■       ■       ■
  Group    ■       □       ■
  Others   ■       □       ■
- As a number 2755
+ As a number   755
+              ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
  Setgid stays as it is.
 
   □ Also everything inside
-
 
 
 

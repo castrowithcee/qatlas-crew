@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │  ❯ 1     ± 0000029 ×   +   ◫ Split                                                      ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │0000029  Commit number 29                                    ⇥ Next change   ❐ Copy hash │ ⎇ Git                            □   ⋯   ×
- · demo                  │─────────────────────────────────────────────────────────────────────────────────────────│‹ Changes  demo  History  main    ± Compare
-   main                  │0000029 2026-01-30 Ada Example     │main.go                                              │────────────────────────────────────────────
+ ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ± 0000029 ×   +   ◫ Split                                                                      ⊞ Overview   ▱ Files   ⎇ Git
+ · demo                  │0000029  Commit number 29                                    ⇥ Next change   ❐ Copy hash │ ⎇ Git                            □   ⋯   ×
+   main                  │─────────────────────────────────────────────────────────────────────────────────────────│‹ Changes  demo  History  main    ± Compare
+                         │0000029 2026-01-30 Ada Example     │main.go                                              │────────────────────────────────────────────
                          │Commit number 29                   │@@ -1,3 +1,3 @@                                      │  0000030 2026-01-31 Ada Example           ▐
                          │                                   │    1 + in main.go                                   │     main  Commit number 30                ▐
                          │Why it was done,                   │    2 + more                                         │  0000029 2026-01-30 Ada Example           ▐
@@ -19,6 +20,5 @@
                          │                                   │                                                     │  0000023 2026-01-24 Ada Example           ▕
                          │                                   │                                                     │    Commit number 23                       ▕
                          │                                   │                                                     │  0000022 2026-01-23 Ada Example           ▕
-                         │                                   │                                                     │    Commit number 22                       ▕
-        « Collapse                                           │                                                     │  0000021 2026-01-22 Ada Example           ▕
+        « Collapse                                           │                                                     │    Commit number 22                       ▕
 

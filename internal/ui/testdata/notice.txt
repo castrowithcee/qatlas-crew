@@ -1,6 +1,7 @@
-| ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split                 │ ❯ 2  ×  +  ◫ Split    ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │lef The saved session could not be read. An older state was restored. A × |
-| · one                   │pan copy is in /home/someone/.qatlas/crew/state/main/unreadable.          |
+| ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢ |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  +  ◫ Split                 │ ❯ 2  ×  +  ◫ Split                  |
+| · one                   │lef The saved session could not be read. An older state was restored. A × |
+|                         │pan copy is in /home/someone/.qatlas/crew/state/main/unreadable.          |
 |                         │                                    │                                     |
 |                         │                                    │                                     |
 |                         │                                    │                                     |
@@ -11,32 +12,32 @@
 |                         │                                    │                                     |
 |                         │                                    │                                     |
 |                         │                                    │                                     |
-|                         │                                    │                                     |
 |        « Collapse                                            │                                     |
 | ◖                                                                                                  |
 
-|aaaaaaaabaaaaaaaaaaaaabbbcddddddddaaaaaaaaaaaabbbbbbbbbbbbbbbbceeeeeeeeaaaaaaaaaaaabbaaabaaaaaaaaaaa|
-|ddddddddddddaaaaaaaaaaaaac...fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff|
-|eeegggeeeeeeeeeeeeeeeeeeec...fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bceeeeeeeeaaaaaaaaaaaaccccccccccccccccc|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|aaaaaaaaaaaaaaaaaaaaaaaaaa...................................bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbb|
+|fffgggfffffffffffffffffffe...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...................................beffffffffcccccccccccceeeeeeeeeeeeeeeee|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccc...................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[2;7;97;40m"
+a "\x1b[1;2;7;97;40m"
 b "\x1b[97;40m"
-c "\x1b[90;40m"
+c "\x1b[2;7;97;40m"
 d "\x1b[1;7;96;40m"
-e "\x1b[7;97;40m"
-f "\x1b[1;30;103m"
+e "\x1b[90;40m"
+f "\x1b[7;97;40m"
 g "\x1b[1;7;97;40m"
-cursor 27,2 shape 0 blink false
+h "\x1b[1;30;103m"
+cursor 27,3 shape 0 blink false

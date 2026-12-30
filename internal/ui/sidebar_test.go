@@ -130,43 +130,6 @@ func TestSidebarScreens(t *testing.T) {
 	}
 }
 
-// "Menu" and "New space" stay at the top, whatever shows below them.
-func TestSidebarButtonsStayAtTheTop(t *testing.T) {
-	f := start(t, 100, 24, spacesNamed("api", "web"))
-	f.agent(f.space("api").Tabs[0], "claude", api.AgentWorking)
-	click := func(id string, opened func() bool) {
-		t.Helper()
-		if _, y := f.find(id); y != 0 {
-			t.Errorf("%s is at row %d", id, y)
-		}
-		f.on(id)
-		if !opened() {
-			t.Errorf("%s opens nothing", id)
-		}
-		f.press("esc")
-	}
-	menu := func() bool { return len(f.entries()) > 0 }
-	picker := func() bool { return f.model.picker != nil }
-	both := func() {
-		t.Helper()
-		x, _ := f.find("menu")
-		if next, _ := f.find("newspace"); next <= x {
-			t.Error("the menu is not first")
-		}
-		click("menu", menu)
-		click("newspace", picker)
-	}
-	both()
-	f.on("agentstab")
-	both()
-	f.on("sidetoggle")
-	f.mustHave(false, "newspace")
-	click("menu", menu)
-	f.on("sidetoggle")
-	f.stack()
-	both()
-}
-
 func TestSidebarWithLongAndWideNames(t *testing.T) {
 	f := start(t, 70, 20, func(s *state.Session) {
 		sp, _ := s.FindSpace(s.NewSpace("漢字漢字漢字漢字漢字漢字漢字", ""))
@@ -392,19 +355,19 @@ func TestSidebarWidth(t *testing.T) {
 		t.Fatalf("the edge is at %d", x)
 	}
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y + 3}, tea.MouseMotionMsg{Button: tea.MouseLeft, X: 29, Y: y + 3})
-	f.want(resize(70, 19))
+	f.want(resize(70, 18))
 	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: 80, Y: 0}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: 80, Y: 0})
-	f.want(resize(100-sideMost, 19))
+	f.want(resize(100-sideMost, 18))
 	x, _ = f.find("edge")
 	f.drag(x, 5, [2]int{x - 1, 5}, [2]int{2, 5})
-	if got := f.requests(); got[len(got)-1] != resize(100-sideLeast, 19) {
+	if got := f.requests(); got[len(got)-1] != resize(100-sideLeast, 18) {
 		t.Errorf("got %v", got)
 	}
 	x, _ = f.find("edge")
 	f.tap(x, 5)
 	f.clock.advance(DoubleClickWindow)
 	f.tap(x, 5)
-	f.want(resize(100-sideDefault, 19))
+	f.want(resize(100-sideDefault, 18))
 }
 
 func TestSidebarSplit(t *testing.T) {
@@ -416,16 +379,16 @@ func TestSidebarSplit(t *testing.T) {
 			t.Errorf("the line is at row %d, want %d", y, want)
 		}
 	}
-	split(10)
-	f.drag(3, 10, [2]int{3, 11}, [2]int{3, 14})
+	split(11)
+	f.drag(3, 11, [2]int{3, 12}, [2]int{3, 14})
 	split(14)
 	f.drag(3, 14, [2]int{3, 13}, [2]int{3, 0})
-	split(3) // the list keeps its head and button
+	split(3) // the list keeps its head and a row
 	f.drag(3, 3, [2]int{3, 5}, [2]int{3, 25})
 	split(14) // the agents keep their heads and buttons
 	f.tap(3, 14)
 	f.tap(3, 14)
-	split(10)
+	split(11)
 	f.want()
 }
 
@@ -433,23 +396,23 @@ func TestHideSidebar(t *testing.T) {
 	f := start(t, 100, 21, grouped)
 	f.agent(f.space("app").Tabs[1], "claude", api.AgentWorking)
 	f.on("sidetoggle")
-	f.want(resize(100-sideStrip, 19))
+	f.want(resize(100-sideStrip, 18))
 	f.snapshot("side_hidden")
 	docs := f.space("docs")
 	f.on("space:" + string(docs.ID))
 	f.want(fmt.Sprintf(`space.select {"id":%q}`, docs.ID))
 	f.on("sidetoggle")
-	f.want(resize(100-sideDefault, 19))
+	f.want(resize(100-sideDefault, 18))
 
 	f.send(keys("ctrl+b", "b")...)
-	f.want(resize(100-sideStrip, 19))
+	f.want(resize(100-sideStrip, 18))
 	f.send(keys("ctrl+b", "f")...)
 	f.want(resize(100, 20))
 	f.mustHave(false, "sidetoggle")
 	f.send(keys("ctrl+b", "b")...) // nothing to hide
 	f.want()
 	f.send(keys("ctrl+b", "f", "ctrl+b", "b")...)
-	f.want(resize(100-sideStrip, 19), resize(100-sideDefault, 19))
+	f.want(resize(100-sideStrip, 18), resize(100-sideDefault, 18))
 }
 
 // The panes get their size once, not again after the first picture.
@@ -465,7 +428,7 @@ func TestNoSidebarInNarrowTerminals(t *testing.T) {
 			t.Cleanup(c.Close)
 			f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side, nil)}
 			f.send(tea.WindowSizeMsg{Width: width, Height: 20})
-			f.want()
+			f.want("git.clones")
 			f.mustHave(width > narrowWidth, "sidetoggle")
 		}
 	}
@@ -510,11 +473,11 @@ func TestSidebarIsRemembered(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(side, &Sidebar{file: file}) {
 		t.Fatalf("a missing file: %+v, %v", side, err)
 	}
-	f := start(t, 100, 21, grouped)
+	f := start(t, 100, 22, grouped)
 	f.model.side.Sidebar = side
 	f.stack()
 	f.drag(sideDefault-1, 5, [2]int{27, 5}, [2]int{29, 5})
-	f.drag(3, 10, [2]int{3, 11}, [2]int{3, 14})
+	f.drag(3, 11, [2]int{3, 12}, [2]int{3, 15})
 	f.on("sort")
 	f.on("groups:" + string(f.space("app").ID))
 	f.model.side.Settings = nil

@@ -2,6 +2,7 @@ package ui
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -39,7 +40,7 @@ func updating(f *fixture, latest string) *fakeUpdates {
 	return u
 }
 
-func TestNewVersionShowsInTheSidebar(t *testing.T) {
+func TestNewVersionShowsInTheMenuRow(t *testing.T) {
 	f := start(t, wide, 12, panes)
 	updating(f, "v1.1.0")
 	f.snapshot("update_hint")
@@ -63,7 +64,7 @@ func TestNoHintWithoutANewVersion(t *testing.T) {
 			f = startNarrow(t, width, 30, panes)
 		}
 		updating(f, "")
-		if f.model.side.newVersion() != "" || f.model.side.menuLabel() != menuLabel || f.model.switchText() != switchLabel {
+		if f.model.side.newVersion() != "" || strings.Contains(f.text(), newerSign) || f.model.switchText() != switchLabel {
 			t.Error("a hint without a newer version")
 		}
 		if width == 40 {

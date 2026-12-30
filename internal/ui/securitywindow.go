@@ -55,6 +55,8 @@ type SecurityForm struct {
 	Access []api.AccessEntry
 	Differ bool
 	Open   bool // there is no list
+	// Accounts asks for the names to suggest.
+	Accounts func(done func(users, groups []string))
 	// Send does the change and calls done with "" once it has begun, else with why not, which the window shows. done
 	// reports whether the window was still there for it.
 	Send func(c SecurityChange, done func(problem string) bool)
@@ -88,6 +90,8 @@ type securityWindow struct {
 	form       SecurityForm
 	owner, who renaming
 	bits       bitChoice
+	accounts   accountList
+	all        []string // the users and groups, as both can own and be in the list
 	rows       []accessRow
 	sending    submission
 	lost       func() bool
@@ -108,6 +112,13 @@ func (h areaHost) AskSecurity(p SecurityForm) {
 	}
 	w.partsWindow = partsWindow{of: w, focus: permOwner, main: permGo}
 	h.m.show(w)
+	p.Accounts(func(users, groups []string) {
+		w.all = slices.Concat(users, groups)
+		slices.Sort(w.all)
+		w.all = slices.Compact(w.all)
+		h.m.dirty = true
+		h.m.relayout()
+	})
 }
 
 func (w *securityWindow) frame(*Model) popupWindow {
@@ -129,6 +140,7 @@ func (w *securityWindow) build(m *Model, width int) partBuild {
 	}
 	b.input(permOwner, &w.owner, secColumn, width-secColumn, fieldRows, hint)
 	b.y += fieldRows
+	w.accounts.build(&b, &w.partsWindow, permOwner, &w.owner, w.all)
 	w.buildAttributes(&b)
 	b.y++
 	b.label("Access")
@@ -137,6 +149,7 @@ func (w *securityWindow) build(m *Model, width int) partBuild {
 	b.input(secWho, &w.who, 0, width-len(add)-1, fieldRows, "User or group")
 	b.button(formChip{key: secAdd, label: add, style: look.Current().Button, act: w.add}, width-len(add), len(add))
 	b.y += fieldRows
+	w.accounts.build(&b, &w.partsWindow, secWho, &w.who, w.all)
 	b.box(w.switchKey(SecurityInherits), w.bits.mark(SecurityInherits), "Inherit from the folder above", func() { w.bits.turn(SecurityInherits) })
 	if w.cut() {
 		b.text("What came from there stays, as entries of its own.", quiet)
@@ -298,7 +311,7 @@ func (w *securityWindow) add() {
 		w.rows = slices.Insert(w.rows, at, accessRow{fresh: true, who: who, level: api.AccessRead})
 		w.who = field("")
 	}
-	w.focus, w.moved = secWho, true
+	w.focus, w.moved, w.accounts.at = secWho, true, ""
 }
 
 func (w *securityWindow) change() SecurityChange {
@@ -341,7 +354,10 @@ func (w *securityWindow) act(m *Model, key string) {
 	w.sending.send(m, w, func(done func(string) bool) { w.form.Send(c, done) })
 }
 
-func (w *securityWindow) changed(*Model) { w.sending.problem = "" }
+func (w *securityWindow) changed(*Model) {
+	w.sending.problem = ""
+	w.accounts.typed(w.focus)
+}
 
 func (w *securityWindow) cancel(m *Model) { m.closePopup() }
 
@@ -351,6 +367,8 @@ func (w *securityWindow) tip(key string) string {
 	kind, at, _ := strings.Cut(key, ":")
 	n, _ := strconv.Atoi(at)
 	switch kind + ":" {
+	case permName:
+		return "Take this name"
 	case secSwitch:
 		return map[uint32]string{SecurityReadOnly: "Whether the file can only be read", SecurityHidden: "Whether it is left out of most lists",
 			SecuritySystem: "Whether it belongs to the system", SecurityInherits: "Take over what the folder above passes on"}[uint32(n)]
@@ -372,7 +390,27 @@ func (w *securityWindow) key(m *Model, k tea.Key) {
 		m.relayout()
 		return
 	}
+	before := w.focus
 	w.partsWindow.key(m, k)
+	w.accounts.keyed(m, before, w.focus, k, w.accountField(w.focus))
+}
+
+// accountField is the field of key that names are suggested for, nil for none.
+func (w *securityWindow) accountField(key string) *renaming {
+	switch key {
+	case permOwner:
+		return &w.owner
+	case secWho:
+		return &w.who
+	}
+	return nil
+}
+
+func (w *securityWindow) gesture(m *Model, t target, g Gesture) {
+	w.partsWindow.gesture(m, t, g)
+	if clicked(g) && t.kind == onItem {
+		w.accounts.clicked(m, t.action, w.accountField(t.action))
+	}
 }
 
 func (w *securityWindow) gone(*Model) bool { return w.lost() }

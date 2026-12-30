@@ -1,8 +1,6 @@
 package ui
 
 import (
-	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -17,14 +15,15 @@ import (
 
 const (
 	permWidth   = 60
-	permColumn  = 8 // of the words at the left
-	permSuggest = 5 // names below a field
+	permColumn  = 8  // of the words at the left
+	permSuggest = 10 // names below a field
 
 	permOwner  = "owner"
 	permGroup  = "group"
 	permBit    = "bit:"
 	permInside = "inside"
 	permName   = "name:"
+	permNumber = "number"
 	permGo     = "apply"
 	permCancel = "cancel"
 
@@ -74,13 +73,13 @@ type PermissionsChange struct {
 
 type permissionsWindow struct {
 	partsWindow
-	form          PermissionsForm
-	owner, group  renaming
-	users, groups []string
-	typed         bool // the field with the keyboard was typed into, so that names are suggested
-	bits          bitChoice
-	sending       submission
-	lost          func() bool
+	form         PermissionsForm
+	owner, group renaming
+	accounts     accountList
+	bits         bitChoice
+	digits       numberField
+	sending      submission
+	lost         func() bool
 }
 
 // AskPermissions implements PermissionsHost.
@@ -90,10 +89,12 @@ func (h areaHost) AskPermissions(p PermissionsForm) {
 	}
 	w := &permissionsWindow{form: p, owner: field(p.Owner), group: field(p.Group), bits: bitChoice{on: p.Mode, mixed: p.Mixed}, lost: h.gone}
 	w.partsWindow = partsWindow{of: w, focus: permBit + "0", main: permGo}
+	w.digits.show(&w.bits)
 	h.m.show(w)
 	p.Accounts(func(users, groups []string) {
-		w.users, w.groups = users, groups
+		w.accounts.users, w.accounts.groups = users, groups
 		h.m.dirty = true
+		h.m.relayout()
 	})
 }
 
@@ -126,7 +127,10 @@ func (h areaHost) Working(title string, stop func()) func(string) {
 
 func (w *permissionsWindow) frame(*Model) popupWindow {
 	apply := windowChoice(permGo, "Apply", "Change what was chosen", w.focus)
-	apply.main = true
+	apply.main = w.digits.problem == ""
+	if !apply.main {
+		apply.target.tip = w.digits.problem
+	}
 	cancel := windowChoice(permCancel, "Cancel", "Close without a change", w.focus)
 	cancel.cancel = true
 	return popupWindow{title: "Permissions", aside: clean(w.form.About, false), width: permWidth, fills: true,
@@ -140,8 +144,8 @@ func bitAt(i int) uint32 { return 1 << (8 - i) }
 
 func (w *permissionsWindow) build(m *Model, width int) partBuild {
 	b := partBuild{m: m, focus: w.focus, width: width}
-	w.buildAccount(&b, "Owner", permOwner, &w.owner, w.form.Owner, w.users)
-	w.buildAccount(&b, "Group", permGroup, &w.group, w.form.Group, w.groups)
+	w.buildAccount(&b, "Owner", permOwner, &w.owner, w.form.Owner, w.accounts.users)
+	w.buildAccount(&b, "Group", permGroup, &w.group, w.form.Group, w.accounts.groups)
 	heads := []string{"Read", "Write", "Run"}
 	if w.form.Folders {
 		heads[2] = "Open"
@@ -159,21 +163,23 @@ func (w *permissionsWindow) build(m *Model, width int) partBuild {
 			open = true
 		}
 		b.button(formChip{key: permBit + strconv.Itoa(i), label: " " + w.bits.mark(bitAt(i)) + " ", style: look.Current().Accent,
-			act: func() { w.bits.turn(bitAt(i)) }}, permColumn*(i%3+1), 3)
+			act: func() {
+				w.bits.turn(bitAt(i))
+				w.digits.show(&w.bits)
+			}}, permColumn*(i%3+1), 3)
 		if i%3 == 2 {
 			b.y++
 		}
 	}
 	if open {
 		b.label("▣ " + permStays)
-	} else {
-		b.label("As a number " + w.number())
 	}
+	w.digits.build(&b)
 	w.buildRest(&b)
 	return b
 }
 
-// buildAccount is the field of the owner or group, with the names that fit what is typed below it.
+// buildAccount is the field of the owner or group, with the names that fit below it.
 func (w *permissionsWindow) buildAccount(b *partBuild, label, key string, in *renaming, was string, names []string) {
 	hint := permStays
 	if was == "" && !w.bits.inside {
@@ -182,39 +188,18 @@ func (w *permissionsWindow) buildAccount(b *partBuild, label, key string, in *re
 	b.spanAt(0, label, look.Current().Quiet)
 	b.input(key, in, permColumn, b.width-permColumn, fieldRows, hint)
 	b.y += fieldRows
-	if !w.typed || w.focus != key && !strings.HasPrefix(w.focus, permName+key) {
-		return
-	}
-	var chips []formChip
-	for _, name := range accountsLike(names, in.String()) {
-		chips = append(chips, formChip{key: permName + key + ":" + name, label: " " + clean(name, false) + " ",
-			style: look.Current().Button, act: func() {
-				*in = field(name)
-				w.typed, w.focus = false, key
-			}})
-	}
-	if len(chips) > 0 {
-		b.chips(chips)
-	}
+	w.accounts.build(b, &w.partsWindow, key, in, names)
 }
 
-// accountsLike are the names with typed in them, those that begin with it first.
-func accountsLike(names []string, typed string) []string {
-	typed = strings.TrimSpace(typed)
-	if typed == "" || slices.Contains(names, typed) {
-		return nil
+// accountField is the field of key that names are suggested for, nil for none.
+func (w *permissionsWindow) accountField(key string) *renaming {
+	switch key {
+	case permOwner:
+		return &w.owner
+	case permGroup:
+		return &w.group
 	}
-	var first, rest []string
-	for _, name := range names {
-		switch {
-		case strings.HasPrefix(name, typed):
-			first = append(first, name)
-		case strings.Contains(name, typed):
-			rest = append(rest, name)
-		}
-	}
-	all := append(first, rest...)
-	return all[:min(len(all), permSuggest)]
+	return nil
 }
 
 func (w *permissionsWindow) buildRest(b *partBuild) {
@@ -246,24 +231,11 @@ func specialNames(mode uint32) string {
 	return strings.Join(names, ", ")
 }
 
-// number are the permissions as chmod takes them, with the bits beyond 0777 of a single entry.
-func (w *permissionsWindow) number() string {
-	mode := uint32(0)
-	for i := range 9 {
-		if on, _ := w.bits.bit(bitAt(i)); on {
-			mode |= bitAt(i)
-		}
-	}
-	if !w.form.Several {
-		mode |= w.form.Special
-	}
-	return fmt.Sprintf("%03o", mode)
-}
-
 func (w *permissionsWindow) pressInside() {
 	w.bits.inside = !w.bits.inside
 	insideName(&w.owner, w.form.Owner, w.bits.inside)
 	insideName(&w.group, w.form.Group, w.bits.inside)
+	w.digits.show(&w.bits)
 }
 
 // change is what differs from the start.
@@ -278,7 +250,7 @@ func (w *permissionsWindow) act(m *Model, key string) {
 	if key == permCancel {
 		w.cancel(m)
 	}
-	if key != permGo || w.sending.busy {
+	if key != permGo || w.sending.busy || w.digits.problem != "" {
 		return
 	}
 	c := w.change()
@@ -289,7 +261,14 @@ func (w *permissionsWindow) act(m *Model, key string) {
 	w.sending.send(m, w, func(done func(string) bool) { w.form.Send(c, done) })
 }
 
-func (w *permissionsWindow) changed(*Model) { w.typed, w.sending.problem = true, "" }
+func (w *permissionsWindow) changed(*Model) {
+	w.sending.problem = ""
+	if w.focus == permNumber {
+		w.digits.read(&w.bits)
+		return
+	}
+	w.accounts.typed(w.focus)
+}
 
 func (w *permissionsWindow) cancel(m *Model) { m.closePopup() }
 
@@ -307,6 +286,8 @@ func (w *permissionsWindow) tip(key string) string {
 		return "The user it belongs to, by name or number"
 	case key == permGroup:
 		return "The group it belongs to, by name or number"
+	case key == permNumber:
+		return "The permissions as three digits, such as 755"
 	case key == permInside:
 		return "Change what the folder holds too, links are left out"
 	case strings.HasPrefix(key, permName):
@@ -341,8 +322,13 @@ func (w *permissionsWindow) key(m *Model, k tea.Key) {
 	}
 	before := w.focus
 	w.partsWindow.key(m, k)
-	if w.focus != before && !strings.HasPrefix(w.focus, permName) {
-		w.typed = false
+	w.accounts.keyed(m, before, w.focus, k, w.accountField(w.focus))
+}
+
+func (w *permissionsWindow) gesture(m *Model, t target, g Gesture) {
+	w.partsWindow.gesture(m, t, g)
+	if clicked(g) && t.kind == onItem {
+		w.accounts.clicked(m, t.action, w.accountField(t.action))
 	}
 }
 

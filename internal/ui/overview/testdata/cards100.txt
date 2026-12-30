@@ -1,7 +1,8 @@
- ≡ Menu   + New space    │  ⚇ 1     ⊞ Overview ×   +   ◫   ⊞ Overview   ▱ Files   ⎇   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 1  │╭──────────────────────────────────╮   ▦ Table   ↻ Refresh   ⇅ Sort: Name
- ● demo                  ││ ⌕ filter by name, folder, branc… │
-   main                  │╰──────────────────────────────────╯
+ ≡ Qatlas Crew ▾   + New space                                                        ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 1  │  ⚇ 1     ⊞ Overview ×   +   ◫ Split         ⊞ Overview   ▱ Files   ⎇ Git
+ ● demo                  │╭──────────────────────────────────╮   ▦ Table   ↻ Refresh   ⇅ Sort: Name
+   main                  ││ ⌕ filter by name, folder, branc… │
+                         │╰──────────────────────────────────╯
                          │● all 15  ○ changed 5  ○ to push 3
                          │○ to pull 2
                          │──────────────────────────────────────────────────────────────────────────
@@ -29,6 +30,5 @@
                          │  │ ██████████████████████████████                                    │  ▕
                          │  │ 15.2k lines  Go 75%  Shell 25%                                    │  ▕
                          │  ╰───────────────────────────────────────────────────────────────────╯  ▕
-                         │  ╭───────────────────────────────────────────────────────────────────╮  ▕
-        « Collapse          │ choir-calendar main                                               │  ▕
+        « Collapse          ╭───────────────────────────────────────────────────────────────────╮  ▕
 
