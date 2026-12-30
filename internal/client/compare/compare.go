@@ -10,6 +10,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"slices"
 	"sync"
 	"time"
 
@@ -120,6 +121,7 @@ func (c *Comparison) Status() Status {
 	s := Status{State: c.state, Counts: c.counts, Err: c.err}
 	if c.entries == nil && c.diff != nil {
 		s.Counts = c.diff.Status().Counts
+		s.Counts[treediff.Same] = 0 // nothing is checked for being readable yet
 	}
 	if c.bytes > 0 {
 		s.Share = min(float64(c.progress.Done())/float64(c.bytes), 1)
@@ -136,7 +138,8 @@ func (c *Comparison) Entries(limit int, of ...treediff.State) (some []treediff.E
 		if c.diff == nil {
 			return nil, 0
 		}
-		return c.diff.Entries(limit, of...)
+		unsure := slices.DeleteFunc(slices.Clone(of), func(s treediff.State) bool { return s == treediff.Same })
+		return c.diff.Entries(limit, unsure...)
 	}
 	return filtered(c.entries, limit, of)
 }
@@ -210,7 +213,7 @@ func connect(ctx context.Context, p transfer.Place) (host, error) {
 		return nil, fmt.Errorf("%w (%w)", transfer.ErrLost, err)
 	}
 	h, ok := side.(host)
-	if old, asks := side.(interface{ CanSum() bool }); !ok || asks && !old.CanSum() {
+	if old, asks := side.(interface{ CanCompare() bool }); !ok || asks && !old.CanCompare() {
 		_ = side.Close()
 		return nil, ErrOutdated
 	}
