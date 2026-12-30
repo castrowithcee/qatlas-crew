@@ -129,6 +129,9 @@ func (a *Area) choices(t target) []ui.Choice {
 	return out
 }
 
+// cloneMsg is the choice of "Clone repository".
+type cloneMsg struct{}
+
 // entryChoices open what is marked and make what is new.
 func (a *Area) entryChoices(t target) (choices []ui.Choice) {
 	p := t.place
@@ -146,7 +149,8 @@ func (a *Area) entryChoices(t target) (choices []ui.Choice) {
 	}
 	choices = append(choices, a.previewChoices(t)...)
 	return append(choices, ui.Choice{Label: "New file", Msg: opMsg{t, opNewFile}},
-		ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}})
+		ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}},
+		ui.Choice{Label: "Clone repository", Msg: cloneMsg{}})
 }
 
 // viewChoices are the entries of the menu that are about the list, not an entry.

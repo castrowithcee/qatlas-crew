@@ -6,9 +6,10 @@
                          │ │ ⛨ Safe preview                   ▐─────────
                          │ │ + New file                     n ▐
                          │ │ + New folder                   N ▐
+                         │ │ ⧉ Clone repository               ▐
                          │ │ ▽ Filter                       / ▐
-                         │ │ ⌕ Find text                    f ▐
-                         │>│ ◔ Disk usage                     ▐
+                         │>│ ⌕ Find text                    f ▐
+                         │ │ ◔ Disk usage                     ▐
                          │ │ ⇡ Parent folder                u ▐
                          │ ├──────────────────────────────────▐
                          │ │ ➜ Move                           ▐
@@ -18,7 +19,6 @@
                          │ │ ± Compare with...                ▐
                          │ ├──────────────────────────────────▐
                          │ │ ❐ Copy path                      ▐
-                         │ │ ↦ Insert path into shell         ▐
-                         │ ├──────────────────────────────────▐
-        « Collapse         │ ⌫ Trash                          ▕rs first   ◉   ⎇   ▦
+                         │ │ ↦ Insert path into shell         ▕
+        « Collapse         ├──────────────────────────────────▕rs first   ◉   ⎇   ▦
                            ╰──────────────────────────────────╯

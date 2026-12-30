@@ -137,7 +137,8 @@ func (c *client) handshake() error {
 			proto.CapTransfer, proto.CapFileSums, proto.CapFilesReadable, proto.CapPaneInset,
 			proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors,
 			proto.CapTabDiffs, proto.CapFilesUndo, proto.CapFilesTrash, proto.CapFilesUsage, proto.CapFilesRenameMany,
-			proto.CapGitBlame},
+			proto.CapGitBlame,
+			proto.CapGitClone},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn

@@ -30,6 +30,8 @@ var buttonTips = map[string]string{
 	"More": "Further actions for this entry", "New": "Write a new snippet", "Not now": "Leave it as it is",
 	"Open tab": "Open a tab where you can sign in", "Other file": "Read another ssh config file",
 	"Paste": "Paste the text at the cursor of the program", "Remove": "Remove it", "Replace": "Overwrite what is there",
+	"Cancel clone": "Stop cloning and remove what is there", "Clone": "Clone it and open it as a space",
+	"Clone repository": "Clone a repository and open it as a space", "Open terminal": "Set up the Git login there",
 	"Restart": "Restart and end the programs", "Run": "Put it in and run it", "Save": "Keep what you entered",
 	"Save anyway": "Keep it despite the warning", "Send": "Write the text and send it to the agent",
 	"Connect agents": "Choose which agents report to Crew", "Settings": "Open the settings",
@@ -245,6 +247,8 @@ func (m *Model) statusTip(action string) (text, key string) {
 		return Tip("", frameTips[onEditPrompt].sentence, m.promptKey(), 0)
 	case statusUpdate:
 		return Tip("", "Get the newest version", m.boundKey("update", 0), 0)
+	case statusClone:
+		return Tip("", "Repositories being cloned", m.boundKey("clones", 0), 0)
 	case statusTransfers:
 		return Tip("", "Files being copied between folders and machines", m.boundKey("transfers", 0), 0)
 	}

@@ -1195,6 +1195,19 @@ or a long press opens the menu of a row.
   - The text shows at once and the commits follow, `Stop` or `esc` ends loading them. Blame covers the first 20000
     lines. With a server of an earlier version there is no `Blame`, the list of actions offers the update.
 
+`Clone repository` clones into a new folder and opens it as a space. It is in the window of `New space`, in the menu of
+`Files` and in the list of actions. It asks for the address, the machine, the folder, which must exist, and the name,
+which follows the address until you change it.
+
+- The address is `https://`, `ssh://` or `user@host:path`, without a password. Git on the chosen machine logs in as it
+  is set up there; Crew stores no credentials. If the login fails, the window shows what Git said and offers
+  `Open terminal` on that machine and `Try again`.
+- The clone runs in the background and goes on if you disconnect; the space opens when it is done. The status line
+  shows how far it is. A click there, or `Clones` in the list of actions, cancels it or shows why it failed.
+- A folder that is there is never replaced, and a clone that fails or is cancelled is removed. If that is not possible,
+  Crew says where it is. Submodules are not cloned, and a clone is stopped after two hours.
+- A machine with an older server cannot be chosen and offers the update.
+
 ### Copying
 
 Drag to select text in a pane, in an open file, in the matches of `Find text`, in the diffs, the commits and the output

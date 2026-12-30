@@ -105,6 +105,8 @@ func (a *Area) answered(msg tea.Msg) {
 	switch msg := msg.(type) {
 	case opMsg:
 		a.operate(msg)
+	case cloneMsg:
+		a.host.CloneRepository()
 	case namedMsg:
 		a.named(msg)
 	case deleteMsg:

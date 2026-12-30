@@ -118,4 +118,5 @@ var Capabilities = []Entry{
 	{proto.CapFilesUsage, "what takes the room in a folder can be counted"},
 	{proto.CapFilesRenameMany, "several files can be renamed at once"},
 	{proto.CapGitBlame, "the server tells who changed each line of a file"},
+	{proto.CapGitClone, "the server clones repositories and opens them as spaces"},
 }

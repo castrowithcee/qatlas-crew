@@ -23,6 +23,8 @@
 |  Next agent                            |
 |  Go to notification                    |
 |  Transfers                             |
+|  Clone repository…                     |
+|  Clones                                |
 |  Full screen                           |
 |  Keys                                  |
 |  Reload config                         |
@@ -30,8 +32,6 @@
 |  Leftover processes                    |
 |  Trash                                 |
 |  Detach                                |
-|                                        |
-|                                        |
 |                                        |
 |                                        |
 |                                        |
