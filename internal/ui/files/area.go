@@ -27,6 +27,7 @@ type Area struct {
 	// Switches are those of the settings, nil if the area keeps its own choice, which is then own.
 	Switches func() config.FileSwitches
 	own      config.FileSwitches
+	binning  bool // entries are on their way into the trash
 }
 
 // place is what the area shows.

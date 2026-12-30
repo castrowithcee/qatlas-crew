@@ -1,6 +1,7 @@
 package files
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -26,14 +27,16 @@ var (
 	ErrTaken = errors.New("its old place is taken")
 	// ErrNoFolder keeps an entry that would go back into a folder that is gone.
 	ErrNoFolder = errors.New("the folder it was in is gone")
-	// ErrNoTrash keeps a new entry that no trash takes. The reason follows it.
+	// ErrNoTrash keeps an entry that no trash takes. The reason follows it.
 	ErrNoTrash = errors.New("no trash takes it")
+	// ErrBinned says that an entry of the trash is not the one that was put there or shown, or is gone.
+	ErrBinned = errors.New("it is no longer in the trash as before")
 )
 
 // undoTime bounds the work on one entry, since a disk that does not answer would hold up all other changes.
 const undoTime = time.Minute
 
-// Change is what one call of Create, Rename or Move did, as far as it is not undone.
+// Change is what one call of Create, Rename, Move or Trash did, as far as it is not undone.
 type Change struct{ steps []*step }
 
 // Done reports whether everything is undone.
@@ -45,13 +48,14 @@ type step struct {
 	from, to string
 	// was and is are the same without a link on the way.
 	was, is  string
+	bin      string // where it is in the trash, for the kit, in place of is
 	replaced bool
 	info     fs.FileInfo
 	record   fileops.Record
 	journal  *fileops.Journal
 }
 
-// Change returns what the last Create, Rename or Move of t did, nil if that cannot be undone.
+// Change returns what the last Create, Rename, Move or Trash of t did, nil if that cannot be undone.
 func (t *Tree) Change() *Change { return t.change }
 
 // note keeps what host did with the one entry to, which was from.
@@ -100,15 +104,15 @@ func (t *Tree) noteMove(kit *Access, s *step) {
 // Undone is what became of one entry of a Change.
 type Undone struct {
 	Path string // before the undo
-	To   string // the path it has again, empty for a new entry, which is gone, and for one that stays
+	To   string // the path it has again, empty for a new entry, which is gone, and for one that stays where it is
 	// Replaced says that the change had put it in the place of another entry, which does not come back.
 	Replaced bool
 	Err      error // why it stays
 }
 
-// Undo takes back each entry of c that is as the change left it: a moved or renamed one gets its old place if that is
-// free, and a new one goes into the trash. One that no trash takes stays with ErrNoTrash, or with remove is deleted for
-// good. What stays is left in c for another try. It overwrites nothing.
+// Undo takes back each entry of c that is as the change left it: one that was moved, renamed or put into the trash gets
+// its old place if that is free, and a new one goes into the trash. One that no trash takes stays with ErrNoTrash, or
+// with remove is deleted for good. What stays is left in c for another try. It overwrites nothing.
 func (t *Tree) Undo(ctx context.Context, c *Change, remove bool) []Undone {
 	writes.Lock()
 	defer writes.Unlock()
@@ -133,7 +137,7 @@ func (t *Tree) undo(ctx context.Context, s *step, remove bool) error {
 	}
 	ctx, stop := context.WithTimeout(ctx, undoTime)
 	defer stop()
-	a, err := t.Access(ctx, s.record.Kind == fileops.Create)
+	a, err := t.Access(ctx, s.record.Kind == fileops.Create || s.bin != "")
 	if err != nil {
 		return err
 	}
@@ -154,12 +158,12 @@ func (t *Tree) undo(ctx context.Context, s *step, remove bool) error {
 		return fmt.Errorf("%w: %w", ErrNoTrash, why)
 	case len(status.Failures) > 0:
 		f := status.Failures[0]
-		return undoError(f.Err, f.Path == path.Join(a.root, s.is))
+		return undoError(f.Err, f.Path == cmp.Or(s.bin, path.Join(a.root, s.is)))
 	}
 	return errors.Join(status.Err, ctx.Err(), errUnfinished)
 }
 
-var errUnfinished = errors.New("the undo was stopped")
+var errUnfinished = errors.New("it was stopped")
 
 // finished runs a job of the kit and returns how it ended.
 func finished(ctx context.Context, run func(context.Context, *jobs.Progress) error) jobs.Status {
@@ -186,7 +190,10 @@ func (t *Tree) asLeft(s *step) error {
 			return ErrLink
 		}
 	}
-	info, err := t.root.Lstat(s.is)
+	info, err := t.where(s)
+	if errors.Is(err, fs.ErrNotExist) && s.bin != "" {
+		return ErrBinned
+	}
 	if err != nil {
 		return undoError(err, true)
 	}
@@ -194,6 +201,13 @@ func (t *Tree) asLeft(s *step) error {
 		return ErrSince
 	}
 	return nil
+}
+
+func (t *Tree) where(s *step) (fs.FileInfo, error) {
+	if s.bin != "" {
+		return os.Lstat(fsys.Native("", s.bin))
+	}
+	return t.root.Lstat(s.is)
 }
 
 // undoError says why an entry stays. here says that err is about the entry, not about its old place.
@@ -216,10 +230,11 @@ func undoError(err error, here bool) error {
 	return err
 }
 
-// WhyKept says why Undo left an entry, without what the system says, which may quote names.
+// WhyKept says why Undo, Trash, Restore or Erase left an entry, without what the system says, which may quote names.
 func WhyKept(err error) string {
 	for _, known := range []error{
-		ErrSince, ErrGone, ErrTaken, ErrNoFolder, ErrLink, ErrReadOnly, errUnfinished,
+		ErrSince, ErrGone, ErrTaken, ErrNoFolder, ErrLink, ErrReadOnly, errUnfinished, ErrBinned, ErrNoOrigin, ErrApart,
+		ErrRoot, ErrOutside,
 		trash.ErrForeign, trash.ErrFileSystem, trash.ErrInTrash, trash.ErrOff, trash.ErrTooLarge,
 	} {
 		if errors.Is(err, known) {

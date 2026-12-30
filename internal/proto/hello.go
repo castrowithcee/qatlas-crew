@@ -76,6 +76,9 @@ const (
 	// connection made, see the method "files.undo" of package api. Without it no
 	// answer names one to take back.
 	CapFilesUndo = "files.undo"
+	// CapFilesTrash means that the server knows the trash of its machine, see the
+	// methods "files.trash" of package api.
+	CapFilesTrash = "files.trash"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

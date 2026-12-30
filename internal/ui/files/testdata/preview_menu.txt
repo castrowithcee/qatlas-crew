@@ -19,6 +19,6 @@
                          │ │ ❐ Copy path                      │
                          │ │ ↦ Insert path into shell         │
                          │ ├──────────────────────────────────┤
-                         │ │ ⌫ Delete                  delete │
-        « Collapse         ╰──────────────────────────────────╯rs first   ◉   ⎇   ▦
-
+                         │ │ ⌫ Trash                          │
+        « Collapse         │ ⌫ Delete                  delete │rs first   ◉   ⎇   ▦
+                           ╰──────────────────────────────────╯

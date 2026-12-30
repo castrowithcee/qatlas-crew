@@ -57,6 +57,20 @@ func journalOn(s *clienttest.Server, d *disk) *journal {
 		}
 		return moved, code
 	})
+	s.Answer(api.MethodFilesTrash, func(raw json.RawMessage) (any, string) {
+		out, code := d.trash(raw)
+		went := out.(api.FilesTrashed)
+		var back []api.EntryUndone
+		for _, e := range went.Entries {
+			if e.Status == api.FileTrashed {
+				back = append(back, api.EntryUndone{Path: e.Path, Status: api.FileUndone, To: e.Path})
+			}
+		}
+		if len(back) > 0 {
+			went.Undo = j.keep(back...)
+		}
+		return went, code
+	})
 	s.Answer(api.MethodFilesUndo, j.undo)
 	return j
 }
@@ -85,6 +99,10 @@ func (j *journal) undo(raw json.RawMessage) (any, string) {
 	root := j.d.root
 	for _, e := range entries {
 		if e.Status != api.FileUndone {
+			continue
+		}
+		if e.To == e.Path {
+			j.d.unbin(root, e.Path)
 			continue
 		}
 		var moved api.FileEntry
