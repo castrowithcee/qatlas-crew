@@ -93,11 +93,13 @@ func (c *canvas) SetCell(x, y int, cell *uv.Cell) {
 }
 
 // reduce returns the color for a terminal of the profile of the canvas.
-func (c *canvas) reduce(from color.Color) color.Color {
+func (c *canvas) reduce(from color.Color) color.Color { return reduce(c.profile, from) }
+
+func reduce(profile tui.ColorProfile, from color.Color) color.Color {
 	if from == nil {
 		return nil
 	}
-	switch c.profile {
+	switch profile {
 	case tui.ProfileMono:
 		return nil
 	case tui.ProfileANSI16:
@@ -122,6 +124,10 @@ func (c *canvas) ClearArea(area uv.Rectangle) {
 type paint struct {
 	from proto.Color
 	to   color.Color
+	// unset is what a cell without a color gets and ansi replaces the first
+	// sixteen, both nil for the colors of the terminal.
+	unset color.Color
+	ansi  *[16]color.Color
 }
 
 func newCanvas(w, h int, width ansi.Method) *canvas {
@@ -130,9 +136,19 @@ func newCanvas(w, h int, width ansi.Method) *canvas {
 
 func (p *paint) color(c proto.Color) color.Color {
 	if c != p.from {
-		p.from, p.to = c, wireColor(c)
+		p.from, p.to = c, p.translate(c)
 	}
 	return p.to
+}
+
+func (p *paint) translate(c proto.Color) color.Color {
+	switch {
+	case c.Kind == proto.ColorDefault:
+		return p.unset
+	case p.ansi != nil && c.Kind == proto.ColorIndexed && c.A < 16:
+		return p.ansi[c.A]
+	}
+	return wireColor(c)
 }
 
 func wireColor(c proto.Color) color.Color {
@@ -174,7 +190,8 @@ func (c *canvas) style(p *proto.Cell) uv.Style {
 		}
 	}
 	s.Underline = underlines[p.Underline]
-	s.UnderlineColor = wireColor(p.UnderlineColor)
+	underline := paint{ansi: c.fg.ansi}
+	s.UnderlineColor = underline.translate(p.UnderlineColor)
 	return s
 }
 

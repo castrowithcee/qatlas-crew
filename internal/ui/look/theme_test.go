@@ -174,3 +174,17 @@ func TestElementsHaveColorsOfTheirOwn(t *testing.T) {
 		}
 	}
 }
+
+func TestEveryPaintingThemeHasColorsForPrograms(t *testing.T) {
+	for _, name := range config.Themes() {
+		for _, profile := range []tui.ColorProfile{tui.ProfileTrueColor, tui.ProfileANSI256} {
+			theme := Resolve(name, profile, terminals[0])
+			if paints := theme.Kit.Paints(); paints != (theme.ANSI != nil) {
+				t.Errorf("%s in %v: paints %t, colors %v", name, profile, paints, theme.ANSI)
+			}
+		}
+		if Resolve(name, tui.ProfileANSI16, terminals[0]).ANSI != nil {
+			t.Errorf("%s has colors for programs in 16 colors", name)
+		}
+	}
+}

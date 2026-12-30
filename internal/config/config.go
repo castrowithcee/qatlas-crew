@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/url"
 	"path/filepath"
-	"slices"
 	"strings"
 	"unicode"
 
@@ -81,6 +80,8 @@ type Config struct {
 	Tooltips bool `yaml:"tooltips"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
+	// TerminalColors is ColorsTheme or ColorsTerminal.
+	TerminalColors string `yaml:"terminal_colors"`
 	// Icons is the form of the icons: IconsAuto, IconsNerdFont or IconsSymbols.
 	Icons string `yaml:"icons"`
 	// WindowTitle is the format of the title of the terminal's window, see ExpandTitle. "" leaves the title alone.
@@ -140,7 +141,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, UpdateChannel: ChannelStable, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptLayout: PromptLine, PromptKey: defaultPromptKey, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Icons: IconsAuto,
+		PromptLayout: PromptLine, PromptKey: defaultPromptKey, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, TerminalColors: ColorsTheme, Icons: IconsAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
 		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true, Tooltips: true, Sudo: DefaultSudo(),
@@ -310,6 +311,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	switch name {
 	case "theme":
 		return c.setTheme(v)
+	case "terminal_colors":
+		return setOneOf(name, v, &c.TerminalColors, knownTerminalColors, `"theme" or "terminal"`)
 	case "icons":
 		return setOneOf(name, v, &c.Icons, knownIcons, `"auto", "nerdfont" or "symbols"`)
 	case "window_title":
@@ -418,11 +421,8 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if err := errors.Join(c.Tabs.validate(), c.Terminal.validate(), c.Sidebar.validate(), c.Panes.validate(),
 			c.Mouse.validate(), c.Cursor.validate(), c.Notify.validate(),
-			c.Resume.validate(), c.Sudo.validate(), c.Preview.validate()); err != nil {
+			c.Resume.validate(), c.Sudo.validate(), c.Preview.validate(), c.validateColors()); err != nil {
 			return err
-		}
-		if !slices.Contains(themes, c.Theme) {
-			return fmt.Errorf("theme unknown")
 		}
 		if err := checkTitle(c.WindowTitle); err != nil {
 			return fmt.Errorf("window_title %w", err)

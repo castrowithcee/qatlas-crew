@@ -8,18 +8,18 @@
 |   │  Appearance       │ Theme                                                       qatlas pastel ▾  │   |
 |   │  Sidebar          │ auto follows light and dark of the terminal          ╭─────────────────────╮ │   |
 |   │  Tabs             │                                                      │   auto             ▐│ │   |
-|   │  Panes            │ Status line                                          │   qatlas dark      ▐│ │   |
-|   │  Mouse            │ Branch, changes and push state of the folder you work│ ● qatlas pastel    ▐│ │   |
-|   │  Terminal         │                                                      │   qatlas light     ▐│ │   |
-|   │  Machines         │ Widest narrow view                                   │   terminal         ▐│ │   |
-|   │  Integrations     │ Columns. This terminal is 106 columns wide           │   catppuccin mocha ▐│ │   |
-|   │  Sentinel         │                                                      │   catppuccin latte ▕│ │   |
-|   │  Prompt editor    │ Tooltips                                             │   nord             ▕│ │   |
-|   │  Keys             │ What a button does, when the pointer rests on it     │   atom one dark    ▕│ │   |
-|   │  Snippets         │                                                      │   atom one light   ▕│ │   |
-|   │  Files            │ Redraw on focus                                      │   rose pine        ▕│ │   |
-|   │  Notifications    │ When the terminal gets the focus back                │   rose pine dawn   ▕│ │   |
-|   │  Updates          │                                                      │   selenized dark   ▕│ │   |
+|   │  Panes            │ Terminal colors                                      │   qatlas dark      ▐│ │   |
+|   │  Mouse            │ Colors a program sets itself stay as they are. A     │ ● qatlas pastel    ▐│ │   |
+|   │  Terminal         │ background picture or transparency of your terminal  │   qatlas light     ▐│ │   |
+|   │  Machines         │ shows only with the second                           │   terminal         ▐│ │   |
+|   │  Integrations     │                                                      │   catppuccin mocha ▐│ │   |
+|   │  Sentinel         │ Status line                                          │   catppuccin latte ▕│ │   |
+|   │  Prompt editor    │ Branch, changes and push state of the folder you work│   nord             ▕│ │   |
+|   │  Keys             │                                                      │   atom one dark    ▕│ │   |
+|   │  Snippets         │ Widest narrow view                                   │   atom one light   ▕│ │   |
+|   │  Files            │ Columns. This terminal is 106 columns wide           │   rose pine        ▕│ │   |
+|   │  Notifications    │                                                      │   rose pine dawn   ▕│ │   |
+|   │  Updates          │ Tooltips                                             │   selenized dark   ▕│ │   |
 |   │                   │                                                      ╰─────────────────────╯ │   |
 | ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -33,18 +33,18 @@
 |eeebehhhhhhhhhhhhhhhhhhgefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkkkkebeee|
 |eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbebeee|
 |eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeegbebeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeegbebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggggggggggggbhhhhhhhhhhhhhhhhhhhhgbebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebllllllllllllllllllllgbebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeegbebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeegbebeee|
+|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeegbebeee|
+|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggeeeeebhhhhhhhhhhhhhhhhhhhhgbebeee|
+|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggggggggggeebllllllllllllllllllllgbebeee|
+|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeegbebeee|
+|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeegbebeee|
+|eeebeeeeeeeeeeeeeeeeeeegefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
+|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggggggggggggbeeeeeeeeeeeeeeeeeeeeibebeee|
+|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
+|eeebeeeeeeeeeeeeeeeeeeegeffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
+|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
 |eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
 |eeebeeeeeeeeeeeeeeeeeeegeffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeeibebeee|
 |cccbeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbebeee|
 |eeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeee|
 

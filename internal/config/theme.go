@@ -11,6 +11,14 @@ import (
 // ThemeAuto is the default of theme: it follows light and dark of the terminal.
 const ThemeAuto = "auto"
 
+// The values of terminal_colors: where programs in panes get their colors from.
+const (
+	ColorsTheme    = "theme"
+	ColorsTerminal = "terminal"
+)
+
+func knownTerminalColors(s string) bool { return s == ColorsTheme || s == ColorsTerminal }
+
 // themes are the values of theme. The package of the colors draws them.
 var themes = []string{
 	ThemeAuto, "qatlas dark", "qatlas pastel", "qatlas light", "terminal",
@@ -22,6 +30,16 @@ var themes = []string{
 
 // Themes returns the values of theme.
 func Themes() []string { return slices.Clone(themes) }
+
+func (c *Config) validateColors() error {
+	if !slices.Contains(themes, c.Theme) {
+		return fmt.Errorf("theme unknown")
+	}
+	if !knownTerminalColors(c.TerminalColors) {
+		return fmt.Errorf("terminal_colors unknown")
+	}
+	return nil
+}
 
 func (c *Config) setTheme(v *yaml.Node) string {
 	var s string

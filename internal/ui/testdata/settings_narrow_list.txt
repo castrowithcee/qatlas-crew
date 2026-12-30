@@ -12,14 +12,14 @@
 |  auto       ▾                          |
 |╭─────────────────────╮                 |
 |│ ● auto             ▐│                 |
-|│   qatlas dark      ▐│sh state of the  |
-|│   qatlas pastel    ▐│                 |
-|│   qatlas light     ▐│                 |
+|│   qatlas dark      ▐│itself stay as   |
+|│   qatlas pastel    ▐│ picture or      |
+|│   qatlas light     ▐│erminal shows    |
 |│   terminal         ▕│                 |
 |│   catppuccin mocha ▕│                 |
-|│   catppuccin latte ▕│ is 40 columns   |
+|│   catppuccin latte ▕│                 |
 |│   nord             ▕│                 |
-|│   atom one dark    ▕│                 |
+|│   atom one dark    ▕│sh state of the  |
 |│   atom one light   ▕│                 |
 |╰─────────────────────╯                 |
 
@@ -37,14 +37,14 @@
 |ahhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaa|
 |eeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaa|
 |eiiiiiiiiiiiiiiiiiiiiceaaaaaaaaaaaaaaaaa|
-|eaaaaaaaaaaaaaaaaaaaacecccccccccccccccaa|
-|eaaaaaaaaaaaaaaaaaaaaceaaaaaaaaaaaaaaaaa|
-|eaaaaaaaaaaaaaaaaaaaaceaaaaaaaaaaaaaaaaa|
+|eaaaaaaaaaaaaaaaaaaaaceccccccccccccccaaa|
+|eaaaaaaaaaaaaaaaaaaaacecccccccccccaaaaaa|
+|eaaaaaaaaaaaaaaaaaaaacecccccccccccccaaaa|
 |eaaaaaaaaaaaaaaaaaaaadeaaaaaaaaaaaaaaaaa|
 |eaaaaaaaaaaaaaaaaaaaadeaaaaaaaaaaaaaaaaa|
-|eaaaaaaaaaaaaaaaaaaaadeccccccccccccccaaa|
 |eaaaaaaaaaaaaaaaaaaaadeaaaaaaaaaaaaaaaaa|
 |eaaaaaaaaaaaaaaaaaaaadeaaaaaaaaaaaaaaaaa|
+|eaaaaaaaaaaaaaaaaaaaadecccccccccccccccaa|
 |eaaaaaaaaaaaaaaaaaaaadeaaaaaaaaaaaaaaaaa|
 |eeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaa|
 
