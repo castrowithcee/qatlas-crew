@@ -1,5 +1,5 @@
 |╭────────────────────────────╮|
-|│ N…  ⇩ Clone repository   × │|
+|│ N…  ⧉ Clone repository   × │|
 |│ ────────────────────────── │|
 |│ …y/long/path/to/the/folder │|
 |│  ⌕ type to filter          │|

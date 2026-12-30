@@ -1,0 +1,69 @@
+| Generate        ↻ Another   ❐ Copy   × |
+| ────────────────────────────────────── |
+|  ● Password   ○ Hex   ○ Base64         |
+|  ○ UUID                                |
+|                                        |
+| Characters                             |
+|  ○ 16   ○ 24   ● 32   ○ 48   ○ 64      |
+|  32                                    |
+| ▔▔▔▔▔▔▔▔▔▔▔▔                           |
+|  □ Special characters                  |
+| never $ # or quotes, they mean         |
+| something in such files                |
+|                                        |
+|  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      |
+| 32 characters                          |
+| │ ▲ claude and its provider can read   |
+| │   this value once it is sent.        |
+|                                        |
+| Nothing is sent                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|           Cancel   Insert into claude  |
+
+|.aaaaaaaab......ccccccccccc.cccccccc....|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.dddddddddddd.ccccccc.cccccccccc........|
+|.cccccccc...............................|
+|........................................|
+|.bbbbbbbbbb.............................|
+|.cccccc.cccccc.dddddd.cccccc.cccccc.....|
+|........................................|
+|.bbbbbbbbbbbb...........................|
+|.cccccccccccccccccccccc.................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.........|
+|.bbbbbbbbbbbbbbbbbbbbbbb................|
+|........................................|
+|........................................|
+|.bbbbbbbbbbbbb..........................|
+|.eeee...................................|
+|.eeee...................................|
+|........................................|
+|.bbbbbbbbbbbbbbb........................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|..........cccccccc.ffffffffffffffffffff.|
+
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[2;7m"
+d "\x1b[1;7m"
+e "\x1b[33m"
+f "\x1b[1;7;34m"
+cursor none

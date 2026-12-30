@@ -8,6 +8,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -32,6 +33,9 @@ func NewDiff(c *client.Client) *Area {
 // ShowDiff implements ui.DiffShower.
 func (a *Area) ShowDiff(what any) {
 	one, ok := what.(chosen)
+	if c, commit := what.(ui.CommitShown); commit {
+		one, ok = chosen{repo: c.Repo, key: key{commit: c.ID}, info: api.GitCommit{ID: c.ID, Subject: c.Subject}}, true
+	}
 	if !ok || !a.alone {
 		return
 	}

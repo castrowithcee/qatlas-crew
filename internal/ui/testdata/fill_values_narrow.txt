@@ -1,0 +1,68 @@
+| Fill values .env                     × |
+| ────────────────────────────────────── |
+| Marked are names that look like a      |
+| password or key. Click a kind or a     |
+| length to change it.                   |
+|                                        |
+|  ■ POSTGRES_PASSWORD      line 3       |
+|    Password ▾   32 ▾   xxxxxxxxxxxxx…  |
+|  ■ SESSION_SECRET         line 4       |
+|    Base64 ▾     32 ▾   xxxxxxxxxxxxx…  |
+|  □ SMTP_FROM              line 5       |
+|    Password ▾   32 ▾   stays as it is  |
+|                                        |
+| Nothing is saved yet                   |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                Cancel   Fill 2 values  |
+
+|.aaaaaaaaaaabbbbb.......................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|.bbbbbbbbbbbbbbbbbbbb...................|
+|........................................|
+|.ccccccccccccccccccccc.....bbbbbb.......|
+|...cccccccccccc.cccccc..dddddddddddddd..|
+|.cccccccccccccccccc........bbbbbb.......|
+|...cccccccccc...cccccc..dddddddddddddd..|
+|.ccccccccccccc.............bbbbbb.......|
+|...cccccccccccc.cccccc..bbbbbbbbbbbbbb..|
+|........................................|
+|.bbbbbbbbbbbbbbbbbbbb...................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|...............cccccccc.eeeeeeeeeeeeeee.|
+
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[2;7m"
+d "\x1b[1;34m"
+e "\x1b[1;7;34m"
+cursor none

@@ -27,6 +27,9 @@ type File struct {
 	looked bool         // it was asked for one since the file came on the screen
 	wanted *ui.FileSpot // where the user opened it, not yet taken
 
+	blame *blaming  // nil while only the text shows
+	rows  blameRows // of the last drawing
+
 	opening bool // the editor is on the way
 	mayAsk  bool // the user has just opened it, so sudo may be asked for
 }
@@ -57,6 +60,7 @@ func (f *File) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case tickMsg:
 		if f.ticks(msg) {
 			f.lookAgain()
+			f.follow(f.beats%blameRefresh == 0)
 		}
 	case tea.KeyPressMsg:
 		done = f.key(msg)
@@ -82,6 +86,8 @@ func (f *File) answered(msg tea.Msg) {
 	switch msg := msg.(type) {
 	case highlightedMsg:
 		f.highlighted(msg)
+	case blameMsg:
+		f.chosen(msg)
 	case draftMsg:
 		f.draftDue(msg)
 	case sudoAnswerMsg:
@@ -100,6 +106,12 @@ func (f *File) answered(msg tea.Msg) {
 		}
 	case conflictMsg:
 		f.answer(msg)
+	case secretMsg:
+		f.insertSecret(msg)
+	case fillMsg:
+		f.fill(msg)
+	case editCopyMsg:
+		f.copyEdited(msg.b)
 	default:
 		if f.buf != nil {
 			f.buf.editor.Handle(msg)
@@ -114,6 +126,7 @@ func (f *File) show(msg ui.AreaShown) {
 	f.looked = false
 	f.take()
 	f.lookAgain()
+	f.follow(true)
 }
 
 // take goes to where the user opened the file.
@@ -123,6 +136,9 @@ func (f *File) take() {
 		return
 	}
 	f.wanted, f.mayAsk = nil, true
+	if s.Blame && !f.Editing() {
+		f.startBlame()
+	}
 	switch {
 	case f.Editing():
 		if s.Line > 0 {
@@ -165,19 +181,22 @@ func (f *File) key(msg tea.KeyPressMsg) (done bool) {
 
 // searching reports that the text to search for in the shown file is typed.
 func (f *File) searching() bool {
-	return !f.Editing() && f.doc.view != nil && f.doc.view.Input() == tui.InputText
+	d := f.shownDoc()
+	return !f.Editing() && d.view != nil && d.view.Input() == tui.InputText
 }
 
 func (f *File) viewKey(msg tea.KeyPressMsg) (done bool) {
-	v := f.doc.view
+	v := f.shownDoc().view
 	switch {
 	case v != nil && msg.Keystroke() == "ctrl+f" && !f.searching():
 		v.Act(tui.ActionSearch)
 	case v != nil && v.Update(msg):
 	case f.keys.Is(msg, tui.ActionEdit, tui.InputNavigation):
-		f.startEdit()
+		if !f.older() {
+			f.startEdit()
+		}
 	case f.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
-		return true
+		return !f.leaveBlame()
 	case msg.String() == barCopyPath:
 		f.withPath(false)
 	case msg.String() == barInsertPath:
@@ -193,7 +212,7 @@ func (f *File) paste(text string) {
 	case f.Editing():
 		f.editPaste(f.buf, text)
 	case f.searching():
-		f.doc.view.Paste(text)
+		f.shownDoc().view.Paste(text)
 	}
 }
 
@@ -206,13 +225,14 @@ func (f *File) gesture(g ui.Gesture) {
 		if key := f.clicked(g); !f.do(key) {
 			f.key(look.Press(key))
 		}
+	case f.blameGesture(g):
 	case f.selects(g):
 	case f.Editing():
 		f.editGesture(f.buf, g)
-	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left && f.doc.view != nil:
+	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left && f.shownDoc().view != nil:
 		r := f.mouseMap().Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: g.LX, Y: g.LY})
 		r.Double = g.Kind == ui.DoubleClick // the map is new for each click and knows none
-		f.doc.view.Click(r)
+		f.shownDoc().view.Click(r)
 	}
 }
 
@@ -222,8 +242,8 @@ func (f *File) wheel(steps int) {
 		f.buf.compare.scroll(steps)
 	case f.Editing():
 		f.buf.editor.Wheel(steps)
-	case f.doc.view != nil:
-		f.doc.view.Wheel(steps)
+	case f.shownDoc().view != nil:
+		f.shownDoc().view.Wheel(steps)
 	}
 }
 
@@ -233,11 +253,16 @@ func (f *File) View(width, height int, focused bool) (string, *tea.Cursor) {
 	f.styles = look.Styles() // the theme may have changed
 	foot, footTargets := f.foot(width, f.footButtons())
 	g := &page{width: width, height: max(height-len(foot), 0)}
-	f.headed(g, f.headButtons(), func(room int) (string, []tui.Target) { return f.title(f.path, room), nil })
+	buttons := f.headButtons()
+	if f.Editing() && height < leastRuled {
+		buttons = nil // the text needs the row, the menu and the list of actions still have them
+	}
+	f.headed(g, buttons, func(room int) (string, []tui.Target) { return f.head(room), nil })
+	f.rows = blameRows{}
 	if f.Editing() {
 		f.viewEdit(g, f.buf, focused)
 	} else {
-		f.viewText(g, f.doc)
+		f.viewText(g, f.shownDoc())
 	}
 	lines, targets := look.Dock(g.lines, g.targets, height, foot, footTargets)
 	f.targets, f.drawn = targets, f.buttons()
@@ -254,11 +279,16 @@ func (f *File) viewText(g *page, d *document) {
 	if d.note != "" {
 		g.text(f.styles, tui.StyleHint, d.note)
 	}
+	if f.blame != nil && d.message == "" {
+		f.blameNote(g)
+	}
 	switch {
 	case d.message != "":
 		g.text(f.styles, tui.StyleHint, d.message)
 	case d.view == nil:
 		g.text(f.styles, tui.StyleHint, "Loading…")
+	case f.blame != nil:
+		f.viewBlame(g, d, f.iconStyles())
 	default:
 		styles := f.iconStyles()
 		out, targets := d.view.View(styles, g.width, g.room())
@@ -267,4 +297,30 @@ func (f *File) viewText(g *page, d *document) {
 		}
 		g.body(look.Restyle(out, targets), targets)
 	}
+}
+
+// head names the file, and which version of it shows.
+func (f *File) head(room int) string {
+	v := f.version()
+	if v == nil || v.commit == "" {
+		return f.title(f.path, room)
+	}
+	commit := "before " + v.after[:min(len(v.after), blameID)]
+	title := f.title(v.name, max(room-len(commit)-look.HeadGap, 0))
+	return title + strings.Repeat(" ", look.HeadGap) + f.styles.Render(tui.StyleWarn, f.styles.Truncate(commit, room))
+}
+
+// leaveBlame goes back by one step, and reports whether there was one.
+func (f *File) leaveBlame() bool {
+	switch {
+	case f.blame == nil:
+		return false
+	case f.loading():
+		f.stopBlame()
+	case f.older():
+		f.newer()
+	default:
+		f.endBlame()
+	}
+	return true
 }

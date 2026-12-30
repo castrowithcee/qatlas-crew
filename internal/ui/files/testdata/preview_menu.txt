@@ -1,19 +1,19 @@
  ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │  demo
- · demo                  │ ╭──────────────────────────────────╮
-                         │─│ ✎ Edit                         e │───────────────────────────
-                         │ │ ↗ Open                     enter │ED  OWNER
+ ❖ Spaces 1  ⚇ Agents 0  │ ╭──────────────────────────────────╮
+ · demo                  │ │ ✎ Edit                         e │
+                         │─│ ↗ Open                     enter │───────────────────────────
+                         │ │ ☻ Blame                          │ED  OWNER
                          │ │ ◍ Preview in browser             │─────────
                          │ │ ⛨ Safe preview                   │
                          │ │ + New file                     n │
                          │ │ + New folder                   N │
-                         │ │ ⇩ Clone repository               │
+                         │ │ ⧉ Clone repository               │
                          │>│ ▽ Filter                       / │
                          │ │ ⌕ Find text                    f │
                          │ │ ⇡ Parent folder                u │
                          │ ├──────────────────────────────────┤
                          │ │ ➜ Move                           │
-                         │ │ ✎ Rename                      f2 │
+                         │ │ ✐ Rename                      f2 │
                          │ │ ❐ Copy                    ctrl+c │
                          │ │ ▤ Pack                           │
                          │ ├──────────────────────────────────┤

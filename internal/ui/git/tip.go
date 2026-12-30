@@ -27,18 +27,18 @@ func (a *Area) TipAt(x, y int) (tui.Target, bool) {
 		return t, ok
 	}
 	if id, button := look.Clicked(tui.MouseResult{Item: t.Item}); button {
-		t.Tip = a.footTip(id, t.Rect.Width)
+		t.Tip, t.TipKey = a.footTip(id, t.Rect.Width)
 	} else if id, button = look.ActionClicked(tui.MouseResult{Item: t.Item}); button {
-		t.Tip = a.headTip(id, t.Rect.Width)
+		t.Tip, t.TipKey = a.headTip(id, t.Rect.Width)
 	}
 	return t, ok
 }
 
-func (a *Area) footTip(id string, width int) string {
+func (a *Area) footTip(id string, width int) (text, key string) {
 	buttons := a.bottom()
 	i := slices.IndexFunc(buttons, func(b look.Button) bool { return b.ID == id })
 	if i < 0 {
-		return ""
+		return "", ""
 	}
 	label := buttons[i].Label
 	if id == "c" {
@@ -48,7 +48,7 @@ func (a *Area) footTip(id string, width int) string {
 }
 
 // headTip explains the action above, or the part of the title, that does id.
-func (a *Area) headTip(id string, width int) string {
+func (a *Area) headTip(id string, width int) (text, key string) {
 	switch id {
 	case keyRepo:
 		return ui.Tip("", "Choose the repository", keyRepo, 0)
@@ -59,12 +59,12 @@ func (a *Area) headTip(id string, width int) string {
 		if id == buttonBack {
 			return ui.Tip("", about["Back"].Desc, "esc", 0)
 		}
-		return ""
+		return "", ""
 	}
 	name, _, _ := strings.Cut(actions[i].Label, " ↑")
 	name, _, _ = strings.Cut(name, " ↓")
 	if _, known := about[name]; !known {
-		return ""
+		return "", ""
 	}
 	d := describe(actions[i])
 	return ui.Tip(d.Label, d.Desc, d.Key, width)

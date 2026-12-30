@@ -10,6 +10,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/git"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -353,5 +354,22 @@ func (f *cloneForm) click(m *Model, row int) {
 		f.terminal(m)
 	case row == cloneAgain:
 		f.again(m)
+	}
+}
+
+// OpenSpace implements Host.
+func (h areaHost) OpenSpace(dir string) {
+	if h.gone() {
+		return
+	}
+	h.ToTerminal()
+	h.m.client.Act(api.MethodSpaceCreate,
+		api.SpaceCreate{Name: client.SpaceName(dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: dir}})
+}
+
+// CloneRepository implements Host.
+func (h areaHost) CloneRepository() {
+	if !h.gone() {
+		h.m.cloneRepository()
 	}
 }

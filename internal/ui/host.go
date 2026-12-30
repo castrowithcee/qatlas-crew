@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/secretfill"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	uv "github.com/charmbracelet/ultraviolet"
 
@@ -32,6 +33,12 @@ type Host interface {
 	Copy(text string)
 	// Paste reads the clipboard, whose text comes as a tea.PasteMsg if the area still has the keyboard then.
 	Paste()
+	// Generate asks for a password or key at the text of the area, which then gets what put makes of the value.
+	// replaces says that it takes the place of a selection.
+	Generate(replaces bool, put func(value string) tea.Msg)
+	// FillValues asks which of the places of the file get a value. The area then gets what put makes of the values,
+	// one for each field, "" for one that stays.
+	FillValues(file string, fields []secretfill.Field, put func(values []string) tea.Msg)
 	// CopyPath copies a path, unless it has control characters.
 	CopyPath(path string)
 	// PathChoices are the menu entries about a path on the server's machine: to copy it and to insert it
@@ -96,6 +103,8 @@ type Host interface {
 	// for diffs. With open the tab comes up, a new one if there is none, else only one that is there changes. The view
 	// keeps the keyboard.
 	ShowDiff(what any, open bool)
+	// ShowCommit opens the tab for diffs with a commit of a repository of the folder of the area.
+	ShowCommit(c CommitShown)
 	// EditedElsewhere goes to another tab where the file of this one is being edited, and reports whether there is one.
 	EditedElsewhere() bool
 	// OpenFiles opens the files of the same space with a folder in it, named by its parts.
@@ -303,21 +312,6 @@ func (h areaHost) OpenFiles(dir []string) {
 			d.ShowDir(dir)
 		}
 	})
-}
-
-func (h areaHost) OpenSpace(dir string) {
-	if h.gone() {
-		return
-	}
-	h.ToTerminal()
-	h.m.client.Act(api.MethodSpaceCreate,
-		api.SpaceCreate{Name: client.SpaceName(dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: dir}})
-}
-
-func (h areaHost) CloneRepository() {
-	if !h.gone() {
-		h.m.cloneRepository()
-	}
 }
 
 func (h areaHost) FocusPane(pane state.ID) {

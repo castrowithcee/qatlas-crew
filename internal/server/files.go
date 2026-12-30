@@ -28,7 +28,8 @@ const (
 type fileWork struct {
 	running atomic.Int32
 	mu      sync.Mutex
-	stop    context.CancelFunc // ends the latest search
+	stop    context.CancelFunc             // ends the latest search
+	blames  map[string]*context.CancelFunc // the readings that run
 }
 
 func init() {

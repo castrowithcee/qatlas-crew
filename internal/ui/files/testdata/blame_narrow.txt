@@ -1,0 +1,24 @@
+main.go
+ ✎ Edit   ☻ Hide blame   ❐ Copy path   ↦
+──────────────────────────────────────────────────
+aaaaaaa   1 package main
+          2
+bbbbbbb   3 func main() {
+not yet   4     println("hi")
+          5 }
+
+
+
+
+
+
+
+
+
+
+
+
+          Search      Wrap lines off         1-5/5
+ ‹ Files
+ ≡ Switch   demo · ▯ main.go
+ 0 waiting · 0 working

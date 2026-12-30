@@ -15,7 +15,7 @@
 | found, connection out of date         ▐|
 | Connected, it continues after a       ▐|
 | restart.                              ▐|
-|  ↻ Update connection   ✕ Disconnect   ▐|
+|  ✦ Update connection   ✕ Disconnect   ▐|
 |                                       ▐|
 | Codex  found, not connected           ▐|
 | Connected, it continues after a       ▐|
