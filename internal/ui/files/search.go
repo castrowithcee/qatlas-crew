@@ -60,7 +60,9 @@ var ends = map[string]tui.FileSearchEnd{
 func found(res api.FileMatches) tui.FileFound {
 	out := tui.FileFound{End: ends[res.End], Limit: res.Limit}
 	for _, m := range res.Matches {
-		out.Matches = append(out.Matches, tui.FileMatch{Path: strings.Split(m.Path, "/"), Kind: kinds[m.Kind], Hidden: m.Hidden})
+		out.Matches = append(out.Matches, tui.FileMatch{
+			Path: strings.Split(m.Path, "/"), Kind: kinds[m.Kind], Hidden: m.Hidden, Mark: fileMark(m.Mark, m.Kind == api.FileKindDir),
+		})
 	}
 	return out
 }

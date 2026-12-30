@@ -11,7 +11,7 @@
 |                         │                                                      |
 |                         │                                                      |
 |        « Collapse                                                              |
-|                                                                                |
+| ◖                                                                              |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaaabaaabaaabaaabaaabaaabaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaac.....................................................b|

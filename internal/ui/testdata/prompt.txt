@@ -21,7 +21,7 @@
 |                         ││                                                                              │|
 |                         ││                                                        Cancel   Apply   Send │|
 |        « Collapse        ╰──────────────────────────────────────────────────────────────────────────────╯|
-|                                                                                            ✎ Edit prompt |
+| ◖                                                                                          ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

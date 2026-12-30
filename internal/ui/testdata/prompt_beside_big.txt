@@ -37,7 +37,7 @@
 |                         │row 35                                                        │                                                            │|
 |                         │row 36                                                        │                                      Cancel   Apply   Send │|
 |        « Collapse        end                                                           ╰────────────────────────────────────────────────────────────╯|
-|                                                                                                                                        ✎ Edit prompt |
+| ◖                                                                                                                                      ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaac.............................................................befffffffffffffgggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaae|

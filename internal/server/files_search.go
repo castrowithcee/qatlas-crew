@@ -57,6 +57,9 @@ func (c *client) fileSearch(p api.FilesSearch, content bool) (any, error) {
 				Path: m.Path, Kind: string(m.Kind), Hidden: m.Hidden, Line: m.Line, Text: m.Text,
 			})
 		}
+		if !content {
+			markMatches(ctx, root, out.Matches)
+		}
 		return out, nil
 	})
 }

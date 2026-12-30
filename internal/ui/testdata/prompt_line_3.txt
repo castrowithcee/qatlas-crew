@@ -21,7 +21,7 @@
 |                         │ word word word word word word word word word word word word word               |
 |                         │ word word word word                                                  ❏   ➤   ✕ |
 |        « Collapse        ────────────────────────────────────────────────────────────────────────────────|
-|                                                                                            ✎ Edit prompt |
+| ◖                                                                                          ✎ Edit prompt |
 
 |aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaac...............................................................................e|

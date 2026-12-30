@@ -2,14 +2,14 @@
  ❖ Spaces 1  ⚇ Agents 0  │2 selected
  · demo                  │ ➜ Move   ▤ Pack   ± Compare with   ❐ Copy paths   ⌫ Delete   ✓ Done
                          │──────────────────────────────────────────────────────────────────────────
-                         │          NAME ▲             SIZE  MODIFIED  OWNER
-                         │          ────────────────────────────────────────
-                         │            ..
-                         │  [ ]   ▸ ▱ current -> docs
-                         │  [ ] • ▸ ▱ docs/
-                         │  [ ]     ▯ logo.png         12 B
-                         │  [x] M   ▯ main.go          12 B
-                         │> [x]     ▯ notes.txt        12 B
+                         │        NAME ▲               SIZE  MODIFIED  OWNER
+                         │        ──────────────────────────────────────────
+                         │          ..
+                         │  [ ] ▸ ▱ current -> docs
+                         │  [ ] ▸ ▱ docs/           •
+                         │  [ ]   ▯ logo.png           12 B
+                         │  [x]   ▯ main.go         M  12 B
+                         │> [x]   ▯ notes.txt          12 B
                          │
                          │
                          │
