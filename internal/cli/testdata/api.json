@@ -3917,6 +3917,293 @@
     }
   },
   {
+    "name": "git.compare",
+    "summary": "Compare two commits or branches",
+    "args": {
+      "properties": {
+        "new": {
+          "description": "hash, HEAD or full name of a branch",
+          "type": "string"
+        },
+        "old": {
+          "description": "hash, HEAD or full name of a branch",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "since_base": {
+          "description": "only what new changed since both split",
+          "type": "boolean"
+        },
+        "space": {
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "old",
+        "new"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "added": {
+          "description": "lines added in all files",
+          "type": "integer"
+        },
+        "files": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "added": {
+                    "description": "lines added",
+                    "type": "integer"
+                  },
+                  "binary": {
+                    "description": "no lines are counted",
+                    "type": "boolean"
+                  },
+                  "from": {
+                    "description": "path a renamed or copied file had, untrusted",
+                    "type": "string"
+                  },
+                  "index": {
+                    "description": "what is staged, or what a commit changes: M, T, A, D, R or C",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "path below the repository, untrusted",
+                    "type": "string"
+                  },
+                  "removed": {
+                    "description": "lines removed",
+                    "type": "integer"
+                  },
+                  "revision": {
+                    "description": "changes with the file, its content and what is staged of it",
+                    "type": "string"
+                  },
+                  "submodule": {
+                    "description": "a repository of its own",
+                    "type": "boolean"
+                  },
+                  "tree": {
+                    "description": "what the working tree changes beyond the index",
+                    "type": "string"
+                  },
+                  "unmerged": {
+                    "description": "has a conflict",
+                    "type": "boolean"
+                  },
+                  "untracked": {
+                    "description": "in no commit and not staged",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "files that differ"
+        },
+        "from": {
+          "description": "commit the files differ from: old or the common base",
+          "type": "string"
+        },
+        "missing": {
+          "description": "why there is no common base: no_base or shallow",
+          "type": "string"
+        },
+        "new": {
+          "description": "commit of the new side",
+          "type": "string"
+        },
+        "old": {
+          "description": "commit of the old side",
+          "type": "string"
+        },
+        "removed": {
+          "description": "lines removed in all files",
+          "type": "integer"
+        },
+        "since_base": {
+          "description": "from is the common base",
+          "type": "boolean"
+        },
+        "total": {
+          "description": "number of all files",
+          "type": "integer"
+        },
+        "truncated": {
+          "description": "there are more files than listed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "old",
+        "new",
+        "from",
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.compare.diff",
+    "summary": "Read the diff of a file in a comparison",
+    "args": {
+      "properties": {
+        "from": {
+          "description": "from of git.compare",
+          "type": "string"
+        },
+        "new": {
+          "description": "new of git.compare",
+          "type": "string"
+        },
+        "offset": {
+          "description": "number of lines to leave out, the next of the part before",
+          "type": "integer"
+        },
+        "path": {
+          "description": "path of a file of git.compare",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "from",
+        "new",
+        "path"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "binary": {
+          "description": "git compares no lines",
+          "type": "boolean"
+        },
+        "cut": {
+          "description": "the diff is too long and lacks its end",
+          "type": "boolean"
+        },
+        "hunks": {
+          "description": "changed parts of the file",
+          "items": {
+            "properties": {
+              "lines": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "lines that start with space, + or -, untrusted"
+              },
+              "new_lines": {
+                "description": "lines of the new side",
+                "type": "integer"
+              },
+              "new_start": {
+                "description": "first line of the new side, from 1",
+                "type": "integer"
+              },
+              "no_break": {
+                "description": "lines after which the file ends without a line break",
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "old_lines": {
+                "description": "lines of the old side",
+                "type": "integer"
+              },
+              "old_start": {
+                "description": "first line of the old side, from 1",
+                "type": "integer"
+              },
+              "resumed": {
+                "description": "continues the last hunk of the part before",
+                "type": "boolean"
+              },
+              "section": {
+                "description": "what git names the part by, untrusted",
+                "type": "string"
+              },
+              "shortened": {
+                "description": "lines that lack their end because they are too long",
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "old_start",
+              "old_lines",
+              "new_start",
+              "new_lines",
+              "lines"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "new_mode": {
+          "description": "mode after",
+          "type": "string"
+        },
+        "next": {
+          "description": "offset of the next part, 0 after the last",
+          "type": "integer"
+        },
+        "old_mode": {
+          "description": "mode before, where the modes differ or a side is missing",
+          "type": "string"
+        },
+        "revision": {
+          "description": "changes with the diff",
+          "type": "string"
+        },
+        "total": {
+          "description": "number of lines in all parts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "git.worktrees",
     "summary": "List the worktrees of the repository of a space",
     "command": "qcrew worktree list",

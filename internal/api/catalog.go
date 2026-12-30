@@ -122,4 +122,5 @@ var Capabilities = []Entry{
 	{proto.CapFilesSudo, "all changes of files, their undo, the trash of root and lists of folders can use sudo"},
 	{proto.CapGitBlame, "the server tells who changed each line of a file"},
 	{proto.CapGitClone, "the server clones repositories and opens them as spaces"},
+	{proto.CapGitCompare, "the server compares two commits or branches"},
 }

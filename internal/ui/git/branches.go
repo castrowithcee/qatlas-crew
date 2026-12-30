@@ -198,12 +198,14 @@ func (b *branches) take(msg tea.Msg) {
 
 func (b *branches) press(id string) {
 	switch id {
-	case actionSwitch, actionNew, buttonLog, buttonActions: // they are about the selected branch
+	case actionSwitch, actionNew, buttonLog, buttonActions, buttonCompare: // they are about the selected branch
 		if b.list.bring(b.sel) {
 			return
 		}
 	}
 	switch {
+	case id == buttonCompare:
+		b.compare()
 	case b.do(id):
 	case id == buttonBack:
 		b.a.turn(0)
@@ -262,8 +264,9 @@ func (b *branches) choices() []ui.Choice {
 	if !n.Current {
 		choices = append(choices, choice("Switch to this branch", actionSwitch))
 	}
-	choices = append(choices, choice("History of this branch", actionLog), ui.Choice{}, choice("New branch...", actionNew),
-		choice("Fetch", actionFetch))
+	choices = append(choices, choice("History of this branch", actionLog))
+	choices = append(choices, b.compareChoices()...)
+	choices = append(choices, ui.Choice{}, choice("New branch...", actionNew), choice("Fetch", actionFetch))
 	if _, ok := b.checkedOut(); ok {
 		choices = append(choices, choice("Pull", actionPull), choice("Push", actionPush))
 	}
