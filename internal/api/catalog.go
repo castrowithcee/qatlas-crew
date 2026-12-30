@@ -114,5 +114,6 @@ var Capabilities = []Entry{
 	{proto.CapTabDiffs, "a tab can show the diff or commit that is chosen in git"},
 	{proto.CapFilesUndo, "creating, renaming and moving files can be undone on the connection that did it"},
 	{proto.CapFilesTrash, "files can be put into the trash, which can be listed, restored from and emptied"},
+	{proto.CapFilesUsage, "what takes the room in a folder can be counted"},
 	{proto.CapFilesRenameMany, "several files can be renamed at once"},
 }

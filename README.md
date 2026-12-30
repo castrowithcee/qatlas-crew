@@ -1095,6 +1095,13 @@ of the worktree.
   Comparing only reads and never uses `sudo`.
 - `Preview in browser`, in the menu of a file and over the open one, shows an HTML, SVG or PDF file or a picture
   [in your browser](#preview-in-the-browser), `Safe preview` in the menu does so without scripts and Internet.
+- `Disk usage`, in the menu of a folder or of the list and among the actions, shows what takes the room in the marked
+  folder, or else in the shown one, the largest first, each with a bar. A click on a folder goes into it, `Up` (`u`) back
+  up, `Refresh` (`r`) counts anew and `Back` (`esc`) returns to the list. The machine of the folder counts, only when you
+  ask: the sizes grow while it does, and leaving the view stops it. One count runs per connection. It stays on the file
+  system of the folder and follows no links. A folder that cannot be read says so, and sizes with `≥` are only the least.
+  On Windows the sizes are those of the files, not the room they take on disk. It needs a server with a newer version,
+  else `qcrew` offers the update, and it does not use `sudo`.
 - List and files follow changes on their own.
 - A file that belongs to someone else shows its owner in the list and in the editor.
 - `esc` steps back and at last goes to the terminal used last.

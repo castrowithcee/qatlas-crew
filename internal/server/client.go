@@ -135,7 +135,7 @@ func (c *client) handshake() error {
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
 			proto.CapTransfer, proto.CapFileSums, proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors,
-			proto.CapTabDiffs, proto.CapFilesUndo, proto.CapFilesTrash, proto.CapFilesRenameMany},
+			proto.CapTabDiffs, proto.CapFilesUndo, proto.CapFilesTrash, proto.CapFilesUsage, proto.CapFilesRenameMany},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn
@@ -147,6 +147,7 @@ func (c *client) leave() {
 	c.close()
 	_ = c.exchange.Close()
 	c.s.dropDownloads(c)
+	c.endUsage()
 	c.takeSudo()()
 	c.endCopying()
 	c.endDrag("")

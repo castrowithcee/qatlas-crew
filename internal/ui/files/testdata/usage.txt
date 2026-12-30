@@ -1,0 +1,24 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │Disk usage  /work/demo                                 ⇤ Back   ↻ Refresh
+ · demo                  │──────────────────────────────────────────────────────────────────────────
+                         │at least 4.0 MB
+                         │Some of it cannot be read.
+                         │▱ docs                                                  2.9 MB █████████
+                         │▱ shut (not readable)                                 ≥ 4.0 KB █
+                         │▯ bad\x1b[2J                                          781.2 KB ██
+                         │▯ 7 smaller entries                                     1.0 KB █
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse
+

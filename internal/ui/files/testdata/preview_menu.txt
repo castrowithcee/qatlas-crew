@@ -1,13 +1,13 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │ ╭──────────────────────────────────╮
- · demo                  │ │ ✎ Edit                         e │
-                         │─│ ↗ Open                     enter │───────────────────────────
-                         │ │ ◍ Preview in browser             │ED  OWNER
-                         │ │ ⛨ Safe preview                   │─────────
-                         │ │ + New file                     n │
+ ≡ Menu   + New space    │ ╭──────────────────────────────────╮   ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │ │ ✎ Edit                         e │
+ · demo                  │ │ ↗ Open                     enter │
+                         │─│ ◍ Preview in browser             │───────────────────────────
+                         │ │ ⛨ Safe preview                   │ED  OWNER
+                         │ │ + New file                     n │─────────
                          │ │ + New folder                   N │
                          │ │ ▽ Filter                       / │
                          │ │ ⌕ Find text                    f │
+                         │ │ ◔ Disk usage                     │
                          │>│ ⇡ Parent folder                u │
                          │ ├──────────────────────────────────┤
                          │ │ ➜ Move                           │
