@@ -119,6 +119,9 @@ func (a *Area) show(msg ui.AreaShown) {
 	p.space, p.tab = msg.Place, msg.Tab
 	a.git, _ = a.client.Git(p.space)
 	a.takeWanted(p)
+	if p.cmp != nil {
+		a.compared(comparedMsg{p.cmp}) // what came while the area was away is lost
+	}
 	if p.browser == nil {
 		a.open(p, p.dir())
 		return

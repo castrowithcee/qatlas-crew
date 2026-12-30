@@ -206,7 +206,7 @@ func (v *view) List(ctx context.Context, name string) (fsys.Listing, error) {
 		if part.Next == 0 {
 			return out, nil
 		}
-		if part.Next <= offset {
+		if part.Next <= offset || len(part.Entries) == 0 {
 			return nil, failed(fsys.OpList, name, errAnswer)
 		}
 		offset = part.Next

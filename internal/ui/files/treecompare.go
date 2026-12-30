@@ -49,8 +49,9 @@ type comparing struct {
 	ctx         context.Context // ends with the comparison, also for reading files
 	cancel      context.CancelFunc
 	filter      int
-	at, top     int // the marked entry and the first one that shows
-	rows        int // of the last drawing
+	at, top     int  // the marked entry and the first one that shows
+	rows        int  // of the last drawing
+	told        bool // that a server is too old
 	note        string
 	asked       int // counts the files read, so that a late answer is dropped
 }
@@ -74,12 +75,16 @@ func startComparing(left, right transfer.Place) *comparing {
 	return &comparing{run: treecompare.Start(left, right), left: left, right: right, ctx: ctx, cancel: cancel}
 }
 
-// wait brings a message once the comparison stands differently.
+// wait brings a message once the comparison stands differently, or nothing once it no longer shows.
 func (c *comparing) wait() tea.Cmd {
 	wake := c.run.Wake()
 	return func() tea.Msg {
-		<-wake
-		return comparedMsg{c}
+		select {
+		case <-wake:
+			return comparedMsg{c}
+		case <-c.ctx.Done():
+			return nil
+		}
 	}
 }
 
@@ -159,7 +164,8 @@ func (a *Area) compared(msg comparedMsg) {
 		return
 	}
 	var side *treecompare.Error
-	if errors.As(status.Err, &side) && errors.Is(status.Err, treecompare.ErrOutdated) {
+	if !msg.c.told && errors.As(status.Err, &side) && errors.Is(status.Err, treecompare.ErrOutdated) {
+		msg.c.told = true
 		a.host.CompareOutdated(side.Machine)
 	}
 }
@@ -171,7 +177,7 @@ func compareProblem(err error) string {
 	case !errors.As(err, &side):
 		return reason(err)
 	case errors.Is(err, treecompare.ErrOutdated):
-		return "qcrew on " + side.Name + " needs a newer version to compare files"
+		return "the server of " + side.Name + " cannot compare files yet"
 	case errors.Is(err, transfer.ErrLost):
 		return "the connection to " + side.Name + " has ended"
 	}

@@ -211,6 +211,23 @@ func TestStoppingAComparison(t *testing.T) {
 	stop()
 }
 
+// The messages of an area that is away are lost, so it looks again when it comes back.
+func TestAComparisonGoesOnAfterTheAreaWasAway(t *testing.T) {
+	f := start(t, 100, 20, newDisk())
+	f.listed()
+	old := placeOf("two", "/a", machine{})
+	old.Open = func(context.Context) (transfer.Side, error) { return nil, transfer.ErrOutdated }
+	r := &recorder{Host: f.area.host}
+	f.area.host = r
+	_, _ = f.area.Update(ui.CompareStarted{Left: placeOf("one", "/a", machine{files: oldTree}), Right: old})
+	for range 2 {
+		f.toArea(ui.AreaShown{Place: f.area.at.space, Tab: f.area.at.tab})
+	}
+	if !slices.Equal(r.outdated, []string{"two"}) {
+		t.Errorf("offered the update of %q", r.outdated)
+	}
+}
+
 func TestProblemsOfAComparison(t *testing.T) {
 	gone := placeOf("two", "/a", machine{})
 	gone.Open = func(context.Context) (transfer.Side, error) { return nil, errors.New("no route") }
@@ -220,7 +237,7 @@ func TestProblemsOfAComparison(t *testing.T) {
 	old := placeOf("two", "/a", machine{})
 	old.Open = func(context.Context) (transfer.Side, error) { return nil, transfer.ErrOutdated }
 	f, r := comparingFixture(t, 100, 20, placeOf("one", "/a", machine{files: oldTree}), old)
-	f.see("qcrew on two needs a newer version to compare files")
+	f.see("the server of two cannot compare files yet")
 	if !slices.Equal(r.outdated, []string{"two"}) {
 		t.Errorf("offered the update of %q", r.outdated)
 	}

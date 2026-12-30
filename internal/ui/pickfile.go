@@ -7,6 +7,9 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 )
 
+// maxPickFiles bounds what a server can make this client keep of a folder.
+const maxPickFiles = 50_000
+
 // The picker that looks for a file to compare with lists the files of the folder too.
 
 // sends reports that the picker is for sending.
@@ -31,7 +34,11 @@ func (m *Model) pickFiles(v *machineView, asked, offset int) {
 			return
 		}
 		p.files = append(p.files, slices.DeleteFunc(res.Entries, func(e api.FileEntry) bool { return e.Kind == api.FileKindDir })...)
-		if res.Next > offset {
+		if res.Next > offset && len(res.Entries) > 0 {
+			if len(p.files) >= maxPickFiles {
+				p.waiting, p.problem = false, "the folder holds too many files"
+				return
+			}
 			m.pickFiles(v, asked, res.Next)
 			return
 		}
