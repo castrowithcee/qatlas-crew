@@ -7,7 +7,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"io"
 	"io/fs"
 	"maps"
 	"os"
@@ -464,24 +463,4 @@ func (h *rootHost) wantTree(why string, want map[string]string) {
 	if got := h.tree(); !maps.Equal(got, want) {
 		h.t.Errorf("after %s the files differ:\n%s", why, h.difference(want, got))
 	}
-}
-
-// skipToBridge reads what the bridge writes before the protocol.
-func skipToBridge(r io.ByteReader) error {
-	var line []byte
-	for range 64 << 10 {
-		b, err := r.ReadByte()
-		if err != nil {
-			return fmt.Errorf("%w after %q", err, line)
-		}
-		if b != '\n' {
-			line = append(line, b)
-			continue
-		}
-		if string(line) == "qcrew-remote-ready:1" {
-			return nil
-		}
-		line = line[:0]
-	}
-	return fmt.Errorf("the bridge does not get ready")
 }

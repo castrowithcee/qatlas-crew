@@ -20,16 +20,8 @@ import (
 // envSudo lets TestSudoFiles create a user and use sudo. Only the workflow of a throwaway runner sets it.
 const envSudo = "QCREW_SUDO_SCENARIO"
 
-// sudoWanted reports whether the sudo scenario is to run. The switch alone is not enough: outside of a runner it is an
-// error, so that setting it by mistake changes nothing.
 func sudoWanted(getenv func(string) string) (bool, error) {
-	switch {
-	case getenv(envSudo) != "1":
-		return false, nil
-	case getenv("GITHUB_ACTIONS") != "true":
-		return false, errors.New(envSudo + " is only for a GitHub runner: it creates a user and uses sudo")
-	}
-	return true, nil
+	return runnerOnly(getenv, envSudo, "it creates a user and uses sudo")
 }
 
 func TestSudoScenarioGuard(t *testing.T) {
@@ -267,11 +259,11 @@ func (s *rootStep) trashRefused(back, erase api.TrashEntryAt, without map[string
 }
 
 // wantCode expects a request to be refused with the code.
-func (c *rootClient) wantCode(code, method string, params any) {
-	c.h.t.Helper()
+func (c *client) wantCode(code, method string, params any) {
+	c.t().Helper()
 	raw, err := c.call(method, params)
 	var e *proto.Error
 	if !errors.As(err, &e) || e.Code != code {
-		c.h.t.Errorf("%s: %v %s, want code %s", method, err, raw, code)
+		c.t().Errorf("%s: %v %s, want code %s", method, err, raw, code)
 	}
 }
