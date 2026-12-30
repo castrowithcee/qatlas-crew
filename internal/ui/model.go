@@ -102,6 +102,7 @@ type Model struct {
 
 	sources   snippetSources
 	transfers transferState
+	clones    []*cloneJob // running or failed
 	previews  previewState
 	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState

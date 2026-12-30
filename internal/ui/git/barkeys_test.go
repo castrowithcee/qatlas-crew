@@ -285,9 +285,9 @@ func TestActionsOfBranchesAndStashesByWidth(t *testing.T) {
 	d.stashes = []api.GitStash{{Ref: "stash@{0}", Message: "for later"}}
 	f := opened(t, 160, 30, d)
 	f.press(letter('3'))
-	f.see("‹ Changes", "◷ Show history   + New branch   ↻ Fetch   ⇣ Pull")
+	f.see("‹ Changes", "◷ Show history   + New branch   ◛ Fetch   ⇣ Pull")
 	f.press(letter('4'))
-	f.see("‹ Changes", "▤ Stash changes   ▣ With new files   ✓ Apply   ⇧ Pop   ⌫ Drop")
+	f.see("‹ Changes", "▤ Stash changes   ▤ With new files   ✓ Apply   ⇧ Pop   ⌫ Drop")
 	f = opened(t, 80, 30, d)
 	f.press(letter('3'))
 	f.see("‹ Changes", "⋯")
@@ -295,7 +295,7 @@ func TestActionsOfBranchesAndStashesByWidth(t *testing.T) {
 	f.see("History of this branch", "New branch...", "Fetch")
 	f.press(esc)
 	f.press(letter('4'))
-	f.see("▤ Stash changes   ▣ With new files   ✓   ⇧   ⌫   ⋯")
+	f.see("▤ Stash changes   ▤ With new files   ✓   ⇧   ⌫   ⋯")
 	f.click("⋯")
 	f.see("Stash changes and new files...", "Drop...")
 }

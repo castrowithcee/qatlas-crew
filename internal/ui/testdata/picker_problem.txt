@@ -1,7 +1,7 @@
 | ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                       ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                          |
 | · one              ╭──────────────────────────────────────────────────────────╮                    |
-|                    │ New space                                              × │                    |
+|                    │ New space                         ⧉ Clone repository   × │                    |
 |                    │ ──────────────────────────────────────────────────────── │                    |
 |                    │                                                          │                    |
 |                    │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │                    |
@@ -26,7 +26,7 @@
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.....................................aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab..........................................................................|
 |dddeeeddddddddddddddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff....................|
-|....................f.gggggggggb...............................................f....................|
+|....................f.gggggggggb.......................aaaaaaaaaaaaaaaaaaaa....f....................|
 |....................f.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.f....................|
 |....................f..........................................................f....................|
 |....................f.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.f....................|

@@ -104,6 +104,7 @@ func (m *Model) commands(s commandScope) []command {
 		out = append(out, m.actionCommands(s, a)...)
 	}
 	out = append(append(out, m.ownCommands(s)...), m.openAreaCommands()...)
+	out = append(out, m.generateCommands(s)...)
 	if s.view != "" {
 		out = append(out, m.closeViewCommand(s))
 	}

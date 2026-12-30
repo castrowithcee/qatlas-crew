@@ -130,6 +130,11 @@ func (f *File) newView() *tui.TextView {
 
 // setText shows the text where the one before it was read.
 func (f *File) setText(d *document, text string, spans [][]tui.TextSpan) {
+	defer func() {
+		if f.blame != nil && d == f.shownDoc() {
+			f.askBlame(f.version())
+		}
+	}()
 	if d.view == nil {
 		d.view = f.newView()
 		d.view.SetText(text, spans)

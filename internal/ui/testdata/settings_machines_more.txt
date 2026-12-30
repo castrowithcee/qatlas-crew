@@ -18,7 +18,7 @@
 |   │  Keys             │ two                                                                          │   |
 |   │  Snippets         │ no route                                                          ╭─────────────╮|
 |   │  Files            │                                                                   │ ↻ Reconnect │|
-|   │  Notifications    │ ● three  connected, 1 space                                   ● on│ ✎ Rename    │|
+|   │  Notifications    │ ● three  connected, 1 space                                   ● on│ ✐ Rename    │|
 |   │  Updates          │ three                                                             ├─────────────┤|
 |   │                   │                                                                   │ ⌫ Remove    │|
 |   ╰───────────────────────────────────────────────────────────────────────────────────────╰─────────────╯|

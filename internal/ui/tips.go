@@ -30,6 +30,8 @@ var buttonTips = map[string]string{
 	"More": "Further actions for this entry", "New": "Write a new snippet", "Not now": "Leave it as it is",
 	"Open tab": "Open a tab where you can sign in", "Other file": "Read another ssh config file",
 	"Paste": "Paste the text at the cursor of the program", "Remove": "Remove it", "Replace": "Overwrite what is there",
+	"Cancel clone": "Stop cloning and remove what is there", "Clone": "Clone it and open it as a space",
+	"Clone repository": "Clone a repository and open it as a space", "Open terminal": "Set up the Git login there",
 	"Restart": "Restart and end the programs", "Run": "Put it in and run it", "Save": "Keep what you entered",
 	"Save anyway": "Keep it despite the warning", "Send": "Write the text and send it to the agent",
 	"Connect agents": "Choose which agents report to Crew", "Settings": "Open the settings",
@@ -134,14 +136,14 @@ func (l settingsLayout) controlTip(i int) string {
 
 // surfaceTip is the tooltip of a surface of the frame or of a window, "" for what is no button and has no name cut
 // short.
-func (m *Model) surfaceTip(id string, t target, r Rect) string {
+func (m *Model) surfaceTip(id string, t target, r Rect) (text, key string) {
 	switch {
 	case t.tip != "":
-		return t.tip
+		return t.tip, t.tipKey
 	case id == "popupclose" || id == "pickclose":
-		return "Close this window (esc)"
+		return "Close this window", "esc"
 	case id == "pickmachine":
-		return "Choose the machine of the folder"
+		return "Choose the machine of the folder", ""
 	}
 	switch t.kind {
 	case onButton:
@@ -149,29 +151,29 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 	case onArea, onView, onViewClose:
 		return m.viewTip(t, r.Width)
 	case onTab, onSpace, onAgent:
-		return m.fullName(t, r)
+		return m.fullName(t, r), ""
 	case onStatus:
 		return m.statusTip(t.action)
 	}
 	if t.kind == onMode && t.action == actSpaceList {
-		return "Pick a space from the list"
+		return "Pick a space from the list", ""
 	}
 	if v, ok := m.viewOf(t.machine); t.kind == onHost && ok && v.State == machines.LoginNeeded {
-		return "" // a click signs in
+		return "", "" // a click signs in
 	}
 	at := frameTips[t.kind]
 	return Tip("", at.sentence, m.tipKey(t.kind, at.action), r.Width)
 }
 
 // viewTip is that of the buttons and tabs of the views.
-func (m *Model) viewTip(t target, width int) string {
+func (m *Model) viewTip(t target, width int) (text, key string) {
 	kind := state.Kind(t.action)
 	title := kindTitle(kind)
 	switch {
 	case t.kind == onViewClose:
 		return Tip("", "Close "+title, "", 0)
 	case t.kind == onArea && m.viewShows(kind):
-		return "Close " + title
+		return "Close " + title, ""
 	}
 	return Tip(title, areaTips[title], "", width)
 }
@@ -208,10 +210,10 @@ func (m *Model) tipKey(kind targetKind, action string) string {
 }
 
 // actionTip is the tooltip of a button that runs the action of that name.
-func (m *Model) actionTip(name string) string {
+func (m *Model) actionTip(name string) (text, key string) {
 	i := slices.IndexFunc(config.Actions, func(a config.Action) bool { return a.Name == name })
 	if i < 0 {
-		return ""
+		return "", ""
 	}
 	a := config.Actions[i]
 	return Tip("", a.Help+". "+a.Desc, m.boundKey(name, 0), 0)
@@ -224,30 +226,31 @@ var areaTips = map[string]string{
 	"Git":      "Changes, commits and branches",
 }
 
-func (m *Model) statusTip(action string) string {
+func (m *Model) statusTip(action string) (text, key string) {
 	switch action {
 	case statusSync:
 		return Tip("", "Snippets. "+m.syncText()+" Click for the settings", "", 0)
 	case statusSnippets:
 		return Tip("", "Open your snippets", "", 0)
 	case statusKeys: // also the button "Actions" of the tab row
-		key := ""
 		if keys := m.actionsKeys(); len(keys) > 0 {
 			key = keys[0]
 		}
 		return Tip("", "Find everything you can do", key, 0)
 	case statusRepo:
-		return "Open Git for this folder"
+		return "Open Git for this folder", ""
 	case statusFolder:
-		return "Show the repositories of this folder"
+		return "Show the repositories of this folder", ""
 	case statusPrompt:
 		return Tip("", frameTips[onEditPrompt].sentence, m.promptKey(), 0)
 	case statusUpdate:
 		return Tip("", "Get the newest version", m.boundKey("update", 0), 0)
+	case statusClone:
+		return Tip("", "Repositories being cloned", m.boundKey("clones", 0), 0)
 	case statusTransfers:
 		return Tip("", "Files being copied between folders and machines", m.boundKey("transfers", 0), 0)
 	}
-	return ""
+	return "", ""
 }
 
 // fullName is the name of a tab, space or agent whose row cuts it short, and always the path of a file.
@@ -314,7 +317,7 @@ func (m *Model) agentName(t target) string {
 func promptTip(w *promptWindow, x, y int) (tui.Target, bool) {
 	if w.closeSign.contains(x, y) {
 		return tui.Target{Rect: tui.Rect(w.closeSign), Zone: tui.ZoneRows, Item: "close",
-			Tip: "Close and keep the input as it was (esc)"}, true
+			Tip: "Close and keep the input as it was", TipKey: "esc"}, true
 	}
 	t, ok := TargetAt(w.targets, x, y)
 	id, button := look.Clicked(tui.MouseResult{Item: t.Item})
@@ -326,7 +329,7 @@ func promptTip(w *promptWindow, x, y int) (tui.Target, bool) {
 		return t, true
 	}
 	label, key := w.buttonKey(id)
-	t.Tip = Tip(label, buttonTips[label], key, t.Rect.Width)
+	t.Tip, t.TipKey = Tip(label, buttonTips[label], key, t.Rect.Width)
 	return t, true
 }
 

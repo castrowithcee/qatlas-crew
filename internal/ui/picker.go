@@ -23,6 +23,7 @@ const (
 	pickerHeight   = 20
 	pickerOn       = "On machine "
 	actPickMachine = "machine"
+	actPickClone   = "clone"
 )
 
 // picker asks for the folder of a new space, and for its machine if several are
@@ -181,7 +182,8 @@ func (m *Model) pickerLayout() pickerLayout {
 	if m.picker.send != nil {
 		title = m.picker.send.title()
 	}
-	l := pickerLayout{windowLayout: popupWindow{title: title, width: pickerWidth, height: pickerHeight, buttons: m.picker.buttons()}.layout(m)}
+	l := pickerLayout{windowLayout: popupWindow{title: title, width: pickerWidth, height: pickerHeight, buttons: m.picker.buttons(),
+		manage: m.picker.manage()}.layout(m)}
 	in := l.content
 	line := func(height int) Rect {
 		r := Rect{in.X, in.Y, in.Width, min(height, in.Height)}
@@ -337,6 +339,9 @@ func (m *Model) placePicker(add func(Surface, target)) {
 		add(Surface{ID: "pickmachine", Rect: r}, target{kind: onPicker, action: actPickMachine})
 	}
 	add(Surface{ID: "pickclose", Rect: l.close}, target{kind: onAway})
+	for i, b := range l.manage {
+		add(Surface{ID: b.surface, Rect: l.manageAt[i]}, b.tipped())
+	}
 	for i, b := range l.buttons {
 		add(Surface{ID: b.surface, Rect: l.buttonsAt[i]}, b.tipped())
 	}
@@ -361,11 +366,14 @@ func (m *Model) pickerGesture(t target, g Gesture) {
 	}
 }
 
-// pickerPress is a click on the machine or on "Send".
+// pickerPress is a click on the machine or on a button.
 func (m *Model) pickerPress(action string, g Gesture) {
 	switch p := m.picker; {
 	case action == actPickMachine:
 		m.pickMachine(g.X, g.Y+1)
+	case action == actPickClone:
+		m.closePicker()
+		m.openClone(p.machine)
 	case action == actPickSend && !p.waiting && p.canPick():
 		m.sendInto(p.machine, p.dirs.Path)
 	}

@@ -13,7 +13,7 @@
 |   │  Appearance       │ Connected to Crew, an agent reports which conversation runs in which pane.  ▐│   |
 |   │  Sidebar          │ Some agents also report when they wait for you.                             ▐│   |
 |   │  Tabs             │                                                                             ▐│   |
-|   │  Panes            │ Claude Code                              ↻ Update connection   ✕ Disconnect ▐│   |
+|   │  Panes            │ Claude Code                              ✦ Update connection   ✕ Disconnect ▐│   |
 |   │  Mouse            │ found, connection out of date                                               ▐│   |
 |   │  Terminal         │ Connected, it continues after a                                             ▐│   |
 |   │  Machines         │ restart.                                                                    ▐│   |

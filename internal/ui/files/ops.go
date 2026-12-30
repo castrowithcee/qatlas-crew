@@ -21,6 +21,7 @@ const (
 	opRename    = "rename"
 	opDelete    = "delete"
 	opOpen      = "open"
+	opBlame     = "blame"
 	opFilter    = "filter"
 	opFindText  = "find text"
 	opParent    = "parent"
@@ -122,6 +123,9 @@ func (a *Area) choices(t target) []ui.Choice {
 	return out
 }
 
+// cloneMsg is the choice of "Clone repository".
+type cloneMsg struct{}
+
 // entryChoices open what is marked and make what is new.
 func (a *Area) entryChoices(t target) (choices []ui.Choice) {
 	p := t.place
@@ -134,9 +138,13 @@ func (a *Area) entryChoices(t target) (choices []ui.Choice) {
 	if t.name != "" {
 		choices = append(choices, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}, As: "Open entry"})
 	}
+	if a.blamable(t) {
+		choices = append(choices, ui.Choice{Label: "Blame", Msg: opMsg{t, opBlame}})
+	}
 	choices = append(choices, a.previewChoices(t)...)
 	return append(choices, ui.Choice{Label: "New file", Msg: opMsg{t, opNewFile}},
-		ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}})
+		ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}},
+		ui.Choice{Label: "Clone repository", Msg: cloneMsg{}})
 }
 
 // viewChoices are the entries of the menu that are about the list, not an entry.
@@ -240,8 +248,8 @@ func (a *Area) operate(msg opMsg) {
 	case opTop:
 		p.browser = nil
 		a.open(p, nil)
-	case opEdit:
-		a.openFile(t.root, t.path(t.name), ui.FileSpot{Edit: true})
+	case opEdit, opBlame:
+		a.openFile(t.root, t.path(t.name), ui.FileSpot{Edit: msg.what == opEdit, Blame: msg.what == opBlame})
 	case opNewFile, opNewFolder:
 		in, marked := t.into()
 		t.dir, t.name = partsOf(path.Join(in.Path, marked)), ""
@@ -385,4 +393,9 @@ func (a *Area) markNeighbor(p *place, t target) {
 func (a *Area) isOp(msg tea.KeyPressMsg, id tui.ActionID) bool {
 	desktop := map[tui.ActionID]string{tui.ActionRename: "f2", tui.ActionDelete: "delete"}[id]
 	return desktop != "" && msg.Keystroke() == desktop || a.keys.Is(msg, id, tui.InputNavigation)
+}
+
+// blamable reports that the marked entry is a file whose lines the server can tell about.
+func (a *Area) blamable(t target) bool {
+	return t.place.browsing() && t.name != "" && t.kind == api.FileKindFile && a.client.Blames()
 }

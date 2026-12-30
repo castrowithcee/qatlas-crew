@@ -15,19 +15,16 @@ type Tipper interface {
 	TipAt(x, y int) (tui.Target, bool)
 }
 
-// Tip is the text of the tooltip of a button: a sentence and, in brackets, the key that does the same. Where width
-// cells cannot show the label of the button, its name goes before the sentence.
-func Tip(label, sentence, key string, width int) string {
+// Tip is the tooltip of a button, for Tip and TipKey of its target: a sentence and the key that does the same. Where
+// width cells cannot show the label of the button, its name goes before the sentence.
+func Tip(label, sentence, key string, width int) (text, tipKey string) {
 	switch {
 	case sentence == "":
-		return ""
+		return "", ""
 	case label != "" && width < lipgloss.Width(label)+2:
 		sentence = label + ". " + sentence
 	}
-	if key != "" {
-		sentence += " (" + key + ")"
-	}
-	return sentence
+	return sentence, key
 }
 
 // tipTexts translates what the kit's own targets say, such as the buttons of the find bar of an editor.
@@ -62,8 +59,8 @@ func (m *Model) tipTarget(x, y int) (tui.Target, bool) {
 	case onPrompt:
 		return promptTip(t.prompt, x, y)
 	}
-	text := m.surfaceTip(s.ID, t, s.Rect)
-	return tui.Target{Rect: tui.Rect(s.Rect), Zone: tui.ZoneRows, Item: s.ID, Tip: text}, text != ""
+	text, key := m.surfaceTip(s.ID, t, s.Rect)
+	return tui.Target{Rect: tui.Rect(s.Rect), Zone: tui.ZoneRows, Item: s.ID, Tip: text, TipKey: key}, text != ""
 }
 
 func (m *Model) areaTip(at target, area Rect, x, y int) (tui.Target, bool) {

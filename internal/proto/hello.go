@@ -72,6 +72,11 @@ const (
 	// only the folder. For a client that only knows CapTabKinds it is a tab of an
 	// unknown kind.
 	CapTabDiffs = "tab.diffs"
+	// CapGitBlame means that the server tells who changed each line of a file, see
+	// the methods "git.blame" of package api.
+	CapGitBlame = "git.blame"
+	// CapGitClone means that the server clones repositories, see "git.clone".
+	CapGitClone = "git.clone"
 	// CapGitCompare means that the server compares two commits or branches.
 	CapGitCompare = "git.compare"
 )

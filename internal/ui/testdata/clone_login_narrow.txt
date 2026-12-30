@@ -1,0 +1,69 @@
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|╭────────────────────────────────────────────╮|
+|│ Clone repository                         × │|
+|│ ────────────────────────────────────────── │|
+|│ │ ⊗ Git on this machine could not log in   │|
+|│                                            │|
+|│ fatal: could not read Username for the     │|
+|│ address: terminal prompts disabled[31m     │|
+|│                                            │|
+|│ Crew uses the login of Git on this machine │|
+|│ and keeps none of its own. Set it up there │|
+|│ in a terminal, then try again.             │|
+|│                                            │|
+|│        Cancel   Open terminal   Try again  │|
+|╰────────────────────────────────────────────╯|
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+| ≡ Switch   one · ❯ 1                         |
+| Clone tool failed · 0 waiting · 0 working    |
+
+|..............................................|
+|..............................................|
+|..............................................|
+|..............................................|
+|..............................................|
+|..............................................|
+|..............................................|
+|..............................................|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|a.bbbbbbbbbbbbbbbbc..........................a|
+|a.cccccccccccccccccccccccccccccccccccccccccc.a|
+|a.dddd.......................................a|
+|a............................................a|
+|a............................................a|
+|a............................................a|
+|a............................................a|
+|a.cccccccccccccccccccccccccccccccccccccccccc.a|
+|a.cccccccccccccccccccccccccccccccccccccccccc.a|
+|a.cccccccccccccccccccccccccccccc.............a|
+|a............................................a|
+|a.......eeeeeeee.eeeeeeeeeeeeeee.fffffffffff.a|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|..............................................|
+|..............................................|
+|..............................................|
+|..............................................|
+|..............................................|
+|..............................................|
+|ffffffffffffffffffffffffffffffffffffffffffffff|
+|ffffffffffffffffffffffffffffffffffffffffffffff|
+
+a "\x1b[34m"
+b "\x1b[1m"
+c "\x1b[90m"
+d "\x1b[31m"
+e "\x1b[2;7m"
+f "\x1b[1;7;34m"
+cursor none
