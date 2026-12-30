@@ -16,6 +16,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/notify"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
@@ -57,6 +58,8 @@ type Deps struct {
 	NamedOnly func() bool
 	// Program is the path of this program, "" if unknown.
 	Program string
+	// SSHProgram is the ssh the settings choose, "" for the one in PATH.
+	SSHProgram string
 
 	// Sessions returns the sessions of this machine that have a server or programs, and starts nothing.
 	Sessions func(context.Context) ([]Server, error)
@@ -93,12 +96,17 @@ func Local() (Deps, error) {
 	if err != nil {
 		program = ""
 	}
+	chosen := ""
+	if settings, _, err := config.Open(layout.ConfigFile()); err == nil {
+		chosen = settings.Config().SSHProgram
+	}
 	d := Deps{
 		Layout: layout, GOOS: runtime.GOOS, Environ: os.Environ(), Version: buildinfo.Version, Program: program,
-		FreeSpace: freeSpace,
-		Machines:  func() ([]remote.Machine, error) { return remote.Saved(layout) },
+		FreeSpace:  freeSpace,
+		Machines:   func() ([]remote.Machine, error) { return remote.Saved(layout) },
+		SSHProgram: chosen,
 		SSH: func(m remote.Machine) remote.SSH {
-			return remote.SSH{Target: m.Target, Config: m.SSHConfig, Layout: layout, ReadOnly: true}
+			return remote.SSH{Target: m.Target, Config: m.SSHConfig, Layout: layout, ReadOnly: true, Program: chosen}
 		},
 	}
 	d.Sessions = func(ctx context.Context) ([]Server, error) { return localSessions(ctx, layout) }
@@ -156,7 +164,7 @@ func (d Deps) checks() []kit.Check {
 			Run: d.checkTemp},
 	}, terminal...),
 		quick("git", "git", AreaTools, d.checkTool("git", "git --version", "Install git and make sure it is in PATH.")),
-		quick("ssh", "ssh", AreaTools, d.checkTool("ssh", "ssh -V", "Install the OpenSSH client and make sure it is in PATH.")),
+		quick("ssh", "ssh", AreaTools, d.checkSSH),
 		kit.Check{ID: "integrations", Title: "integrations", Area: AreaTools, Timeout: 2 * time.Second,
 			Run: func(context.Context) ([]kit.Finding, error) { return d.checkIntegrations(), nil }},
 		kit.Check{ID: "sentinel", Title: "Sentinel", Area: AreaTools, Timeout: sentinelTimeout,

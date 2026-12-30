@@ -57,7 +57,7 @@ func (m *Model) askLogin(a loginAsk) {
 	case !a.host.Shares() && !newHost:
 		d.lines = append(textLines(a.why.Error()), "",
 			"Here ssh asks for a password with every connection, so qcrew cannot sign in for you. In a terminal outside of qcrew, make "+
-				"'"+clean(remote.Command(a.config, a.target), false)+"' work without a question, for example with a key in your ssh agent.")
+				"'"+clean(a.host.CopyCommand(), false)+"' work without a question, for example with a key in your ssh agent.")
 		d.buttons, d.picks = []string{"Try again", "Close"}, []func(*Model){a.next, nil}
 	default:
 		if a.tried {

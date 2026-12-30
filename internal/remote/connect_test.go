@@ -70,8 +70,8 @@ func TestConnectFailures(t *testing.T) {
 		says string
 	}{
 		{"auth", ErrAuthRequired, "Permission denied"},
-		{"unknown-key", ErrHostKeyUnknown, "ssh -- dev@example.com"},
-		{"changed-key", ErrHostKeyChanged, "ssh -- dev@example.com"},
+		{"unknown-key", ErrHostKeyUnknown, "-- dev@example.com"},
+		{"changed-key", ErrHostKeyChanged, "-- dev@example.com"},
 		{"unreachable", ErrUnreachable, "Connection refused"},
 		{"newer", ErrOtherVersion, "no common protocol version"},
 		{"missing", ErrNotInstalled, "not installed"},

@@ -9,6 +9,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/doctor"
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent/integration"
+	"github.com/castrowithcee/qatlas-crew/internal/remote"
 )
 
 func (d Deps) checkTool(name, version, next string) func() []kit.Finding {
@@ -23,6 +24,18 @@ func (d Deps) checkTool(name, version, next string) func() []kit.Finding {
 		}
 		return ok(name)
 	}
+}
+
+// checkSSH looks at the ssh that reaches other machines: the chosen one, else the one in PATH.
+func (d Deps) checkSSH() []kit.Finding {
+	if d.SSHProgram == "" {
+		return d.checkTool("ssh", "ssh -V", "Install the OpenSSH client and make sure it is in PATH.")()
+	}
+	if remote.CheckProgram(d.SSHProgram) != nil {
+		return problem(kit.SeverityError, "ssh", "the setting ssh_program names "+clean(d.SSHProgram)+", which cannot be started",
+			"Choose another ssh in the settings under Terminal.")
+	}
+	return ok("ssh")
 }
 
 // exists says whether the folder of an agent is there, also one that cannot be looked at. Without it the agent

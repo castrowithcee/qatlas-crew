@@ -140,7 +140,7 @@ func wideChar(c string) bool { return ansi.StringWidth(c) == 2 }
 // and between wide ones.
 func codexBetween(r, next row, columns int) joint {
 	switch {
-	case r.width == 0 || next.head == 0 || r.width+1+next.fragment <= columns:
+	case r.ended || r.width == 0 || next.head == 0 || r.width+1+next.fragment <= columns:
 		return lineBreak
 	case r.width+next.fragment <= columns:
 		return space // without a blank there was room
@@ -148,6 +148,32 @@ func codexBetween(r, next row, columns int) joint {
 		return nothing
 	}
 	return space
+}
+
+// Codex shows an empty row below a line that exactly fills its last row, for
+// the cursor at its end. withoutSpare returns the rows without these and how
+// many it left out. Each could also be a line break of the user, should Codex
+// ever leave out its own.
+func withoutSpare(rows []row, columns int) (kept []row, spare int) {
+	for i := 0; i < len(rows); i++ {
+		r := rows[i]
+		if r.codex && r.width >= columns && i+1 < len(rows) && rows[i+1].text == "" {
+			r.ended = true
+			i++
+			spare++
+		}
+		kept = append(kept, r)
+	}
+	return kept, spare
+}
+
+// spareRows is how many empty rows Codex shows below r if the line ends after
+// so many blanks more.
+func spareRows(r row, blanks, columns int) int {
+	if !r.codex || columns == 0 {
+		return 0
+	}
+	return (r.width + blanks) / columns
 }
 
 // codexReader moves the cursor of Codex through a field that is higher than

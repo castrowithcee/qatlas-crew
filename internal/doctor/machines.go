@@ -23,7 +23,7 @@ func (d Deps) checkMachines(ctx context.Context) ([]kit.Finding, error) {
 	if !slices.ContainsFunc(all, func(m remote.Machine) bool { return m.Enabled }) {
 		return nil, nil
 	}
-	if found, _ := inPath(d.GOOS, d.Environ, "ssh"); len(found) == 0 {
+	if f := d.checkSSH(); f[0].Severity != kit.SeverityOK {
 		return unchecked("other machines", "qcrew cannot reach them without ssh",
 			"Fix the finding ssh under Tools, then run Doctor again."), nil
 	}
@@ -65,7 +65,7 @@ func (d Deps) machine(f *kit.Finding, m remote.Machine, in remote.Install, err e
 	set := func(severity kit.Severity, cause, next string) {
 		f.Severity, f.Cause, f.NextStep = severity, cause, next
 	}
-	manual := "Check it yourself with '" + clean(remote.Command(m.SSHConfig, m.Target)) + "'."
+	manual := "Check it yourself with '" + clean(remote.Command(d.SSHProgram, m.SSHConfig, m.Target)) + "'."
 	switch {
 	case errors.Is(err, remote.ErrAuthRequired):
 		set(kit.SeverityWarning, "ssh needs you to log in", reconnect)

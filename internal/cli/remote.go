@@ -190,12 +190,19 @@ func (f *far) adjust(side *ui.Sidebar, stdout io.Writer) error {
 	return nil
 }
 
+// dialing is how to reach f now: a change of the chosen ssh holds for the next connection.
+func (f *far) dialing() remote.SSH {
+	ssh := f.ssh
+	ssh.Program = sshSettings(ssh.Layout).SSHProgram
+	return ssh
+}
+
 // connect logs in if needed and reaches the server of the session.
 func (f *far) connect(stdout io.Writer) (*proto.Conn, error) {
-	ctx := context.Background()
+	ctx, ssh := context.Background(), f.dialing()
 	var conn *proto.Conn
-	err := reach(ctx, f.ssh, os.Stdin, stdout, func() (err error) {
-		conn, err = f.ssh.Connect(ctx, f.session, clientCapabilities...)
+	err := reach(ctx, ssh, os.Stdin, stdout, func() (err error) {
+		conn, err = ssh.Connect(ctx, f.session, clientCapabilities...)
 		return err
 	})
 	return conn, err

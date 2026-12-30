@@ -167,11 +167,16 @@ func (m *machines) ssh(target, sshConfig string) remote.SSH {
 var targetTimeout time.Duration
 
 func sshTo(l store.Layout, target, sshConfig string) remote.SSH {
-	managed := config.Default().SSHOptions
+	cfg := sshSettings(l)
+	return remote.SSH{Target: target, Config: sshConfig, Layout: l, Managed: cfg.SSHOptions, Program: cfg.SSHProgram,
+		Timeout: targetTimeout}
+}
+
+func sshSettings(l store.Layout) config.Config {
 	if settings, _, err := config.Open(l.ConfigFile()); err == nil {
-		managed = settings.Config().SSHOptions
+		return settings.Config()
 	}
-	return remote.SSH{Target: target, Config: sshConfig, Layout: l, Managed: managed, Timeout: targetTimeout}
+	return config.Default()
 }
 
 func (m *machines) json(v any) error {

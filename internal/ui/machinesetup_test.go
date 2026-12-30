@@ -85,6 +85,8 @@ func (h farHost) Connect(ctx context.Context, name string, _ ...string) (*proto.
 	return h.f.serve(h.target), nil
 }
 
+func (h farHost) CopyCommand() string { return remote.Command("", "", h.target) }
+
 func (h farHost) Shares() bool { return !h.alone }
 
 func (h farHost) Login(newHost bool) (command, env []string, err error) {
