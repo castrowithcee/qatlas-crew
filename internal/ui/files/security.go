@@ -60,6 +60,7 @@ func (a *Area) securityForm(b batch, res api.FilesSecurity) ui.SecurityForm {
 	}
 	form.Open = form.Open && !form.Differ
 	c := a.client
+	form.Accounts = a.accounts
 	form.Send = func(change ui.SecurityChange, done func(string) bool) {
 		s := &permitting{area: a, client: c, batch: b, about: form.About, request: func(bool) (string, any) {
 			return api.MethodFilesSecuritySet, securityRequest(b, res, change)

@@ -2,7 +2,6 @@
  ❖ Spaces 1  ⚇ Agents 0  │4 selected
  · demo                  │ ➜ Move   ✐ Rename   ▤ Pack   ❐ Copy paths   ⌫ Delete   ✓ Done
                          │──────────────────────────────────────────────────────────────────────────
-                         │        NAME ▲               SIZE  MODIFIED  OWNER
                     ╭──────────────────────────────────────────────────────────╮
                     │ Permissions 3 entries                                  × │
                     │ ──────────────────────────────────────────────────────── │
@@ -15,6 +14,8 @@
                     │ Group    ▣       □       ■                               │
                     │ Others   ▣       □       ■                               │
                     │ ▣ stays as it is                                         │
+                    │ As a number   stays as it is                             │
+                    │              ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔                          │
                     │ Setgid stays as it is.                                   │
                     │                                                          │
                     │  □ Also everything inside                                │
@@ -22,7 +23,6 @@
                     │                                                          │
                     │ Asks for sudo                            Cancel   Apply  │
                     ╰──────────────────────────────────────────────────────────╯
-                         │
                          │
                          │
                          │
