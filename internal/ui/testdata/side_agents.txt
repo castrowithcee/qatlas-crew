@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ⚇ 1  ×   +   ◫ Split                   ⤢   ↯ Actions |
 | ❖ Spaces 3  ⚇ Agents 2  │                                                      |
 |            ⇅ by space ▾ │                                                      |
 | ● api · 1               │                                                      |

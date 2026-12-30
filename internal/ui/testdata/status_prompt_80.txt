@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │ ❯ 1  ×   +   ◫    ⊞ Overview   ▱   ⎇   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ⚇ 1  ×   +   ◫    ⊞ Overview   ▱   ⎇   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │                                                      |
 | · one                   │                                                      |
 |   1 repos               │                                                      |

@@ -90,6 +90,47 @@ func TestScriptWithoutMetadataIsFoundAndInserted(t *testing.T) {
 	}
 }
 
+func TestScriptValuesRefusedByOddShells(t *testing.T) {
+	for _, shell := range []string{"nu", "elvish", "xonsh", "csh", "tcsh"} {
+		t.Run(shell, func(t *testing.T) {
+			f, path := scripting(t, shell, map[string]string{
+				"scripts/a.sh": echoScript, "scripts/a.sh.yaml": "args: \"{{one}}\"\n", "scripts/plain.sh": "echo hello\n",
+			})
+			f.searchSnippets("a.sh")
+			f.press("enter")
+			f.put("x")
+			f.says(shell + " reads quotes")
+			f.press("enter")
+			f.wantSent()
+			f.press("esc", "esc")
+			file := ownFile(path, "scripts/plain.sh")
+			if !plainPath(shell, file) {
+				return // xonsh with a path of Windows
+			}
+			want := pasted(t, f.client.Focused(), "sh '"+file+"'")
+			if got := f.inserted("plain"); got != want {
+				t.Errorf("without a value: sent %s, want %s", got, want)
+			}
+		})
+	}
+}
+
+func TestScriptPathsForOddShells(t *testing.T) {
+	for file, refused := range map[string][]string{
+		"/home/ä b/.x_y-1.sh": nil,
+		`C:\Users\a b\x.sh`:   {"xonsh"},
+		"/home/it's/x.sh":     {"nu", "elvish", "xonsh", "csh", "tcsh"},
+		"/home/a!b/x.sh":      {"nu", "elvish", "xonsh", "csh", "tcsh"},
+	} {
+		for _, shell := range []string{"nu", "elvish", "xonsh", "csh", "tcsh"} {
+			why := valueProblem(shell, map[string]string{scriptWord + "x.sh": file})
+			if (why != "") != slices.Contains(refused, shell) {
+				t.Errorf("%s in %s: %q", file, shell, why)
+			}
+		}
+	}
+}
+
 func TestScriptCallKeepsValuesApart(t *testing.T) {
 	for _, shell := range []string{"bash", "pwsh"} {
 		t.Run(shell, func(t *testing.T) {

@@ -57,10 +57,15 @@ func fishProblem(program, command string) string {
 // valueProblem is why the shell in front would not keep a value apart from the
 // command, although it is quoted as the kit does for sh.
 func valueProblem(program string, values map[string]string) string {
-	for _, v := range values {
-		switch programKey(program) {
+	for name, v := range values {
+		switch key := programKey(program); key {
 		case "cmd":
 			return "cmd.exe cannot keep a value apart from the command"
+		case "nu", "elvish", "xonsh", "csh", "tcsh":
+			if strings.HasPrefix(name, scriptWord) && plainPath(key, v) {
+				continue
+			}
+			return key + " reads quotes in another way than sh and could run a value as a command"
 		case "fish":
 			// fish reads a backslash in single quotes as an escape.
 			if strings.Contains(v, `\`) {
@@ -69,6 +74,14 @@ func valueProblem(program string, values map[string]string) string {
 		}
 	}
 	return ""
+}
+
+// plainPath says whether shell, which reads quotes in another way than sh, takes path in single quotes as it is.
+func plainPath(shell, path string) bool {
+	return !strings.ContainsFunc(path, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune(" /._-+,@:~", r) &&
+			(r != '\\' || shell == "xonsh") // xonsh reads escapes in quotes
+	})
 }
 
 // snippetValue drops what could end a paste or act as a key.
