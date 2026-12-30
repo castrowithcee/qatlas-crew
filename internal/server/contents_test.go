@@ -231,7 +231,7 @@ func TestContentsAreNotSavedByDefault(t *testing.T) {
 				return err
 			}
 			b, err := os.ReadFile(path)
-			if strings.Contains(string(b), "private") || strings.Contains(path, string(made.Pane)) {
+			if strings.Contains(string(b), "private") || strings.Contains(strings.TrimPrefix(path, k.root), string(made.Pane)) {
 				t.Errorf("%s holds what the pane showed", path)
 			}
 			return err
