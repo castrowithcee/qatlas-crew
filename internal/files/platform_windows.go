@@ -148,7 +148,7 @@ func describe(info *fsys.Info, st fs.FileInfo) {
 	default:
 		mode |= 0o644
 	}
-	info.Mode, info.Hidden = mode, hiddenAttr(st)
+	info.Mode, info.Hidden, info.Attributes = mode, hiddenAttr(st), attributesFrom(attributes)
 }
 
 // chmod and chown are never called, see Access.rights.

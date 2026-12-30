@@ -11,6 +11,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/fileops"
 	"github.com/castrowithcee/qatlas-kit/fsys"
+	"github.com/castrowithcee/qatlas-kit/fsys/winacl"
 	"github.com/castrowithcee/qatlas-kit/jobs"
 )
 
@@ -396,6 +397,7 @@ func transferError(err error) error {
 	for _, known := range []error{
 		errUnwritten, ErrNoCopy, ErrExists, ErrMeanwhile, ErrOtherKind, ErrLink, ErrRoot, ErrOutside, ErrName, ErrReadOnly,
 		ErrRights, ErrNoRoom, ErrLargeFile, ErrSpecialBits,
+		ErrSince, ErrNoAccessList, ErrOtherRights, winacl.ErrTooLong, winacl.ErrDamaged,
 	} {
 		if errors.Is(err, known) {
 			return known
