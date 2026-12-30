@@ -29,8 +29,22 @@ func versionTriple(text string) []int {
 // checkVersion refuses an agent that is too old for the hooks. One that is not
 // found or does not tell its version passes.
 func (t target) checkVersion(e Env) error {
-	path := findOnPath(e, t.id)
-	if t.minVersion == "" || path == "" || !t.supported(e.GOOS) {
+	if t.minVersion == "" || !t.supported(e.GOOS) {
+		return nil
+	}
+	found := foundVersion(e, t.id)
+	if found == nil || slices.Compare(found, versionTriple(t.minVersion)) >= 0 {
+		return nil
+	}
+	return fmt.Errorf("%s %s is too old, the hooks need %s or newer", t.name, dotted(found), t.minVersion)
+}
+
+func dotted(v []int) string { return fmt.Sprintf("%d.%d.%d", v[0], v[1], v[2]) }
+
+// foundVersion asks the program on the search path, nil if that gives no answer.
+func foundVersion(e Env, program string) []int {
+	path := findOnPath(e, program)
+	if path == "" {
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), versionTimeout)
@@ -42,10 +56,5 @@ func (t target) checkVersion(e Env) error {
 	if err != nil {
 		return nil
 	}
-	found := versionTriple(string(out))
-	if found == nil || slices.Compare(found, versionTriple(t.minVersion)) >= 0 {
-		return nil
-	}
-	return fmt.Errorf("%s %d.%d.%d is too old, the hooks need %s or newer",
-		t.name, found[0], found[1], found[2], t.minVersion)
+	return versionTriple(string(out))
 }

@@ -6,19 +6,28 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/pelletier/go-toml/v2"
 )
 
-const toolEvent = "PreToolUse"
+const (
+	toolEvent = "PreToolUse"
+	// skillEvent is that of Claude Code for a shell command it runs itself while
+	// a skill loads. An older version warns of the unknown name at every start.
+	skillEvent   = "PreSkillShellCommand"
+	skillVersion = "2.1.332"
+)
 
 // guardTarget is how one agent gets the entry of a Guard.
 type guardTarget struct {
 	id string
 	// note is what the user has to know about the agent.
 	note string
+	// lacks is the note that depends on what is installed, in place of note.
+	lacks func(e Env, g Guard, dir string) string
 	// plan plans the entry in the settings folder dir, or its removal.
 	plan func(e Env, g Guard, dir string, remove bool) ([]*edit, error)
 	// doubt says why the agent may not run an installed entry.
@@ -29,7 +38,7 @@ type guardTarget struct {
 
 // guarded are the agents that can have the entry.
 var guarded = []guardTarget{
-	{id: "claude", plan: claudeGuard},
+	{id: "claude", plan: claudeGuard, lacks: claudeLacks},
 	{
 		id: "codex", plan: codexGuard, doubt: codexDoubt,
 		note: "Codex runs a new or changed hook only after you trust it: open /hooks in Codex.",
@@ -87,9 +96,48 @@ func guardSpec(command string, timeout int) hookSpec {
 
 func (g Guard) seconds() int { return int(g.Timeout / time.Second) }
 
+func claudeSpec(e Env, g Guard) hookSpec {
+	return guardSpec(guardCommand(e.GOOS, g.Command, "claude"), g.seconds())
+}
+
+// claudeGuard has the entry for skills only if Claude Code knows that event.
+// Without its version, and to remove the entry, what is there counts.
 func claudeGuard(e Env, g Guard, dir string, remove bool) ([]*edit, error) {
-	spec := guardSpec(guardCommand(e.GOOS, g.Command, "claude"), g.seconds())
-	return one(planHooks(filepath.Join(dir, "settings.json"), spec, remove))
+	spec, path := claudeSpec(e, g), filepath.Join(dir, "settings.json")
+	var version []int
+	if !remove {
+		version = foundVersion(e, "claude")
+	}
+	if version == nil && hasOwn(path, spec, skillEvent) || version != nil && knowsSkills(version) {
+		spec.events = append(spec.events, skillEvent)
+	}
+	return one(planHooks(path, spec, remove))
+}
+
+func knowsSkills(claude []int) bool { return slices.Compare(claude, versionTriple(skillVersion)) >= 0 }
+
+func claudeLacks(e Env, g Guard, dir string) string {
+	const lack = "Shell commands that Claude Code runs itself when it loads a skill are not checked: "
+	version := foundVersion(e, "claude")
+	switch {
+	case version == nil && !hasOwn(filepath.Join(dir, "settings.json"), claudeSpec(e, g), skillEvent):
+		return lack + "that needs version " + skillVersion + " or newer, and Crew cannot tell which one this is."
+	case version != nil && !knowsSkills(version):
+		return lack + "that needs version " + skillVersion + " or newer, this is " + dotted(version) + "."
+	}
+	return ""
+}
+
+// hasOwn reports whether the file has an entry of spec for event.
+func hasOwn(path string, spec hookSpec, event string) bool {
+	f, err := readScript(path)
+	if err != nil {
+		return false
+	}
+	d, err := readHooks([]byte(strings.TrimPrefix(string(f.old), string(byteOrderMark))), spec)
+	return err == nil && slices.ContainsFunc(d.own(spec), func(at ownHook) bool {
+		return d.hooks.items[at.event].key == event
+	})
 }
 
 // codexSpec runs the script with sh: Codex hands it to the shell of the user,
