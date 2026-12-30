@@ -7106,11 +7106,86 @@
               "items": {
                 "properties": {
                   "reason": {
-                    "description": "why there is no checksum",
+                    "description": "why there is no checksum, or why the file cannot be read",
                     "type": "string"
                   },
                   "sum": {
-                    "description": "SHA-256 of the content in hexadecimal digits, none with a reason",
+                    "description": "SHA-256 of the content in hexadecimal digits, none with a reason or from files.readable",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "one for each path, in the order asked for"
+        }
+      },
+      "required": [
+        "root",
+        "sums"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.readable",
+    "summary": "Find which files can be read, without reading them",
+    "args": {
+      "properties": {
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "paths": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "paths of the files below the root, 1000 at most"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "paths"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "root": {
+          "description": "folder the paths are relative to",
+          "type": "string"
+        },
+        "sums": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "reason": {
+                    "description": "why there is no checksum, or why the file cannot be read",
+                    "type": "string"
+                  },
+                  "sum": {
+                    "description": "SHA-256 of the content in hexadecimal digits, none with a reason or from files.readable",
                     "type": "string"
                   }
                 },

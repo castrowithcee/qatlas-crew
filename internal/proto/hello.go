@@ -62,6 +62,10 @@ const (
 	// that folders can be compared without their contents, see the method
 	// "files.sum" of package api.
 	CapFileSums = "files.sum"
+	// CapFilesReadable means that the server says which of its files can be
+	// read, without reading them, see the method "files.readable" of package
+	// api. Comparing needs it, so that unread files do not count as the same.
+	CapFilesReadable = "files.readable"
 	// CapScripts means that the server keeps a script of a client on another
 	// machine as a file, see the methods "script" of package api.
 	CapScripts = "script.keep"
