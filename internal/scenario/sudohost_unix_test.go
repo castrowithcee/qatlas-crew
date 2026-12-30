@@ -335,7 +335,10 @@ func (h *rootHost) allowSudo() {
 	h.t.Cleanup(func() { h.cleanUp("rm", "-f", "--", installed) })
 	h.sudo("install", "-m", "0440", "-o", "root", "-g", "0", rule, installed)
 	out, err := h.run("", "sudo", "-n", "-u", h.name, "sudo", "-k", "-n", "true")
-	if err == nil || !strings.Contains(string(out), "password is required") {
+	// The words of sudo and of sudo-rs.
+	asks := strings.Contains(string(out), "password is required") ||
+		strings.Contains(string(out), "interactive authentication is required")
+	if err == nil || !asks {
 		h.t.Fatalf("sudo does not ask %s for a password: %v\n%s", h.name, err, out)
 	}
 }
