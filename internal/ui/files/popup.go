@@ -16,7 +16,7 @@ import (
 var about = map[string]look.Action{
 	"Edit": {Key: "e", Desc: "In the editor of Crew"}, "Use sudo": {Desc: "Read the file with the rights of root"}, "New": {Label: "New file", Desc: "In the marked folder"},
 	"New file": {Key: "n", Desc: "In the marked folder"}, "New folder": {Key: "N", Desc: "In the marked folder"},
-	"Rename": {Key: "f2", Desc: "The marked entry"}, "Delete": {Key: "delete", Desc: "What is marked or selected"},
+	"Rename": {Key: "f2", Desc: "The marked entry, or a line for each selected one"}, "Delete": {Key: "delete", Desc: "What is marked or selected"},
 	"Undo": {Key: keyUndo, Desc: "Take back the last change of files"}, "Trash": {Desc: "What was deleted on this machine"},
 	"Move": {Desc: "To another folder"}, "Move here": {Desc: "Into the shown folder"},
 	"Select": {Desc: "More than one entry"}, "Copy paths": {Desc: "Of the selected entries, one per line"},

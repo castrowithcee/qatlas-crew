@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -357,9 +358,11 @@ func (a *Area) named(msg namedMsg) {
 }
 
 // moved keeps open in the tree what has another place now.
-func (a *Area) moved(root, from, to string) {
+func (a *Area) moved(root, from, to string) { a.movedAll(root, []transfer.Moved{{From: from, To: to}}) }
+
+func (a *Area) movedAll(root string, moved []transfer.Moved) {
 	if p := a.at; p.root == root {
-		p.reopenAs(from, to)
+		p.reopen(moved)
 	}
 }
 

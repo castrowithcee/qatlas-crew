@@ -86,6 +86,8 @@ const (
 	// CapFilesUsage means that the server counts what takes the room in a folder,
 	// see the methods "files.usage" of package api.
 	CapFilesUsage = "files.usage"
+	// CapFilesRenameMany means that the server knows the method "files.rename.many".
+	CapFilesRenameMany = "files.rename.many"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

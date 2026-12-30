@@ -279,8 +279,7 @@ var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, pro
 	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
 	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapFileSums, proto.CapPaneInset,
 	proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors, proto.CapTabDiffs,
-	proto.CapFilesUndo, proto.CapFilesTrash,
-	proto.CapFilesUsage}
+	proto.CapFilesUndo, proto.CapFilesTrash, proto.CapFilesUsage, proto.CapFilesRenameMany}
 
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {

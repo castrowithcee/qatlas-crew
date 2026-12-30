@@ -86,12 +86,9 @@ type Host interface {
 	UnpackFiles(at api.FilesAt)
 	// DownloadZip is DownloadFiles for entries of one folder that are packed into one zip file name on the way.
 	DownloadZip(at []api.FilesAt, name string, sent tea.Msg)
-	// Preview shows a file in the browser of the user, or with safe without its scripts and the Internet. One preview
-	// runs at a time. Previewing reports that one does, or starts, and StopPreview ends it.
-	Preview(at api.FilesAt, safe bool)
-	Previewing() bool
-	StopPreview()
+	PreviewHost
 	UndoHost
+	RenameHost
 	// ToTerminal gives the keyboard to the terminal used last.
 	ToTerminal()
 	// SaveSetting writes one setting as the settings page does. It returns why it was not written, "" if it was or if

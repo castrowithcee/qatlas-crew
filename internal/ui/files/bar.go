@@ -25,6 +25,7 @@ const (
 	barDone       = "esc"
 	barMove       = "ctrl+x"
 	barDeleteMany = "delete"
+	barRename     = "f2"
 )
 
 // headButtons are the actions at the top right: only what applies to the screen.
@@ -90,7 +91,8 @@ func (p *place) headButtons(exchanges []look.Action) []look.Action {
 	}
 	var out []look.Action
 	if p.browsing() && p.count() > 0 {
-		out = append(out, look.Action{Key: barMove, Label: "Move"}, look.Action{ID: doPack, Label: "Pack"})
+		out = append(out, look.Action{Key: barMove, Label: "Move"}, look.Action{Key: barRename, Label: "Rename"},
+			look.Action{ID: doPack, Label: "Pack"})
 		out = append(out, exchanges...)
 		if p.count() == 2 {
 			out = append(out, look.Action{ID: doCompareWith, Label: "Compare with", Desc: "These two"})

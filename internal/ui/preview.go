@@ -16,6 +16,15 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
 )
 
+// PreviewHost is the part of Host for the preview in the browser.
+type PreviewHost interface {
+	// Preview shows a file in the browser of the user, or with safe without its scripts and the Internet. One preview
+	// runs at a time. Previewing reports that one does, or starts, and StopPreview ends it.
+	Preview(at api.FilesAt, safe bool)
+	Previewing() bool
+	StopPreview()
+}
+
 const (
 	previewWidth = 64
 	// forwardedPort is the same every time, so that the line for ~/.ssh/config is needed only once.
