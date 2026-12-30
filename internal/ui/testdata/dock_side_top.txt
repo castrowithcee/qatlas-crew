@@ -9,11 +9,11 @@
 |                         │                                                                   │66x4 focused true                                                 |
 |                         │                                                                   │bold evil                                                         |
 |                         │                                                                   │                                                                  |
+|                         │                                                              Collapse ⌃                                                              |
 |                         │ ❯ 1  ×   ❯ build   +   ◫ Split ──────────────────────────────────╮ ❯ 2  ×   +   ◫ Split ─────────────────────────────────────────────|
 |                         │pane pn_5                                                         │pane pn_8                                                          |
 |                         │$                                                                 │$                                                                  |
 |                         │01234567890123456789012345678901234567890123456789012345678901234 │012345678901234567890123456789012345678901234567890123456789012345 |
-|                         │                                                                  │                                                                   |
 |                         │                                                                  │                                                                   |
 |                         │                                                                  │                                                                   |
 |                         │                                                                  │                                                                   |
@@ -40,8 +40,8 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
 |bbbbbbbbbbbbbbbbbbbbbbbbbeffffffffbcccccccccbcccbccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffbcccbccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................be..................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................be..................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................be..................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe.................................................................be..................................................................b|

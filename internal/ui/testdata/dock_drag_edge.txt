@@ -1,7 +1,7 @@
 | ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                          ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split         │ ❯ 2  ×  +  ◫ Split                   │ ⊞ Overview  ×        □   ⋯ │ ▱   ⎇ Git  ×         □   ⋯ |
 | · one                   │pane pn_5      ╭────────────────────────────────────────────╮               │                            │                            |
-|   1 repos               │$              │                     │$                     │               │28x27 focused false         │28x27 focused false         |
+|   1 repos               │$              │                     │$                     │               │28x26 focused false         │28x26 focused false         |
 |                         │012345678901234│67890123456789012345 ↑ 123456789012345678901│34567890123456 │bold evil                   │bold evil                   |
 |                         │               │                     │                      │               │                            │                            |
 |                         │               ╰────────────────────────────────────────────╯               │                            │                            |
@@ -26,7 +26,7 @@
 |                         │               │                     │                      │               │                            │                            |
 |                         │               │                     ↓                      │               │                            │                            |
 |                         │               │                     │                      │               │                            │                            |
-|        « Collapse                       ╰────────────────────────────────────────────╯               │                            │                            |
+|        « Collapse                       ╰────────────────────────────────────────────╯               │                       Collapse »                        |
 | ◖                                                                                                                                                              |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|

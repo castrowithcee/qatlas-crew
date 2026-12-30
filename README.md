@@ -232,8 +232,8 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
-on), `toggle_sidebar`, `fullscreen`, `full_width`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`,
-`leftovers`, `trash`.
+on), `toggle_sidebar`, `fullscreen`, `full_width`, `cycle_area` (Overview, Files, Git), `toggle_second_sidebar`,
+`transfers`, `doctor`, `leftovers`, `trash`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
@@ -415,6 +415,9 @@ whole height.
   tabs, the one in front with its name and `×`, and the others as dimmed icons behind the tabs of the first group of the
   last column, in full width behind the tabs of the large view. A click on a tab or a dimmed icon brings its view to the
   front, `×` closes it. Without a view the sidebar is gone.
+- `Collapse` at the bottom of the sidebar, or `toggle_second_sidebar`, hides it with all its views, and the tabs get the
+  whole room. A click on one of the icons brings it back as it was, with that view in front, and so does every other way
+  to a view. What a view holds stays.
 - `⋯` at the right end of the row opens the options of the view, and so does a right-click or a long press on its tab.
   The menu only has what is possible and fits in the window:
   - `Move right`, `left`, `up` and `down` put the view into a group of its own on that side, with its own tabs, or move
@@ -441,8 +444,8 @@ whole height.
   other, the line is the free part of the row of tabs.
 - Drag a line between two groups of views to give one of them more room, double-click it to make the row or column equal
   again.
-- Which views are open, where they are, the ones in front and all sizes are remembered by the `qcrew` you sit at, for
-  each session. Every client has its own.
+- Which views are open, where they are, the ones in front, all sizes and whether the sidebar is collapsed are
+  remembered by the `qcrew` you sit at, for each session. Every client has its own.
 - Where the window has no room for the groups, which need 24 columns or 5 rows each, their views show as tabs of one group
   until there is room again. Where there is none for the sidebar and the terminals, the view with the keyboard shows in
   place of the terminals, and `esc` leads back.

@@ -442,7 +442,7 @@ func TestActionsInTheWindow(t *testing.T) {
 		f := inWindow(t)
 		sp, _ := f.model.client.Tab()
 		panes := len(f.panes())
-		for _, action := range []string{"split_right", "close_pane", actNewTab, actNextTab, actPrevTab, "rename_tab"} {
+		for _, action := range []string{"split_right", "close_pane", actNewTab, actNextTab, actPrevTab, "rename_tab", "toggle_second_sidebar", "cycle_area"} {
 			f.send(does(func(m *Model) { m.do(action) }))
 			f.settle()
 		}

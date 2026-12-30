@@ -15,6 +15,6 @@
                          │                                                                                                                   │
                          │                                                                                                                   │
                          │                                                                                                                   │
-                         │                                                                                                                   │
-        « Collapse                                                                                                                           │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉   ⎇   ▦
+                         │                                                                                                                   │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉   ⎇   ▦
+        « Collapse                                                                                                                           │                        Collapse »
  ◖

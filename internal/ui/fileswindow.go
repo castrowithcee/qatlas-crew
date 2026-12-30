@@ -298,8 +298,11 @@ var outsideFiles = map[string]bool{actNewSpace: true, actClone: true, config.Com
 	"previous_workspace": true, "next_workspace": true, "switch_workspace": true, "previous_agent": true, "next_agent": true,
 	"focus_agent": true, "switch_tab": true}
 
+// behindFiles are the global actions about the second sidebar, which the window hides.
+var behindFiles = map[string]bool{actFullWidth: true, "cycle_area": true, "toggle_second_sidebar": true}
+
 func worksInFiles(action string) bool {
-	return outsideFiles[action] || config.IsGlobal(action) && action != actFullWidth && action != "cycle_area"
+	return outsideFiles[action] || config.IsGlobal(action) && !behindFiles[action]
 }
 
 // offers reports that the list of actions has a now, which it describes as it works here.

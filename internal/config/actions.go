@@ -97,6 +97,8 @@ var Actions = []Action{
 	{Name: "fullscreen", Group: Everywhere, Help: "Full screen", Desc: "Only the terminals, and back"},
 	{Name: "full_width", Group: Everywhere, Help: "Full width", Desc: "Overview, Files or Git over the whole space, and back"},
 	{Name: "cycle_area", Group: Everywhere, Help: "Next area", Desc: "Overview, Files or Git"},
+	{Name: "toggle_second_sidebar", Group: Everywhere, Help: "Collapse or expand the second sidebar",
+		Desc: "Overview, Files and Git, all at once", Also: "show hide right"},
 	{Name: "open_notification_target", Group: Everywhere, Help: "Go to the pane of the notification", Desc: "Where the last notice came from"},
 	{Name: "reload_config", Group: Everywhere, Help: "Read the settings file again", Desc: "After you have changed it"},
 	{Name: "doctor", Group: Everywhere, Help: "Doctor", Desc: "Check the setup and repair it"},

@@ -61,7 +61,7 @@ func TestButtonsOpenViewsAndNoTabs(t *testing.T) {
 		f.mustHave(true, "view:"+string(kind))
 	}
 	edge, body := f.docked("dockedge"), f.docked("areabody:git")
-	if want := (Rect{160 - 44, 2, 44, 17}); body != want || edge != (Rect{115, 1, 1, 18}) {
+	if want := (Rect{160 - 44, 2, 44, 16}); body != want || edge != (Rect{115, 1, 1, 18}) {
 		t.Errorf("the view is at %+v, want %+v, the line at %+v", body, want, edge)
 	}
 	f.snapshot("dock_160")
