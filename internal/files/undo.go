@@ -50,6 +50,8 @@ type step struct {
 	was, is  string
 	bin      string // where it is in the trash, for the kit, in place of is
 	replaced bool
+	over     fs.FileInfo // what was put in its old place, see Covered
+	spare    func(context.Context) bool
 	info     fs.FileInfo
 	record   fileops.Record
 	journal  *fileops.Journal
@@ -135,6 +137,14 @@ func (t *Tree) undo(ctx context.Context, s *step, remove bool) error {
 	if err := t.asLeft(s); err != nil {
 		return err
 	}
+	aside, err := t.uncover(ctx, s)
+	if err != nil {
+		return err
+	}
+	return t.cover(s, aside, t.takeBack(ctx, s, remove))
+}
+
+func (t *Tree) takeBack(ctx context.Context, s *step, remove bool) error {
 	ctx, stop := context.WithTimeout(ctx, undoTime)
 	defer stop()
 	a, err := t.Access(ctx, s.record.Kind == fileops.Create || s.bin != "")
@@ -232,6 +242,9 @@ func undoError(err error, here bool) error {
 
 // WhyKept says why Undo, Trash, Restore or Erase left an entry, without what the system says, which may quote names.
 func WhyKept(err error) string {
+	if errors.Is(err, ErrAside) {
+		return err.Error() // with the name it has now, which is one of our own
+	}
 	for _, known := range []error{
 		ErrSince, ErrGone, ErrTaken, ErrNoFolder, ErrLink, ErrReadOnly, errUnfinished, ErrBinned, ErrNoOrigin, ErrApart,
 		ErrRoot, ErrOutside,

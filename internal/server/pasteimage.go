@@ -15,6 +15,8 @@ import (
 // with the programs of the session.
 const pastedFolder = "pasted"
 
+var errNoKeep = errors.New("the server keeps no state, so no copy of the file could be kept")
+
 func init() {
 	methods[api.MethodPanePasteImage] = handle((*client).panePasteImage)
 }

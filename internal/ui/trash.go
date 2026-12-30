@@ -169,6 +169,9 @@ func (w *trashWindow) restore(m *Model, e api.TrashEntry) {
 			w.fails = []string{"Not restored: " + e.Name + ": " + done.Reason}
 		default:
 			w.said = "Restored " + e.From
+			if done.Beside != "" {
+				w.said = "Restored as " + done.Beside + ", another file has its old place"
+			}
 			m.tellUndone(w.client, FilesArrived{})
 		}
 		w.load(m)
