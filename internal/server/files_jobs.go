@@ -44,6 +44,8 @@ type fileJob struct {
 	download bool // the job gets a folder, whose content goes with it
 	// repeats says that run goes on where it was if it is called again after it left something out.
 	repeats bool
+	// g is the sudo that the next run may use, nil without. The run releases it.
+	g *sudoGrant
 
 	id  string
 	dir string // of a download, else empty
@@ -244,11 +246,24 @@ func (c *client) filesJobEnd(p api.FileJobRef) (any, error) {
 	return nil, nil
 }
 
-func (c *client) filesJobAgain(p api.FileJobRef) (any, error) {
+func (c *client) filesJobAgain(p api.FileJobAgain) (any, error) {
 	j, err := c.fileJob(p.Job)
 	if err != nil {
 		return nil, err
 	}
+	var g *sudoGrant
+	if p.Sudo {
+		if g, err = c.askedSudo(); err != nil {
+			return nil, err
+		}
+	}
+	if err = c.launchAgain(j, g); err != nil && g != nil {
+		c.releaseSudo(g)
+	}
+	return nil, err
+}
+
+func (c *client) launchAgain(j *fileJob, g *sudoGrant) error {
 	a := &c.s.fileJobs
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -256,11 +271,12 @@ func (c *client) filesJobAgain(p api.FileJobRef) (any, error) {
 	able := j.state.Done && j.unfinished()
 	j.mu.Unlock()
 	if !able {
-		return nil, invalid("there is nothing left to do for this job")
+		return invalid("there is nothing left to do for this job")
 	}
 	if err := c.s.enlist(j); err != nil {
-		return nil, err
+		return err
 	}
+	j.g = g
 	c.s.launchJob(j)
-	return nil, nil
+	return nil
 }

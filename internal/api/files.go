@@ -57,6 +57,8 @@ type FilesList struct {
 	FilesAt
 	Offset   int    `json:"offset,omitempty"`
 	Revision string `json:"revision,omitempty"`
+	// Sudo lists the folder with the open sudo of the connection if the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // FileList is a part of the entries of a folder, folders first, then by name.
@@ -68,6 +70,8 @@ type FileList struct {
 	Total     int         `json:"total,omitempty"`
 	Next      int         `json:"next,omitempty"` // offset of the next part, 0 after the last
 	Truncated bool        `json:"truncated,omitempty"`
+	// Sudo says that only sudo could list the folder.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // FileEntry is one entry of a folder. Names and targets are untrusted.

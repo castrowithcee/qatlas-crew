@@ -155,6 +155,9 @@ func handAttributes(f, from *os.File) error {
 	return nil
 }
 
+// mayChange reports whether this process may add and remove entries of the folder at.
+func mayChange(at string) bool { return unix.Access(at, unix.W_OK|unix.X_OK) == nil }
+
 // apart reports that two folders are known to lie on different file systems. A move can find out that they do even if
 // this does not.
 func apart(a, b fs.FileInfo) bool {

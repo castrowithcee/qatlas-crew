@@ -96,7 +96,7 @@ func TestTransferToAnotherDiskStops(t *testing.T) {
 		}
 		return nil
 	})
-	out, err := job.Run(ctx, func(TransferState) {})
+	out, err := job.Run(ctx, nil, func(TransferState) {})
 	if err != nil || out.Entries[0].Done || strings.Contains(content(t, "/"+to), ".qcrew") {
 		t.Errorf("%+v, %v\n%s", out, err, content(t, "/"+to))
 	}

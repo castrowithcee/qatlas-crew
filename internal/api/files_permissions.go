@@ -96,7 +96,7 @@ func init() {
 		"api.FilesPermissionsSet.sudo":    "let the sudo that is open on this connection help where the rights of the server are not enough",
 		"api.ModeChange.set":              "permissions to give, bits of 0777",
 		"api.ModeChange.clear":            "permissions to take, bits of 0777",
-		"api.FileJob.no_rights":           "of files.permissions.set: the rights of the server were not enough, sudo may help",
+		"api.FileJob.no_rights":           "of files.permissions.set and files.copy: the rights of the server were not enough, sudo may help",
 	})
 	maps.Copy(values, map[string][]string{"api.EntryPermissions.kind": fileKinds})
 }

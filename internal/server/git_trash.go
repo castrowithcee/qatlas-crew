@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"os"
 	"path/filepath"
@@ -58,7 +59,7 @@ func (c *client) gitDiscard(p api.GitDiscard) (any, error) {
 		if err := discard(ctx, tree, root, change); err != nil {
 			return err
 		}
-		out.Undo = c.undoable(root, tree)
+		out.Undo = c.keepUndo(rand.Text(), root, tree.Change())
 		return nil
 	})
 }

@@ -55,9 +55,9 @@ type Transfer struct {
 	items []*transferItem // in the order asked for, nil before the first use
 
 	// The rest is for one use.
-	from, to       *Tree
-	source, target *Access
+	source, target reach
 	into           string // for the kit
+	close          func()
 }
 
 type transferItem struct {
@@ -78,6 +78,8 @@ type transferItem struct {
 	done, skipped bool
 	apart         map[string]bool // see mover
 	put           string          // where it is, for the kit
+	step          *step           // of what is there, for Undo
+	elevated      bool            // more rights than those of this process have worked on it
 	count         TransferCount
 }
 
@@ -132,99 +134,22 @@ func NewTransfer(o TransferOrder) (*Transfer, error) {
 	return &Transfer{order: o}, nil
 }
 
-func (t *Transfer) open(ctx context.Context) (err error) {
-	if t.from, err = Open(t.order.From); err != nil {
-		return err
-	}
-	if t.to = t.from; t.order.To != t.order.From {
-		if t.to, err = Open(t.order.To); err != nil {
-			t.close()
-			return err
-		}
-	}
-	if err = t.enter(ctx); err != nil {
-		t.close()
-	}
-	return err
-}
-
-func (t *Transfer) close() {
-	for _, tree := range []*Tree{t.from, t.to} {
-		if tree != nil {
-			_ = tree.Close() // twice where both are one
-		}
-	}
-	t.from, t.to = nil, nil
-}
-
-// enter finds the entries and the folder they go to.
-func (t *Transfer) enter(ctx context.Context) (err error) {
-	if t.target, err = t.to.Access(ctx, false); err != nil {
-		return err
-	}
-	if t.source = t.target; t.from != t.to {
-		if t.source, err = t.from.Access(ctx, false); err != nil {
-			return err
-		}
-	}
-	into, err := t.to.resolve(t.order.Into)
-	if err != nil {
-		return err
-	}
-	info, err := t.to.root.Stat(cmp.Or(into, "."))
-	if err != nil {
-		return err
-	}
-	if !info.IsDir() {
-		return ErrKind
-	}
-	t.into = path.Join(t.target.root, into)
-	if t.items == nil {
-		t.find()
-	}
-	return nil
-}
-
-func (t *Transfer) find() {
-	asked, names := map[string]bool{}, map[string]bool{}
-	for _, name := range t.order.Asked {
-		asked[name] = true
-	}
-	at := map[string]*transferItem{}
-	for _, p := range t.order.Paths {
-		it := &transferItem{path: p, apart: map[string]bool{}}
-		if it.at, it.err = t.source.Path(p); it.err == nil {
-			if it.by = at[it.at]; it.by == nil {
-				at[it.at] = it
-			}
-		}
-		t.items = append(t.items, it)
-	}
-	for _, it := range t.items {
-		if it.err != nil || it.by != nil {
-			continue
-		}
-		for dir := path.Dir(it.at); dir != t.source.root && dir != "/"; dir = path.Dir(dir) {
-			if above := at[dir]; above != nil {
-				it.by = above
-			}
-		}
-		if it.by == nil {
-			name := path.Base(it.at)
-			it.first, it.asked = !names[strings.ToLower(name)], asked[name]
-			names[strings.ToLower(name)] = true
-		}
-	}
-}
-
 // own are the entries that go by themselves.
 func (t *Transfer) own() []*transferItem {
 	return slices.DeleteFunc(slices.Clone(t.items), func(it *transferItem) bool { return it.err != nil || it.by != nil })
 }
 
 // Taken returns the names of entries that something else has in the folder.
-func (t *Transfer) Taken(ctx context.Context) ([]TakenName, error) {
-	if err := t.open(ctx); err != nil {
+// more may be nil. It looks where this process may not.
+func (t *Transfer) Taken(ctx context.Context, more *Elevated) ([]TakenName, error) {
+	err := t.open(ctx, nil)
+	if more != nil && (Denied(err) || err == nil && slices.ContainsFunc(t.items, (*transferItem).lacking)) {
+		if err == nil {
+			t.close()
+		}
+		err = t.open(ctx, more)
+	}
+	if err != nil {
 		return nil, err
 	}
 	defer t.close()
@@ -233,29 +158,78 @@ func (t *Transfer) Taken(ctx context.Context) ([]TakenName, error) {
 		if !it.first || path.Dir(it.at) == t.into {
 			continue
 		}
-		if there, err := t.standing(it); err == nil {
-			out = append(out, TakenName{Name: path.Base(it.at), Kind: kindOf(there.Mode())})
+		if there, err := t.standing(ctx, it); err == nil {
+			out = append(out, TakenName{Name: path.Base(it.at), Kind: kindOf(there.Mode)})
 		}
 	}
 	return out, ctx.Err()
 }
 
 // standing is what has the name of it in the folder.
-func (t *Transfer) standing(it *transferItem) (fs.FileInfo, error) {
-	return t.to.root.Lstat(t.target.rel(path.Join(t.into, path.Base(it.at))))
+func (t *Transfer) standing(ctx context.Context, it *transferItem) (fsys.Info, error) {
+	return t.target.Lstat(ctx, path.Join(t.into, path.Base(it.at)))
 }
 
-// Run does what an earlier run has not done yet, and tells report now and then how far it is. An error means that
-// nothing could begin. The end of ctx stops it, and the result then says what is there all the same.
-func (t *Transfer) Run(ctx context.Context, report func(TransferState)) (TransferResult, error) {
-	if err := t.open(ctx); err != nil {
+// lacking reports whether something of it is left for want of rights.
+func (it *transferItem) lacking() bool {
+	lacks := func(err error) bool { return Denied(err) || errors.Is(serviceError(err), ErrEnded) }
+	return !it.done && (lacks(it.err) || slices.ContainsFunc(it.failed, func(f jobs.Failure) bool { return lacks(f.Err) }))
+}
+
+// Run does what an earlier run has not done yet, and tells report now and then how far it is. What is left for want of
+// rights goes on with those of more, if that is not nil. An error means that nothing could begin. The end of ctx stops
+// it, and the result then says what is there all the same.
+func (t *Transfer) Run(ctx context.Context, more *Elevated, report func(TransferState)) (TransferResult, error) {
+	err := t.pass(ctx, nil, true, report)
+	if more != nil && ctx.Err() == nil && (Denied(err) || err == nil && slices.ContainsFunc(t.items, (*transferItem).lacking)) {
+		switch again := t.pass(ctx, more, err != nil, report); {
+		case err != nil:
+			err = again
+		case again != nil:
+			for _, it := range t.items {
+				if it.lacking() {
+					it.failed = []jobs.Failure{{Path: it.at, Err: again}}
+				}
+			}
+		}
+	}
+	if err != nil {
 		return TransferResult{}, err
 	}
+	return t.result(), nil
+}
+
+// pass works on what is left, or without all only on what lacks rights.
+func (t *Transfer) pass(ctx context.Context, more *Elevated, all bool, report func(TransferState)) error {
+	lacking := map[*transferItem]bool{}
+	for _, it := range t.items {
+		lacking[it] = it.lacking()
+	}
+	if err := t.open(ctx, more); err != nil {
+		return err
+	}
 	defer t.close()
-	var state TransferState
+	todo := func(it *transferItem) bool { return !it.done && (all || lacking[it]) }
+	state := t.count(ctx, todo, report)
 	for _, it := range t.own() {
-		if t.order.Taken == Skip && it.asked && it.first && !it.done {
-			if _, err := t.standing(it); err == nil {
+		if ctx.Err() == nil && todo(it) {
+			it.elevated = it.elevated || more != nil
+			t.carry(ctx, it, &state, report)
+		}
+	}
+	for _, it := range t.own() {
+		if it.elevated == (more != nil) {
+			it.step = t.stepOf(ctx, it)
+		}
+	}
+	return nil
+}
+
+// count finds out how much there is, and leaves out what the person wants to skip.
+func (t *Transfer) count(ctx context.Context, todo func(*transferItem) bool, report func(TransferState)) (state TransferState) {
+	for _, it := range t.own() {
+		if t.order.Taken == Skip && it.asked && it.first && todo(it) {
+			if _, err := t.standing(ctx, it); err == nil {
 				it.done, it.skipped = true, true
 				continue
 			}
@@ -269,15 +243,7 @@ func (t *Transfer) Run(ctx context.Context, report func(TransferState)) (Transfe
 		state.All.plus(it.count)
 		report(state)
 	}
-	for _, it := range t.own() {
-		if ctx.Err() != nil {
-			break
-		}
-		if !it.done {
-			t.carry(ctx, it, &state, report)
-		}
-	}
-	return t.result(ctx), nil
+	return state
 }
 
 func (c *TransferCount) plus(o TransferCount) {
@@ -393,12 +359,12 @@ func (t *Transfer) named(it *transferItem, at string) string {
 	return it.path
 }
 
-func (t *Transfer) result(ctx context.Context) TransferResult {
+func (t *Transfer) result() TransferResult {
 	var out TransferResult
 	var steps []*step
 	for _, it := range t.own() {
-		if s := t.step(ctx, it); s != nil {
-			steps = append(steps, s)
+		if it.step != nil {
+			steps = append(steps, it.step)
 		}
 	}
 	if len(steps) > 0 {
@@ -413,7 +379,7 @@ func (t *Transfer) result(ctx context.Context) TransferResult {
 		by := cmp.Or(it.by, it)
 		one := Transferred{Path: it.path, Done: by.done && !by.skipped, Skipped: by.skipped}
 		if by.put != "" {
-			one.To = t.target.below(t.order.Into, t.into, by.put) + it.at[len(by.at):]
+			one.To = below(t.order.Into, t.into, by.put) + it.at[len(by.at):]
 		}
 		out.Entries = append(out.Entries, one)
 		if it.by == nil && !it.done {
@@ -434,6 +400,9 @@ func transferError(err error) error {
 		if errors.Is(err, known) {
 			return known
 		}
+	}
+	if errors.Is(err, fsys.ErrDisconnected) {
+		return ErrEnded
 	}
 	var call *fsys.Error
 	for _, k := range []struct{ is, says error }{

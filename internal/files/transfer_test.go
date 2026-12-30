@@ -24,7 +24,7 @@ func carry(t *testing.T, o TransferOrder) (*Transfer, TransferResult) {
 
 func again(t *testing.T, tr *Transfer) TransferResult {
 	t.Helper()
-	out, err := tr.Run(context.Background(), func(TransferState) {})
+	out, err := tr.Run(context.Background(), nil, func(TransferState) {})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestTransferCopies(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, err := tr.Run(context.Background(), func(s TransferState) { last = s })
+	out, err := tr.Run(context.Background(), nil, func(s TransferState) { last = s })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +111,7 @@ func TestTransferPutsACopyBeside(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if taken, err := tr.Taken(context.Background()); err != nil || len(taken) != 0 {
+	if taken, err := tr.Taken(context.Background(), nil); err != nil || len(taken) != 0 {
 		t.Error("asks about the entry itself", taken, err)
 	}
 	if got := again(t, tr).all(t); !slices.Equal(got, []string{"a (2).txt", "d (2)"}) {
@@ -144,7 +144,7 @@ func TestTransferNamesThatAreTaken(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if taken, err := tr.Taken(context.Background()); err != nil || !slices.Equal(taken, []TakenName{{"a.txt", KindFile}, {"d", KindDir}}) {
+		if taken, err := tr.Taken(context.Background(), nil); err != nil || !slices.Equal(taken, []TakenName{{"a.txt", KindFile}, {"d", KindDir}}) {
 			t.Error(taken, err)
 		}
 		out := again(t, tr)
@@ -228,7 +228,7 @@ func TestTransferStaysInside(t *testing.T) {
 	} {
 		tr, err := NewTransfer(o)
 		if err == nil {
-			_, err = tr.Run(context.Background(), func(TransferState) {})
+			_, err = tr.Run(context.Background(), nil, func(TransferState) {})
 		}
 		if err == nil {
 			t.Errorf("%+v went out", o)
@@ -252,7 +252,7 @@ func TestNoLinkComesBetweenATransfer(t *testing.T) {
 					t.Fatal(err)
 				}
 				return func() {
-					_, _ = job.Run(context.Background(), func(TransferState) {})
+					_, _ = job.Run(context.Background(), nil, func(TransferState) {})
 					if strings.Contains(content(t, filepath.Join(tr.dir, "e")), "outside") {
 						t.Error("copied from outside")
 					}
@@ -299,7 +299,7 @@ func breakAt(t *testing.T, tr *Transfer, move, stop bool, n int) (out TransferRe
 		return errors.New("broken off")
 	})
 	defer setFault(t, func(string) error { return nil })
-	out, err := tr.Run(ctx, func(TransferState) {})
+	out, err := tr.Run(ctx, nil, func(TransferState) {})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -34,7 +34,6 @@ type fileWork struct {
 }
 
 func init() {
-	methods[api.MethodFilesList] = exchanged((*exchange.Files).Folder)
 	methods[api.MethodFilesRead] = handle((*client).filesRead)
 	methods[api.MethodFilesFind] = handle((*client).filesFind)
 	methods[api.MethodFilesGrep] = handle((*client).filesGrep)
