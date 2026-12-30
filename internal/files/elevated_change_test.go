@@ -42,10 +42,17 @@ func asRoot(t *testing.T) (e *Elevated, base string) {
 	symlink(t, "d", filepath.Join(base, "root", "same"))
 	seal(t, filepath.Join(base, "root", "d"))
 	symlink(t, ".", filepath.Join(real, "link")) // macOS has its temporary folders below one
+	return serve(t, base), base
+}
+
+// serve is another service of asRoot for the folder base.
+func serve(t *testing.T, base string) *Elevated {
+	t.Helper()
 	here, there := net.Pipe()
 	ended := make(chan error, 1)
-	go func() { ended <- rootsftp.Serve(there, filepath.Join(real, "link", "base")) }()
-	if e, err = NewElevated(here); err != nil {
+	go func() { ended <- rootsftp.Serve(there, filepath.Join(filepath.Dir(base), "link", "base")) }()
+	e, err := NewElevated(here)
+	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
@@ -54,7 +61,7 @@ func asRoot(t *testing.T) (e *Elevated, base string) {
 			t.Error(err)
 		}
 	})
-	return e, base
+	return e
 }
 
 // seal keeps this process from changing what the folder dir holds until the test ends.
@@ -300,7 +307,7 @@ func TestElevatedRemoveLocks(t *testing.T) {
 		t.Error("the folder was open to all")
 	}
 	wantRights(t, root, map[string]fs.FileMode{"e": 0o777})
-	if info, err := e.files.Lstat(t.Context(), filepath.Join(root, "e")); err != nil || info.UID != 33 {
+	if info, err := e.files.Lstat(t.Context(), filepath.Join(root, "e")); err != nil || info.UID != os.Getuid() {
 		t.Errorf("%+v, %v", info, err)
 	}
 }

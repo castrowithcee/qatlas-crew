@@ -2,8 +2,7 @@
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                       ▱
  · demo                  │4 selected
                          │ ➜ Move   ✐ Rename   ▤ Pack   ❐ Copy paths   ⌫ Delete   ✓ Done
-                         │──────────────────────────────────────────────────────────────────────────
-                    ╭──────────────────────────────────────────────────────────╮
+                    ╭──────────────────────────────────────────────────────────╮────────────────────
                     │ Permissions 3 entries                                  × │
                     │ ──────────────────────────────────────────────────────── │
                     │ Owner    different, stays as it is                       │
@@ -15,6 +14,8 @@
                     │ Group    ▣       □       ■                               │
                     │ Others   ▣       □       ■                               │
                     │ ▣ stays as it is                                         │
+                    │ As a number   stays as it is                             │
+                    │              ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔                          │
                     │ Setgid stays as it is.                                   │
                     │                                                          │
                     │  □ Also everything inside                                │
@@ -22,7 +23,6 @@
                     │                                                          │
                     │ Asks for sudo                            Cancel   Apply  │
                     ╰──────────────────────────────────────────────────────────╯
-                         │
                          │
                          │
                          │

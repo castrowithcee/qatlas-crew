@@ -55,8 +55,32 @@ func Serve(stream io.ReadWriteCloser, below string) error {
 
 type owner struct{ uid, gid uint32 }
 
-// others owns every entry but those the service makes, the folders of the package, and those above.
-var others = owner{33, 44}
+// Others owns every file but those the service makes. Folders belong to the test, as somebody else could put a link
+// into them, but for those of the package and those above, which belong to root.
+const Others, othersGroup = 33, 44
+
+var others = owner{Others, othersGroup}
+
+// nobody stands for an entry that is gone.
+var nobody = owner{1<<32 - 1, 1<<32 - 1}
+
+// Give gives the entry name to a user and a group for the services of the folder below that start later.
+func Give(below, name string, uid, gid uint32) error {
+	real, err := filepath.EvalSymlinks(below)
+	if err != nil {
+		return err
+	}
+	info, err := os.Lstat(name)
+	if err != nil {
+		return err
+	}
+	f, err := os.OpenFile(real+"-owners", os.O_RDWR|os.O_CREATE|os.O_APPEND, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintln(f, inode(info), uid, gid)
+	return errors.Join(err, f.Close())
+}
 
 type files struct {
 	// below is the folder without a link on the way, and named the same as the test knows it.
@@ -170,11 +194,14 @@ func (h *files) own(name string, o owner) error {
 }
 
 func (h *files) ownerOf(name string, info fs.FileInfo) owner {
-	if o, made := h.made[inode(info)]; made {
+	if o, made := h.made[inode(info)]; made && o != nobody {
 		return o
 	}
 	if h.above(name) || name == h.below || name == Home(h.below) || filepath.Base(name) == Disk {
 		return owner{}
+	}
+	if info.IsDir() {
+		return owner{uint32(os.Getuid()), uint32(os.Getgid())}
 	}
 	return others
 }
@@ -304,7 +331,7 @@ func (h *files) remove(name string, folder bool) error {
 	if err := os.Remove(name); err != nil {
 		return err
 	}
-	h.note(inode(info), others) // another entry may get the number
+	h.note(inode(info), nobody) // another entry may get the number
 	return nil
 }
 

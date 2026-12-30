@@ -5783,6 +5783,46 @@
     }
   },
   {
+    "name": "git.clones",
+    "summary": "List the clones that run",
+    "result": {
+      "properties": {
+        "clones": {
+          "description": "clones that run, the oldest first",
+          "items": {
+            "properties": {
+              "address": {
+                "description": "address that is cloned, without a password",
+                "type": "string"
+              },
+              "dir": {
+                "description": "folder the new one goes into",
+                "type": "string"
+              },
+              "job": {
+                "description": "job to read with git.job.read",
+                "type": "string"
+              },
+              "name": {
+                "description": "name of the new folder",
+                "type": "string"
+              }
+            },
+            "required": [
+              "job",
+              "address",
+              "dir",
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
     "name": "git.job.read",
     "summary": "Read the output of a fetch, pull, push or clone",
     "args": {
@@ -6090,6 +6130,22 @@
       },
       "required": [
         "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.sudo.confirm",
+    "summary": "Let sudo change files in folders where others may write",
+    "args": {
+      "properties": {
+        "question": {
+          "description": "question of the error sudo_shared; the answer holds for its folders until this sudo ends",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question"
       ],
       "type": "object"
     }

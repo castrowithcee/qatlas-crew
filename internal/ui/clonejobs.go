@@ -7,6 +7,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -24,12 +26,56 @@ type cloneJob struct {
 	percent   int
 	cancelled bool
 	failed    bool
+	lost      bool // failed only because the connection ended
+	adopted   bool // learned from the server, not started over this connection
+}
+
+// askClones asks every new connection once which clones run there.
+func (m *Model) askClones() {
+	for _, v := range m.views() {
+		if v.State != machines.Connected || m.machine.clonesAsked[v.ID] == v.c || !v.c.Can(proto.CapGitClones) {
+			continue
+		}
+		if m.machine.clonesAsked == nil {
+			m.machine.clonesAsked = map[string]*client.Client{}
+		}
+		m.machine.clonesAsked[v.ID] = v.c
+		v.c.Call(api.MethodGitClones, nil, decoded(func(res api.GitClones, err error) {
+			if err == nil {
+				m.adoptClones(v.ID, v.c, res.Clones)
+			}
+		}))
+	}
+}
+
+// adoptClones takes over what runs on a machine, in place of what was followed over earlier connections to it.
+func (m *Model) adoptClones(machine string, c *client.Client, runs []api.GitCloneRun) {
+	stale := func(j *cloneJob) bool { return j.form.machine == machine && j.c != c && (!j.failed || j.lost) }
+	if f, ok := m.pop.(*cloneForm); ok && f.job != nil && stale(f.job) {
+		m.closePopup()
+	}
+	m.clones = slices.DeleteFunc(m.clones, stale)
+	for _, run := range runs {
+		if slices.ContainsFunc(m.clones, func(j *cloneJob) bool { return j.c == c && j.id == run.Job }) {
+			continue
+		}
+		f := &cloneForm{machine: machine, address: field(run.Address), dir: field(run.Dir), name: field(run.Name),
+			placed: true, named: true}
+		j := &cloneJob{form: f, c: c, id: run.Job, name: run.Name, adopted: true}
+		m.clones = append(m.clones, j)
+		m.followClone(j, 0)
+	}
+	m.relayout()
 }
 
 // followClone reads the job until it ends, also while another machine or window shows.
 func (m *Model) followClone(j *cloneJob, from int) {
 	j.c.Call(api.MethodGitJobRead, api.GitJobRead{Job: j.id, From: from}, decoded(func(res api.GitJob, err error) {
+		if !slices.Contains(m.clones, j) {
+			return // a later connection has taken its place
+		}
 		if err != nil {
+			j.lost = true
 			m.cloneFailed(j, false, "The connection was lost: "+why(err)+
 				". The clone goes on there and opens as a space when it is done.")
 			return
@@ -59,7 +105,7 @@ func (m *Model) followClone(j *cloneJob, from int) {
 // cloned shows the space of a finished clone, unless the user is busy with something else.
 func (m *Model) cloned(j *cloneJob, space state.ID) {
 	m.dropClone(j)
-	if !m.free() {
+	if j.adopted || !m.free() {
 		m.hintSay("Cloned " + j.name + ", and opened it as a space")
 		return
 	}

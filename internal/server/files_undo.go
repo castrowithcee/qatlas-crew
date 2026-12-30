@@ -82,6 +82,9 @@ func (c *client) filesUndo(p api.FilesUndo) (any, error) {
 		}
 		return c.runChange(ctx, u.root, elevated, func(ctx context.Context, w *fileChange) (any, error) {
 			undone, err := w.undo(ctx, u.change, p.Delete)
+			if errors.Is(err, files.ErrShared) {
+				return nil, err
+			}
 			if err != nil {
 				return nil, fileError(err)
 			}
@@ -99,6 +102,9 @@ func (c *client) filesUndo(p api.FilesUndo) (any, error) {
 
 func (w *fileChange) undo(ctx context.Context, change *files.Change, remove bool) (undone []files.Undone, err error) {
 	if w.g != nil {
+		if err := w.g.files.GuardUndo(ctx, w.root, change, remove); err != nil {
+			return nil, err
+		}
 		return w.g.files.Undo(ctx, w.root, change, remove), nil
 	}
 	tree, err := files.Open(w.root)

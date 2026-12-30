@@ -1068,18 +1068,20 @@ or of the worktree.
   also one left with an interim name. `Undo` takes all names back together, or none if one of the entries has changed
   since. Names that a line cannot hold, such as with a line break, are renamed one at a time. If the server there is
   too old, `qcrew` offers to update it.
-- `Permissions`, in the menu of an entry or of a selection, changes owner, group and who may read, write and run it,
-  on machines with Linux or macOS. For a folder the last one is the right to open it. Names of users and groups are
-  suggested while you type, numbers work too. Where several entries differ, `▣` and the empty field stay as they are,
-  and only what you choose is written. `Also everything inside` takes in what the folders hold. Everything there
-  then stays as it is until you choose it, and files keep who may run them. The progress shows with `Stop`, which
-  leaves what is changed already. Setuid, setgid and the sticky bit are never changed. Links are left out and not
-  followed. There is no `Undo`, and what could not be changed is named. If your rights are not enough, `qcrew` asks for
-  [`sudo`](#files-that-need-sudo). If the server there is too old, `qcrew` offers to update it.
+- `Permissions`, in the menu of an entry or of a selection, changes owner, group and who may read, write and run it, on
+  machines with Linux or macOS. For a folder the last one is the right to open it. Type the rights as three digits such
+  as `755`, or click the boxes. A click into the owner or group field lists the accounts of the machine of the files,
+  typing filters them, and names or numbers that are not listed work too. Where several entries differ, `▣` and the
+  empty field stay as they are, and only what you choose is written. `Also everything inside` takes in what the folders
+  hold. Everything there then stays as it is until you choose it, and files keep who may run them. The progress shows
+  with `Stop`, which leaves what is changed already. Setuid, setgid and the sticky bit are never changed. Links are left
+  out and not followed. There is no `Undo`, and what could not be changed is named. If your rights are not enough,
+  `qcrew` asks for [`sudo`](#files-that-need-sudo). If the server there is too old, `qcrew` offers to update it.
 - On machines with Windows, `Permissions` shows and changes the owner, the attributes `Read-only`, `Hidden` and `System`,
   and the access list. Each entry of the list allows or denies an account `Read`, `Modify` or `Full`. `Special` is any
   other set of rights and stays until you choose a level. A line below an entry says so if it is for a part of a folder
   only. Entries marked `inherited` come from the folder above and change only there. Add a user or group by name or SID.
+  A click into the owner or `User or group` field lists the users and local groups of that machine, as far as it tells.
   Without `Inherit from the folder above`, what came from there stays as entries of its own. Of several entries the
   window shows what all of their lists have, and what you add, remove or switch goes to all of them. What lies in a folder
   and inherits from it follows at once, and `Also everything inside` changes all of it in the same way, with progress
@@ -1179,8 +1181,16 @@ editor, so `$EDITOR` is never started with `sudo` for such a file. The password 
 - It holds only for the window you typed the password in. Commands, scripts and agents never get it.
 - What still runs with `sudo` stops when `sudo` ends, also with the time of `sudo_keep`. `once` is for one action with
   all its questions, for one minute at most. What was not done is named, and you can start it again.
-- With `sudo` nothing outside of the folder is changed and no link is followed. Do not work with `sudo` in a folder where
-  someone else writes at the same time: a link that they put in the way at that very moment is not seen.
+- With `sudo` nothing outside of the folder is changed and no link is followed. But a link that someone puts in the way at
+  that very moment is not seen. So before `sudo` changes anything, `qcrew` asks if others may write in a folder on the
+  way, names the folder and says why. The start and the destination count, and all folders inside one that is copied,
+  deleted or changed with what it holds. An action asks once for all its folders, before it changes anything, and each
+  folder is asked about once while `sudo` is open. `Cancel` is chosen at first and leaves everything as it is.
+- Others may write in a folder that belongs neither to you nor to root, that everyone may write in, or that a group may
+  write in to which someone else than you and root belongs. In one with the sticky bit, like `/tmp`, only the owner of
+  the entry counts. If the members of a group are not certain, `qcrew` asks: always on macOS, and on Linux where accounts
+  also come from a directory such as LDAP. Access control lists are not seen, so it does not ask about a folder that
+  others may write in only through such a list. `sudo_ask_shared: false` (settings, `Files`) turns the question off.
 - Text that only `sudo` can read is never kept as a draft, so unsaved changes of it are lost when `qcrew` closes.
 - Saving keeps owner, group and rights. It is refused if access control lists or extended attributes would be lost,
   or if you may not enter the folder of the file.
@@ -1259,7 +1269,8 @@ which follows the address until you change it.
   is set up there; Crew stores no credentials. If the login fails, the window shows what Git said and offers
   `Open terminal` on that machine and `Try again`.
 - The clone runs in the background and goes on if you disconnect; the space opens when it is done. The status line
-  shows how far it is. A click there, or `Clones` in the list of actions, cancels it or shows why it failed.
+  shows how far it is. A click there, or `Clones` in the list of actions, cancels it or shows why it failed. A running
+  clone shows there again after you reconnect, unless the server of the machine is of an earlier version.
 - A folder that is there is never replaced, and a clone that fails or is cancelled is removed. If that is not possible,
   Crew says where it is. Submodules are not cloned, and a clone is stopped after two hours.
 - A machine with an older server cannot be chosen and offers the update.
@@ -1823,9 +1834,9 @@ next step. The server reads the file when it starts, after a change on the setti
 menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once,
 `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the `notify_`,
 `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
-`confirm_close`, `close_ends_leftovers`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
-`show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`, `prompt_key`, `prompt_layout`,
-`prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `ssh_program`, `host_cursor`,
+`confirm_close`, `close_ends_leftovers`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
+`sudo_ask_shared`, `preview_port`, `show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`,
+`prompt_key`, `prompt_layout`, `prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `ssh_program`, `host_cursor`,
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
@@ -1875,6 +1886,7 @@ narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 snippet_run: true         # whether a snippet can be run at once, not only inserted
 sudo_keep: 5m             # how long sudo stays open in Files: once, 5m, 15m or connection
+sudo_ask_shared: true     # whether Files asks before it uses sudo where others may write
 preview_port: 0           # port for previews in the browser; 0 takes a free one, or 8765 where no browser can be reached
 host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it

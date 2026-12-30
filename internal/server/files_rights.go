@@ -20,7 +20,11 @@ func lacksRights(err error) bool {
 // it, more runs with the sudo of this connection instead.
 func (c *client) onFile(root string, sudo bool, own func(*files.Tree) error, more func(*files.Elevated) error) (elevated bool, err error) {
 	if sudo {
-		defer c.spendSudo()
+		defer func() {
+			if !isQuestion(err) { // else the action goes on
+				c.spendSudo()
+			}
+		}()
 	}
 	tree, err := files.Open(root)
 	if err == nil {
@@ -38,7 +42,7 @@ func (c *client) onFile(root string, sudo bool, own func(*files.Tree) error, mor
 
 // fileFailed is the answer for an error of onFile, given how it is without a way to more rights.
 func fileFailed(err error, elevated bool, plain func(error) error) error {
-	if errors.Is(err, errSudoClosed) || errors.Is(err, errSudoUnavailable) {
+	if errors.Is(err, errSudoClosed) || errors.Is(err, errSudoUnavailable) || isQuestion(err) {
 		return err
 	}
 	if answer := plain(err); elevated || !lacksRights(err) || sudoMissing() != nil {

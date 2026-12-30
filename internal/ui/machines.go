@@ -24,6 +24,8 @@ type machineState struct {
 	closed  map[string]string // the notices the user has closed, by machine
 	kept    map[string]string // what was said last about older servers that stay, by machine
 	setup   setupState
+	// clonesAsked is the connection to each machine that was asked for its clones.
+	clonesAsked map[string]*client.Client
 }
 
 // destination is a place on a machine: a pane or a tab without one, or else a space or worktree
@@ -164,6 +166,7 @@ func (m *Model) wake() <-chan struct{} {
 // syncMachines takes in what has arrived, and which machine shows. An error ends
 // the user interface.
 func (m *Model) syncMachines() error {
+	m.askForSudo()
 	if m.machine.all == nil {
 		err := m.client.Sync()
 		m.noteHandover(m.client.Client)

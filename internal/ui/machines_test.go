@@ -555,7 +555,7 @@ func TestLostMachineKeepsItsPicture(t *testing.T) {
 		f.sees("No connection", false)
 		f.show("one", "new picture")
 		f.sees("new picture", true)
-		f.wants("one") // nothing of what was typed meanwhile
+		f.wants("one", "git.clones ") // nothing of what was typed meanwhile
 		f.send(keys("x")...)
 		f.wants("one", f.x())
 	})

@@ -195,3 +195,55 @@ func TestMaskedTakesOutWhoLogsIn(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
+
+// A client that connects later learns what runs, and every one that follows it learns how it ended.
+func TestCloneListIsForEveryClient(t *testing.T) {
+	asked, release := make(chan struct{}, 1), make(chan struct{})
+	address := cloneSource(t, holdBack(asked, release))
+	s := startServer(t, newFake())
+	first, _ := s.attach(80, 24)
+	dir := t.TempDir()
+	first.must(api.MethodGitClone, api.GitClone{Address: address, Dir: dir, Name: "tool"}, nil)
+	<-asked
+	_ = first.conn.Close()
+	second, _ := s.attach(80, 24)
+	third, _ := s.attach(80, 24)
+	var list api.GitClones
+	second.must(api.MethodGitClones, nil, &list)
+	if len(list.Clones) != 1 || list.Clones[0].Address != address || list.Clones[0].Dir != dir || list.Clones[0].Name != "tool" {
+		t.Fatalf("%+v", list)
+	}
+	close(release)
+	for _, c := range []*testClient{second, third} {
+		if _, last := followJob(c, list.Clones[0].Job); last.Failed || last.Space == "" {
+			t.Errorf("%+v", last)
+		}
+	}
+	list = api.GitClones{}
+	second.must(api.MethodGitClones, nil, &list)
+	if len(list.Clones) != 0 {
+		t.Errorf("ended clone listed: %+v", list)
+	}
+}
+
+func TestCloneListedIsCancelledByAnotherClient(t *testing.T) {
+	asked := make(chan struct{}, 1)
+	address := cloneSource(t, holdBack(asked, nil))
+	s := startServer(t, newFake())
+	first, _ := s.attach(80, 24)
+	dir := t.TempDir()
+	first.must(api.MethodGitClone, api.GitClone{Address: address, Dir: dir, Name: "tool"}, nil)
+	<-asked
+	_ = first.conn.Close()
+	second, _ := s.attach(80, 24)
+	var list api.GitClones
+	second.must(api.MethodGitClones, nil, &list)
+	if len(list.Clones) != 1 {
+		t.Fatalf("%+v", list)
+	}
+	second.must(api.MethodGitJobCancel, api.GitJobRef{Job: list.Clones[0].Job}, nil)
+	if _, last := followJob(second, list.Clones[0].Job); last.Hint != "Cancelled." {
+		t.Errorf("%+v", last)
+	}
+	holdsNothing(t, dir)
+}

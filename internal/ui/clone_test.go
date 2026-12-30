@@ -188,3 +188,55 @@ func TestCloneOnAnOlderServer(t *testing.T) {
 		t.Errorf("no update offered:\n%s", f.screen())
 	}
 }
+
+// runningClone is a fixture on a server on which a clone runs since before the client connected.
+func runningClone(t *testing.T, job any, lacks ...string) *fixture {
+	t.Helper()
+	f := startSide(t, 100, 30, &Sidebar{Narrow: func() int { return 0 }}, onePane, lacks...)
+	f.server.Answer(api.MethodGitClones, answer(api.GitClones{Clones: []api.GitCloneRun{
+		{Job: "7", Address: "https://example.com/tool", Dir: "/repos", Name: "tool"}}}))
+	f.server.Answer(api.MethodGitJobRead, answer(job))
+	clear(f.model.machine.clonesAsked) // as after a new connection
+	f.send(tea.WindowSizeMsg{Width: 100, Height: 30})
+	f.settle()
+	return f
+}
+
+func TestCloneThatRunsShowsAfterConnecting(t *testing.T) {
+	f := runningClone(t, clienttest.Silent)
+	f.send(tea.WindowSizeMsg{Width: 100, Height: 30})
+	f.settle()
+	if len(f.model.clones) != 1 || f.model.cloneLabel() != "Cloning tool" {
+		t.Fatalf("clones %d, status %q", len(f.model.clones), f.model.cloneLabel())
+	}
+	f.on("status:clone")
+	f.clickText("Cancel clone")
+	if got := f.sent(api.MethodGitJobCancel); !slices.Equal(got, []string{`{"job":"7"}`}) {
+		t.Errorf("cancel sent %q", got)
+	}
+}
+
+func TestCloneThatEndsAfterConnectingDoesNotMove(t *testing.T) {
+	f := runningClone(t, api.GitJob{Done: true, Space: "sp_9"})
+	if len(f.model.clones) != 0 || slices.ContainsFunc(f.requests(), func(r string) bool { return strings.HasPrefix(r, "space.select") }) {
+		t.Errorf("clones %d, or the view moved", len(f.model.clones))
+	}
+}
+
+func TestCloneListReplacesEarlierConnections(t *testing.T) {
+	f := runningClone(t, clienttest.Silent)
+	old := &cloneJob{form: &cloneForm{}, id: "7", name: "tool", failed: true, lost: true}
+	elsewhere := &cloneJob{form: &cloneForm{machine: "other"}, id: "7", name: "far"}
+	f.model.clones = append(f.model.clones, old, elsewhere)
+	f.model.adoptClones("", f.model.client.Client, []api.GitCloneRun{{Job: "7", Name: "tool"}})
+	if got := f.model.clones; len(got) != 2 || got[0].name != "tool" || got[1] != elsewhere {
+		t.Errorf("clones %v", got)
+	}
+}
+
+func TestCloneOnAServerThatCannotListThem(t *testing.T) {
+	f := runningClone(t, clienttest.Silent, proto.CapGitClones)
+	if len(f.model.clones) != 0 || len(f.sent(api.MethodGitClones)) != 0 {
+		t.Errorf("clones %d", len(f.model.clones))
+	}
+}

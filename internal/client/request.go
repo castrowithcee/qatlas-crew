@@ -35,7 +35,7 @@ func (c *Client) Call(method string, params any, done func(json.RawMessage, erro
 		}
 		m.Params = b
 	}
-	c.request(m, done)
+	c.request(m, c.asking(m, done))
 }
 
 // request sends m, which has its method and params.
