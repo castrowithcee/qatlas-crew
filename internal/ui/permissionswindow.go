@@ -77,11 +77,9 @@ type permissionsWindow struct {
 	form          PermissionsForm
 	owner, group  renaming
 	users, groups []string
-	typed         bool            // the field with the keyboard was typed into, so that names are suggested
-	chosen        map[uint32]bool // bits
-	inside        bool
-	problem       string
-	busy          bool // the change is on its way
+	typed         bool // the field with the keyboard was typed into, so that names are suggested
+	bits          bitChoice
+	sending       submission
 	lost          func() bool
 }
 
@@ -90,7 +88,7 @@ func (h areaHost) AskPermissions(p PermissionsForm) {
 	if h.gone() {
 		return
 	}
-	w := &permissionsWindow{form: p, owner: field(p.Owner), group: field(p.Group), chosen: map[uint32]bool{}, lost: h.gone}
+	w := &permissionsWindow{form: p, owner: field(p.Owner), group: field(p.Group), bits: bitChoice{on: p.Mode, mixed: p.Mixed}, lost: h.gone}
 	w.partsWindow = partsWindow{of: w, focus: permBit + "0", main: permGo}
 	h.m.show(w)
 	p.Accounts(func(users, groups []string) {
@@ -157,15 +155,11 @@ func (w *permissionsWindow) build(m *Model, width int) partBuild {
 		if i%3 == 0 {
 			b.spanAt(0, whose[i/3], look.Current().Quiet)
 		}
-		on, stays := w.bit(bitAt(i))
-		mark := "□"
-		if stays {
-			mark, open = "▣", true
-		} else if on {
-			mark = "■"
+		if _, stays := w.bits.bit(bitAt(i)); stays {
+			open = true
 		}
-		b.button(formChip{key: permBit + strconv.Itoa(i), label: " " + mark + " ", style: look.Current().Accent,
-			act: func() { w.turn(bitAt(i)) }}, permColumn*(i%3+1), 3)
+		b.button(formChip{key: permBit + strconv.Itoa(i), label: " " + w.bits.mark(bitAt(i)) + " ", style: look.Current().Accent,
+			act: func() { w.bits.turn(bitAt(i)) }}, permColumn*(i%3+1), 3)
 		if i%3 == 2 {
 			b.y++
 		}
@@ -182,7 +176,7 @@ func (w *permissionsWindow) build(m *Model, width int) partBuild {
 // buildAccount is the field of the owner or group, with the names that fit what is typed below it.
 func (w *permissionsWindow) buildAccount(b *partBuild, label, key string, in *renaming, was string, names []string) {
 	hint := permStays
-	if was == "" && !w.inside {
+	if was == "" && !w.bits.inside {
 		hint = "different, " + permStays
 	}
 	b.spanAt(0, label, look.Current().Quiet)
@@ -229,20 +223,13 @@ func (w *permissionsWindow) buildRest(b *partBuild) {
 		b.text(names+" "+permStays+".", quiet)
 	}
 	if w.form.Folders {
-		mark := "□"
-		if w.inside {
-			mark = "■"
-		}
 		b.y++
-		label := " " + mark + " Also everything inside "
-		b.button(formChip{key: permInside, label: label, style: look.Current().Button, act: w.pressInside}, 0,
-			min(b.m.method.StringWidth(label), b.width))
-		b.y++
-		if w.inside || w.form.Several {
+		b.insideBox(w.bits.inside, w.pressInside)
+		if w.bits.inside || w.form.Several {
 			b.text("Open is for folders. Files keep who may run them.", quiet)
 		}
 	}
-	b.message("", formMessage{look.LevelWarning, w.problem})
+	b.message("", formMessage{look.LevelWarning, w.sending.problem})
 }
 
 // specialNames names the bits of mode beyond 0777.
@@ -263,7 +250,7 @@ func specialNames(mode uint32) string {
 func (w *permissionsWindow) number() string {
 	mode := uint32(0)
 	for i := range 9 {
-		if on, _ := w.bit(bitAt(i)); on {
+		if on, _ := w.bits.bit(bitAt(i)); on {
 			mode |= bitAt(i)
 		}
 	}
@@ -273,62 +260,17 @@ func (w *permissionsWindow) number() string {
 	return fmt.Sprintf("%03o", mode)
 }
 
-// open reports that a bit stays as it is unless it is chosen: it differs between the entries, or may do so inside.
-func (w *permissionsWindow) open(bit uint32) bool { return w.inside || w.form.Mixed&bit != 0 }
-
-func (w *permissionsWindow) bit(bit uint32) (on, stays bool) {
-	if on, ok := w.chosen[bit]; ok {
-		return on, false
-	}
-	return w.form.Mode&bit != 0, w.open(bit)
-}
-
-// turn goes from what stays to on, off and back, and else between on and off.
-func (w *permissionsWindow) turn(bit uint32) {
-	switch on, stays := w.bit(bit); {
-	case stays || !on && !w.open(bit):
-		w.chosen[bit] = true
-	case on:
-		w.chosen[bit] = false
-	default:
-		delete(w.chosen, bit)
-	}
-}
-
-// pressInside also takes out the names that nobody has typed: they are those of the folder, not of what it holds.
 func (w *permissionsWindow) pressInside() {
-	w.inside = !w.inside
-	for _, f := range []struct {
-		in  *renaming
-		was string
-	}{{&w.owner, w.form.Owner}, {&w.group, w.form.Group}} {
-		switch text := f.in.String(); {
-		case w.inside && text == clean(f.was, false):
-			*f.in = field("")
-		case !w.inside && text == "":
-			*f.in = field(f.was)
-		}
-	}
+	w.bits.inside = !w.bits.inside
+	insideName(&w.owner, w.form.Owner, w.bits.inside)
+	insideName(&w.group, w.form.Group, w.bits.inside)
 }
 
 // change is what differs from the start.
 func (w *permissionsWindow) change() PermissionsChange {
-	out := PermissionsChange{Inside: w.inside, Owner: strings.TrimSpace(w.owner.String()), Group: strings.TrimSpace(w.group.String())}
-	if !w.inside && out.Owner == clean(w.form.Owner, false) {
-		out.Owner = ""
-	}
-	if !w.inside && out.Group == clean(w.form.Group, false) {
-		out.Group = ""
-	}
-	for bit, on := range w.chosen {
-		switch {
-		case !w.open(bit) && on == (w.form.Mode&bit != 0):
-		case on:
-			out.Set |= bit
-		default:
-			out.Clear |= bit
-		}
-	}
+	out := PermissionsChange{Inside: w.bits.inside, Owner: chosenName(&w.owner, w.form.Owner, w.bits.inside),
+		Group: chosenName(&w.group, w.form.Group, w.bits.inside)}
+	out.Set, out.Clear = w.bits.changes()
 	return out
 }
 
@@ -336,7 +278,7 @@ func (w *permissionsWindow) act(m *Model, key string) {
 	if key == permCancel {
 		w.cancel(m)
 	}
-	if key != permGo || w.busy {
+	if key != permGo || w.sending.busy {
 		return
 	}
 	c := w.change()
@@ -344,22 +286,10 @@ func (w *permissionsWindow) act(m *Model, key string) {
 		m.closePopup()
 		return
 	}
-	w.busy, w.problem = true, ""
-	w.form.Send(c, func(problem string) bool {
-		w.busy = false
-		if m.pop != overlay(w) {
-			return false
-		}
-		if w.problem = problem; problem == "" {
-			m.closePopup()
-		}
-		m.dirty = true
-		m.relayout()
-		return true
-	})
+	w.sending.send(m, w, func(done func(string) bool) { w.form.Send(c, done) })
 }
 
-func (w *permissionsWindow) changed(*Model) { w.typed, w.problem = true, "" }
+func (w *permissionsWindow) changed(*Model) { w.typed, w.sending.problem = true, "" }
 
 func (w *permissionsWindow) cancel(m *Model) { m.closePopup() }
 

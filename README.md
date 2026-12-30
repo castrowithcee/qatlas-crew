@@ -1070,6 +1070,16 @@ of the worktree.
   leaves what is changed already. Setuid, setgid and the sticky bit are never changed. Links are left out and not
   followed. There is no `Undo`, and what could not be changed is named. If your rights are not enough, `qcrew` asks for
   [`sudo`](#files-that-need-sudo). If the server there is too old, `qcrew` offers to update it.
+- On machines with Windows, `Permissions` shows and changes the owner, the attributes `Read-only`, `Hidden` and `System`,
+  and the access list. Each entry of the list allows or denies an account `Read`, `Modify` or `Full`. `Special` is any
+  other set of rights and stays until you choose a level. A line below an entry says so if it is for a part of a folder
+  only. Entries marked `inherited` come from the folder above and change only there. Add a user or group by name or SID.
+  Without `Inherit from the folder above`, what came from there stays as entries of its own. Of several entries the
+  window shows what all of their lists have, and what you add, remove or switch goes to all of them. What lies in a folder
+  and inherits from it follows at once, and `Also everything inside` changes all of it in the same way, with progress
+  and `Stop`. A link or junction is changed itself, and none is followed. An entry that has changed since the window
+  opened stays as it is. If your rights are not enough, `qcrew` says so and leaves the entry as it is. There is no
+  `Undo`.
 - `Copy` (`ctrl+c`) takes the selected entries, or else the marked one, folders with all they hold, and `Paste here`
   (`ctrl+v`) puts them into the marked folder, or beside the marked file. That works on the same and
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.

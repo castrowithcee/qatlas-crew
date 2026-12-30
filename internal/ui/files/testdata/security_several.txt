@@ -1,0 +1,36 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │2 selected
+ · demo                  │ ➜ Move   ✐ Rename   ▤ Pack   ± Compare with   ❐ Copy paths   ⌫   ✓
+                         │──────────────────────────────────────────────────────────────────────────
+                         │        NAME ▲               SIZE  MODIFIED  OWNER
+                         │        ──────────────────────────────────────────
+                         │          ..
+                         │  [ ] ▸ ▱ current -> docs
+                 ╭────────────────────────────────────────────────────────────────╮
+                 │ Permissions 2 entries                                        × │
+                 │ ────────────────────────────────────────────────────────────── │
+                 │ Owner        different, stays as it is                         │
+                 │             ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  │
+                 │ Attributes   □ Read-only   ▣ Hidden   □ System                 │
+                 │                                                                │
+                 │ Access                                                         │
+                 │ allow  OFFICE-PC\dev                  Full ▾               ×   │
+                 │ allow  BUILTIN\Administrators         Full      inherited      │
+                 │ ▣ The lists differ. Above is what all of them have, the rest   │
+                 │ stays as it is.                                                │
+                 │  User or group                                           Add   │
+                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔        │
+                 │  ■ Inherit from the folder above                               │
+                 │  □ Also everything inside                                      │
+                 │ ▣ stays as it is                                               │
+                 │                                                                │
+                 │                                                Cancel   Apply  │
+                 ╰────────────────────────────────────────────────────────────────╯
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+
