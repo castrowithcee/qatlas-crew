@@ -72,6 +72,8 @@ const (
 	// only the folder. For a client that only knows CapTabKinds it is a tab of an
 	// unknown kind.
 	CapTabDiffs = "tab.diffs"
+	// CapGitCompare means that the server compares two commits or branches.
+	CapGitCompare = "git.compare"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

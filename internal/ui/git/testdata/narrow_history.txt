@@ -1,5 +1,5 @@
  ≡ Menu   + New space    │‹  ⎇ … ×  › +  ◫  ⊞   ▱   ⎇   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │‹ Changes  demo  History  main
+ ❖ Spaces 1  ⚇ Agents 0  │‹ Changes  demo  History  main    ± Compare
  · demo                  │────────────────────────────────────────────
    main                  │  0000040 2026-02-10 Ada Example           ▐
                          │     main  Commit number 40                ▐

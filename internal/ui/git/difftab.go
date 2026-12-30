@@ -18,6 +18,7 @@ type chosen struct {
 	name string // of the repository, "" for the only one
 	key
 	info api.GitCommit
+	spec rangeSpec // of a comparison, if key.span is set
 }
 
 func (c chosen) same(other chosen) bool { return c.repo == other.repo && c.key == other.key }
@@ -37,7 +38,9 @@ func (a *Area) ShowDiff(what any) {
 	}
 	other := a.one.repo != one.repo
 	a.one = one
-	if one.commit != "" {
+	if one.span != "" {
+		a.showOne(one)
+	} else if one.commit != "" {
 		h, ok := a.current().(*history)
 		if !ok || other {
 			h = a.newHistory(a.at, one.repo).(*history)
@@ -74,6 +77,9 @@ func (a *Area) Title() string {
 	if !a.alone || a.at.views == nil {
 		return ""
 	}
+	if a.one.span != "" {
+		return a.one.spec.title()
+	}
 	if a.one.commit != "" {
 		return short(a.one.commit)
 	}
@@ -105,6 +111,9 @@ func (a *Area) besideList(width int) bool { return width >= wideFrom && !a.apart
 func (a *Area) setApart(apart bool) {
 	a.apart = apart
 	now, ok := a.selected()
+	if apart {
+		a.at.compared = nil
+	}
 	for _, v := range a.at.views {
 		switch v := v.(type) {
 		case *changes:
@@ -127,6 +136,8 @@ func (a *Area) setApart(apart bool) {
 // selected is what is chosen in the shown view, false for nothing.
 func (a *Area) selected() (chosen, bool) {
 	switch v := a.current().(type) {
+	case *compare:
+		return a.rangeChoice(v.repo, v.spec), true
 	case *changes:
 		return a.choice(v.repo, v.sel, api.GitCommit{}), v.has
 	case *history:

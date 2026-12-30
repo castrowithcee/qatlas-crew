@@ -91,6 +91,8 @@ var Methods = []Method{
 	{Name: MethodGitCommit, Summary: "Read a commit and the files it changes", Args: GitCommitRead{}, Result: GitCommitFiles{}},
 	{Name: MethodGitCommitDiff, Summary: "Read the diff of a file in a commit", Args: GitCommitDiffRead{}, Result: GitDiff{}},
 	{Name: MethodGitBranches, Summary: "List the branches of a repository", Args: GitBranchesRead{}, Result: GitBranches{}},
+	{Name: MethodGitCompare, Summary: "Compare two commits or branches", Args: GitCompareRead{}, Result: GitCompare{}},
+	{Name: MethodGitCompareDiff, Summary: "Read the diff of a file in a comparison", Args: GitCompareDiffRead{}, Result: GitDiff{}},
 	{Name: MethodGitWorktrees, Summary: "List the worktrees of the repository of a space", Args: WorktreesRead{}, Result: GitWorktrees{},
 		Command: &Command{Path: "worktree list", Example: "qcrew worktree list --cwd ."}},
 	{Name: MethodGitWorktreeSuggest, Summary: "Suggest a branch and a folder for a new worktree",

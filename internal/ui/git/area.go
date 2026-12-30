@@ -98,7 +98,8 @@ type place struct {
 	view   int
 	wanted *string // the repository to show next, set by ShowRepo
 
-	job      *job // covers the view while not nil
+	job      *job     // covers the view while not nil
+	compared *compare // in place of the view while not nil
 	messages map[draftKey]*message
 }
 
@@ -182,12 +183,15 @@ func (a *Area) current() view {
 	if len(a.at.views) == 0 {
 		return nil
 	}
+	if a.at.compared != nil {
+		return a.at.compared
+	}
 	return a.at.views[a.at.view]
 }
 
 // live reports that an answer for v is still wanted.
 func (a *Area) live(p *place, v view) bool {
-	return a.shown && slices.Contains(p.views, v)
+	return a.shown && (slices.Contains(p.views, v) || p.compared != nil && v == view(p.compared))
 }
 
 func (a *Area) show(tab state.ID) {
@@ -300,7 +304,7 @@ func (a *Area) took(p *place, res api.GitRepos) {
 
 // open shows a repository from the start.
 func (a *Area) open(p *place, repo string) {
-	p.repo = repo
+	p.repo, p.compared = repo, nil
 	p.views = []view{a.newChanges(p, repo), a.newHistory(p, repo), a.newBranches(p, repo), a.newStashes(p, repo)}
 	p.view = min(p.view, len(p.views)-1)
 	p.views[p.view].refresh()
@@ -339,7 +343,7 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 
 // turn shows another view.
 func (a *Area) turn(i int) {
-	a.at.view = i
+	a.at.view, a.at.compared = i, nil
 	a.refreshShown()
 }
 

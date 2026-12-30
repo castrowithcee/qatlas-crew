@@ -182,6 +182,12 @@ func (h *history) actions(width int) []look.Action {
 	}
 	var out keyList
 	l := h.log
+	switch {
+	case h.picking:
+		out.add(buttonPickCancel, "esc", "Cancel compare")
+	case h.a.comparable() && len(l.all) > 1:
+		out.add(buttonCompare, "", "Compare")
+	}
 	if l.path != "" {
 		out.add(buttonAllFiles, "esc", "All files")
 	}
@@ -225,6 +231,9 @@ func (b *branches) actions(width int) []look.Action {
 		out.add(actionSwitch, "s", "Switch")
 	}
 	if all {
+		if b.canCompare() {
+			out.add(buttonCompare, "", "Compare")
+		}
 		out.add(actionNew, "n", "New branch")
 		out.add(actionFetch, "f", "Fetch")
 	}

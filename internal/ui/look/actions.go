@@ -101,6 +101,8 @@ var actionIcons = map[string]tui.IconName{
 	"Upload folder here": icons.FileUpload, "Parent folder": IconUp, "Top folder": icons.Home,
 	"Stage hunk": icons.CirclePlus, "Unstage hunk": icons.CircleMinus, "Stage all": icons.Plus, "Unstage all": IconUndo,
 	"Amend last commit": icons.Check, "Show diff": icons.FileDiff, "Diff": icons.FileDiff, "Show commit": icons.Eye, "Details": icons.Eye,
+	"Compare": icons.FileDiff, "Compare with now": icons.FileDiff, "Compare with another": icons.FileDiff,
+	"Swap sides": icons.Exchange, "Cancel compare": icons.Cross, "Full difference": icons.FileDiff, "Since common base": icons.FileDiff,
 	"Back to the list": icons.SkipBack, "Copy name": icons.Copy, "Mark line": IconSelect,
 }
 
