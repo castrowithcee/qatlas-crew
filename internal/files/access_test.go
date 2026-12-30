@@ -3,6 +3,7 @@ package files
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -251,8 +252,13 @@ func swapped(t *testing.T, prepare func(tr *Tree) func()) {
 			}
 			if step++; step == n {
 				swaps = true
-				if err := os.Rename(filepath.Join(dir, "d"), filepath.Join(dir, "away")); err != nil {
-					t.Fatal(err)
+				err := os.Rename(filepath.Join(dir, "d"), filepath.Join(dir, "away"))
+				if runtime.GOOS == "windows" && errors.Is(err, fs.ErrPermission) {
+					return nil // a file in d is open, which keeps the folder in its place
+				}
+				if err != nil {
+					t.Error(err)
+					return nil
 				}
 				symlink(t, filepath.Join("..", "out"), filepath.Join(dir, "d"))
 			}
