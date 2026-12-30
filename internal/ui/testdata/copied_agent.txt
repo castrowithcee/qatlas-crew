@@ -10,30 +10,31 @@
 |                         │                                                                                |
 |                         │                            ╭─────────────────────╮                             |
 |                         │                            │● Copied to clipboard│    ▲ claude needs attention |
-|      « Hide sidebar                                  ╰─────────────────────╯      work · 2               |
-|                                                                                                          |
+|        « Collapse                                    ╰─────────────────────╯      work · 2               |
+| ◖                                                                                                        |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaa.aaaaaaaaa..................................aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaab................................................................................|
-|dddeeeeddddddddddddddddddb................................................................................|
-|.........................b................................................................................|
-|.........................b................................................................................|
-|.........................b................................................................................|
-|.........................b................................................................................|
-|.........................b................................................................................|
-|.........................b................................................................................|
-|.........................b................................................................................|
-|.........................b............................fffffffffffffffffffffff.............................|
-|.........................b............................fffgggggggggggggggggggf...hhhhhhhhhhhhhhhhhhhhhhhhhh|
-|aaaaaaaaaaaaaaaaaaaaaaaaaa............................fffffffffffffffffffffff...hhhhhhhhhhhhhhhhhhhhhhhhhh|
-|..........................................................................................................|
+|aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaabaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
+|ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|eeeffffeeeeeeeeeeeeeeeeeecbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbgggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbggghhhhhhhhhhhhhhhhhhhgbbbiiiiiiiiiiiiiiiiiiiiiiiiii|
+|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbgggggggggggggggggggggggbbbiiiiiiiiiiiiiiiiiiiiiiiiii|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[2;7m"
-b "\x1b[90m"
-c "\x1b[1;7;34m"
-d "\x1b[7m"
-e "\x1b[1;7m"
-f "\x1b[32m"
-g "\x1b[1m"
-h "\x1b[30;43m"
+a "\x1b[2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[90;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[7;97;40m"
+f "\x1b[1;7;97;40m"
+g "\x1b[92;40m"
+h "\x1b[1;97;40m"
+i "\x1b[30;103m"
 cursor none

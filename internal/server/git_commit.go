@@ -6,8 +6,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 )
 
 const (
@@ -25,11 +27,11 @@ func init() {
 
 func (c *client) gitCommitLast(p api.GitAt) (any, error) {
 	return c.repoLater(p, func(ctx context.Context, root string) (any, error) {
-		_, message, published, err := git.LastCommit(ctx, root)
+		last, err := git.LastCommit(ctx, githost.Local, githost.Path(root))
 		if err != nil {
 			return nil, err
 		}
-		return api.GitLast{Message: clip(message, maxMessage), Published: published}, nil
+		return api.GitLast{Message: clip(last.Message, maxMessage), Published: last.Remote}, nil
 	})
 }
 
@@ -77,17 +79,17 @@ func (c *client) commitNow(ctx context.Context, p api.GitCommitCreate) (api.GitC
 	}
 	run := git.Commit
 	if p.Amend {
-		_, _, published, err := git.LastCommit(ctx, root)
+		last, err := git.LastCommit(ctx, githost.Local, githost.Path(root))
 		if err != nil {
 			return api.GitCommitted{}, err
 		}
-		if published && !p.Rewrite {
+		if last.Remote && !p.Rewrite {
 			return api.GitCommitted{Status: api.CommitPublished}, nil
 		}
 		run = git.Amend
 	}
 	said := &tail{}
-	summary, err := run(ctx, root, p.Message, said)
+	summary, err := run(ctx, githost.Local, githost.Path(root), p.Message, said)
 	var refused *git.Error
 	switch {
 	case err == nil:

@@ -3,18 +3,18 @@
  · demo                  │ ❖ Back to space   + New   ⌕ Find   ☐ Select   ⋯ More
                          │────────────────────────────────────────────────────────────────
                          │Outside the space: /work
-                         │      NAME ▲               SIZE  MODIFIED  OWNER
-                         │      ──────────────────────────────────────────
-                         │        ..
-                         │>   ▾ ▱ demo/
-                         │      ▸ ▱ current -> docs
-                         │      ▸ ▱ docs/
-                         │        ▯ logo.png         12 B
-                         │        ▯ main.go          12 B
-                         │        ▯ notes.txt        12 B
-                         │      ▯ outside.txt        12 B
+                         │    NAME ▲                 SIZE  MODIFIED  OWNER
+                         │    ────────────────────────────────────────────
+                         │      ..
+                         │> ▾ ▱ demo/
+                         │    ▸ ▱ current -> docs
+                         │    ▸ ▱ docs/
+                         │      ▯ logo.png           12 B
+                         │      ▯ main.go            12 B
+                         │      ▯ notes.txt          12 B
+                         │    ▯ outside.txt          12 B
                          │
                          │
                          │
-      « Hide sidebar       ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉   ⎇   ▦
+        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉   ⎇   ▦
 

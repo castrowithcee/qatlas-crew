@@ -37,7 +37,7 @@ func (f *File) viewEdit(g *page, b *buffer, focused bool) {
 		return
 	}
 	b.editor.SetFocused(focused)
-	view, targets := look.FrameEditor(f.iconStyles(), b.editor, g.width, g.room())
+	view, targets := b.editor.View(f.iconStyles(), g.width, g.room())
 	g.body(look.Restyle(view, targets), targets)
 }
 
@@ -64,6 +64,8 @@ func (f *File) editKey(b *buffer, msg tea.KeyPressMsg) {
 
 func (f *File) editGesture(b *buffer, g ui.Gesture) {
 	switch {
+	case b.compare == nil && (g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right):
+		f.textMenu(b, g.LX, g.LY)
 	case g.Kind == ui.WheelStep && b.compare != nil:
 		b.compare.sideways(g.Steps)
 	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:

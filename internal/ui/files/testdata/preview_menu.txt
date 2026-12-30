@@ -1,24 +1,24 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │  demo
- · demo                  │ ╭──────────────────────────────────╮
-                         │─│ ✎ Edit                         e │───────────────────────────
-                         │ │ ↗ Open                     enter │ED  OWNER
-                         │ │ ◍ Preview in browser             │─────────
-                         │ │ ⛨ Safe preview                   │
-                         │ │ + New file                     n │
-                         │ │ + New folder                   N │
-                         │ │ ▽ Filter                       / │
-                         │>│ ⌕ Find text                    f │
-                         │ │ ⇡ Parent folder                u │
-                         │ ├──────────────────────────────────┤
-                         │ │ ➜ Move                           │
-                         │ │ ✎ Rename                      f2 │
-                         │ │ ❐ Copy                    ctrl+c │
-                         │ │ ▤ Pack                           │
-                         │ ├──────────────────────────────────┤
-                         │ │ ❐ Copy path                      │
-                         │ │ ↦ Insert path into shell         │
-                         │ ├──────────────────────────────────┤
-                         │ │ ⌫ Delete                  delete │
-      « Hide sidebar       ╰──────────────────────────────────╯rs first   ◉   ⎇   ▦
-
+ ≡ Menu   + New space    │ ╭──────────────────────────────────╮   ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │ │ ✎ Edit                         e ▐
+ · demo                  │ │ ↗ Open                     enter ▐
+                         │─│ ☻ Blame                          ▐───────────────────────────
+                         │ │ ◍ Preview in browser             ▐ED  OWNER
+                         │ │ ⛨ Safe preview                   ▐─────────
+                         │ │ + New file                     n ▐
+                         │ │ + New folder                   N ▐
+                         │ │ ⧉ Clone repository               ▐
+                         │ │ ▽ Filter                       / ▐
+                         │>│ ⌕ Find text                    f ▐
+                         │ │ ◔ Disk usage                     ▐
+                         │ │ ⇡ Parent folder                u ▐
+                         │ ├──────────────────────────────────▐
+                         │ │ ➜ Move                           ▐
+                         │ │ ✐ Rename                      f2 ▐
+                         │ │ ∎ Permissions                    ▐
+                         │ │ ❐ Copy                    ctrl+c ▐
+                         │ │ ▤ Pack                           ▐
+                         │ │ ± Compare with...                ▐
+                         │ ├──────────────────────────────────▕
+                         │ │ ❐ Copy path                      ▕
+        « Collapse         │ ↦ Insert path into shell         ▕rs first   ◉   ⎇   ▦
+                           ╰──────────────────────────────────╯

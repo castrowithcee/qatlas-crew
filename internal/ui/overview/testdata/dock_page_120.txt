@@ -26,5 +26,5 @@
                          │                                                               │  Activity                   ▕
                          │                                                               │  ───────────────────────────▕
                          │                                                               │  12 weeks     ·▄·█▄▄·▄█▄▄▄  ▕
-      « Hide sidebar                                                                     │  Commits      11 of 12      ▕
-
+        « Collapse                                                                       │  Commits      11 of 12      ▕
+ ◖

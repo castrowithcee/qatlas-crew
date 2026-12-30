@@ -14,6 +14,37 @@ type SudoHeld struct {
 	Open  bool      // for further requests, never for a grant that is used up
 	Until time.Time // zero without a limit
 	Asked bool      // the server was asked how sudo stands
+	// Now is the clock, nil for that of the system.
+	Now func() time.Time
+}
+
+func (h *SudoHeld) now() time.Time {
+	if h.Now == nil {
+		return time.Now()
+	}
+	return h.Now()
+}
+
+// Usable reports that requests can use sudo without a question.
+func (h *SudoHeld) Usable() bool {
+	h.Open = h.Open && (h.Until.IsZero() || h.now().Before(h.Until))
+	return h.Open
+}
+
+// Take takes over an open sudo.
+func (h *SudoHeld) Take(s api.SudoState) {
+	h.Open, h.Until = true, time.Time{}
+	if s.LeftMS > 0 {
+		h.Until = h.now().Add(time.Duration(s.LeftMS) * time.Millisecond)
+	}
+}
+
+// Left is how long sudo stays open, 0 without a limit.
+func (h *SudoHeld) Left() time.Duration {
+	if h.Until.IsZero() {
+		return 0
+	}
+	return h.Until.Sub(h.now())
 }
 
 // StartSudo asks sudo on the machine of the server for the rights of root, for as long as keep says, one of
@@ -43,6 +74,7 @@ func (c *Client) ReadSudo(done func(api.SudoState, error)) {
 
 // StopSudo ends sudo on this connection at once, or gives up its question.
 func (c *Client) StopSudo(done func(error)) {
+	c.Sudo.Open = false
 	c.Call(api.MethodSudoStop, nil, func(_ json.RawMessage, err error) { done(err) })
 }
 

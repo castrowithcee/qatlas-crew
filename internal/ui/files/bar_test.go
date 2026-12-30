@@ -90,7 +90,9 @@ func TestScrollBarOfTheListTheViewAndTheEditor(t *testing.T) {
 	f := start(t, 90, 20, longDisk())
 	f.listed()
 	f.scrolls("entry100", "entry159")
-	f.wheel(50, 10, tea.MouseWheelUp)
+	for range 4 {
+		f.wheel(50, 10, tea.MouseWheelUp)
+	}
 
 	f.open("entry100")
 	f.see("line 100")

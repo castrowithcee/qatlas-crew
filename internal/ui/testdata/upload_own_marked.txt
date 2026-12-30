@@ -1,9 +1,9 @@
 | ≡ Menu   + New s╭──────────────────────────────────────────────────────────────────────╮   ⤢   ↯ Actions |
 | ❖ Spaces 2  ⚇ Ag│ Upload from web-1 to one                                           × │                 |
 | ▾ this machine  │ ──────────────────────────────────────────────────────────────────── │                 |
-| · home          │ ╭──────────────────────────────────────────────────────────────────╮ │                 |
-| ▾ one           │ │ ⌕ ~/with sp                                                      │ │                 |
-| · on one        │ ╰──────────────────────────────────────────────────────────────────╯ │                 |
+| · home          │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │                 |
+| ▾ one           │ ┃ ⌕ ~/with sp                                                      ┃ │                 |
+| · on one        │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │                 |
 |                 │  ■ with space/                                                       │                 |
 |                 │                                                                      │                 |
 |                 │                                                                      │                 |
@@ -20,41 +20,43 @@
 |                 │ Type a path, tab completes it. Space marks an entry, also a folder.  │                 |
 |                 │ Crew runs on web-1, so these are its files. For the files of the     │                 |
 |                 │ computer you sit at, run qcrew there and add this machine.           │                 |
-|      « Hide side│                                                   Cancel   Upload 3  │                 |
-|                 ╰──────────────────────────────────────────────────────────────────────╯                 |
+|        « Collaps│                                                   Cancel   Upload 3  │                 |
+| ◖               ╰──────────────────────────────────────────────────────────────────────╯                 |
 
-|aaaaaaaa.aaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaab.dddddddddddddddddddddddde............................................b.................|
-|.bbffffffffffff..b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.................|
-|.e...............b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.................|
-|.bbfff...........b.g.gg...............................................................g.b.................|
-|hhhiiiiiihhhhhhhhb.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.................|
-|.................b.cccccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b.eeeeeeeeeeeeeeeeeeeeee...............................................b.................|
-|.................b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..b.................|
-|.................b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b.................|
-|.................b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........b.................|
-|aaaaaaaaaaaaaaaaab..................................................aaaaaaaa.cccccccccc.b.................|
-|.................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.................|
+|aaaaaaaabaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccabaaabaaaaaaaaaaa|
+|ddddddddddddaaaaacbeeeeeeeeeeeeeeeeeeeeeeeefbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bccggggggggggggbbcbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhbcbbbbbbbbbbbbbbbbb|
+|bhbbbbbbbbbbbbbbbcbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiibcbbbbbbbbbbbbbbbbb|
+|bccgggbbbbbbbbbbbcbibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbibcbbbbbbbbbbbbbbbbb|
+|jjjkkkkkkjjjjjjjjcbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiibcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbddddddddddddddjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbffffffffffffffffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbbbbbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaabddddddddddbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbbbbbbbbbbbbbbbbb|
 
-a "\x1b[2;7m"
-b "\x1b[34m"
-c "\x1b[1;7;34m"
-d "\x1b[1m"
-e "\x1b[90m"
-f "\x1b[1;90m"
-g "\x1b[1;34m"
-h "\x1b[7m"
-i "\x1b[1;7m"
+a "\x1b[2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[96;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[1;97;40m"
+f "\x1b[37;40m"
+g "\x1b[1;37;40m"
+h "\x1b[90;40m"
+i "\x1b[1;96;40m"
+j "\x1b[7;97;40m"
+k "\x1b[1;7;97;40m"
 cursor 32,4 shape 0 blink true

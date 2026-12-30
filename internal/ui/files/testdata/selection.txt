@@ -1,15 +1,15 @@
  ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │2 selected
- · demo                  │ ➜ Move   ▤ Pack   ❐ Copy paths   ⌫ Delete   ✓ Done
+ · demo                  │ ➜ Move   ✐ Rename   ▤ Pack   ± Compare with   ❐ Copy paths   ⌫   ✓
                          │──────────────────────────────────────────────────────────────────────────
-                         │          NAME ▲             SIZE  MODIFIED  OWNER
-                         │          ────────────────────────────────────────
-                         │            ..
-                         │  [ ]   ▸ ▱ current -> docs
-                         │  [ ] • ▸ ▱ docs/
-                         │  [ ]     ▯ logo.png         12 B
-                         │  [x] M   ▯ main.go          12 B
-                         │> [x]     ▯ notes.txt        12 B
+                         │        NAME ▲               SIZE  MODIFIED  OWNER
+                         │        ──────────────────────────────────────────
+                         │          ..
+                         │  [ ] ▸ ▱ current -> docs
+                         │  [ ] ▸ ▱ docs/           •
+                         │  [ ]   ▯ logo.png           12 B
+                         │  [x]   ▯ main.go         M  12 B
+                         │> [x]   ▯ notes.txt          12 B
                          │
                          │
                          │
@@ -26,5 +26,5 @@
                          │
                          │
                          │
-      « Hide sidebar       ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
 

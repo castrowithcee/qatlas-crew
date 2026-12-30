@@ -43,6 +43,9 @@ type history struct {
 
 	wide bool
 	top  int // the first line of the view
+
+	picking bool   // two commits are being chosen to compare
+	first   string // the first of them, "" before it is chosen
 }
 
 func (a *Area) newHistory(p *place, repo string) view {
@@ -65,7 +68,7 @@ func (a *Area) showHistory(msg historyMsg) {
 
 // open shows the history from a branch and of a file, from the top.
 func (h *history) open(from, label, path string) {
-	h.commit = nil
+	h.commit, h.picking = nil, false
 	h.log = h.base
 	if from != "" || path != "" {
 		h.log = &commits{from: from, label: label, path: path}
@@ -93,7 +96,10 @@ func (h *history) take(msg tea.Msg) {
 	switch m.do {
 	case actionCopy, actionCopyHash:
 		h.a.host.CopyPath(m.path)
+	case actionBlame:
+		h.a.blame(h.repo, m.path)
 	case actionCommit:
+		h.picking = false
 		h.enter()
 	case actionShow:
 		if h.commit != nil {
@@ -106,7 +112,9 @@ func (h *history) take(msg tea.Msg) {
 
 // enter opens the selected commit.
 func (h *history) enter() {
-	if l := h.log; l.sel < len(l.all) && h.a.apart {
+	if h.picking {
+		h.pickCommit()
+	} else if l := h.log; l.sel < len(l.all) && h.a.apart {
 		h.a.hand(h.choice(), true)
 	} else if l.sel < len(l.all) {
 		h.commit = h.newCommit(l.all[l.sel])
@@ -132,6 +140,9 @@ func (h *history) draw(g *page, focused bool) {
 	}
 	if l.path != "" {
 		g.text(h.a.styles, tui.StyleTitle, "File: "+l.path)
+	}
+	if h.picking {
+		g.text(h.a.styles, tui.StyleTitle, h.pickPrompt())
 	}
 	if l.err != "" {
 		g.text(h.a.styles, tui.StyleWarn, "Could not read the history: "+l.err)
@@ -215,20 +226,13 @@ func (h *history) key(msg tea.KeyPressMsg) (done bool) {
 	switch s {
 	case "enter":
 		h.enter()
+	case "esc", "backspace":
+		h.cancel()
 	case "m":
 		h.a.menu(h, 1, h.top+1)
 	case "b":
 		if l.from != "" {
 			h.press(buttonCurrent)
-		}
-	case "esc", "backspace":
-		switch {
-		case l.path != "":
-			h.press(buttonAllFiles)
-		case l.from != "":
-			h.press(buttonCurrent)
-		default:
-			h.a.turn(0)
 		}
 	}
 	return false
@@ -242,7 +246,9 @@ func (h *history) move(by int) {
 	l.sel = max(min(l.sel+by, len(l.all)-1), 0)
 	l.list.total = len(l.all)
 	l.list.reveal(l.sel)
-	h.a.hand(h.choice(), false)
+	if !h.picking {
+		h.a.hand(h.choice(), false)
+	}
 	h.pump()
 }
 
@@ -253,6 +259,12 @@ func (h *history) press(id string) {
 	}
 	l := h.log
 	switch id {
+	case buttonCompare:
+		h.picking, h.first = true, ""
+	case actionWithNow, actionWithAnother:
+		h.compareFrom(id)
+	case buttonPickCancel:
+		h.picking = false
 	case buttonBack:
 		h.a.turn(0)
 	case buttonAllFiles:
@@ -308,8 +320,9 @@ func (h *history) choices() []ui.Choice {
 	choice := func(label, do string) ui.Choice { return ui.Choice{Label: label, Msg: action{h, do, ""}} }
 	var choices []ui.Choice
 	if l.sel < len(l.all) {
-		choices = append(choices, choice("Show commit", actionCommit),
-			ui.Choice{Label: "Copy hash", Msg: action{h, actionCopyHash, l.all[l.sel].ID}})
+		choices = append(choices, choice("Show commit", actionCommit))
+		choices = append(choices, h.compareChoices(choice)...)
+		choices = append(choices, ui.Choice{Label: "Copy hash", Msg: action{h, actionCopyHash, l.all[l.sel].ID}})
 	}
 	choices = append(choices, ui.Choice{})
 	if l.path != "" {

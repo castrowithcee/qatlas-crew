@@ -1,0 +1,71 @@
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|╭────────────────────────────────────────────╮|
+|│ Clone repository                         × │|
+|│ ────────────────────────────────────────── │|
+|│ Address                                    │|
+|│  https://example.com/tool                  │|
+|│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │|
+|│ On machine, with its Git login             │|
+|│  this machine                              │|
+|│ Into folder                                │|
+|│  ~                                         │|
+|│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │|
+|│ Name                                       │|
+|│  tool                                      │|
+|│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │|
+|│                                            │|
+|│                            Cancel   Clone  │|
+|╰────────────────────────────────────────────╯|
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+|                                              |
+| ≡ Switch   one · ❯ 1                         |
+| 0 waiting · 0 working                        |
+
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|baccccccccccccccccdaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|baeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeab|
+|badddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|babbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbab|
+|baddddddddddddddddddddddddddddddaaaaaaaaaaaaab|
+|baffffffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|badddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|baddddddddddddddddddddddddddddddddddddddddddab|
+|baddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|baddddddddddddddddddddddddddddddddddddddddddab|
+|baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|baaaaaaaaaaaaaaaaaaaaaaaaaaaggggggggahhhhhhhab|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
+|hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
+
+a "\x1b[97;40m"
+b "\x1b[96;40m"
+c "\x1b[1;97;40m"
+d "\x1b[37;40m"
+e "\x1b[90;40m"
+f "\x1b[7;97;40m"
+g "\x1b[2;7;97;40m"
+h "\x1b[1;7;96;40m"
+cursor 27,10 shape 0 blink true

@@ -11,8 +11,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -75,10 +77,12 @@ func (s *Server) lockRepo(ctx context.Context, root string) (unlock func(), err 
 	}
 }
 
-// gitJob is a fetch, pull or push.
+// gitJob is a fetch, pull, push or clone.
 type gitJob struct {
 	id     string
 	cancel context.CancelFunc
+	// explain says what to do next after a failure.
+	explain func(ctx context.Context, err error) string
 
 	mu       sync.Mutex
 	lines    []string
@@ -88,6 +92,9 @@ type gitJob struct {
 	done     bool
 	failed   bool
 	hint     string
+	login    bool
+	leftover string
+	space    state.ID
 	news     chan struct{} // closed and replaced with every change
 }
 
@@ -126,6 +133,7 @@ func (j *gitJob) read(from int) (api.GitJob, <-chan struct{}) {
 	}
 	if out.Next == j.first+len(j.lines) {
 		out.Done, out.Failed, out.Hint = j.done, j.failed, j.hint
+		out.Login, out.Leftover, out.Space = j.login, j.leftover, j.space
 	}
 	return out, j.news
 }
@@ -143,6 +151,7 @@ func (c *client) startJob(at api.GitAt, fn func(ctx context.Context, root string
 			cancel()
 			return nil, err
 		}
+		j.explain = func(ctx context.Context, err error) string { return syncHint(ctx, root, err) }
 		go c.s.runJob(ctx, j, root, fn)
 		return api.GitStarted{Job: j.id}, nil
 	})
@@ -198,7 +207,7 @@ func (s *Server) runJob(ctx context.Context, j *gitJob, root string,
 		if !errors.As(err, &refused) {
 			j.say(err.Error())
 		}
-		hint = syncHint(ctx, root, err)
+		hint = j.explain(ctx, err)
 	}
 	j.change(func() { j.done, j.failed, j.hint, j.progress = true, err != nil, hint, "" })
 }
@@ -236,23 +245,27 @@ func syncHint(ctx context.Context, root string, err error) string {
 		return "Git may have asked for input, which nothing here can give. Load the key with ssh-add or set up a " +
 			"credential helper, or run the command once in a pane, which also accepts an unknown host."
 	}
-	if w, err := git.Status(ctx, root); err == nil && slices.ContainsFunc(w.Changes, func(c git.Change) bool { return c.Unmerged }) {
+	if w, err := git.Status(ctx, githost.Local, githost.Path(root)); err == nil && slices.ContainsFunc(w.Changes, func(c git.Change) bool { return c.Unmerged }) {
 		return "There are conflicts. Resolve them in the files, then commit."
 	}
 	return switchHint(ctx, root, said)
 }
 
-func (c *client) gitFetch(p api.GitAt) (any, error) { return c.startJob(p, git.Fetch) }
+func (c *client) gitFetch(p api.GitAt) (any, error) {
+	return c.startJob(p, func(ctx context.Context, root string, r git.Report) error {
+		return git.Fetch(ctx, githost.Local, githost.Path(root), r)
+	})
+}
 
 func (c *client) gitPull(p api.GitSync) (any, error) {
 	return c.startJob(p.GitAt, func(ctx context.Context, root string, r git.Report) error {
-		return git.Pull(ctx, root, p.Branch, r)
+		return git.Pull(ctx, githost.Local, githost.Path(root), p.Branch, r)
 	})
 }
 
 func (c *client) gitPush(p api.GitSync) (any, error) {
 	return c.startJob(p.GitAt, func(ctx context.Context, root string, r git.Report) error {
-		return git.Push(ctx, root, p.Branch, r)
+		return git.Push(ctx, githost.Local, githost.Path(root), p.Branch, r)
 	})
 }
 

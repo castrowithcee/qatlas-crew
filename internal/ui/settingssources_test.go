@@ -181,13 +181,13 @@ func TestSwitchingASourceShowsInTheList(t *testing.T) {
 	if found() {
 		t.Fatal("a source that is off shows")
 	}
-	f.clickText("○ off")
-	f.wantScreen("● on")
+	f.clickText("○ Off")
+	f.wantScreen("● On")
 	if !found() {
 		t.Error("the source that was turned on does not show")
 	}
-	f.clickFirst("● on") // the last one is that of the run button
-	f.wantScreen("○ off")
+	f.clickFirst("● On") // the last one is that of the run button
+	f.wantScreen("○ Off")
 	if found() {
 		t.Error("the source that was turned off shows")
 	}

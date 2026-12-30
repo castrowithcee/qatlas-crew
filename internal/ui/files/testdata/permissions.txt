@@ -1,0 +1,30 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │  demo                                 + New   ⌕ Find   ☐ Select   ⋯ More
+ · demo                  │──────────────────────────────────────────────────────────────────────────
+                         │    NAME ▲               SIZE  MODIFIED  OWNER
+                         │    ──────────────────────────────────────────
+                         │      ..
+                    ╭──────────────────────────────────────────────────────────╮
+                    │ Permissions docs                                       × │
+                    │ ──────────────────────────────────────────────────────── │
+                    │ Owner    ada                                             │
+                    │         ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  │
+                    │ Group    team                                            │
+                    │         ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  │
+                    │         Read    Write   Open                             │
+                    │ Owner    ■       ■       ■                               │
+                    │ Group    ■       □       ■                               │
+                    │ Others   ■       □       ■                               │
+                    │ As a number 2755                                         │
+                    │ Setgid stays as it is.                                   │
+                    │                                                          │
+                    │  □ Also everything inside                                │
+                    │                                                          │
+                    │                                          Cancel   Apply  │
+                    ╰──────────────────────────────────────────────────────────╯
+                         │
+                         │
+                         │
+                         │
+        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+

@@ -9,6 +9,11 @@ var fileDocs = map[string]string{
 	"api.FilesAt.root":  "another absolute folder as the root, to leave that of the space on purpose",
 	"api.FilesAt.path":  "path below the root with / between names, empty for the root",
 
+	"api.FilesSum.paths":     "paths of the files below the root, 1000 at most",
+	"api.FileSums.root":      "folder the paths are relative to",
+	"api.FileSums.sums":      "one for each path, in the order asked for",
+	"api.FileSum.sum":        "SHA-256 of the content in hexadecimal digits, none with a reason or from files.readable",
+	"api.FileSum.reason":     "why there is no checksum, or why the file cannot be read",
 	"api.FilesList.offset":   "number of entries to leave out, the next of the part before",
 	"api.FilesList.revision": "revision last seen, to learn only that nothing changed",
 	"api.FileList.root":      "the root that was used",
@@ -50,6 +55,7 @@ var fileDocs = map[string]string{
 	"api.FileMatch.path":      "path below the root, untrusted",
 	"api.FileMatch.kind":      "file, dir, link or other",
 	"api.FileMatch.hidden":    "the entry or a folder above it is hidden",
+	"api.FileMatch.mark":      "mark of git, for a finding of a name, as in files.marks",
 	"api.FileMatch.line":      "line from 1, for a finding in a content",
 	"api.FileMatch.text":      "the line, shortened, untrusted",
 

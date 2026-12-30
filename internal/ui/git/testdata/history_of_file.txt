@@ -1,5 +1,5 @@
  ≡ Menu   + New space    │  ❯ 1     ⎇ Git ×   +   ◫ Split                  ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │‹ Changes  demo  History  main                                                    ⧉ All files
+ ❖ Spaces 1  ⚇ Agents 0  │‹ Changes  demo  History  main                                        ± Compare   ⧉ All files
  · demo                  │──────────────────────────────────────────────────────────────────────────────────────────────
    main                  │File: docs/new.md
                          │  0000040 2026-02-10 Ada Example     main  Commit number 40                                  ▐
@@ -20,5 +20,5 @@
                          │  0000010 2026-01-11 Ada Example    Commit number 10                                         ▐
                          │  0000008 2026-01-09 Ada Example    Commit number 8                                          ▐
                          │  0000006 2026-01-07 Ada Example    Commit number 6                                          ▐
-      « Hide sidebar        0000004 2026-01-05 Ada Example    Commit number 4                                          ▕
+        « Collapse          0000004 2026-01-05 Ada Example    Commit number 4                                          ▕
 

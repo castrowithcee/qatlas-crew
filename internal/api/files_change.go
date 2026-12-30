@@ -59,24 +59,30 @@ type FileWritten struct {
 type FilesCreate struct {
 	FilesAt
 	Folder bool `json:"folder,omitempty"`
+	// Sudo lets the open sudo of the connection do what the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // FileCreated is a new entry.
 type FileCreated struct {
 	Root     string `json:"root"`
 	Revision string `json:"revision,omitempty"`
+	Undo     string `json:"undo,omitempty"` // for FilesUndo.Undo
 }
 
 // FilesRename gives an entry another name in its folder.
 type FilesRename struct {
 	FilesAt
 	Name string `json:"name"`
+	// Sudo lets the open sudo of the connection do what the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // FileRenamed is the path of the entry now.
 type FileRenamed struct {
 	Root string `json:"root"`
 	Path string `json:"path"`
+	Undo string `json:"undo,omitempty"` // for FilesUndo.Undo
 }
 
 // FileCount is how much a folder holds, at all depths.
@@ -91,6 +97,8 @@ type FileCount struct {
 type FilesRemove struct {
 	FilesAt
 	All bool `json:"all,omitempty"`
+	// Sudo lets the open sudo of the connection do what the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // FileRemoved says whether the entry is gone.
@@ -104,8 +112,9 @@ const (
 	FileMoved  = "moved"
 	FileExists = "exists"
 	FileFailed = "failed"
-	// FileApart is for an entry on another file system than the folder. It has not moved: it has to be copied with the
-	// methods files.transfer.* and then handed over with files.transfer.finish.
+	// FileApart is for an entry on another file system than the folder. It has not moved: files.copy with Move does that.
+	// With a server without proto.CapFilesCopy it has to be copied with the methods files.transfer.* and then handed over
+	// with files.transfer.finish.
 	FileApart = "apart"
 )
 
@@ -116,12 +125,17 @@ type FilesMove struct {
 	Into  string   `json:"into,omitempty"`
 	// Replace removes what already has the name of an entry. Without it such an entry is reported as exists.
 	Replace bool `json:"replace,omitempty"`
+	// Sudo lets the open sudo of the connection do what the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
+	// Undo names the change of an earlier part of the same action, which then is undone together with this one.
+	Undo string `json:"undo,omitempty"`
 }
 
 // FilesMoved says what became of each entry, in the order asked for.
 type FilesMoved struct {
 	Root    string       `json:"root"`
 	Entries []EntryMoved `json:"entries"`
+	Undo    string       `json:"undo,omitempty"` // for FilesUndo.Undo
 }
 
 // EntryMoved is what became of one entry.
@@ -130,6 +144,9 @@ type EntryMoved struct {
 	Status string `json:"status"`
 	To     string `json:"to,omitempty"`
 	Reason string `json:"reason,omitempty"`
+	// NoRights says that only the rights are missing, which sudo may give. The same request for these entries with Sudo
+	// goes on with them.
+	NoRights bool `json:"no_rights,omitempty"`
 }
 
 // FilesRemoveMany removes entries. A folder with entries is removed only with All. FilesAt.Path is not used.
@@ -137,6 +154,8 @@ type FilesRemoveMany struct {
 	FilesAt
 	Paths []string `json:"paths"`
 	All   bool     `json:"all,omitempty"`
+	// Sudo lets the open sudo of the connection do what the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // FilesRemoved says what became of each entry, in the order asked for.
@@ -147,9 +166,10 @@ type FilesRemoved struct {
 
 // EntryRemoved is what became of one entry.
 type EntryRemoved struct {
-	Path   string `json:"path"`
-	Status string `json:"status"`
-	Reason string `json:"reason,omitempty"`
+	Path     string `json:"path"`
+	Status   string `json:"status"`
+	Reason   string `json:"reason,omitempty"`
+	NoRights bool   `json:"no_rights,omitempty"` // as in EntryMoved
 }
 
 // DraftWrite keeps the unsaved text of a file.

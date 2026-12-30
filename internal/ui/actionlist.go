@@ -49,6 +49,7 @@ func MenuEntries(choices []Choice, describe func(look.Action) look.Action) []Men
 // command is an entry of the list of actions.
 type command struct {
 	id, name, desc, key string
+	also                string // more words that find it
 	kind                string // named while something is typed, "" for an action
 	group               string // the heading it stands under while nothing is typed
 	here                bool   // about what shows, always under "Here"
@@ -97,12 +98,14 @@ func (m *Model) commands(s commandScope) []command {
 		}
 	}
 	for _, a := range config.Actions {
-		if a.Name == actSession && m.side.Sessions == nil {
+		if a.Name == actSession && m.side.Sessions == nil ||
+			slices.ContainsFunc(s.actions, func(c command) bool { return c.name == a.Help }) { // the area has it too
 			continue
 		}
 		out = append(out, m.actionCommands(s, a)...)
 	}
 	out = append(append(out, m.ownCommands(s)...), m.openAreaCommands()...)
+	out = append(out, m.generateCommands(s)...)
 	if s.view != "" {
 		out = append(out, m.closeViewCommand(s))
 	}
@@ -201,7 +204,7 @@ var numberedKinds = map[string]string{"switch_tab": "Tab", "switch_workspace": "
 // actionCommands are the entries of an action: one, or one for each thing a
 // number could stand for.
 func (m *Model) actionCommands(s commandScope, a config.Action) []command {
-	one := command{id: "do:" + a.Name, name: a.Help, desc: a.Desc, key: m.boundKey(a.Name, 0),
+	one := command{id: "do:" + a.Name, name: a.Help, desc: a.Desc, also: a.Also, key: m.boundKey(a.Name, 0),
 		icon: look.ActionIcon(a.Help),
 		run:  func(m *Model) { m.runAction(s, config.Target{Action: a.Name}) }}
 	switch {

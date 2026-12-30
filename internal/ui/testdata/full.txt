@@ -3,14 +3,15 @@
 |                                        |
 |                                        |
 |                                        |
-| ⤢ Exit full screen                     |
+| ⤢ Exit full screen  ◖                  |
 
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|aaaaaaaaaaaaaaaaaaaa....................|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|bbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaa|
 
-a "\x1b[1;34m"
+a "\x1b[97;40m"
+b "\x1b[1;96;40m"
 cursor none

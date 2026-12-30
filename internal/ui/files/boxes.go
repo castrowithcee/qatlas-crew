@@ -21,13 +21,6 @@ const (
 // entries draws the browser. The kit puts a box before every entry and controls for a selection below, which Files
 // shows in its head instead: the boxes only while selecting, the controls never. The options are a bar of Files.
 func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
-	return look.FrameSearch(a.iconStyles(), width, height, look.ListSearch, func(w, h int) (string, []tui.Target) {
-		return a.browse(p, w, h)
-	})
-}
-
-// browse is the browser of p without the frame of its search field.
-func (a *Area) browse(p *place, width, height int) (string, []tui.Target) {
 	boxes := p.selecting || p.count() > 0
 	drawn := width
 	if !boxes {
@@ -36,6 +29,13 @@ func (a *Area) browse(p *place, width, height int) (string, []tui.Target) {
 	// The status line of the kit takes more lines than the bar, which the list is given back.
 	bar, buttons := look.Toolbar(width, a.options(p))
 	spare := max(statusLines(p, drawn)-len(bar), 0)
+	// The frame of the search field ends where the area does, so it comes from a drawing of that width. That one goes
+	// first, so that the list keeps the place of the other.
+	var narrow string
+	var narrowTargets []tui.Target
+	if !boxes {
+		narrow, narrowTargets = p.browser.View(a.host.WithIcons(a.styles), width, height+spare)
+	}
 	view, targets := p.browser.View(a.host.WithIcons(a.styles), drawn, height+spare)
 	lines := strings.Split(view, "\n")
 	first := controlsFrom(targets)
@@ -51,6 +51,7 @@ func (a *Area) browse(p *place, width, height int) (string, []tui.Target) {
 	})
 	if !boxes {
 		targets = unboxed(lines, targets, width, first)
+		targets = fitSearch(lines, targets, strings.Split(narrow, "\n"), narrowTargets)
 	}
 	if len(controls) > 0 {
 		controls = append(controls, tui.Target{Zone: controls[0].Zone, Action: keyGit, Tip: "Show or hide .git"})
@@ -62,10 +63,32 @@ func (a *Area) browse(p *place, width, height int) (string, []tui.Target) {
 		lines = lines[:height]
 	}
 	targets = slices.DeleteFunc(append(targets, controls...), func(t tui.Target) bool { return t.Rect.Y >= height })
+	dressArchives(p, lines, targets, a.styles.Glyph(tui.GlyphExpanded))
 	if p == a.at {
 		a.sayOnlyGit(p, lines, targets, width)
 	}
 	return strings.Join(lines, "\n"), targets
+}
+
+// fitSearch puts the rows of the search field of the narrow drawing, and the targets on them, in place of those of
+// lines, which is wider than the area.
+func fitSearch(lines []string, targets []tui.Target, narrow []string, narrowTargets []tui.Target) []tui.Target {
+	i := slices.IndexFunc(narrowTargets, func(t tui.Target) bool {
+		return t.Action == tui.ActionSearch && t.Item == "" && t.Zone == tui.ZoneRows
+	})
+	if i < 0 {
+		return targets
+	}
+	top, end := narrowTargets[i].Rect.Y, narrowTargets[i].Rect.Y+narrowTargets[i].Rect.Height
+	inSearch := func(t tui.Target) bool { return t.Rect.Y >= top && t.Rect.Y+t.Rect.Height <= end }
+	copy(lines[top:min(end, len(lines))], narrow[top:])
+	targets = slices.DeleteFunc(targets, inSearch)
+	for _, t := range narrowTargets {
+		if inSearch(t) {
+			targets = append(targets, t)
+		}
+	}
+	return targets
 }
 
 // options are the switches of the browser with their state. The ID of each is its action of the kit, but for .git.

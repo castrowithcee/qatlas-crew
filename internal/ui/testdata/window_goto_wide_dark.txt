@@ -1,9 +1,9 @@
 | ≡ Me╭──────────────────────────────────────────────────────────────────────────────────────────────╮ions |
 | ❖ Sp│ Go to                                                                                      × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
-|     │ │ ⌕ Search space, branch, folder or agent                                                  │ │     |
-|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
+|     │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │     |
+|     │ ┃ ⌕ Search space, branch, folder or agent                                                  ┃ │     |
+|     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
 |     │ ● all  ○ waiting  ○ done  ○ working  ○ idle                                                  │     |
 |     │  one                                                                                         │     |
 |     │     · ❯ 1  shell                                                                             │     |
@@ -21,17 +21,17 @@
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
-|     ╰──────────────────────────────────────────────────────────────────────────────────────────────╯   § |
+| ◖   ╰──────────────────────────────────────────────────────────────────────────────────────────────╯   § |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccbdeeeeefdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |ggghhbdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiidbddddd|
 |dddddbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
-|dddddbdjdjjfffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddddddddddddddjdbddddd|
+|dddddbdjaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaajdbddddd|
 |dddddbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
 |dddddbdjjjjjddfffffffffddffffffddfffffffffddffffffddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbdeeeeffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
-|dddddbdggggggggggghhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggdbddddd|
+|dddddbdggggggggggghhhhhllggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggdbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
@@ -48,14 +48,16 @@
 |aaaaabddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 
-a "\x1b[38;2;205;214;244;48;2;51;52;70m"
-b "\x1b[38;2;137;180;250;48;2;30;30;46m"
-c "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
-d "\x1b[38;2;205;214;244;48;2;30;30;46m"
-e "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
-f "\x1b[38;2;135;140;165;48;2;30;30;46m"
-g "\x1b[38;2;205;214;244;48;2;65;67;86m"
-h "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
-i "\x1b[38;2;79;82;101;48;2;30;30;46m"
-j "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
+a "\x1b[38;2;221;229;238;48;2;39;44;50m"
+b "\x1b[38;2;37;197;220;48;2;17;21;27m"
+c "\x1b[1;38;2;17;21;27;48;2;37;197;220m"
+d "\x1b[38;2;221;229;238;48;2;17;21;27m"
+e "\x1b[1;38;2;221;229;238;48;2;17;21;27m"
+f "\x1b[38;2;152;158;166;48;2;17;21;27m"
+g "\x1b[38;2;221;229;238;48;2;60;65;71m"
+h "\x1b[1;38;2;221;229;238;48;2;60;65;71m"
+i "\x1b[38;2;74;79;86;48;2;17;21;27m"
+j "\x1b[1;38;2;37;197;220;48;2;17;21;27m"
+k "\x1b[1;3;38;2;37;197;220;48;2;39;44;50m"
+l "\x1b[38;2;152;158;166;48;2;60;65;71m"
 cursor 11,4 shape 0 blink true

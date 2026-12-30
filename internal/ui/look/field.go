@@ -6,6 +6,8 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/castrowithcee/qatlas-kit/tui/icons"
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 )
@@ -46,7 +48,10 @@ func Field(l *line.Line, w int, focused bool, styles tui.Styles, style tui.TextS
 // Framed puts a fine frame with round corners around rows, each cut or filled to width-4 cells. In ASCII the corners
 // are plus signs.
 func Framed(styles tui.Styles, frame tui.TextStyle, width int, rows []string) []string {
-	corners := FrameChars(styles)
+	return framed(styles, frame, FrameChars(styles), width, rows)
+}
+
+func framed(styles tui.Styles, frame tui.TextStyle, corners [6]string, width int, rows []string) []string {
 	edge := func(left, right string) string {
 		return styles.Render(frame, left+strings.Repeat(corners[4], max(width-2, 0))+right)
 	}
@@ -87,23 +92,44 @@ func SearchText(styles tui.Styles, width, height int) (x, y, w int) {
 	return x, y, max(width-x-edge, 0)
 }
 
-// SearchBox draws the field of a search or filter: a magnifier, the typed text or hint, in a frame with round corners,
-// which is in the accent while the field has the keyboard. With less than SearchHeight rows it is one row without a
-// frame. It returns the rows, to be drawn in width cells, and where the cursor is in them.
+// SearchBox draws the field of a search or filter like the kit does: a magnifier, the typed text or hint, on the
+// surface of a field in a frame with round corners, whose lines are heavy and in the accent while the field has the
+// keyboard. With less than SearchHeight rows it is one row without a frame. It returns the rows, to be drawn in width
+// cells, and where the cursor is in them.
 func SearchBox(styles tui.Styles, l *line.Line, hint string, width, height int, focused bool) (rows []string, x, y int) {
 	x, y, w := SearchText(styles, width, height)
 	text, column := Field(l, w, focused, styles, tui.StyleText)
 	if l.String() == "" {
-		text = styles.Render(tui.StyleHint, styles.Truncate(tui.Escape(hint), w))
+		placeholder := Current().Accent
+		placeholder.Attrs |= uv.AttrItalic
+		text = placeholder.Styled(styles.Truncate(tui.Escape(hint), w))
 	}
-	lead := styles.Render(tui.StyleActive, searchLead(styles))
-	row := lead + text
+	row := searchLead(styles) + text
 	if height < SearchHeight {
-		return []string{" " + styles.Truncate(row, max(width-1, 0))}, x + column, y
+		return []string{surface(" "+row, width)}, x + column, y
 	}
-	frame := tui.StyleBorder
+	frame, chars := tui.StyleBorderFocus, FrameChars(styles)
 	if focused {
-		frame = tui.StyleActive
+		frame, chars[4], chars[5] = tui.StyleActive, "━", "┃"
+		if styles.Charset() != tui.CharsetUnicode {
+			chars[4], chars[5] = "=", "|"
+		}
 	}
-	return Framed(styles, frame, width, []string{row}), x + column, y
+	inner := surface(" "+row, width-2)
+	side := styles.Render(frame, chars[5])
+	box := framed(styles, frame, chars, width, []string{""})
+	box[1] = side + inner + side
+	return box, x + column, y
+}
+
+// surface cuts or fills row to width cells on the fill of a field, which stays behind what is styled in it.
+func surface(row string, width int) string {
+	row = ansi.Truncate(row, max(width, 0), "")
+	row += strings.Repeat(" ", max(width-lipgloss.Width(row), 0))
+	fill := Current().Field
+	opening, _, _ := strings.Cut(fill.Styled("x"), "x")
+	if opening == "" {
+		return row
+	}
+	return opening + strings.NewReplacer("\x1b[0m", "\x1b[0m"+opening, "\x1b[m", "\x1b[m"+opening).Replace(row) + "\x1b[m"
 }

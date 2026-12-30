@@ -1,9 +1,9 @@
 | ≡ Me╭──────────────────────────────────────────────────────────────────────────────────────────────╮ions |
 | ❖ Sp│ Snippets also in Qatlas Files                                             + New   ✎ Edit   × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
-|     │ │ ⌕ Search name, text or tag                                                               │ │     |
-|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
+|     │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │     |
+|     │ ┃ ⌕ Search name, text or tag                                                               ┃ │     |
+|     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
 |     │ Source  ● All  ○ Mine  ○ Qatlas  ○ Team  git ×                                     Windows × │     |
 |     │  ❯ tidy                    git fetch --prune +2                   Qatlas  git                │     |
 |     │  ❯ undo last commit        git reset --soft HEAD~1                Qatlas  git                │     |
@@ -21,39 +21,45 @@
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                Run   Insert  │     |
-|     ╰──────────────────────────────────────────────────────────────────────────────────────────────╯   § |
+| ◖   ╰──────────────────────────────────────────────────────────────────────────────────────────────╯   § |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
-|cccccb.ddddddddeeeeeeeeeeeeeeeeeeeee............................................aaaaaaa.aaaaaaaa....b.....|
-|fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
-|.....b.h.hheeeeeeeeeeeeeeeeeeeeeeee...............................................................h.b.....|
-|.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
-|.....b.eeeeee..hhhhh..eeeeee..eeeeeeee..eeeeee..hhhhh.....................................hhhhhhhhh.b.....|
-|.....b.fffggggggggggggggggggggggfffffffffffffffffffcccfffffffffffffffffffffffffffcccfffffffffffffff.b.....|
-|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeee................eeeeee..hhh................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|aaaaab...............................................................................aaaaa.cccccccc.b.....|
-|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|cccccbdeeeeeeeefffffffffffffffffffffddddddddddddddddddddddddddddddddddddddddddddaaaaaaadaaaaaaaaddddbddddd|
+|ggghhbdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiidbddddd|
+|dddddbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
+|dddddbdjdddkkkkkkkkkkkkkkkkkkkkkkkkdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddjdbddddd|
+|dddddbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
+|dddddbdffffffddjjjjjddffffffddffffffffddffffffddjjjjjdddddddddddddddddddddddddddddddddddddjjjjjjjjjdbddddd|
+|dddddbdlllhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggcccgggggggggggggggggggggggggggmmmgggggggggggggggdbddddd|
+|dddddbdbbbeeeeeeeeeeeeeeeeeeeeeeddfffffffffffffffffffffffddddddddddddddddffffffddnnnddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|aaaaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddaaaaadccccccccdbddddd|
+|dddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddd|
 
-a "\x1b[2;7m"
-b "\x1b[34m"
-c "\x1b[1;7;34m"
-d "\x1b[1m"
-e "\x1b[90m"
-f "\x1b[7m"
-g "\x1b[1;7m"
-h "\x1b[1;34m"
+a "\x1b[2;7;97;40m"
+b "\x1b[96;40m"
+c "\x1b[1;7;96;40m"
+d "\x1b[97;40m"
+e "\x1b[1;97;40m"
+f "\x1b[37;40m"
+g "\x1b[7;97;40m"
+h "\x1b[1;7;97;40m"
+i "\x1b[90;40m"
+j "\x1b[1;96;40m"
+k "\x1b[1;3;96;40m"
+l "\x1b[7;96;40m"
+m "\x1b[7;35;40m"
+n "\x1b[35;40m"
 cursor 11,4 shape 0 blink true

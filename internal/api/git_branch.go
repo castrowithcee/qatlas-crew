@@ -1,6 +1,8 @@
 package api
 
-// Methods for branches, the stash and the remote. git.fetch, git.pull and git.push only start a job of the server,
+import "github.com/castrowithcee/qatlas-crew/internal/state"
+
+// Methods for branches, the stash and the remote. git.fetch, git.pull, git.push and git.clone only start a job of the server,
 // which git.job.read follows. There is no force push.
 const (
 	MethodGitBranchCreate = "git.branch.create" // GitBranchCreate, GitDone
@@ -13,9 +15,19 @@ const (
 	MethodGitFetch        = "git.fetch"         // GitAt, GitStarted
 	MethodGitPull         = "git.pull"          // GitSync, GitStarted
 	MethodGitPush         = "git.push"          // GitSync, GitStarted
+	MethodGitClone        = "git.clone"         // GitClone, GitStarted
 	MethodGitJobRead      = "git.job.read"      // GitJobRead, GitJob
 	MethodGitJobCancel    = "git.job.cancel"    // GitJobRef
 )
+
+// GitClone clones a repository into the new folder Name in the folder Dir and opens it as a space. The login is that of
+// Git on the machine of the server. The job goes on if the client leaves.
+type GitClone struct {
+	// Address is https://, ssh:// or user@host:path and holds no password.
+	Address string `json:"address"`
+	Dir     string `json:"dir"`
+	Name    string `json:"name"`
+}
 
 // GitBranchCreate makes a branch at the commit that is checked out and switches to it.
 type GitBranchCreate struct {
@@ -114,4 +126,8 @@ type GitJob struct {
 	Done     bool     `json:"done,omitempty"`
 	Failed   bool     `json:"failed,omitempty"`
 	Hint     string   `json:"hint,omitempty"`
+	// Login, Leftover and Space are those of git.clone.
+	Login    bool     `json:"login,omitempty"`
+	Leftover string   `json:"leftover,omitempty"`
+	Space    state.ID `json:"space,omitempty"`
 }

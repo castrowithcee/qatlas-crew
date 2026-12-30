@@ -48,6 +48,8 @@ type buffer struct {
 	draft   draftState
 	closed  bool // to be removed once the server has dropped the draft
 	changes int  // counts changes of the text
+
+	places *places // of the values to fill, as last looked up
 }
 
 func (b *buffer) dirty() bool { return !b.closed && (b.restored || b.editor.Modified()) }
@@ -60,7 +62,7 @@ func (f *File) newEditor(text string) (*tui.Editor, error) {
 	if err != nil {
 		return nil, err
 	}
-	spec := tui.EditorSpec{Keys: ids, MaxBytes: maxEdit, Numbers: true, Lists: isMarkdown(f.path), FieldLook: tui.FieldsFlat}
+	spec := tui.EditorSpec{Keys: ids, MaxBytes: maxEdit, Numbers: true, Lists: isMarkdown(f.path)}
 	if len(text) <= maxColored {
 		syntax, path := f.syntax, f.path
 		spec.Highlight = func(s string) [][]tui.TextSpan { return syntax.Highlight(path, s) }
@@ -80,12 +82,16 @@ func isMarkdown(name string) bool {
 // editable reports that the editor can open: for a text, or for a draft whose file is gone.
 func (f *File) editable() bool {
 	d := f.doc
-	return d.view != nil && d.message == "" || d.gone && f.kept
+	return d.view != nil && d.message == "" && !d.content.ReadOnly || d.gone && f.kept
 }
 
 // startEdit asks who edits the file.
 func (f *File) startEdit() {
 	d := f.doc
+	if d.content.ReadOnly {
+		d.note = archiveNote
+		return
+	}
 	switch {
 	case f.Editing() || f.opening || !f.editable() || f.host.EditedElsewhere():
 		return

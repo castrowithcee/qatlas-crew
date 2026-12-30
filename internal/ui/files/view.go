@@ -44,8 +44,12 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	g := &page{width: width, height: max(height-len(foot), 0)}
 	var cursor *tea.Cursor
 	switch p := a.at; {
+	case p.cmp != nil:
+		a.viewCompare(g, p.cmp)
 	case p.pick != nil:
 		a.viewPick(g, p.pick)
+	case p.usage != nil:
+		a.viewUsage(g, p)
 	case p.grep != nil:
 		cursor = a.viewGrep(g, p.grep, focused)
 	default:
@@ -60,6 +64,9 @@ func (a *Area) viewList(g *page, p *place) {
 	a.listHead(g, p)
 	if p.outside != "" {
 		g.text(a.styles, tui.StyleWarn, "Outside the space: "+p.outside)
+	}
+	if slices.ContainsFunc(a.closed(p), func(l *listing) bool { return l.failed == "" }) {
+		g.text(a.styles, tui.StyleWarn, "Only sudo can read what shows here as it was read last.")
 	}
 	if p.note != "" {
 		g.text(a.styles, tui.StyleWarn, p.note)
@@ -115,9 +122,7 @@ func (a *Area) viewGrep(g *page, s *grep, focused bool) (cursor *tea.Cursor) {
 	g.lines = append(g.lines, rows...)
 	g.lines = append(g.lines, look.Divider(g.width)...)
 	if s.query != "" {
-		view, targets := look.FrameSearch(a.iconStyles(), g.width, g.room(), look.ListSearch, func(w, h int) (string, []tui.Target) {
-			return s.list.View(a.iconStyles(), w, h)
-		})
+		view, targets := s.list.View(a.iconStyles(), g.width, g.room())
 		g.body(look.Unbarred(a.styles, view), targets)
 	}
 	return cursor

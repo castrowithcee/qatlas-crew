@@ -23,6 +23,7 @@ const (
 	actDetach     = "detach"
 	actNewSpace   = "new_workspace"
 	actSession    = "session"
+	actClone      = "clone_repository"
 	actFullWidth  = "full_width"
 
 	actSaveSnippet = "save_snippet"
@@ -78,8 +79,10 @@ func makeActions() map[string]func(*Model) {
 		"settings":  (*Model).openSettings,
 		"goto":      (*Model).showGoTo,
 		"transfers": (*Model).showTransfers,
+		actClone:    (*Model).cloneRepository, "clones": (*Model).showClones,
 		"doctor":    (*Model).showDoctor,
 		"leftovers": (*Model).showLeftovers,
+		trashAct:    (*Model).showTrash,
 		actSession:  (*Model).showSessions,
 		"snippets":  func(m *Model) { m.showSnippets(m.terminal()) },
 
@@ -105,7 +108,7 @@ func (m *Model) perform(t config.Target) {
 	m.client.Ordered(func() {
 		if _, tab := m.client.Tab(); tab != nil && t.Action == config.CommandAction {
 			m.runCommand(t.Index)
-		} else if tab != nil || t.Action == actDetach || m.away() {
+		} else if tab != nil || t.Action == actDetach || t.Action == actClone || m.away() {
 			if onTerminal[t.Action] && m.areaHasKeys() {
 				m.inTerminal(actions[t.Action])
 			} else if fn := indexed[t.Action]; fn != nil {

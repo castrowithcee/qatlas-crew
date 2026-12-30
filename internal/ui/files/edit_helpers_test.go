@@ -25,6 +25,52 @@ type writable struct {
 	old      bool              // the server does not know the methods for several entries
 	moves    []api.FilesMove
 	removes  []api.FilesRemoveMany
+	trashes  []api.FilesTrash
+	noTrash  map[string]string // why no trash takes an entry
+	bin      map[string]binned
+}
+
+// binned is an entry in the trash with the text of a file.
+type binned struct {
+	entry api.FileEntry
+	text  api.FileContent
+}
+
+func (d *disk) trash(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.FilesTrash](raw)
+	d.trashes = append(d.trashes, p)
+	root := d.rootOf(p.FilesAt)
+	out := api.FilesTrashed{Root: root}
+	for _, path := range p.Paths {
+		e := api.EntryTrashed{Path: path, Status: api.FileTrashed}
+		if e.Reason = d.stuck[path]; e.Reason != "" {
+			e.Status = api.FileFailed
+		} else if e.Reason = d.noTrash[path]; e.Reason != "" {
+			e.Status = api.FileNoTrash
+		} else {
+			if d.bin == nil {
+				d.bin = map[string]binned{}
+			}
+			d.entry(root, path, func(x *api.FileEntry) *api.FileEntry {
+				d.bin[path] = binned{*x, d.files[key(root, path)]}
+				return nil
+			})
+			delete(d.files, key(root, path))
+		}
+		out.Entries = append(out.Entries, e)
+	}
+	return out, ""
+}
+
+// unbin puts an entry of the trash back.
+func (d *disk) unbin(root, path string) {
+	b := d.bin[path]
+	delete(d.bin, path)
+	d.entry(root, path, func(*api.FileEntry) *api.FileEntry { return &b.entry })
+	if b.entry.Kind == api.FileKindFile {
+		d.files[key(root, path)] = b.text
+	}
 }
 
 func (d *disk) serve(s *clienttest.Server) {
@@ -35,6 +81,7 @@ func (d *disk) serve(s *clienttest.Server) {
 	s.Answer(api.MethodFilesRemove, d.removeEntry)
 	s.Answer(api.MethodFilesMove, d.moveMany)
 	s.Answer(api.MethodFilesRemoveMany, d.removeMany)
+	s.Answer(api.MethodFilesTrash, d.trash)
 	s.Answer(api.MethodPathOf, func(raw json.RawMessage) (any, string) {
 		d.apply()
 		p := decode[api.PathAt](raw)
@@ -193,9 +240,9 @@ func (f *fixture) onDisk(fn func(d *disk)) {
 }
 
 // editing opens a file of the folder of the space in the editor.
-func editing(t *testing.T, width, height int, d *disk, name string) *fixture {
+func editing(t *testing.T, width, height int, d *disk, name string, lacks ...string) *fixture {
 	t.Helper()
-	f := opened(t, width, height, d)
+	f := opened(t, width, height, d, lacks...)
 	f.open(name)
 	f.click("Edit")
 	if f.editor() == nil && !f.shows("Draft found") {

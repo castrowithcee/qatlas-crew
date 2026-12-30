@@ -1,6 +1,7 @@
 package files
 
 import (
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -8,6 +9,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/castrowithcee/qatlas-kit/fsys"
 	"golang.org/x/sys/windows"
 )
 
@@ -21,8 +23,10 @@ func hiddenAttr(info fs.FileInfo) bool {
 
 func ownerID(fs.FileInfo) (uint32, bool) { return 0, false }
 
-// replaceable refuses every file: there are no more rights to get here.
+// replaceable refuses every file: there are no more rights to get here. So does plainRights.
 func replaceable(string) error { return ErrRights }
+
+func plainRights(string) error { return ErrRights }
 
 // linkCount is how many names the file of f has.
 func linkCount(f *os.File) (uint64, error) {
@@ -90,6 +94,9 @@ func setMode(f *os.File, mode fs.FileMode) error {
 // for those of the new one, as always here.
 func handAttributes(f, from *os.File) error { return keepAttributes(f, from) }
 
+// mayChange knows nothing here, where no more rights are to get.
+func mayChange(string) bool { return true }
+
 // apart knows nothing here: a move finds out by itself.
 func apart(fs.FileInfo, fs.FileInfo) bool { return false }
 
@@ -119,4 +126,31 @@ var (
 	noRoom   = []error{windows.ERROR_DISK_FULL, windows.ERROR_HANDLE_DISK_FULL, windows.ERROR_DISK_QUOTA_EXCEEDED}
 	tooLarge = []error{windows.ERROR_FILE_TOO_LARGE}
 	badName  = []error{windows.ERROR_INVALID_NAME, windows.ERROR_FILENAME_EXCED_RANGE}
+	notEmpty = []error{windows.ERROR_DIR_NOT_EMPTY, syscall.ENOTEMPTY}
+	inUse    = []error{windows.ERROR_SHARING_VIOLATION, windows.ERROR_LOCK_VIOLATION, windows.ERROR_USER_MAPPED_FILE}
 )
+
+// describe gives info the form it has for the kit on Windows: the permissions say only whether a file may be changed.
+func describe(info *fsys.Info, st fs.FileInfo) {
+	attributes := uint32(0)
+	if sys, ok := st.Sys().(*syscall.Win32FileAttributeData); ok {
+		attributes = sys.FileAttributes
+	}
+	mode := info.Mode.Type() &^ fs.ModeIrregular
+	if mode == 0 && attributes&windows.FILE_ATTRIBUTE_DIRECTORY != 0 {
+		mode = fs.ModeDir
+	}
+	switch {
+	case mode.IsDir():
+		mode |= 0o755
+	case attributes&windows.FILE_ATTRIBUTE_READONLY != 0:
+		mode |= 0o444
+	default:
+		mode |= 0o644
+	}
+	info.Mode, info.Hidden, info.Attributes = mode, hiddenAttr(st), attributesFrom(attributes)
+}
+
+// chmod and chown are never called, see Access.rights.
+func (t *Tree) chmod(string, fs.FileMode) error { return errors.ErrUnsupported }
+func (t *Tree) chown(string, int, int) error    { return errors.ErrUnsupported }

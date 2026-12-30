@@ -17,7 +17,7 @@
 |   │  Prompt editor    │ qatlas                                                                       │   |
 |   │  Keys             │ https://github.com/castrowithcee/qatlas-snippets                             │   |
 |   │  Snippets         │ Off.                                                                         │   |
-|   │  Files            │   ○ off                                                                      │   |
+|   │  Files            │   ○ Off                                                                      │   |
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │   + Add repository                                                           │   |
 |   │  Input methods    │                                                                              │   |
@@ -27,45 +27,47 @@
 |   │                   │ Off: a snippet is only put in, you send it yourself                          │   |
 |   │                   │                                                                              │   |
 |   │                   │                                                                              │   |
-|   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯ § |
+| ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯ § |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
-|cccb.ddddddddeeeeeeeeeeeeee...........................................................................b...|
-|fffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
-|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
-|...b.e.ggeeeeeeeeeeeeeeeeeee........................................................................e.b...|
-|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
-|...b..................................................................................................b...|
-|...b...................e.ddddddddddddd................................................................b...|
-|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee........................................b...|
-|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b...|
-|...b...................e.eeeeee.......................................................................b...|
-|...b...................e.aaaaaaaaaaaaaaaaaaaaaaaa.....................................................b...|
-|...b...................e..............................................................................b...|
-|...b...................e.ddddddddddddd................................................................b...|
-|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...............b...|
-|...b...................e..............................................................................b...|
-|...b...................e.dddddd.......................................................................b...|
-|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.............................b...|
-|...b.ffffffffffffffffffe..............................................................................b...|
-|...b...................e.aaaaaaaaa....................................................................b...|
-|...b...................e..............................................................................b...|
-|...b...................e.aaaaaaaaaaaaaaaaaaaa.........................................................b...|
-|...b...................e..............................................................................b...|
-|...b...................e..............................................................................b...|
-|...b...................e..............................................................................b...|
-|...b...................e.dddddddddd............................................................hhhhhh.b...|
-|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..........................b...|
-|...b...................e..............................................................................b...|
-|aaab...................e..............................................................................b...|
-|...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
+|cccbdeeeeeeeeffffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|gggbdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdbddd|
+|dddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbddd|
+|dddbdbdddiiiiiiiiiiiiiiiiiiiddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbdbddd|
+|dddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbddd|
+|dddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdeeeeeeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdfffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdddddbddd|
+|dddbdddddddddddddddddddfdffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdeeeeeeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdddddddddddddddbddd|
+|dddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddbddd|
+|dddbdggggggggggggggggggfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfdeeeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddjjjjjjdbddd|
+|dddbdddddddddddddddddddfdfffffffffffffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddbddd|
+|dddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|aaabdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddd|
+|dddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddd|
 
-a "\x1b[2;7m"
-b "\x1b[34m"
-c "\x1b[1;7;34m"
-d "\x1b[1m"
-e "\x1b[90m"
-f "\x1b[7m"
-g "\x1b[1;34m"
-h "\x1b[4;32m"
+a "\x1b[2;7;97;40m"
+b "\x1b[96;40m"
+c "\x1b[1;7;96;40m"
+d "\x1b[97;40m"
+e "\x1b[1;97;40m"
+f "\x1b[37;40m"
+g "\x1b[7;97;40m"
+h "\x1b[90;40m"
+i "\x1b[1;3;96;40m"
+j "\x1b[4;92;40m"
 cursor none

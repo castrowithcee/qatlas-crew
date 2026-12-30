@@ -112,16 +112,21 @@ type sudoFixture struct {
 
 func sudoOpened(t *testing.T, keep string, noPassword bool) *sudoFixture {
 	t.Helper()
-	d := sudoDisk()
-	f := &sudoFixture{fixture: start(t, 90, 24, d), sudo: &fakeSudo{d: d, noPassword: noPassword}, clock: time.Unix(1000, 0)}
+	return sudoOn(t, sudoDisk(), 24, keep, noPassword)
+}
+
+// sudoOn is sudoOpened with another disk and height.
+func sudoOn(t *testing.T, d *disk, height int, keep string, noPassword bool, lacks ...string) *sudoFixture {
+	t.Helper()
+	f := &sudoFixture{fixture: start(t, 90, height, d, lacks...), sudo: &fakeSudo{d: d, noPassword: noPassword}, clock: time.Unix(1000, 0)}
 	f.server.Answer(api.MethodSudoStart, f.sudo.start)
 	f.server.Answer(api.MethodSudoAnswer, f.sudo.answer)
 	f.server.Answer(api.MethodSudoState, func(json.RawMessage) (any, string) { return f.sudo.state(), "" })
 	f.server.Answer(api.MethodSudoStop, func(json.RawMessage) (any, string) { f.sudo.open = false; return nil, "" })
 	f.server.Answer(api.MethodFilesRead, f.sudo.read)
 	f.server.Answer(api.MethodFilesWrite, f.sudo.write)
-	f.area.now = func() time.Time { return f.clock }
-	f.area.SudoKeep = func() string { return keep }
+	f.client.Sudo.Now = func() time.Time { return f.clock }
+	f.side.SudoKeep = func() string { return keep }
 	f.listed()
 	return f
 }
@@ -254,7 +259,7 @@ func TestSudoEndsInTimeAndOnDemand(t *testing.T) {
 func TestSudoOnce(t *testing.T) {
 	f := sudoOpened(t, api.SudoOnce, false)
 	f.open("secret.conf")
-	f.see("for this file only")
+	f.see("for this only")
 	f.enterSecret(typed)
 	f.see("listen 8080")
 	f.gone("Sudo is open")

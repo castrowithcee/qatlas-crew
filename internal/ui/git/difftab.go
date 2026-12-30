@@ -8,6 +8,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/diffview"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -18,6 +20,7 @@ type chosen struct {
 	name string // of the repository, "" for the only one
 	key
 	info api.GitCommit
+	spec rangeSpec // of a comparison, if key.span is set
 }
 
 func (c chosen) same(other chosen) bool { return c.repo == other.repo && c.key == other.key }
@@ -31,13 +34,22 @@ func NewDiff(c *client.Client) *Area {
 
 // ShowDiff implements ui.DiffShower.
 func (a *Area) ShowDiff(what any) {
+	if two, ok := what.(diffview.Compared); ok && a.alone {
+		a.one, a.at.views, a.at.view = chosen{}, []view{a.newCompared(two)}, 0
+		return
+	}
 	one, ok := what.(chosen)
+	if c, commit := what.(ui.CommitShown); commit {
+		one, ok = chosen{repo: c.Repo, key: key{commit: c.ID}, info: api.GitCommit{ID: c.ID, Subject: c.Subject}}, true
+	}
 	if !ok || !a.alone {
 		return
 	}
 	other := a.one.repo != one.repo
 	a.one = one
-	if one.commit != "" {
+	if one.span != "" {
+		a.showOne(one)
+	} else if one.commit != "" {
 		h, ok := a.current().(*history)
 		if !ok || other {
 			h = a.newHistory(a.at, one.repo).(*history)
@@ -74,6 +86,12 @@ func (a *Area) Title() string {
 	if !a.alone || a.at.views == nil {
 		return ""
 	}
+	if a.one.span != "" {
+		return a.one.spec.title()
+	}
+	if c, ok := a.current().(*compared); ok {
+		return look.BaseName(c.shown.Name)
+	}
 	if a.one.commit != "" {
 		return short(a.one.commit)
 	}
@@ -82,6 +100,9 @@ func (a *Area) Title() string {
 
 // oneTitle is the head of the tab for diffs in room cells.
 func (a *Area) oneTitle(room int) string {
+	if c, ok := a.current().(*compared); ok {
+		return a.styles.Render(tui.StyleTitle, a.styles.TruncateLeft(tui.Escape(c.shown.Name), room))
+	}
 	var line string
 	if a.one.name != "" {
 		line = a.styles.Render(tui.StyleHint, a.styles.Truncate(tui.Escape(a.one.name), room)) + strings.Repeat(" ", look.HeadGap)
@@ -105,6 +126,9 @@ func (a *Area) besideList(width int) bool { return width >= wideFrom && !a.apart
 func (a *Area) setApart(apart bool) {
 	a.apart = apart
 	now, ok := a.selected()
+	if apart {
+		a.at.compared = nil
+	}
 	for _, v := range a.at.views {
 		switch v := v.(type) {
 		case *changes:
@@ -127,6 +151,8 @@ func (a *Area) setApart(apart bool) {
 // selected is what is chosen in the shown view, false for nothing.
 func (a *Area) selected() (chosen, bool) {
 	switch v := a.current().(type) {
+	case *compare:
+		return a.rangeChoice(v.repo, v.spec), true
 	case *changes:
 		return a.choice(v.repo, v.sel, api.GitCommit{}), v.has
 	case *history:

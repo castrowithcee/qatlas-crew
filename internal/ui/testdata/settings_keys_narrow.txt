@@ -23,34 +23,38 @@
 |  ctrl+g ×   Change                    ▕|
 |                                        |
 
-|.aaaaaaaabbbbbbbbbbbbbb.................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.b.ccbbbbbbbbbbbbbbbbbbb..............b.|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|........................................|
-|.dddddddddddddddddddddddddddddddddddddd.|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.aaaa...................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbb.........b|
-|.eeeeeeeeeeeeee........................b|
-|.......................................b|
-|.ddddddddddddd.ddddddddddd.............b|
-|.......................................b|
-|.cccccccccc............................b|
-|.......................................b|
-|.aaaaaa................................b|
-|.bbbbbbbbbbbbbbbbbbbbbbbbb.............b|
-|.dddddddddd.ddddddddd..................b|
-|.......................................b|
-|.aaaaaaaaaaaaa.........................b|
-|.bbbbbbbbbbbbbbbbbbbbbbb...............b|
-|.dddddddddd.dddddddd...................b|
-|........................................|
+|abbbbbbbbccccccccccccccaaaaaaaaaaaaaaaaa|
+|adddddddddddddddddddddddddddddddddddddda|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aeaaafffffffffffffffffffaaaaaaaaaaaaaaea|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|agggggggggggggggggggggggggggggggggggggga|
+|acccccccccccccccccccccccccccccccccccccca|
+|abbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|acccccccccccccccccccccccccccccaaaaaaaaad|
+|ahhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|agggggggggggggagggggggggggaaaaaaaaaaaaad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|aiiiiiiiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|abbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|acccccccccccccccccccccccccaaaaaaaaaaaaad|
+|aggggggggggagggggggggaaaaaaaaaaaaaaaaaad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|abbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaad|
+|acccccccccccccccccccccccaaaaaaaaaaaaaaad|
+|aggggggggggaggggggggaaaaaaaaaaaaaaaaaaad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
-a "\x1b[1m"
-b "\x1b[90m"
-c "\x1b[1;34m"
-d "\x1b[2;7m"
-e "\x1b[4m"
+a "\x1b[97;40m"
+b "\x1b[1;97;40m"
+c "\x1b[37;40m"
+d "\x1b[90;40m"
+e "\x1b[96;40m"
+f "\x1b[1;3;96;40m"
+g "\x1b[2;7;97;40m"
+h "\x1b[4;97;40m"
+i "\x1b[1;96;40m"
 cursor none

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -58,7 +59,7 @@ func TestPromptButtonsAboveTheText(t *testing.T) {
 	f.clickButton(promptSearch)
 	f.typeText("o")
 	screen := f.screen()
-	for _, want := range []string{"Replace with…", "2 matches", "next match"} {
+	for _, want := range []string{"Replace with…", "2 matches", "Next match"} {
 		if !strings.Contains(screen, want) {
 			t.Errorf("no %q while searching\n%s", want, screen)
 		}
@@ -66,6 +67,35 @@ func TestPromptButtonsAboveTheText(t *testing.T) {
 	f.press("esc")
 	if screen := f.screen(); strings.Contains(screen, "2 matches") || f.model.prompt() == nil {
 		t.Errorf("the search stays open\n%s", screen)
+	}
+}
+
+// Search and replace have one frame each, where there is room, and a click puts the cursor where it was.
+func TestSearchOfThePromptHasOneFrame(t *testing.T) {
+	for size, at := range map[string][2]int{"high": {150, 40}, "low": {150, 16}, "narrow": {60, 40}} {
+		t.Run(size, func(t *testing.T) {
+			f, _ := writing(t, at[0], at[1], 0, onePane)
+			f.press("ctrl+e")
+			f.moveWindow(config.PromptLarge)
+			before := strings.Count(f.screen(), "╭")
+			f.press("ctrl+f")
+			f.typeText("abc")
+			screen := f.screen()
+			if n := strings.Count(screen, "╭") - before; n > 2 || size == "high" && n == 0 {
+				t.Fatalf("%d frames\n%s", n, screen)
+			}
+			for y, line := range strings.Split(screen, "\n") {
+				if lead, _, found := strings.Cut(line, "abc"); found {
+					x := lipgloss.Width(lead) + 1
+					f.press1(x, y)
+					f.letGo(x, y)
+					f.typeText("X")
+					f.wantScreen("aXbc")
+					return
+				}
+			}
+			t.Fatalf("no field with the text\n%s", screen)
+		})
 	}
 }
 

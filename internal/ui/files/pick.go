@@ -1,6 +1,7 @@
 package files
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"slices"
@@ -10,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -41,24 +43,48 @@ func (a *Area) startPick(b batch) {
 	pk := &picker{batch: b, browser: a.newBrowser(b.root, nil)}
 	b.place.pick = pk
 	if res := pk.browser.Load(b.dir); res.Load != nil {
-		a.pickList(pk, *res.Load, 0, nil)
+		a.pickList(pk, *res.Load, pickPart{})
 	}
 }
 
-// pickList reads the folders of the folder load asks for, in its parts.
-func (a *Area) pickList(pk *picker, load tui.FileLoad, offset int, got []api.FileEntry) {
+// pickPart is how far a folder of the choice is read.
+type pickPart struct {
+	offset      int
+	got         []api.FileEntry
+	sudo, fresh bool // as in fetch
+}
+
+// pickList reads the folders of the folder load asks for, in its parts. The user has just opened it, so sudo may be
+// asked for.
+func (a *Area) pickList(pk *picker, load tui.FileLoad, part pickPart) {
 	p := pk.batch.place
 	at := api.FilesAt{Space: p.space, Root: pk.batch.root, Path: strings.Join(load.Dir, "/")}
-	ask(a, api.MethodFilesList, api.FilesList{FilesAt: at, Offset: offset}, func(res api.FileList, err error) {
+	ask(a, api.MethodFilesList, api.FilesList{FilesAt: at, Offset: part.offset, Sudo: part.sudo}, func(res api.FileList, err error) {
 		switch {
 		case p.pick != pk:
+		case !part.sudo && codeOf(err) == api.CodeNoRights, !part.fresh && codeOf(err) == api.CodeSudoClosed:
+			a.pickWithSudo(pk, load, err)
 		case err != nil:
 			pk.browser.SetError(load, errors.New(reason(err)))
 		case res.Next > 0:
-			a.pickList(pk, load, res.Next, append(got, res.Entries...))
+			part.offset, part.got = res.Next, append(part.got, res.Entries...)
+			a.pickList(pk, load, part)
 		default:
-			_, _ = pk.browser.SetEntries(load, names{}.convert(pk.folders(load.Dir, append(got, res.Entries...)), marks{}, a.switches().ShowGit))
+			_, _ = pk.browser.SetEntries(load, names{}.convert(pk.folders(load.Dir, append(part.got, res.Entries...)), marks{}, a.switches().ShowGit))
 		}
+	})
+}
+
+func (a *Area) pickWithSudo(pk *picker, load tui.FileLoad, err error) {
+	if codeOf(err) == api.CodeSudoClosed {
+		a.client.Sudo.Open = false
+	}
+	failed := func(why string) { pk.browser.SetError(load, errors.New(cmp.Or(why, reason(err)))) }
+	a.host.WithSudo(ui.Unlock{
+		About: "Folder: " + under(pk.batch.root, keyOf(load.Dir)), Verb: "Open",
+		Wanted: func() bool { return a.shown && pk.batch.place.pick == pk },
+		Run:    func(fresh bool) { a.pickList(pk, load, pickPart{sudo: true, fresh: fresh}) },
+		Fail:   failed,
 	})
 }
 
@@ -156,7 +182,7 @@ func (a *Area) pickDo(pk *picker, match []string, do func() tui.FileResult) {
 	}
 	switch {
 	case res.Load != nil:
-		a.pickList(pk, *res.Load, 0, nil)
+		a.pickList(pk, *res.Load, pickPart{})
 	case res.Search != nil:
 		a.pickFind(pk, *res.Search)
 	}

@@ -60,13 +60,20 @@ type Place struct {
 // It starts at the place from and ends with the first entry that found refuses, whose place it returns. It
 // remembers nothing in between, so what changes meanwhile is found or missed.
 func (t *Tree) Walk(ctx context.Context, paths []string, from Place, found func(Walked) bool) (*Place, error) {
+	tooLarge := t.tooLargeToCopy(ctx, paths)
 	for i := from.Index; i < len(paths); i++ {
-		w := walk{t: t, ctx: ctx, index: i, top: paths[i], found: found}
+		w := walk{t: t, ctx: ctx, index: i, top: paths[i], found: found, describe: t.describe, names: t.names, from: fromSorted}
 		var skip []string
 		if i == from.Index && from.Path != "" {
 			skip = strings.Split(from.Path, "/")
 		}
-		if err := w.visit("", skip); errors.Is(err, errRefused) {
+		var err error
+		if archive, _, ok := t.split(w.top, false); ok {
+			err = w.walkArchive(archive, skip, tooLarge)
+		} else {
+			err = w.visit("", skip)
+		}
+		if errors.Is(err, errRefused) {
 			return &Place{Index: i, Path: w.stopped}, nil
 		} else if err != nil {
 			return nil, err
@@ -84,6 +91,11 @@ type walk struct {
 	top     string
 	found   func(Walked) bool
 	stopped string
+	// describe and names look at an entry and into a folder, on the disk or in an archive.
+	describe func(rel string) Walked
+	names    func(rel string) ([]string, error)
+	// from is what of the names of a folder is left from the one at on, where a walk goes on.
+	from func(names []string, at string) []string
 }
 
 // visit reports the entry rel and what is below it, without what comes before the names skip.
@@ -95,34 +107,38 @@ func (w *walk) visit(rel string, skip []string) error {
 	if rel != "" {
 		full = join(w.top, rel)
 	}
-	e := w.t.describe(full)
+	e := w.describe(full)
 	e.Index, e.Path = w.index, strings.ToValidUTF8(rel, "\uFFFD")
 	if !utf8.ValidString(rel) {
 		e.Kind, e.Problem = KindOther, errBrokenName
 	}
 	var names []string
 	if e.Kind == KindDir {
-		names, e.Problem = w.t.names(full)
+		names, e.Problem = w.names(full)
 	}
 	if len(skip) == 0 && !w.found(e) {
 		w.stopped = rel
 		return errRefused
 	}
+	if len(skip) > 0 {
+		names = w.from(names, skip[0])
+	}
 	for _, name := range names {
 		var rest []string
-		if len(skip) > 0 {
-			if name < skip[0] {
-				continue
-			}
-			if name == skip[0] {
-				rest = skip[1:]
-			}
+		if len(skip) > 0 && name == skip[0] {
+			rest = skip[1:]
 		}
 		if err := w.visit(join(rel, name), rest); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// fromSorted is what of the sorted names is left from at on, which need not be there any more.
+func fromSorted(names []string, at string) []string {
+	i, _ := slices.BinarySearch(names, at)
+	return names[i:]
 }
 
 // describe describes the entry rel itself.
@@ -202,6 +218,9 @@ func sizeAndTime(info fs.FileInfo) string {
 // ReadPart reads size bytes from offset on of the file rel, which Walk has found with this revision. If it is no
 // longer that file, also right after the reading, the error is ErrChanged.
 func (t *Tree) ReadPart(rel, revision string, offset int64, size int) ([]byte, error) {
+	if archive, inner, ok := t.split(rel, false); ok {
+		return t.readArchivePart(archive, inner, revision, offset, size)
+	}
 	name, err := Check(rel)
 	if err != nil {
 		return nil, err
@@ -264,7 +283,7 @@ func (t *Tree) Free(names []string) []Taken {
 		info, err := t.root.Lstat(name)
 		folder := err == nil && info.IsDir()
 		if err == nil {
-			out[i].Kind = kindOf(info)
+			out[i].Kind = kindOf(info.Mode())
 		}
 		for n := 2; n < maxNumbers; n++ {
 			try := numbered(name, n, folder)
@@ -277,8 +296,8 @@ func (t *Tree) Free(names []string) []Taken {
 	return out
 }
 
-func kindOf(info fs.FileInfo) Kind {
-	switch mode := info.Mode(); {
+func kindOf(mode fs.FileMode) Kind {
+	switch {
 	case mode.IsDir():
 		return KindDir
 	case mode.IsRegular():

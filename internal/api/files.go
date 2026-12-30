@@ -57,6 +57,8 @@ type FilesList struct {
 	FilesAt
 	Offset   int    `json:"offset,omitempty"`
 	Revision string `json:"revision,omitempty"`
+	// Sudo lists the folder with the open sudo of the connection if the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // FileList is a part of the entries of a folder, folders first, then by name.
@@ -68,6 +70,10 @@ type FileList struct {
 	Total     int         `json:"total,omitempty"`
 	Next      int         `json:"next,omitempty"` // offset of the next part, 0 after the last
 	Truncated bool        `json:"truncated,omitempty"`
+	// Sudo says that only sudo could list the folder.
+	Sudo bool `json:"sudo,omitempty"`
+	// ReadOnly says that the folder is an archive or lies in one.
+	ReadOnly bool `json:"read_only,omitempty"`
 }
 
 // FileEntry is one entry of a folder. Names and targets are untrusted.
@@ -82,6 +88,8 @@ type FileEntry struct {
 	Broken   bool   `json:"broken,omitempty"`
 	// Owner is empty for the user of the server and where it is not known.
 	Owner string `json:"owner,omitempty"`
+	// Archive marks a file that can be listed like a folder.
+	Archive bool `json:"archive,omitempty"`
 }
 
 // FilesRead asks for the content of a file.
@@ -108,6 +116,8 @@ type FileContent struct {
 	Sudo bool `json:"sudo,omitempty"`
 	// Owner is as FileEntry.Owner.
 	Owner string `json:"owner,omitempty"`
+	// ReadOnly says that the file lies in an archive.
+	ReadOnly bool `json:"read_only,omitempty"`
 }
 
 // FilesSearch searches below the folder Path, for names or contents. A new search of a connection ends the one
@@ -132,6 +142,7 @@ type FileMatch struct {
 	Path   string `json:"path"`
 	Kind   string `json:"kind"`
 	Hidden bool   `json:"hidden,omitempty"`
+	Mark   string `json:"mark,omitempty"`
 	Line   int    `json:"line,omitempty"`
 	Text   string `json:"text,omitempty"`
 }

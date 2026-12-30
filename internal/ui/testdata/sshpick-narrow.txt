@@ -1,8 +1,8 @@
 | Choose ssh                                       × |
 | ────────────────────────────────────────────────── |
-| ╭────────────────────────────────────────────────╮ |
-| │ ⌕ Type the path of another one                 │ |
-| ╰────────────────────────────────────────────────╯ |
+| ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ |
+| ┃ ⌕ Type the path of another one                 ┃ |
+| ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ |
 |  ● ssh from PATH                                   |
 |      What your system starts as ssh                |
 |    C:\Windows\System32\OpenSSH\ssh.exe             |
@@ -29,40 +29,43 @@
 | Type a path for another program, tab completes it. |
 |                                            Cancel  |
 
-|.aaaaaaaaaab........................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.cccccccccccccccccccccccccccccccccccccccccccccccccc.|
-|.c.ccbbbbbbbbbbbbbbbbbbbbbbbbbbbb.................c.|
-|.cccccccccccccccccccccccccccccccccccccccccccccccccc.|
-|.dddddddddddddddddddddddddddddddddddddddddddddddddd.|
-|.dddddddddddddddddddddddddddddddddddddddddddddddddd.|
-|....................................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................|
-|.bbbbbbbbbbbbbbbbbbbbbbb............................|
-|....................................................|
-|.bbbbbbbbbbbbbbbbbbb................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
-|.bbbbbbbbbbbbbbbbbbbbbbb............................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|....................................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|...........................................eeeeeeee.|
+|abbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|adddddddddddddddddddddddddddddddddddddddddddddddddda|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aeaaaffffffffffffffffffffffffffffaaaaaaaaaaaaaaaaaea|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|agggggggggggggggggggggggggggggggggggggggggggggggggga|
+|agggggggggggggggggggggggggggggggggggggggggggggggggga|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|accccccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaa|
+|acccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|acccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|acccccccccccccccccccccccccccccccccccccccccccccccccaa|
+|acccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|acccccccccccccccccccccccccccccccccccccccccccccccccca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhha|
 
-a "\x1b[1m"
-b "\x1b[90m"
-c "\x1b[1;34m"
-d "\x1b[7m"
-e "\x1b[2;7m"
+a "\x1b[97;40m"
+b "\x1b[1;97;40m"
+c "\x1b[37;40m"
+d "\x1b[90;40m"
+e "\x1b[1;96;40m"
+f "\x1b[1;3;96;40m"
+g "\x1b[7;97;40m"
+h "\x1b[2;7;97;40m"
 cursor 5,3 shape 0 blink true

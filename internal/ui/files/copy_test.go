@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 	"unicode/utf8"
@@ -28,15 +29,17 @@ import (
 // abroad is the user interface with the files of several machines. Every machine has the same ids and folders.
 type abroad struct {
 	*fixture
-	all   *machines.Manager
-	disks map[string]*clienttest.Files // by target
-	ids   map[string]string
+	all     *machines.Manager
+	disks   map[string]*clienttest.Files // by target
+	ids     map[string]string
+	mu      sync.Mutex // for connections that are made at the same time
+	servers map[string]*clienttest.Server
 }
 
 func amongMachines(t *testing.T, targets ...string) *abroad {
 	t.Helper()
 	const width, height = 180, 30
-	f := &abroad{fixture: &fixture{t: t}, disks: map[string]*clienttest.Files{}, ids: map[string]string{}}
+	f := &abroad{fixture: &fixture{t: t}, disks: map[string]*clienttest.Files{}, ids: map[string]string{}, servers: map[string]*clienttest.Server{}}
 	layout := store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
 	for _, target := range append([]string{""}, targets...) {
 		f.disks[target] = clienttest.NewFiles("/srv", map[string]string{"/srv/docs/old.txt": "old"})
@@ -48,6 +51,9 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 	}
 	serve := func(target string) *proto.Conn {
 		s, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo "+target, "") })
+		f.mu.Lock()
+		f.servers[target] = s
+		f.mu.Unlock()
 		f.disks[target].Serve(s)
 		s.Answer(api.MethodFilesMarks, func(json.RawMessage) (any, string) { return api.FileMarks{Root: "/srv"}, "" })
 		return conn
@@ -55,6 +61,7 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 	quiet := config.Default().Notify
 	quiet.Copied = false // a test would wait for the end of its hint
 	side := &ui.Sidebar{Alerts: &ui.Alerts{Settings: func() config.Notify { return quiet }}, Dock: ui.Dock{Width: width - 70}}
+	side.UndoAfter = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	f.side = side
 	room := ui.PaneRoom(width, height, side)
 	own, err := client.Attach(serve(""), room, "")
@@ -189,10 +196,11 @@ func TestPastingBesideTheEntryItself(t *testing.T) {
 	f := amongMachines(t, "one")
 	f.click("docs/")
 	f.press(ctrl('c'), ctrl('v'))
-	f.until("the question", func() bool { return f.shows(`"docs" is there already`) })
-	f.click("Keep both")
-	f.arrives("", "/srv/docs 2/old.txt", "old")
-	f.until("the list to show it", func() bool { return f.shows("docs 2/") })
+	f.arrives("", "/srv/docs (2)/old.txt", "old")
+	f.until("the list to show it", func() bool { return f.shows("docs (2)/") && f.shows("Undo") })
+	f.press(ctrl('z'))
+	f.arrives("", "/srv/docs (2)/old.txt", "")
+	f.until("the list to show it", func() bool { return !f.shows("docs (2)/") && f.shows("docs/") })
 }
 
 func TestCopyPasteAndSendInMenus(t *testing.T) {
@@ -268,6 +276,7 @@ func TestCopyOnTheOnlyMachine(t *testing.T) {
 	f.click("docs/")
 	f.press(ctrl('v'))
 	testutil.WaitFor(t, deadline, "the copy", func() bool {
+		f.model.Update(ui.Wake())
 		f.model.Update(ui.TransferWake())
 		return disk.Has("/work/demo/docs/a.txt") == "a"
 	})

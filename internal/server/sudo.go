@@ -6,9 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"runtime"
+	"slices"
 	"sync"
 	"time"
 
@@ -41,11 +43,13 @@ type SudoOptions struct {
 }
 
 // sudo is what one connection has of the rights of root: the SFTP service of the system behind sudo, which nothing
-// but filesRead and filesWrite of this connection can reach.
+// but the requests of this connection that ask for it can reach.
 type sudo struct {
 	mu      sync.Mutex
 	attempt *sudoAttempt // nil unless sudo is starting
 	grant   *sudoGrant   // nil unless sudo is open
+	// spent were opened for one request, which still runs.
+	spent map[*sudoGrant]bool
 }
 
 // sudoAttempt is one start of sudo. Each question is news for the request that waits, and so is the end.
@@ -71,6 +75,9 @@ type sudoGrant struct {
 	stream io.Closer
 	work   sync.WaitGroup // operations; added to only while client.sudo holds the grant
 	once   sync.Once
+	// over ends when the grant does, before the service, so that an operation that takes long can stop.
+	over context.Context
+	end  context.CancelFunc
 }
 
 func init() {
@@ -84,6 +91,8 @@ func init() {
 	}{
 		{errNoRights, api.CodeNoRights}, {errSudoWrong, api.CodeSudoWrong},
 		{errSudoUnavailable, api.CodeSudoUnavailable}, {errSudoClosed, api.CodeSudoClosed},
+		{files.ErrInArchive, api.CodeArchiveReadOnly}, {files.ErrArchiveDamaged, api.CodeArchiveDamaged},
+		{files.ErrArchivePassword, api.CodeArchiveEncrypted}, {files.ErrArchiveTooLarge, api.CodeArchiveTooLarge},
 	}...)
 }
 
@@ -274,7 +283,7 @@ func (c *client) sudoState(none) (any, error) {
 	if a := c.sudo.attempt; a != nil && a.asking != nil {
 		return *a.asking, nil
 	}
-	if g := c.sudo.grant; g != nil && !g.over(time.Now()) {
+	if g := c.sudo.grant; g != nil && !g.expired(time.Now()) {
 		return g.state(), nil
 	}
 	return api.SudoState{Status: api.SudoClosed}, nil
@@ -282,7 +291,16 @@ func (c *client) sudoState(none) (any, error) {
 
 func (c *client) sudoStop(none) (any, error) {
 	end := c.takeSudo()
-	return deferred(func() (any, error) { end(); return nil, nil }), nil
+	c.sudo.mu.Lock()
+	spent := slices.Collect(maps.Keys(c.sudo.spent))
+	c.sudo.mu.Unlock()
+	return deferred(func() (any, error) {
+		end()
+		for _, g := range spent {
+			c.endSudo(g)
+		}
+		return nil, nil
+	}), nil
 }
 
 // takeSudo takes what the connection has of sudo, so that no request can use it any more. The function it returns
@@ -305,6 +323,7 @@ func (c *client) takeSudo() (end func()) {
 // openSudo gives the connection the service. The caller holds sudo.mu and clientWork.
 func (c *client) openSudo(keep string, stream io.Closer, service *files.Elevated) api.SudoState {
 	g := &sudoGrant{keep: keep, files: service, stream: stream}
+	g.over, g.end = context.WithCancel(context.Background())
 	if limit, _ := c.s.sudoLimit(keep); limit > 0 {
 		g.until = time.Now().Add(limit)
 		g.timer = time.AfterFunc(limit, func() { c.endSudo(g) })
@@ -326,7 +345,9 @@ func (c *client) endSudo(g *sudoGrant) {
 	if c.sudo.grant == g {
 		c.sudo.grant = nil
 	}
+	delete(c.sudo.spent, g)
 	c.sudo.mu.Unlock()
+	g.end()
 	g.once.Do(func() {
 		if g.timer != nil {
 			g.timer.Stop()
@@ -337,8 +358,8 @@ func (c *client) endSudo(g *sudoGrant) {
 	})
 }
 
-// over also looks at the wall clock, because timers stand still while the machine sleeps.
-func (g *sudoGrant) over(now time.Time) bool {
+// expired also looks at the wall clock, because timers stand still while the machine sleeps.
+func (g *sudoGrant) expired(now time.Time) bool {
 	return !g.until.IsZero() && (now.After(g.until) || now.Round(0).After(g.until.Round(0)))
 }
 
@@ -350,30 +371,44 @@ func (g *sudoGrant) state() api.SudoState {
 	return out
 }
 
-// withSudo runs one operation with the rights of root, if they are open on this connection.
-func (c *client) withSudo(fn func(*files.Elevated) error) error {
+// holdSudo takes the rights of root for one operation, if they are open on this connection. releaseSudo has to follow.
+func (c *client) holdSudo() (*sudoGrant, error) {
 	c.sudo.mu.Lock()
 	g := c.sudo.grant
-	if g == nil || g.over(time.Now()) {
+	if g == nil || g.expired(time.Now()) {
 		c.sudo.mu.Unlock()
 		if g != nil {
 			c.endSudo(g)
 		}
-		return errSudoClosed
+		return nil, errSudoClosed
 	}
+	defer c.sudo.mu.Unlock()
 	g.work.Add(1)
 	if g.keep == api.SudoOnce {
 		c.sudo.grant = nil
+		if c.sudo.spent == nil {
+			c.sudo.spent = map[*sudoGrant]bool{}
+		}
+		c.sudo.spent[g] = true
 	}
-	c.sudo.mu.Unlock()
-	err := func() error {
-		defer g.work.Done()
-		return fn(g.files)
-	}()
+	return g, nil
+}
+
+func (c *client) releaseSudo(g *sudoGrant) {
+	g.work.Done()
 	if g.keep == api.SudoOnce {
 		c.endSudo(g)
 	}
-	if errors.Is(err, files.ErrEnded) {
+}
+
+// withSudo runs one operation with the rights of root.
+func (c *client) withSudo(fn func(*files.Elevated) error) error {
+	g, err := c.holdSudo()
+	if err != nil {
+		return err
+	}
+	defer c.releaseSudo(g)
+	if err = fn(g.files); errors.Is(err, files.ErrEnded) {
 		return because{errSudoClosed, "sudo ended before the file was done"}
 	}
 	return err

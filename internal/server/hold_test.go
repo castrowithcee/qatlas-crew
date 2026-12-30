@@ -92,6 +92,15 @@ func (c *testClient) state() (st api.State) {
 // front of a main one.
 const modes = "main text\x1b]2;the title\x07\x1b[?2004h\x1b[?1049h\x1b[2J\x1b[Hfront "
 
+// waitRunning waits until the next server calls the program running. It shows
+// the screen before that.
+func waitRunning(t *testing.T, c *testClient) {
+	t.Helper()
+	testutil.WaitFor(t, deadline, "the program to run on", func() bool {
+		return c.state().Panes[0].Status == api.StatusRunning
+	})
+}
+
 // checkModes checks that what modes switched on is still on.
 func checkModes(t *testing.T, c *testClient, pane state.ID, term *fakeTerm) {
 	t.Helper()
@@ -123,6 +132,7 @@ func TestNextServerContinuesPrograms(t *testing.T) {
 	s = h.server()
 	c, _ = s.attach(80, 24)
 	c.waitScreen(made.Pane, "front meanwhile.")
+	waitRunning(t, c)
 	if got := term.typed(); got != replies {
 		t.Errorf("the repetition was answered: %q after %q", got, replies)
 	}
@@ -180,6 +190,7 @@ func TestCheckpointKeepsScreenAndModes(t *testing.T) {
 	s = h.server()
 	c, _ = s.attach(80, 24)
 	c.waitScreen(made.Pane, "last .")
+	waitRunning(t, c)
 	checkModes(t, c, made.Pane, term)
 	if log := s.log.String(); !strings.Contains(log, "lost=0 withheld=false") {
 		t.Errorf("log:\n%s", log)

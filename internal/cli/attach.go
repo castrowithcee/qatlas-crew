@@ -227,13 +227,10 @@ func surface(c *client.Client, f *far, side *ui.Sidebar, o manager.Options) (m *
 			return overview.New(c, side)
 		case state.KindFiles:
 			list := files.New(c)
-			list.SudoKeep = side.SudoKeep
 			list.Switches = side.FileSwitches
 			return list
 		case state.KindFile:
-			file := files.NewFile(c, t.Dir, t.Path)
-			file.SudoKeep = side.SudoKeep
-			return file
+			return files.NewFile(c, t.Dir, t.Path)
 		case state.KindGit:
 			return git.New(c)
 		case state.KindDiff:
@@ -276,9 +273,18 @@ func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
 
 // clientCapabilities are what this client understands, of a server here and elsewhere.
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
+	proto.CapFilesSudo,
+	proto.CapFilesArchive,
+	proto.CapFilesPermissions,
+	proto.CapFilesSecurity,
+	proto.CapFilesCopy,
 	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
-	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapPaneInset,
-	proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors, proto.CapTabDiffs}
+	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapFileSums, proto.CapFilesReadable,
+	proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors, proto.CapTabDiffs,
+	proto.CapFilesUndo, proto.CapFilesTrash, proto.CapFilesUsage, proto.CapFilesRenameMany,
+	proto.CapGitBlame,
+	proto.CapGitClone,
+	proto.CapGitCompare}
 
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {

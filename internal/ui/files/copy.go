@@ -22,6 +22,7 @@ const (
 const (
 	keyCopy  = "ctrl+c"
 	keyPaste = "ctrl+v"
+	keyUndo  = "ctrl+z"
 )
 
 // copyKey takes the keys that copy and paste entries.
@@ -34,6 +35,8 @@ func (a *Area) copyKey(p *place, msg tea.KeyPressMsg) bool {
 		a.copyEntries(p)
 	case keyPaste:
 		a.pasteEntries(p.marked())
+	case barMove: // one entry is cut nowhere, in an archive that has a reason
+		return p.count() == 0 && a.refused(p, p.inArchive(p.marked().dir))
 	default:
 		return false
 	}
@@ -96,11 +99,17 @@ func (t target) into() (in api.FilesAt, marked string) {
 
 // pasteEntries puts what was copied into the folder t is about, or else beside it.
 func (a *Area) pasteEntries(t target) {
+	if a.refusedInto(t) {
+		return
+	}
 	in, marked := t.into()
 	a.host.PasteFiles(in, marked)
 }
 
 func (a *Area) upload(t target, folder bool) {
+	if a.refusedInto(t) {
+		return
+	}
 	in, marked := t.into()
 	a.host.UploadFiles(in, marked, folder)
 }
@@ -175,6 +184,10 @@ func (a *Area) copyOp(msg opMsg) {
 // do runs an action that has no key.
 func (a *Area) do(id string) bool {
 	p := a.at
+	if id == doUseSudo {
+		a.listWithSudo(p)
+		return true
+	}
 	if !p.browsing() {
 		return false
 	}
@@ -183,6 +196,8 @@ func (a *Area) do(id string) bool {
 		a.sendEntries(p)
 	case doCopyPaths:
 		a.copyPaths(p)
+	case doCompareWith:
+		a.compareSelected(p)
 	case doUpload:
 		a.upload(p.marked(), false)
 	case doDownload:
@@ -197,9 +212,7 @@ func (a *Area) do(id string) bool {
 
 // arrived reads the folder again that a transfer may have changed.
 func (a *Area) arrived(msg ui.FilesArrived) {
-	for _, m := range msg.Moved {
-		a.moved(msg.Root, m.From, m.To)
-	}
+	a.movedAll(msg.Root, msg.Moved)
 	a.showMade(msg)
 	if a.shown && a.at.browsing() {
 		a.refresh(a.at)

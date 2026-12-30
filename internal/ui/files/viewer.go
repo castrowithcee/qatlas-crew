@@ -57,7 +57,7 @@ func (f *File) read() {
 			return
 		}
 		f.took(d, res, err)
-		if (err == nil || d.gone) && !res.Sudo && (!f.looked || err == nil && !res.Unchanged) {
+		if (err == nil || d.gone) && !res.Sudo && !d.content.ReadOnly && (!f.looked || err == nil && !res.Unchanged) {
 			f.lookForDraft()
 		}
 	})
@@ -88,6 +88,9 @@ func (f *File) took(d *document, res api.FileContent, err error) {
 	}
 	d.revision, d.message = res.Revision, ""
 	d.owner, d.sudo, d.content = res.Owner, res.Sudo, res
+	if res.ReadOnly {
+		d.edit = false
+	}
 	if res.Status == api.FileBinary || res.Status == api.FileTooLarge {
 		d.edit = false // the reason shows instead
 	}
@@ -120,7 +123,7 @@ func (f *File) newView() *tui.TextView {
 			Search: tui.ActionSearch, Enter: keyEnter, Back: tui.ActionBack, NextMatch: tui.ActionLogNextMatch,
 			PrevMatch: tui.ActionLogPrevMatch, Wrap: tui.ActionLogWrap, Numbers: tui.ActionTextNumbers,
 		},
-		MaxLines: maxLines, Numbers: true, FieldLook: tui.FieldsFlat,
+		MaxLines: maxLines, Numbers: true,
 	}, f.keys, f.text)
 	if err != nil {
 		panic("the text view: " + err.Error())
@@ -130,6 +133,11 @@ func (f *File) newView() *tui.TextView {
 
 // setText shows the text where the one before it was read.
 func (f *File) setText(d *document, text string, spans [][]tui.TextSpan) {
+	defer func() {
+		if f.blame != nil && d == f.shownDoc() {
+			f.askBlame(f.version())
+		}
+	}()
 	if d.view == nil {
 		d.view = f.newView()
 		d.view.SetText(text, spans)

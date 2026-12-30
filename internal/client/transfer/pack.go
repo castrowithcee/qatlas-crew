@@ -24,6 +24,9 @@ const (
 	WorkUnpack
 	// WorkZip packs Paths into a temporary zip file of their machine, copies that and removes it.
 	WorkZip
+	// WorkWithin copies or moves entries within one machine, which needs proto.CapFilesCopy and does it by itself. Its
+	// requests come from Manager.Requests, and the ways to the two places are not used.
+	WorkWithin
 )
 
 // stays reports that a job goes on at its machine when this client is gone.
@@ -37,6 +40,11 @@ type Packer interface {
 	StartPack(context.Context, api.FilesPack) (api.FileJobStarted, error)
 	StartUnpack(context.Context, api.FilesAt) (api.FileJobStarted, error)
 	StartDownload(context.Context, api.FilesPack) (api.FileJobStarted, error)
+	follower
+}
+
+// follower reads and stops the jobs of a machine.
+type follower interface {
 	ReadJob(context.Context, api.FileJobRef) (api.FileJob, error)
 	EndJob(context.Context, api.FileJobRef) error
 }
@@ -111,9 +119,13 @@ func (j *job) remote(ctx context.Context) error {
 	if err != nil {
 		return blame(j.Order.From, err)
 	}
+	j.change(func() { j.State = Packing })
 	made, err := j.follow(ctx, p, ref)
 	if ctx.Err() != nil && !j.abandoned() {
 		j.end(p, ref)
+	}
+	if err == nil {
+		err = j.took(made)
 	}
 	if err != nil {
 		return err
@@ -148,15 +160,14 @@ func (j *job) abandoned() bool {
 	return j.dropped || j.m.ctx.Err() != nil
 }
 
-func (j *job) end(p Packer, ref api.FileJobRef) {
+func (j *job) end(p follower, ref api.FileJobRef) {
 	ctx, cancel := context.WithTimeout(j.m.ctx, endWait)
 	defer cancel()
 	_ = p.EndJob(ctx, ref) // the job may be over and forgotten
 }
 
 // follow reads how a job of the server stands until it is over.
-func (j *job) follow(ctx context.Context, p Packer, ref api.FileJobRef) (api.FileJob, error) {
-	j.change(func() { j.State = Packing })
+func (j *job) follow(ctx context.Context, p follower, ref api.FileJobRef) (api.FileJob, error) {
 	for {
 		got, err := p.ReadJob(ctx, ref)
 		if ctx.Err() != nil {
@@ -170,7 +181,7 @@ func (j *job) follow(ctx context.Context, p Packer, ref api.FileJobRef) (api.Fil
 			j.Bytes, j.BytesDone = got.TotalBytes, got.Bytes
 		})
 		if got.Done {
-			return got, j.took(got)
+			return got, nil
 		}
 		select {
 		case <-time.After(pollEvery):
@@ -211,7 +222,11 @@ func (j *job) zip(ctx context.Context) error {
 		return blame(j.Order.From, err)
 	}
 	defer j.end(p, ref)
+	j.change(func() { j.State = Packing })
 	made, err := j.follow(ctx, p, ref)
+	if err == nil {
+		err = j.took(made)
+	}
 	if err != nil {
 		return err
 	}

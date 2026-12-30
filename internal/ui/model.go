@@ -71,9 +71,10 @@ type Model struct {
 	full       bool                   // only the terminals show
 	drag       drag
 	pop        overlay    // the open menu or dialog, nil if none
-	secret     *secretAsk // the question of AskSecret on the screen
-	grip       BarGrip    // of the bars over everything and of the prompt window
-	float      *floating  // the popup of an own command, nil if none
+	secret     *secretAsk // the question of askSecret on the screen
+	sudo       sudoQueue
+	grip       BarGrip   // of the bars over everything and of the prompt window
+	float      *floating // the popup of an own command, nil if none
 	mark       marking
 	selections int        // counts selections, so that a late answer leaves a newer one alone
 	link       *linkPress // a Ctrl+click the server has not answered yet
@@ -89,6 +90,7 @@ type Model struct {
 
 	clip     string    // text for the clipboard of the user's terminal
 	hint     copyHint  // says that it was copied
+	undos    undoState // changes of files that can be taken back
 	copySaid string    // instead of that, "" for the usual words
 	later    []tea.Cmd // waits to start
 	// textTicking says that the wait to scroll a selection in a window or an area runs.
@@ -102,6 +104,7 @@ type Model struct {
 
 	sources   snippetSources
 	transfers transferState
+	clones    []*cloneJob // running or failed
 	previews  previewState
 	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState
@@ -216,6 +219,7 @@ func (m *Model) other(msg tea.Msg) {
 
 func (m *Model) finish() tea.Cmd {
 	m.dropSecret()
+	m.dropSudo()
 	m.settleLeft()
 	m.tryLeave()
 	if m.done {
@@ -226,7 +230,7 @@ func (m *Model) finish() tea.Cmd {
 	if m.away() {
 		m.dropModal() // it could not be closed
 	}
-	m.askTaken()
+	m.askTransfers()
 	m.showAddress()
 	m.followSetup()
 	m.followSources()
@@ -469,7 +473,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at != nil && !m.away() {
 		cursor = at
 	}
-	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.here()), l.foot}
+	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawUndo(c, l.panes), m.drawMode(c, l.here()), l.foot}
 	cursor = uncovered(cursor, said[:]...)
 	if field != nil {
 		cursor = field

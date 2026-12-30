@@ -157,7 +157,7 @@ func (a *Area) codeSection(r *row, width int) []cell {
 		if c.Incomplete {
 			total += " (incomplete)"
 		}
-		lines = append(lines, a.field(width, "Lines", a.styles.Render(tui.StyleTitle, total)))
+		lines = append(lines, a.field(width, "Lines", a.styles.Element(tui.ElementTurquoise).Bold(true).Render(total)))
 		for _, bar := range languageBars(c, width-2) {
 			lines = append(lines, a.styled(width, -1, bar))
 		}
@@ -175,7 +175,7 @@ func (a *Area) activitySection(d *api.OverviewRepo, width int) []cell {
 	}
 	return a.section("Activity", width, []cell{
 		a.field(width, strconv.Itoa(len(d.Weeks))+" weeks", look.Spark(d.Weeks)),
-		a.field(width, "Commits", a.styles.Render(tui.StyleTitle, strconv.Itoa(recent))+
+		a.field(width, "Commits", a.styles.Element(tui.ElementViolet).Bold(true).Render(strconv.Itoa(recent))+
 			a.styles.Render(tui.StyleHint, " of "+strconv.Itoa(d.Commits))),
 	})
 }
@@ -183,7 +183,7 @@ func (a *Area) activitySection(d *api.OverviewRepo, width int) []cell {
 func (a *Area) commitSection(d *api.OverviewRepo, width int) []cell {
 	var lines []cell
 	for _, c := range d.Recent {
-		lines = append(lines, a.styled(width, -1, a.styles.Render(tui.StyleWarn, tui.Escape(c.ID[:min(len(c.ID), 7)]))+" "+
+		lines = append(lines, a.styled(width, -1, a.styles.Element(tui.ElementOrange).Render(tui.Escape(c.ID[:min(len(c.ID), 7)]))+" "+
 			a.styles.Render(tui.StyleHint, pad(a.age(c.When), 4))+" "+tui.Escape(c.Subject)))
 	}
 	if lines == nil {

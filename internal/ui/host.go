@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/secretfill"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	uv "github.com/charmbracelet/ultraviolet"
 
@@ -24,14 +25,18 @@ type Host interface {
 	OpenMenu(x, y int, choices []Choice)
 	// Ask opens a question.
 	Ask(q Question)
-	// AskSecret opens a question whose answer is never shown, see SecretQuestion.
-	AskSecret(q SecretQuestion)
 	// Outdated says that the server of the machine is too old for lacks and offers the update.
 	Outdated(lacks string)
 	// Copy puts text on the clipboard.
 	Copy(text string)
 	// Paste reads the clipboard, whose text comes as a tea.PasteMsg if the area still has the keyboard then.
 	Paste()
+	// Generate asks for a password or key at the text of the area, which then gets what put makes of the value.
+	// replaces says that it takes the place of a selection.
+	Generate(replaces bool, put func(value string) tea.Msg)
+	// FillValues asks which of the places of the file get a value. The area then gets what put makes of the values,
+	// one for each field, "" for one that stays.
+	FillValues(file string, fields []secretfill.Field, put func(values []string) tea.Msg)
 	// CopyPath copies a path, unless it has control characters.
 	CopyPath(path string)
 	// PathChoices are the menu entries about a path on the server's machine: to copy it and to insert it
@@ -51,8 +56,8 @@ type Host interface {
 	// PasteFiles copies the remembered entries into the folder marked of in, or into in itself if that is "".
 	PasteFiles(in api.FilesAt, marked string)
 	// MoveFiles moves entries of one root into the folder into on another file system of the machine, which takes a while.
-	// The areas get FilesArrived afterwards.
-	MoveFiles(at []api.FilesAt, into api.FilesAt)
+	// The areas get FilesArrived afterwards. sudo says that the move goes on with the sudo of an earlier part.
+	MoveFiles(at []api.FilesAt, into api.FilesAt, sudo bool)
 	// DropFiles is PasteFiles for files of the machine qcrew runs on that text names, as when they are dropped on the
 	// terminal. It asks first, and does nothing with any other text.
 	DropFiles(in api.FilesAt, marked, text string)
@@ -61,6 +66,7 @@ type Host interface {
 	// SendFiles asks for a folder of another machine and copies the entries of one root there. The area then gets
 	// sent.
 	SendFiles(at []api.FilesAt, sent tea.Msg)
+	CompareHost
 	// Elsewhere names the machine qcrew runs on if the area shows the files of another one, else it is "". Only then
 	// UploadFiles, DownloadFiles and DownloadZip do something.
 	Elsewhere() string
@@ -78,11 +84,12 @@ type Host interface {
 	UnpackFiles(at api.FilesAt)
 	// DownloadZip is DownloadFiles for entries of one folder that are packed into one zip file name on the way.
 	DownloadZip(at []api.FilesAt, name string, sent tea.Msg)
-	// Preview shows a file in the browser of the user, or with safe without its scripts and the Internet. One preview
-	// runs at a time. Previewing reports that one does, or starts, and StopPreview ends it.
-	Preview(at api.FilesAt, safe bool)
-	Previewing() bool
-	StopPreview()
+	PreviewHost
+	UndoHost
+	RenameHost
+	PermissionsHost
+	SecurityHost
+	SudoHost
 	// ToTerminal gives the keyboard to the terminal used last.
 	ToTerminal()
 	// SaveSetting writes one setting as the settings page does. It returns why it was not written, "" if it was or if
@@ -96,12 +103,16 @@ type Host interface {
 	// for diffs. With open the tab comes up, a new one if there is none, else only one that is there changes. The view
 	// keeps the keyboard.
 	ShowDiff(what any, open bool)
+	// ShowCommit opens the tab for diffs with a commit of a repository of the folder of the area.
+	ShowCommit(c CommitShown)
 	// EditedElsewhere goes to another tab where the file of this one is being edited, and reports whether there is one.
 	EditedElsewhere() bool
 	// OpenFiles opens the files of the same space with a folder in it, named by its parts.
 	OpenFiles(dir []string)
 	// OpenSpace makes a space for a folder of the server and shows it.
 	OpenSpace(dir string)
+	// CloneRepository asks for a repository to clone and open as a space.
+	CloneRepository()
 	// FocusPane goes to a pane and gives it the keyboard.
 	FocusPane(pane state.ID)
 }
@@ -301,15 +312,6 @@ func (h areaHost) OpenFiles(dir []string) {
 			d.ShowDir(dir)
 		}
 	})
-}
-
-func (h areaHost) OpenSpace(dir string) {
-	if h.gone() {
-		return
-	}
-	h.ToTerminal()
-	h.m.client.Act(api.MethodSpaceCreate,
-		api.SpaceCreate{Name: client.SpaceName(dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: dir}})
 }
 
 func (h areaHost) FocusPane(pane state.ID) {

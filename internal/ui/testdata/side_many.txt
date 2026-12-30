@@ -17,39 +17,41 @@
 |   claude               ▕│                                                      |
 | ○ space-02 · 1         ▕│                                                      |
 |   claude               ▕│                                                      |
-|      « Hide sidebar                                                            |
-|                                                                  ✎ Edit prompt |
+|        « Collapse                                                              |
+| ◖                                                                ✎ Edit prompt |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.................aaa.aaaaaaaaaaa|
-|ddddddd..................b......................................................|
-|eeeffffffffeeeeeeeeeeeeebb......................................................|
-|.b......................bb......................................................|
-|.b......................gb......................................................|
-|.b......................gb......................................................|
-|.b......................gb......................................................|
-|.b......................gb......................................................|
-|.b......................gb......................................................|
-|.b......................gb......................................................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................|
-|ddddddd..................b......................................................|
-|............bbbbbbbbbbbb.b......................................................|
-|eheffffffffeeeeeeeeeeeeebb......................................................|
-|eeeeeeeeeeeeeeeeeeeeeeeegb......................................................|
-|.i.jjjjjjjjbbbb.........gb......................................................|
-|...bbbbbb...............gb......................................................|
-|.i.jjjjjjjjbbbb.........gb......................................................|
-|...bbbbbb...............gb......................................................|
-|aaaaaaaaaaaaaaaaaaaaaaaaaa......................................................|
-|................................................................................|
+|aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
+|eeeeeeebbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|fffggggggggfffffffffffffccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|ccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|eeeeeeebbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbiiiiiiiiiiiibcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|fjfggggggggfffffffffffffccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|ffffffffffffffffffffffffhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bkblllllllliiiibbbbbbbbbhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbiiiiiibbbbbbbbbbbbbbbhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bkblllllllliiiibbbbbbbbbhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbiiiiiibbbbbbbbbbbbbbbhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
-a "\x1b[2;7m"
-b "\x1b[90m"
-c "\x1b[1;7;34m"
-d "\x1b[1;90m"
-e "\x1b[7m"
-f "\x1b[1;7m"
-g "\x1b[2;90m"
-h "\x1b[7;32m"
-i "\x1b[32m"
-j "\x1b[1m"
+a "\x1b[2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[90;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[1;37;40m"
+f "\x1b[7;97;40m"
+g "\x1b[1;7;97;40m"
+h "\x1b[2;90;40m"
+i "\x1b[37;40m"
+j "\x1b[7;92;40m"
+k "\x1b[92;40m"
+l "\x1b[1;97;40m"
 cursor none

@@ -1,7 +1,6 @@
 package files
 
 import (
-	"encoding/json"
 	"fmt"
 	"path"
 	"slices"
@@ -36,6 +35,8 @@ func manyFailure(err error) string {
 // answeredSeveral takes the choices about several entries.
 func (a *Area) answeredSeveral(msg tea.Msg) {
 	switch msg := msg.(type) {
+	case undoMsg:
+		a.host.Undo()
 	case selectionMsg:
 		a.selectionChoice(msg)
 	case removeManyMsg:
@@ -70,6 +71,11 @@ func (a *Area) countMany(b batch, folders []string, sum api.FileCount) {
 		return
 	}
 	direct(a, api.MethodFilesCount, api.FilesAt{Root: b.root, Path: folders[0]}, func(in api.FileCount, err error) {
+		if err != nil && b.sudo { // which counts nothing
+			b.uncounted = true
+			a.confirmRemoveMany(b, sum)
+			return
+		}
 		if err != nil {
 			a.tell(b.place, "Could not read the folder: "+reason(err)+".")
 			return
@@ -83,12 +89,14 @@ func (a *Area) confirmRemoveMany(b batch, sum api.FileCount) {
 	if !a.shown {
 		return
 	}
-	lines := []string{fmt.Sprintf("Delete %d entries?", len(b.entries))}
-	if len(b.entries) == 1 {
-		lines = []string{"Delete " + b.entries[0].name + "?"}
+	title, lines := "Delete?", []string{"Delete " + entriesOf(b.entries) + "?"}
+	if b.noTrash != "" {
+		title, lines = "Delete for good?", b.forGood()
 	}
-	held := sum.Files+sum.Folders > 0 || sum.More
-	if held {
+	held := sum.Files+sum.Folders > 0 || sum.More || b.uncounted
+	if b.uncounted {
+		lines = append(lines, "What a folder holds goes too. Your rights are not enough to count it.")
+	} else if held {
 		more := ""
 		if sum.More {
 			more = "more than "
@@ -101,60 +109,54 @@ func (a *Area) confirmRemoveMany(b batch, sum api.FileCount) {
 	if out := b.leftOut(); out != "" {
 		lines = append(lines, out)
 	}
-	a.host.Ask(ui.Question{Title: "Delete?", Lines: lines, Choices: []ui.Choice{
+	if len(b.failed) > 0 {
+		lines = append(append(lines, "Not deleted:"), shortened(b.failed)...)
+	}
+	a.host.Ask(ui.Question{Title: title, Lines: lines, Choices: []ui.Choice{
 		{Label: "Delete", Msg: removeManyMsg{b, held}}, {Label: "Cancel"},
 	}})
 }
 
-// callMany sends a change of several entries, also while the area is off the screen.
-func callMany[T any](a *Area, b batch, method string, params any, done func(T)) {
-	a.client.Call(method, params, func(res json.RawMessage, err error) {
-		var out T
-		if err == nil {
-			err = json.Unmarshal(res, &out)
-		}
-		if err != nil {
-			if codeOf(err) == api.CodeUnknownMethod {
-				a.host.Outdated("Changing several entries at once")
-			}
-			a.tell(b.place, "Could not do that: "+manyFailure(err)+".")
-			return
-		}
-		a.tell(b.place, "")
-		done(out)
-		a.refresh(b.place)
-	})
-}
-
 func (a *Area) removeMany(b batch, all bool) {
 	b.place.unselect()
-	req := api.FilesRemoveMany{FilesAt: api.FilesAt{Root: b.root}, Paths: b.paths(), All: all}
-	callMany(a, b, api.MethodFilesRemoveMany, req, func(res api.FilesRemoved) {
-		var failed []string
-		var filled []batched // meanwhile
-		for _, e := range res.Entries {
-			switch e.Status {
-			case api.FileGone:
-			case api.FileNotEmpty:
-				if i := slices.IndexFunc(b.entries, func(x batched) bool { return b.path(x.name) == e.Path }); i >= 0 {
-					filled = append(filled, b.entries[i])
-				}
-			default:
-				failed = append(failed, e.Path+": "+e.Reason)
-			}
+	c := &change[api.EntryRemoved]{area: a, verb: "Delete", root: b.root, paths: b.paths(),
+		lacks: func(e api.EntryRemoved) bool { return e.NoRights }}
+	c.send = func(which []int, sudo bool, _ string, done func([]api.EntryRemoved, string, error)) {
+		req := api.FilesRemoveMany{FilesAt: api.FilesAt{Root: b.root}, Paths: only(c.paths, which), All: all, Sudo: sudo}
+		direct(a, api.MethodFilesRemoveMany, req, func(res api.FilesRemoved, err error) { done(res.Entries, "", err) })
+	}
+	c.done = func(c *change[api.EntryRemoved]) {
+		if c.ended(b.place) {
+			a.removed(b, c)
+			a.refresh(b.place)
 		}
-		switch {
-		case len(filled) > 0 && len(failed) == 0 && a.shown:
-			again := b
-			again.entries, again.unnamed, again.linked = filled, 0, 0
-			a.askRemoveMany(again)
-		case len(filled)+len(failed) > 0: // one question or report at a time
-			for _, e := range filled {
-				failed = append(failed, b.path(e.name)+": the folder is not empty")
-			}
-			a.report(b.place, "Not deleted", failed)
+	}
+	c.start(b.sudo)
+}
+
+func (a *Area) removed(b batch, c *change[api.EntryRemoved]) {
+	var failed []string
+	again := b // what was filled meanwhile
+	again.entries, again.unnamed, again.linked, again.failed, again.sudo, again.uncounted = nil, 0, 0, nil, false, false
+	for i, e := range c.entries[:min(len(c.entries), len(b.entries))] {
+		switch e.Status {
+		case api.FileGone:
+		case api.FileNotEmpty:
+			again.entries, again.sudo = append(again.entries, b.entries[i]), again.sudo || c.rooted[i]
+		default:
+			failed = append(failed, e.Path+": "+e.Reason)
 		}
-	})
+	}
+	failed = c.unhelped(failed)
+	switch {
+	case len(again.entries) > 0 && len(failed) == 0 && a.shown:
+		a.askRemoveMany(again)
+	case len(again.entries)+len(failed) > 0: // one question or report at a time
+		for _, e := range again.entries {
+			failed = append(failed, b.path(e.name)+": the folder is not empty")
+		}
+		a.report(b.place, "Not deleted", failed)
+	}
 }
 
 // report names what could not be done.
@@ -176,42 +178,60 @@ func shortened(lines []string) []string {
 // moveMany moves the entries of b into the folder into and asks before it replaces what is there.
 func (a *Area) moveMany(b batch, into string, replace bool) {
 	b.place.unselect()
-	req := api.FilesMove{FilesAt: api.FilesAt{Root: b.root}, Paths: b.paths(), Into: into, Replace: replace}
-	callMany(a, b, api.MethodFilesMove, req, func(res api.FilesMoved) {
-		var failed, there []string
-		var again []batched
-		var apart []api.FilesAt // on another file system
-		for _, e := range res.Entries {
-			switch e.Status {
-			case api.FileMoved:
-				if e.To != "" {
-					a.moved(b.root, e.Path, e.To)
-				}
-				if e.Reason != "" {
-					failed = append(failed, e.Path+": "+e.Reason)
-				}
-			case api.FileExists:
-				if i := slices.IndexFunc(b.entries, func(x batched) bool { return b.path(x.name) == e.Path }); i >= 0 {
-					again = append(again, b.entries[i])
-					there = append(there, path.Base(b.entries[i].name))
-				}
-			case api.FileApart:
-				apart = append(apart, api.FilesAt{Space: b.place.space, Root: res.Root, Path: e.Path})
-			default:
+	c := &change[api.EntryMoved]{area: a, verb: "Move", root: b.root, paths: b.paths(),
+		lacks: func(e api.EntryMoved) bool { return e.NoRights }}
+	c.send = func(which []int, sudo bool, undo string, done func([]api.EntryMoved, string, error)) {
+		req := api.FilesMove{FilesAt: api.FilesAt{Root: b.root}, Paths: only(c.paths, which), Into: into, Replace: replace,
+			Sudo: sudo, Undo: undo}
+		direct(a, api.MethodFilesMove, req, func(res api.FilesMoved, err error) { done(res.Entries, res.Undo, err) })
+	}
+	c.done = func(c *change[api.EntryMoved]) {
+		if c.ended(b.place) {
+			a.offerUndo(c.client, c.undo, movedSaid(c.entries, into, replace))
+			a.movedMany(b, into, c)
+			a.refresh(b.place)
+		}
+	}
+	c.start(b.sudo)
+}
+
+// movedMany goes on with what became of the entries of b.
+func (a *Area) movedMany(b batch, into string, c *change[api.EntryMoved]) {
+	var failed, there []string
+	var apart []api.FilesAt // on another file system
+	apartSudo := false
+	rest := b
+	rest.entries, rest.unnamed, rest.linked, rest.sudo = nil, 0, 0, false
+	for i, e := range c.entries[:min(len(c.entries), len(b.entries))] {
+		switch e.Status {
+		case api.FileMoved:
+			if e.To != "" {
+				a.moved(b.root, e.Path, e.To)
+			}
+			if e.Reason != "" {
 				failed = append(failed, e.Path+": "+e.Reason)
 			}
+		case api.FileExists:
+			rest.entries, rest.sudo = append(rest.entries, b.entries[i]), rest.sudo || c.rooted[i]
+			there = append(there, path.Base(b.entries[i].name))
+		case api.FileApart:
+			apart = append(apart, api.FilesAt{Space: b.place.space, Root: b.root, Path: e.Path})
+			apartSudo = apartSudo || c.rooted[i]
+		default:
+			failed = append(failed, e.Path+": "+e.Reason)
 		}
-		a.host.MoveFiles(apart, api.FilesAt{Root: res.Root, Path: into})
-		switch {
-		case len(again) > 0 && a.shown:
-			a.askReplace(b, again, into, there, failed)
-		case len(again)+len(failed) > 0:
-			for _, e := range again {
-				failed = append(failed, b.path(e.name)+": the name is taken there")
-			}
-			a.report(b.place, "Not moved", failed)
+	}
+	failed = c.unhelped(failed)
+	a.host.MoveFiles(apart, api.FilesAt{Root: b.root, Path: into}, apartSudo)
+	switch {
+	case len(rest.entries) > 0 && a.shown:
+		a.askReplace(rest, into, there, failed)
+	case len(rest.entries)+len(failed) > 0:
+		for _, e := range rest.entries {
+			failed = append(failed, b.path(e.name)+": the name is taken there")
 		}
-	})
+		a.report(b.place, "Not moved", failed)
+	}
 }
 
 func whichFolder(path string) string {
@@ -221,13 +241,11 @@ func whichFolder(path string) string {
 	return "the folder " + path
 }
 
-func (a *Area) askReplace(b batch, again []batched, into string, there, failed []string) {
+func (a *Area) askReplace(rest batch, into string, there, failed []string) {
 	lines := append([]string{"Already in " + whichFolder(into) + ":"}, shortened(there)...)
 	if len(failed) > 0 {
 		lines = append(append(lines, "Not moved:"), shortened(failed)...)
 	}
-	rest := b
-	rest.entries, rest.unnamed, rest.linked = again, 0, 0
 	a.host.Ask(ui.Question{Title: "Replace?", Lines: lines, Choices: []ui.Choice{
 		{Label: "Replace", Msg: replaceMsg{rest, into}}, {Label: "Skip"},
 	}})

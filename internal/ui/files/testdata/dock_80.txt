@@ -3,18 +3,18 @@
  · demo                  │  demo
                          │ + New   ⌕ Find   ☐ Select   ⋯ More
                          │──────────────────────────────────────────────────────
-                         │      NAME ▲                               SIZE
-                         │      ─────────────────────────────────────────
-                         │>       ..
-                         │    ▸ ▱ current -> docs
-                         │  • ▸ ▱ docs/
-                         │      ▯ a_long_file_name_of_a_document.md  12 B
-                         │      ▯ logo.png                           12 B
-                         │  M   ▯ main.go                            12 B
-                         │      ▯ notes.txt                          12 B
+                         │    NAME ▲                                 SIZE
+                         │    ───────────────────────────────────────────
+                         │>     ..
+                         │  ▸ ▱ current -> docs
+                         │  ▸ ▱ docs/                             •
+                         │    ▯ a_long_file_name_of_a_document.md    12 B
+                         │    ▯ logo.png                             12 B
+                         │    ▯ main.go                           M  12 B
+                         │    ▯ notes.txt                            12 B
                          │
                          │
                          │
                          │
-      « Hide sidebar       ⇅ Sort: name   ⇡ Ascending   ▱   ◉   ⎇   ▦
+        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱   ◉   ⎇   ▦
 

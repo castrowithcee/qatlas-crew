@@ -1,5 +1,5 @@
 main.go
- ✎ Edit   ❐ Copy path   ↦ Insert path
+ ✎ Edit   ☻ Blame   ❐ Copy path   ↦
 ────────────────────────────────────────────
   1 package main
   2
@@ -14,7 +14,7 @@ main.go
 
 
 
-  search      wrap lines off           1-5/5
+  Search      Wrap lines off           1-5/5
  ‹ Files
  ≡ Switch   demo · ▯ main.go
  0 waiting · 0 working

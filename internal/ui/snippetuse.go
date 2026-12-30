@@ -45,6 +45,15 @@ func snippetText(sn snippets.Snippet, values snippets.Values) (string, error) {
 	return out, err
 }
 
+// fishProblem is why fish would end a quote elsewhere than sh does, by which the line is quoted: in single quotes it
+// reads \' as an apostrophe.
+func fishProblem(program, command string) string {
+	if programKey(program) == "fish" && strings.Contains(command, `\'`) {
+		return `fish reads \' in another way than the quoting of the values expects`
+	}
+	return ""
+}
+
 // valueProblem is why the shell in front would not keep a value apart from the
 // command, although it is quoted as the kit does for sh.
 func valueProblem(program string, values map[string]string) string {
@@ -166,16 +175,41 @@ func (m *Model) finishSnippet(u snippetUse) {
 // snippetLineNow is the line of u for what is in front in the pane, or why
 // there is none.
 func (m *Model) snippetLineNow(u snippetUse) (line, why string) {
-	if u.sn.KindOf() == snippets.KindCommand {
-		if why := valueProblem(m.client.Pane(u.pane).Program, u.words(u.values)); why != "" {
-			return "", why
-		}
+	if why := m.lineProblem(u); why != "" {
+		return "", why
 	}
 	line, err := u.line(u.values)
 	if err != nil {
 		return "", err.Error()
 	}
 	return line, ""
+}
+
+// lineProblem is why the line of u cannot go to what is in front in the pane now, "" for none.
+func (m *Model) lineProblem(u snippetUse) string {
+	program := m.client.Pane(u.pane).Program
+	words := u.words(u.values)
+	switch {
+	case u.listed.Script != nil:
+		if len(words) > 0 {
+			if why := fishProblem(program, u.listed.Script.Args); why != "" {
+				return why
+			}
+		}
+	case u.sn.KindOf() != snippets.KindCommand:
+		return ""
+	default:
+		// The shell may be another one than the list was opened for.
+		if why := snippetProblem(u.sn); why != "" {
+			return why
+		}
+		if len(words) > 0 {
+			if why := fishProblem(program, u.sn.Command); why != "" {
+				return why
+			}
+		}
+	}
+	return valueProblem(program, words)
 }
 
 const tooOldForLines = "Not inserted: the running session is too old for line breaks"
@@ -203,6 +237,8 @@ func (m *Model) unfit(u snippetUse, line string) string {
 		return "The pane has ended, nothing was put in"
 	case u.stale(m.client.Pane(u.pane).Program):
 		return "Not inserted: another shell runs in the terminal now"
+	case m.lineProblem(u) != "":
+		return "Not inserted: " + m.lineProblem(u)
 	case len(line) > pasteChunk:
 		return "Not inserted: the text is too long"
 	case !m.client.Can(proto.CapPasteGuard) && strings.ContainsFunc(line, unicode.IsControl):

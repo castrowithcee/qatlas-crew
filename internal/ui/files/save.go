@@ -90,7 +90,7 @@ func (f *File) conflicted(b *buffer) {
 	ask := func() { f.askConflict(b) }
 	if b.sudo && !f.sudoOpen() {
 		// The user is saving, so sudo may be asked for to see what is there now.
-		f.withSudo(f.bufferUnlock(b, "Compare", func(bool) { f.fetch(b, "", true, ask) }))
+		f.host.WithSudo(f.bufferUnlock(b, "Compare", func(bool) { f.fetch(b, "", true, ask) }))
 	} else {
 		f.fetch(b, "", b.sudo, ask)
 	}

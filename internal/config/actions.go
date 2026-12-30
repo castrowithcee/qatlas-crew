@@ -20,6 +20,7 @@ type Action struct {
 	Defaults []string
 	Help     string
 	Desc     string // what it does, for the list of actions
+	Also     string // more words that find it
 	Indexed  bool   // takes a number from 1 to 9
 	Navigate bool   // a plain key that acts only in the mode of workspace_picker
 }
@@ -64,6 +65,7 @@ var Actions = []Action{
 	{Name: "move_tab_next", Group: SpacesAndTabs, Help: "Move the tab to the back", Desc: "One place to the right"},
 	{Name: "close_tab", Group: SpacesAndTabs, Help: "Close the tab", Desc: "Ends the programs in it"},
 	{Name: "new_workspace", Group: SpacesAndTabs, Help: "New space", Desc: "A folder on this or another machine"},
+	{Name: "clone_repository", Group: SpacesAndTabs, Help: "Clone repository…", Desc: "From GitHub or any git server, opened as a space"},
 	{Name: "workspace_picker", Group: SpacesAndTabs, Help: "Navigate spaces and groups", Desc: "Keys move through the list"},
 	{Name: "previous_workspace", Group: SpacesAndTabs, Help: "Previous space", Desc: "In the list"},
 	{Name: "next_workspace", Group: SpacesAndTabs, Help: "Next space", Desc: "In the list"},
@@ -87,7 +89,9 @@ var Actions = []Action{
 	{Name: "goto", Group: Everywhere, Help: "Go to a space or pane", Desc: "All spaces, tabs and agents"},
 	{Name: "snippets", Group: Everywhere, Help: "Snippets", Desc: "Insert, run and manage"},
 	{Name: "transfers", Group: Everywhere, Help: "Transfers", Desc: "Files being copied between folders and machines"},
-	{Name: "toggle_sidebar", Group: Everywhere, Help: "Show or hide the sidebar", Desc: "The list of spaces and agents"},
+	{Name: "clones", Group: Everywhere, Help: "Clones", Desc: "Repositories being cloned"},
+	{Name: "toggle_sidebar", Group: Everywhere, Help: "Collapse or expand the sidebar", Desc: "The list of spaces and agents",
+		Also: "show hide"},
 	{Name: "fullscreen", Group: Everywhere, Help: "Full screen", Desc: "Only the terminals, and back"},
 	{Name: "full_width", Group: Everywhere, Help: "Full width", Desc: "Overview, Files or Git over the whole space, and back"},
 	{Name: "cycle_area", Group: Everywhere, Help: "Next area", Desc: "Overview, Files or Git"},
@@ -95,6 +99,7 @@ var Actions = []Action{
 	{Name: "reload_config", Group: Everywhere, Help: "Read the settings file again", Desc: "After you have changed it"},
 	{Name: "doctor", Group: Everywhere, Help: "Doctor", Desc: "Check the setup and repair it"},
 	{Name: "leftovers", Group: Everywhere, Help: "Leftover processes", Desc: "What terminals left running"},
+	{Name: "trash", Group: Everywhere, Help: "Trash", Desc: "What was deleted on this machine", Also: "restore empty deleted"},
 	{Name: "session", Group: Everywhere, Help: "Session", Desc: "Switch, start, restart, stop or delete"},
 	{Name: "update", Group: Everywhere, Help: "Update qcrew", Desc: "Get the newest version"},
 	{Name: "detach", Group: Everywhere, Help: "Detach, programs go on", Desc: "Programs go on"},

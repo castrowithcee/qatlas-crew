@@ -99,7 +99,7 @@ func TestNoCommandReachesSudo(t *testing.T) {
 			t.Errorf("%s has a command", m.Name)
 		}
 	}
-	if found != 6 {
+	if found != 21 {
 		t.Errorf("found %d methods with sudo", found)
 	}
 }

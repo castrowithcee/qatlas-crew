@@ -1,0 +1,30 @@
+ Permissions docs                          ×
+ ───────────────────────────────────────────
+ Owner    ada
+         ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+ Group    team
+         ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+         Read    Write   Open
+ Owner    ■       ■       ■
+ Group    ■       □       ■
+ Others   ■       □       ■
+ As a number 2755
+ Setgid stays as it is.
+
+  □ Also everything inside
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                             Cancel   Apply

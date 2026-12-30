@@ -26,13 +26,13 @@ func (f *fixture) named() (actions, entries []string) {
 		buttons = file.buttons()
 	}
 	for _, b := range buttons {
-		if _, ok := about[b.Label]; !ok && !opensMenu(b) {
+		if _, ok := about[uncounted(b.Label)]; !ok && !opensMenu(b) {
 			f.t.Errorf("nothing says what %q does", b.Label)
 		}
 	}
 	for _, a := range f.lister().Actions() {
 		actions = append(actions, a.Label)
-		if a.Key == "" || a.Desc == "" {
+		if a.Key == "" && a.ID == "" || a.Desc == "" {
 			f.t.Errorf("%+v is not whole", a)
 		}
 	}
@@ -80,7 +80,7 @@ func TestActionsAndTyping(t *testing.T) {
 func TestActionsAndTypingInAFile(t *testing.T) {
 	f := opened(t, 100, 30, demo())
 	f.open(mainGo)
-	if actions, entries := f.named(); f.lister().Typing() || entries != nil || !slices.Equal(actions, []string{"Edit", "Copy path", "Insert path"}) {
+	if actions, entries := f.named(); f.lister().Typing() || entries != nil || !slices.Equal(actions, []string{"Edit", "Blame", "Copy path", "Insert path"}) {
 		t.Errorf("a file: typing %t, %q, %q", f.lister().Typing(), actions, entries)
 	}
 	f = editing(t, 100, 30, demo(), mainGo)

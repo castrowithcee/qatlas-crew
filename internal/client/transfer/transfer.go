@@ -1,6 +1,6 @@
-// Package transfer copies files and folders between machines: from one through this client to the other, which may
-// also be the same. Everything for a machine goes over one connection of its own, which is opened when a transfer
-// needs it and closed after the last one.
+// Package transfer copies files and folders between machines: from one through this client to the other. Within one
+// machine they go the same way only if its server is too old to copy them by itself, see WorkWithin. Everything for a
+// machine goes over one connection of its own, which is opened when a transfer needs it and closed after the last one.
 //
 // A transfer is a job of a Manager. The user interface starts, stops and repeats jobs, answers what to do with names
 // that are taken, and reads how all of them stand whenever Wake gets a value. Unlike a client.Client, a Manager may be
@@ -68,6 +68,8 @@ type Order struct {
 	// systems of its own, and the machine copies by itself.
 	Move bool
 	Work Work
+	// Sudo is for a WorkWithin that goes on with something the user has opened sudo for.
+	Sudo bool
 	// Name and Format are those of the archive of WorkPack and WorkZip.
 	Name, Format string
 }
@@ -109,6 +111,13 @@ type Job struct {
 	// folder could not be removed there.
 	Unread   int
 	Leftover bool
+	// Undo names what a WorkWithin that is over has done, for files.undo on the connection of its last try, "" for
+	// nothing. A later try keeps the name. Replaced says that names that were taken were to be replaced.
+	Undo     string
+	Replaced bool
+	// Sudo says that the last try of a WorkWithin could use sudo, and NoRights that something is left which only lacks
+	// the rights, so that RetryWithSudo may do it.
+	Sudo, NoRights bool
 }
 
 // Error is why a machine ended a job.
@@ -145,6 +154,8 @@ type Manager struct {
 	wake   chan struct{} // capacity 1
 	memory chan struct{} // one is held for each part, see maxParts
 	open   chan struct{} // one is held for each larger file, see maxOpen
+
+	requests []Request // guarded by mu, see Requests
 
 	mu    sync.Mutex
 	last  int
@@ -191,7 +202,7 @@ func (m *Manager) Start(o Order) (id int) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.last++
-	j := &job{Job: Job{ID: m.last, Order: o}, asked: o, m: m, below: below, done: map[key]bool{}, moves: map[key]api.TransferMoved{}, former: map[key]string{}, answer: make(chan Choice, 1)}
+	j := &job{Job: Job{ID: m.last, Order: o, Sudo: o.Sudo}, asked: o, m: m, below: below, done: map[key]bool{}, moves: map[key]api.TransferMoved{}, former: map[key]string{}, answer: make(chan Choice, 1)}
 	m.jobs = append(m.jobs, j)
 	m.begin(j)
 	return j.ID
@@ -202,10 +213,15 @@ func (m *Manager) begin(j *job) {
 	j.State, j.Err, j.Taken = Preparing, nil, nil
 	j.Entries, j.EntriesDone, j.Bytes, j.BytesDone, j.Problems, j.Trouble = 0, 0, 0, 0, nil, 0
 	j.Moved = nil
-	j.MadeRoot, j.Made, j.Unread, j.Leftover, j.dropped = "", "", 0, false, false
+	j.MadeRoot, j.Made, j.Unread, j.Leftover, j.dropped, j.NoRights = "", "", 0, false, false, false
+	if j.rest == "" { // else what is there can still be undone if this try does not even begin
+		j.Undo = ""
+	}
 	if j.Order.Work != WorkCopy { // the archive of an earlier try is gone, so everything is done anew
 		j.Order, j.items, j.tried, j.source, j.target = j.asked, nil, false, api.FilesAt{}, api.FilesAt{}
-		j.Order.Paths = slices.Clone(j.asked.Paths)
+		if j.Order.Paths = slices.Clone(j.asked.Paths); j.rest == "" {
+			j.Names = nil
+		}
 		j.done, j.moves, j.former = map[key]bool{}, map[key]api.TransferMoved{}, map[key]string{}
 	}
 	select { // an answer to a try that was stopped
@@ -269,9 +285,15 @@ func (m *Manager) Stop(id int) { m.with(id, func(j *job) { j.stop() }) }
 
 // Retry repeats a job that is over. What it has copied already is not copied again, and the answer about names that
 // were taken still holds.
-func (m *Manager) Retry(id int) {
+func (m *Manager) Retry(id int) { m.retry(id, false) }
+
+// RetryWithSudo is Retry for a WorkWithin whose machine may use the sudo of the connection that asks.
+func (m *Manager) RetryWithSudo(id int) { m.retry(id, true) }
+
+func (m *Manager) retry(id int, sudo bool) {
 	m.with(id, func(j *job) {
 		if j.State.Over() {
+			j.Sudo = sudo
 			m.begin(j)
 		}
 	})
@@ -282,6 +304,7 @@ func (m *Manager) Remove(id int) {
 	m.with(id, func(j *job) {
 		if j.State.Over() {
 			m.jobs = slices.DeleteFunc(m.jobs, func(one *job) bool { return one == j })
+			m.forget(j)
 			m.poke()
 		}
 	})

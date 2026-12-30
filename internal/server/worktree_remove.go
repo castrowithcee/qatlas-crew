@@ -8,8 +8,10 @@ import (
 	"slices"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/git"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/githost"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -38,7 +40,7 @@ func (t repoTrees) removable(path string) (git.Worktree, error) {
 	}
 	// git would delete another worktree inside this one without a word if it is ignored.
 	for _, other := range t.list {
-		if !git.SamePath(other.Path, w.Path) && within(w.Path, other.Path) {
+		if !githost.SamePath(other.Path, w.Path) && within(w.Path, other.Path) {
 			return w, invalid("another worktree lies in the folder, remove that one first")
 		}
 	}
@@ -72,7 +74,7 @@ func checkFiles(ctx context.Context, w git.Worktree, out *api.WorktreeCheck) (an
 	if w.Prunable {
 		return nil, nil
 	}
-	work, err := git.Status(ctx, w.Path)
+	work, err := git.Status(ctx, githost.Local, githost.Path(w.Path))
 	if err != nil {
 		return nil, err
 	}
@@ -86,14 +88,18 @@ func checkFiles(ctx context.Context, w git.Worktree, out *api.WorktreeCheck) (an
 			out.Files = append(out.Files, ch.Path)
 		}
 	}
-	ignored, err := git.Ignored(ctx, w.Path)
+	ignored, err := git.Ignored(ctx, githost.Local, githost.Path(w.Path))
 	if err != nil {
 		return nil, err
 	}
 	out.Ignored, out.IgnoredNames = len(ignored), ignored[:min(len(ignored), maxNames)]
 	_, err = os.Stat(filepath.Join(w.Path, ".gitmodules"))
 	out.Submodules = err == nil
-	return []any{work.Changes, git.Stamp(w.Path, work.Changes), ignored}, nil
+	stamp, err := git.Stamp(ctx, githost.Local, githost.Path(w.Path), work.Changes)
+	if err != nil {
+		return nil, err
+	}
+	return []any{work.Changes, stamp, ignored}, nil
 }
 
 // place is a pane and where it is in the session.
@@ -123,7 +129,7 @@ func (s *Server) places() (all []place) {
 // running fills in what runs in the worktree at path and returns the panes of its group.
 func (c *client) running(path string, out *api.WorktreeCheck) (group []*pane) {
 	for _, at := range c.s.places() {
-		own := at.groupDir != "" && git.SamePath(at.groupDir, path)
+		own := at.groupDir != "" && githost.SamePath(at.groupDir, path)
 		if own {
 			group = append(group, at.p)
 		} else if !within(path, at.p.directory()) {
@@ -232,7 +238,7 @@ func (c *client) remove(ctx context.Context, main string, w git.Worktree, now ap
 		}, nil
 	}
 	// Without a change to lose git needs no force, and refuses if one has appeared since.
-	err := git.RemoveWorktree(ctx, main, w.Path, now.Modified+now.Added > 0 || now.Submodules)
+	err := git.RemoveWorktree(ctx, githost.Local, githost.Path(main), githost.Path(w.Path), now.Modified+now.Added > 0 || now.Submodules)
 	if err != nil {
 		c.s.startAgain(group)
 		var refused *git.Error
@@ -246,7 +252,7 @@ func (c *client) remove(ctx context.Context, main string, w git.Worktree, now ap
 		return api.WorktreeRemoved{Status: api.ActionFailed, Output: said(refused), Hint: hint}, nil
 	}
 	for _, o := range c.s.openGroups() {
-		if git.SamePath(o.path, w.Path) {
+		if githost.SamePath(o.path, w.Path) {
 			if err := c.closeGroup(o.group, main); err != nil && !errors.Is(err, state.ErrNotFound) {
 				return api.WorktreeRemoved{Status: api.ActionDone, Hint: "The folder is removed, its group is still open."}, nil
 			}

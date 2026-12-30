@@ -18,6 +18,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -77,7 +78,8 @@ func (f *fixture) isAt(path string) {
 	}
 }
 
-var sized = regexp.MustCompile(` +\d+ B *$`)
+// sized is what stands behind a name: its mark of git and its size.
+var sized = regexp.MustCompile(`( +[•?MS!])?( +\d+ B)? *$`)
 
 // rows are the names in the list with the arrows of the folders, "..", and what else stands in a row.
 func (f *fixture) rows() (out []string) {
@@ -89,7 +91,7 @@ func (f *fixture) rows() (out []string) {
 			break
 		}
 		name := sized.ReplaceAllString(string(cells[x-2:]), "")
-		if name = strings.TrimSpace(strings.NewReplacer("▱ ", "", "▯ ", "").Replace(name)); name != "" {
+		if name = strings.TrimSpace(strings.NewReplacer("▱ ", "", "▯ ", "", "▤ ", "").Replace(name)); name != "" {
 			out = append(out, name)
 		}
 	}
@@ -257,7 +259,9 @@ func TestRefreshOfOpenFoldersAsksForChangesOnly(t *testing.T) {
 	if _, now := f.at("deep.txt"); now != y+1 {
 		t.Errorf("the marked entry moved from line %d to %d", y, now-1)
 	}
-	f.see("• ▾ ▱ docs/", "•   ▾ ▱ api/", "M       ▯ same.txt")
+	f.seeMark("▾ ▱ docs/", "•", tui.StyleWarn)
+	f.seeMark("▾ ▱ api/", "•", tui.StyleWarn)
+	f.seeMark("▯ same.txt", "M", tui.StyleWarn)
 }
 
 func TestOpenFoldersThatAreGoneOrCannotBeRead(t *testing.T) {
@@ -345,7 +349,7 @@ func TestActionsTakeTheEntryOfItsFolder(t *testing.T) {
 		"delete by menu": {func(f *fixture) { f.press(keyM); f.choose("Delete"); f.press(enter) }, []string{"deep.txt"}},
 	} {
 		t.Run(what, func(t *testing.T) {
-			f := opened(t, 100, 40, nested())
+			f := opened(t, 100, 40, nested(), proto.CapFilesTrash)
 			f.goAt(at)
 			tt.do(f)
 			if got := f.names("docs/api"); !slices.Equal(got, tt.in) {
@@ -438,7 +442,7 @@ func TestSelectingInSeveralFolders(t *testing.T) {
 		"through a link":       {[]string{"link", "link/same.txt"}, []string{"link"}, "1 entries below a selected link are left out."},
 	} {
 		t.Run("delete "+name, func(t *testing.T) {
-			f := opened(t, 100, 40, nested())
+			f := opened(t, 100, 40, nested(), proto.CapFilesTrash)
 			f.pickAt(tt.paths...)
 			f.see(fmt.Sprintf("%d selected", len(tt.paths)))
 			f.refresh()
@@ -492,7 +496,7 @@ func TestOfTwoWithOneNameOnlyOneIsReplaced(t *testing.T) {
 }
 
 func TestClosingAFolderEndsTheSelectionInIt(t *testing.T) {
-	f := opened(t, 100, 40, nested())
+	f := opened(t, 100, 40, nested(), proto.CapFilesTrash)
 	f.pickAt("docs/same.txt", "top.txt")
 	f.click("▸ ▱ src")
 	f.click("▾ ▱ src")
@@ -505,16 +509,20 @@ func TestClosingAFolderEndsTheSelectionInIt(t *testing.T) {
 
 func TestDeletingAnOpenFolderMarksWhatFollows(t *testing.T) {
 	for path, want := range map[string]string{"docs": "empty", "docs/api": "docs/guide.md", "src": "same.txt"} {
-		f := opened(t, 100, 40, nested())
-		f.goAt("docs/api/deep.txt")
-		f.goAt("src/code.go")
-		f.goAt(path)
-		f.press(delKey)
-		f.press(enter)
-		f.isAt(want)
-		f.refresh()
-		if _, gone := f.area.at.browser.Vanished(); gone {
-			t.Errorf("%s: the mark is not where the user knows", path)
+		for _, lacks := range [][]string{nil, {proto.CapFilesTrash}} {
+			f := opened(t, 100, 40, nested(), lacks...)
+			f.goAt("docs/api/deep.txt")
+			f.goAt("src/code.go")
+			f.goAt(path)
+			f.press(delKey)
+			if lacks != nil {
+				f.press(enter)
+			}
+			f.isAt(want)
+			f.refresh()
+			if _, gone := f.area.at.browser.Vanished(); gone {
+				t.Errorf("%s: the mark is not where the user knows", path)
+			}
 		}
 	}
 }
@@ -660,12 +668,19 @@ func TestCopyingBetweenOpenFoldersOfMachines(t *testing.T) {
 
 func TestIconsTakeTheirColorFromTheTheme(t *testing.T) {
 	f := opened(t, 100, 40, nested())
-	for icon, want := range map[string]uv.Style{"▱ docs/": look.Current().Accent, "▯ same.txt": look.Current().Quiet} {
+	// The browser colors the icon of an entry by its type, with the colors of the theme.
+	styles := look.Current().Kit
+	for icon, color := range map[string]tui.ElementColor{
+		"▱ docs/":    tui.FileTypeColor(tui.FileEntry{Name: "docs", Kind: tui.FileDir}),
+		"▯ same.txt": tui.FileTypeColor(tui.FileEntry{Name: "same.txt", Kind: tui.FileRegular}),
+	} {
 		x, y := f.at(icon)
 		cells := uv.NewScreenBuffer(100, 40)
 		uv.NewStyledString(f.model.View().Content).Draw(cells, cells.Bounds())
-		if got := cells.CellAt(x, y).Style; !got.Equal(&want) {
-			t.Errorf("%s has the style %+v, want %+v", icon, got, want)
+		want := uv.NewScreenBuffer(1, 1)
+		uv.NewStyledString(styles.Element(color).Render("x")).Draw(want, want.Bounds())
+		if got := cells.CellAt(x, y).Style; got.Fg != want.CellAt(0, 0).Style.Fg {
+			t.Errorf("%s has the color %v, want %v", icon, got.Fg, want.CellAt(0, 0).Style.Fg)
 		}
 	}
 	for name, want := range map[string]tui.IconName{

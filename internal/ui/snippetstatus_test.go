@@ -57,7 +57,7 @@ func TestStatusLineSaysHowTheSnippetsStand(t *testing.T) {
 			if got := f.textOf("status:sync"); !strings.Contains(got, c.sign) {
 				t.Errorf("sign %q, want %q", got, c.sign)
 			}
-			if got := f.model.statusTip(statusSync); !strings.Contains(got, c.cause) || strings.Contains(got, "invented") {
+			if got, _ := f.model.statusTip(statusSync); !strings.Contains(got, c.cause) || strings.Contains(got, "invented") {
 				t.Errorf("tip %q, want %q", got, c.cause)
 			}
 			if got := f.toastTitle(); strings.Contains(got, "Snippet sync") != c.toast || strings.Contains(got, "invented") {
@@ -109,8 +109,8 @@ func TestSnippetIconsGiveWayToTheBranch(t *testing.T) {
 		}
 		return out
 	}
-	text := f.model.spansWidth(f.model.statusText().spans)
-	for width, want := range map[int]string{text + 8: "repo sync snippets", text + 5: "repo sync", text + 2: "repo"} {
+	text := f.model.statusMousePart(false).at.Width + f.model.spansWidth(f.model.statusText().spans)
+	for width, want := range map[int]string{text + 8: "mouse repo sync snippets", text + 5: "mouse repo sync", text + 2: "mouse repo"} {
 		if got := strings.Join(shown(width), " "); got != want {
 			t.Errorf("at %d: %q, want %q", width, got, want)
 		}

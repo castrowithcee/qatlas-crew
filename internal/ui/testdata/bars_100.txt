@@ -2,20 +2,22 @@
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                          |
 | · one                   │                                                                          |
 |   1 repos               │                                                                          |
-|      « Hide sidebar                                                                                |
-|                                                                                              1.0.0 |
+|        « Collapse                                                                                  |
+| ◖                                                                                            1.0.0 |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaaa.aaaaaaaaaaaaaaa.aaa.aaa.....aaa.aaa.aaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaab..........................................................................|
-|dddeeedddddddddddddddddddb..........................................................................|
-|dddfffffffdddddddddddddddb..........................................................................|
-|aaaaaaaaaaaaaaaaaaaaaaaaaa..........................................................................|
-|.............................................................................................bbbbbbb|
+|aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaaaaaaaabaaaaaaaaaaaaaaabaaabaaabbbbbaaabaaabaaabaaabaaaaaaaaaaa|
+|ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|eeefffeeeeeeeeeeeeeeeeeeecbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|eeegggggggeeeeeeeeeeeeeeecbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhh|
 
-a "\x1b[2;7m"
-b "\x1b[90m"
-c "\x1b[1;7;34m"
-d "\x1b[7m"
-e "\x1b[1;7m"
-f "\x1b[7;34m"
+a "\x1b[2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[90;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[7;97;40m"
+f "\x1b[1;7;97;40m"
+g "\x1b[7;96;40m"
+h "\x1b[37;40m"
 cursor none

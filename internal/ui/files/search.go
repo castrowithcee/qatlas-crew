@@ -60,7 +60,9 @@ var ends = map[string]tui.FileSearchEnd{
 func found(res api.FileMatches) tui.FileFound {
 	out := tui.FileFound{End: ends[res.End], Limit: res.Limit}
 	for _, m := range res.Matches {
-		out.Matches = append(out.Matches, tui.FileMatch{Path: strings.Split(m.Path, "/"), Kind: kinds[m.Kind], Hidden: m.Hidden})
+		out.Matches = append(out.Matches, tui.FileMatch{
+			Path: strings.Split(m.Path, "/"), Kind: kinds[m.Kind], Hidden: m.Hidden, Mark: fileMark(m.Mark, m.Kind == api.FileKindDir),
+		})
 	}
 	return out
 }
@@ -72,8 +74,7 @@ func (a *Area) newGrep(dir []string) *grep {
 			Up: keyUp, Down: keyDown, PageUp: keyPageUp, PageDown: keyPageDown, First: keyFirst, Last: keyLast,
 			Left: keyLeft, Right: keyRight, Enter: keyEnter, Search: tui.ActionSearch, Back: tui.ActionBack,
 		},
-		Empty:     textNoMatch,
-		FieldLook: tui.FieldsFlat,
+		Empty: textNoMatch,
 	}, a.keys, a.text)
 	if err != nil {
 		panic("the list of matches: " + err.Error())

@@ -1,12 +1,12 @@
   demo
- 􎀝 New   􎀃   􎂮   􎂯
+ 􌀪 New   􌀃   􌀽   􌀾
 ────────────────────
-      NAME ▲
-      ─────────────
->       ..         ▐
-    ▸ 􎁅 current ->…▐
-  • ▸ 􎁅 docs/      ▐
-      􎁄 logo.png   ▐
-  M   􎁋 main.go    ▕
- 􎀐   􎂪   􎁅   􎀄   􎂤
- 􎂋
+    NAME ▲
+    ───────────────
+>     ..           ▐
+  ▸ 􍁙 current ->…  ▐
+  ▸ 􍁙 docs/       •▐
+    􍁘 logo.png     ▐
+    􌁟 main.go     M▕
+ 􌀐   􌀜   􌁙   􌀄   􌂅
+ 􌂢

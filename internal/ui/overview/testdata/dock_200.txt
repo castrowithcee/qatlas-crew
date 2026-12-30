@@ -26,5 +26,5 @@
                          │                                                                                                                   │
                          │                                                                                                                   │
                          │                                                                                                                   │
-      « Hide sidebar                                                                                                                         │
-
+        « Collapse                                                                                                                           │
+ ◖

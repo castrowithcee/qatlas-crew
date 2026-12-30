@@ -36,59 +36,61 @@
 |                 │             qcrew cannot search for it, PATH is empty               ▕│                 |
 |                 │             Run 'ssh -V' in a terminal. A version number means all  ▕│                 |
 |                 │                                                                      │                 |
-|      « Hide side│                                                         Close   Fix  │                 |
+|        « Collaps│                                                         Close   Fix  │                 |
 |                 ╰──────────────────────────────────────────────────────────────────────╯                 |
 
-|aaaaaaaaa.aaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaa.aaaaaaaaaaaa|
-|ccccccccccccaaaaab.dddddde..........................................aaaaaaaaaaaaaaaa....b.................|
-|fffgggfffffffffffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.................|
-|.................b.ddddddddddddddddddddddddddddddd......................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b...eeeeeeeeeeeeeeeeeeeeeeeee..........................................b.................|
-|.................b......................................................................b.................|
-|.................b...eeeeeeeeeeeeeeeeeeeeeeeee..........................................b.................|
-|.................b......................................................................b.................|
-|.................b.hhhhhhh..............................................................b.................|
-|.................b.ii.iiiiiiiii.........................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b.jj.jjjjjjjjj.........................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b.jj.jjjjjjjjj.........................................................beeeeeeeeeeeeeeeee|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b......................................................................b.................|
-|.................b.ee.eeeeeeeee........................................................eb.................|
-|.................b.....................................................................eb.................|
-|.................b.....................................................................eb.................|
-|.................b.....................................................................eb.................|
-|.................b.....................................................................eb.................|
-|.................b.hhhhh...............................................................eb.................|
-|.................b.ee.eeeeeeeee........................................................eb.................|
-|.................b.....................................................................eb.................|
-|.................b.....................................................................eb.................|
-|.................b.....................................................................eb.................|
-|.................b.ee.eeeeeeeee........................................................eb.................|
-|.................b.....................................................................eb.................|
-|.................b.....................................................................eb.................|
-|.................b......................................................................b.................|
-|aaaaaaaaaaaaaaaaab........................................................kkkkkkk.ccccc.b.................|
-|.................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.................|
+|aaaaaaaaabaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaabaaaaaaaaaaaa|
+|ddddddddddddaaaaacbeeeeeefbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaabbbbcbbbbbbbbbbbbbbbbb|
+|ggghhhgggggggggggcbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiibcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbfffffffffffffffffffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbfffffffffffffffffffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbkkbkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbllblllllllllbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbllblllllllllbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfciiiiiiiiiiiiiiiii|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbffbfffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbffbfffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbffbfffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbicbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbmmmmmmmbdddddbcbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbbbbbbbbbbbbbbbbb|
 
-a "\x1b[2;7m"
-b "\x1b[34m"
-c "\x1b[1;7;34m"
-d "\x1b[1m"
-e "\x1b[90m"
-f "\x1b[7m"
-g "\x1b[1;7m"
-h "\x1b[1;34m"
-i "\x1b[1;31m"
-j "\x1b[1;33m"
-k "\x1b[2;7;4m"
+a "\x1b[2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[96;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[1;97;40m"
+f "\x1b[37;40m"
+g "\x1b[7;97;40m"
+h "\x1b[1;7;97;40m"
+i "\x1b[90;40m"
+j "\x1b[1;96;40m"
+k "\x1b[1;91;40m"
+l "\x1b[1;93;40m"
+m "\x1b[2;7;4;97;40m"
 cursor none

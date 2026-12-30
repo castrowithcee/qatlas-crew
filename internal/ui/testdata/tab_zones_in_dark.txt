@@ -16,8 +16,8 @@
 |                         │                                    ││       ││                 ││       │|
 |                         │                                    ││       ││        ↓        ││       │|
 |                         │                                    ││       ││                 ││       │|
-|      « Hide sidebar                                          │╰───────╯╰─────────────────╯╰───────╯|
-|                                                                                                    |
+|        « Collapse                                            │╰───────╯╰─────────────────╯╰───────╯|
+| ◖                                                                                                  |
 
 |aaaaaaaaaaaaaaaaaaaaabbbbcddddddddaaaaaaaaaaaaaaaaaaaaabbbbbbbcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaac...................................bcccccccccccccccccccccccccccccccccccccc|
@@ -41,11 +41,11 @@
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[97;100m"
-b "\x1b[97;44m"
-c "\x1b[90;44m"
-d "\x1b[1;34;104m"
+b "\x1b[97;40m"
+c "\x1b[90;40m"
+d "\x1b[1;30;104m"
 e "\x1b[90;100m"
 f "\x1b[1;97;100m"
 g "\x1b[94;100m"
-h "\x1b[94;44m"
+h "\x1b[94;40m"
 cursor 28,2 shape 0 blink false

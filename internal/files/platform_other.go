@@ -11,6 +11,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/castrowithcee/qatlas-kit/fsys"
 	"github.com/pkg/sftp"
 	"golang.org/x/sys/unix"
 )
@@ -154,6 +155,9 @@ func handAttributes(f, from *os.File) error {
 	return nil
 }
 
+// mayChange reports whether this process may add and remove entries of the folder at.
+func mayChange(at string) bool { return unix.Access(at, unix.W_OK|unix.X_OK) == nil }
+
 // apart reports that two folders are known to lie on different file systems. A move can find out that they do even if
 // this does not.
 func apart(a, b fs.FileInfo) bool {
@@ -188,4 +192,16 @@ var (
 	noRoom   = []error{syscall.ENOSPC, syscall.EDQUOT}
 	tooLarge = []error{syscall.EFBIG}
 	badName  = []error{syscall.ENAMETOOLONG, syscall.EILSEQ, syscall.EINVAL}
+	notEmpty = []error{syscall.ENOTEMPTY}
+	inUse    []error
 )
+
+// describe adds to info what this system knows besides.
+func describe(info *fsys.Info, st fs.FileInfo) {
+	if sys, ok := st.Sys().(*syscall.Stat_t); ok {
+		info.UID, info.GID = int(sys.Uid), int(sys.Gid)
+		const block = 512 // whatever the file system has
+		info.Disk = fsys.Disk{Known: true, Used: int64(sys.Blocks) * block, Device: uint64(sys.Dev), Inode: uint64(sys.Ino),
+			Links: uint64(sys.Nlink)}
+	}
+}

@@ -35,10 +35,13 @@ func TestMessagesAboutVersionsOfferTheUpdate(t *testing.T) {
 		"area.go":        1,                     // with its own button
 		"prompt.go":      2,                     // notes of the window beside the dialog of versionGap
 		"snippetsend.go": 1, "snippetuse.go": 1, // handed to tellOutdated
+		"sudo.go":      1,                  // handed to tellOutdated
 		"transfers.go": 2, "preview.go": 1, // in the list, with tellOutdated by cannotReach and tellCopyOutdated
 		"setup.go": 1, "update.go": 1, // about the program, with their own buttons or nothing to update
-		"snippetstatus.go":                1,                                       // about a file of a source
-		filepath.Join("files", "many.go"): 1, filepath.Join("files", "sudo.go"): 1, // with Host.Outdated
+		"snippetstatus.go":                1, // about a file of a source
+		filepath.Join("files", "many.go"): 1, // with Host.Outdated
+		// The label of an action about the versions of a file.
+		filepath.Join("files", "filebar.go"): 1, filepath.Join("files", "popup.go"): 1, filepath.Join("look", "actions.go"): 1,
 	}
 	found := map[string]int{}
 	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {

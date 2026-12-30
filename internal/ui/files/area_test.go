@@ -34,9 +34,9 @@ func demo() *disk {
 }
 
 // opened starts with the area on the screen, in place of the panes.
-func opened(t *testing.T, width, height int, d *disk) *fixture {
+func opened(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 	t.Helper()
-	f := start(t, width, height, d)
+	f := start(t, width, height, d, lacks...)
 	f.listed()
 	return f
 }
@@ -87,9 +87,6 @@ func TestListFoldersHiddenAndMarks(t *testing.T) {
 	f := opened(t, 90, 20, demo())
 	f.see("docs/", "main.go", "current -> docs", "Find", "More")
 	f.gone(".env")
-	if got := f.screen(); !slices.ContainsFunc(got, func(l string) bool { return strings.Contains(l, "M   ▯ main.go") }) {
-		t.Errorf("no mark of git\n%s", strings.Join(got, "\n"))
-	}
 	f.snapshot("list")
 	f.click("Hidden")
 	f.see(".env")
@@ -160,6 +157,7 @@ func TestSearchInAFile(t *testing.T) {
 	f := opened(t, 90, 16, d)
 	f.open("main.go")
 	f.type_("/needle")
+	f.see("needle") // drawn with the field, as the program does after each key
 	f.press(enter)
 	f.see("needle", "match 1/1")
 	f.press(esc) // ends the search
@@ -228,7 +226,7 @@ func TestMouseSortsScrollsAndWraps(t *testing.T) {
 
 	f.open("▯ main.go")
 	f.gone("end")
-	f.click("wrap lines")
+	f.click("Wrap lines")
 	f.see("end")
 	wheel := func() {
 		f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: 50, Y: 5})

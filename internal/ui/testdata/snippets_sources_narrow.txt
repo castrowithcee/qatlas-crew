@@ -1,8 +1,8 @@
 | Snippe…  + New   ✎ Edit   ⌫ Delete   × |
 | ────────────────────────────────────── |
-| ╭────────────────────────────────────╮ |
-| │ ⌕ Search name, text or tag         │ |
-| ╰────────────────────────────────────╯ |
+| ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ |
+| ┃ ⌕ Search name, text or tag         ┃ |
+| ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ |
 | Source  ● All  ○ Mine  ○ Qatlas        |
 |         ○ Team               Windows × |
 |  ❯ disk  ops                           |
@@ -23,36 +23,43 @@
 |                                        |
 |                          Run   Insert  |
 
-|.aaaaaaa.bbbbbbb.bbbbbbbb.bbbbbbbbbb....|
-|.cccccccccccccccccccccccccccccccccccccc.|
-|.dddddddddddddddddddddddddddddddddddddd.|
-|.d.ddcccccccccccccccccccccccc.........d.|
-|.dddddddddddddddddddddddddddddddddddddd.|
-|.cccccc..ddddd..cccccc..cccccccc........|
-|.........cccccc...............ddddddddd.|
-|.eeeffffeegggeeeeeeeeeeeeeeeeeeeeeeeeee.|
-|.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
-|.cccaaaaaaa..ddd..ddd...................|
-|......ccccccccccccccccccccccccc..cccccc.|
-|.cccaaaa..ddd...........................|
-|......cccccccccccccccccddd.......cccccc.|
-|........................................|
-|.cccccccccccccccccccccccccccccccccccc...|
-|.ccccc..................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|.........................bbbbb.gggggggg.|
+|abbbbbbbacccccccaccccccccaccccccccccaaaa|
+|adddddddddddddddddddddddddddddddddddddda|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aeaaaffffffffffffffffffffffffaaaaaaaaaea|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aggggggaaeeeeeaaggggggaaggggggggaaaaaaaa|
+|aaaaaaaaaggggggaaaaaaaaaaaaaaaeeeeeeeeea|
+|ahhhiiiijjkkkjjjjjjjjjjjjjjjjjjjjjjjjjja|
+|ajjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjja|
+|alllbbbbbbbaammmaammmaaaaaaaaaaaaaaaaaaa|
+|aaaaaagggggggggggggggggggggggggaagggggga|
+|alllbbbbaammmaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaagggggggggggggggggeeeaaaaaaagggggga|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aggggggggggggggggggggggggggggggggggggaaa|
+|agggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaacccccannnnnnnna|
 
-a "\x1b[1m"
-b "\x1b[2;7m"
-c "\x1b[90m"
-d "\x1b[1;34m"
-e "\x1b[7m"
-f "\x1b[1;7m"
-g "\x1b[1;7;34m"
+a "\x1b[97;40m"
+b "\x1b[1;97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[90;40m"
+e "\x1b[1;96;40m"
+f "\x1b[1;3;96;40m"
+g "\x1b[37;40m"
+h "\x1b[7;96;40m"
+i "\x1b[1;7;97;40m"
+j "\x1b[7;97;40m"
+k "\x1b[7;35;40m"
+l "\x1b[96;40m"
+m "\x1b[35;40m"
+n "\x1b[1;7;96;40m"
 cursor 5,3 shape 0 blink true

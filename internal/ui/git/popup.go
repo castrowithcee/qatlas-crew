@@ -34,6 +34,15 @@ var about = map[string]look.Action{
 	"Show commit": {Desc: "The marked one"}, "All files": {Desc: "Commits of every file"},
 	"Current branch": {Desc: "Its commits"}, "Copy hash": {Desc: "Of the commit"},
 	"History of this file": {Desc: "Its commits"},
+	"Blame":                {Desc: "Who changed each line last"},
+
+	"Compare":              {Desc: "Two commits or branches"},
+	"Cancel compare":       {Desc: "Choose no commits"},
+	"Compare with now":     {Desc: "With the checked out commit"},
+	"Compare with another": {Desc: "Choose the second commit"},
+	"Swap sides":           {Desc: "The old side becomes the new one"},
+	"Full difference":      {Desc: "Everything that differs, also what the other branch changed"},
+	"Since common base":    {Desc: "Only what this branch changed since they split"},
 
 	"Switch":                {Label: "Switch to this branch"},
 	"Show history":          {Label: "History of this branch"},

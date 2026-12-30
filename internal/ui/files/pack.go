@@ -36,7 +36,7 @@ var packFormats = []string{api.ArchiveZip, api.ArchiveTarGz}
 
 // packChoices are the entries of the menu about archives for the marked entry.
 func (a *Area) packChoices(t target) (out []ui.Choice) {
-	if t.name == "" {
+	if t.name == "" || t.place.inArchive(t.dir) {
 		return nil
 	}
 	b := batch{place: t.place, root: t.root, dir: t.dir, entries: []batched{{t.name, t.kind}}}
@@ -53,7 +53,7 @@ func (a *Area) packChoices(t target) (out []ui.Choice) {
 
 func (a *Area) packAction(msg packMsg) {
 	b := msg.batch
-	if !b.place.browsing() || !a.usable(b) {
+	if !b.place.browsing() || a.refused(b.place, b.place.holdsArchived(b)) || !a.usable(b) {
 		return
 	}
 	switch msg.what {

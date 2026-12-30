@@ -16,37 +16,39 @@
 |                         │row 14                                  │                                      │|
 |                         │row 15                                  │                                      │|
 |                         │row 16                                  │                Cancel   Apply   Send │|
-|      « Hide sidebar      end                                     ╰──────────────────────────────────────╯|
-|                                                                                            ✎ Edit prompt |
+|        « Collapse        end                                     ╰──────────────────────────────────────╯|
+| ◖                                                                                          ✎ Edit prompt |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................................aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaab........................................deeeeeeeeeeeeebbbbbbbdddddddddddddddaaad|
-|fffgggfffffffffffffffffffb........................................daaa.aaa.aaa.aaa.aaa.aaa.ccc.aaa.aaa...d|
-|.........................b........................................d......................................d|
-|.........................b........................................d...h..................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d......................................d|
-|.........................b........................................d...............aaaaaaaa.aaaaaaa.ccccccd|
-|aaaaaaaaaaaaaaaaaaaaaaaaaa........................................dddddddddddddddddddddddddddddddddddddddd|
-|...........................................................................................iiiiiiiiiiiiiii|
+|aaaaaaaabaaaaaaaaaaaaabbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabaaaaaaaaaaa|
+|ddddddddddddaaaaaaaaaaaaac.......................................befffffffffffffgggggggeeeeeeeeeeeeeeeaaae|
+|hhhiiihhhhhhhhhhhhhhhhhhhc.......................................beaaabaaabaaabaaabaaabaaabdddbaaabaaabbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc.......................................bebbbbbbbbbbbbbbbaaaaaaaabaaaaaaabdddddde|
+|aaaaaaaaaaaaaaaaaaaaaaaaaa.......................................beeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkk|
 
-a "\x1b[2;7m"
-b "\x1b[90m"
-c "\x1b[1;7;34m"
-d "\x1b[34m"
-e "\x1b[1m"
-f "\x1b[7m"
-g "\x1b[1;7m"
-h "\x1b[7;4m"
-i "\x1b[1;34m"
+a "\x1b[2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[90;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[96;40m"
+f "\x1b[1;97;40m"
+g "\x1b[37;40m"
+h "\x1b[7;97;40m"
+i "\x1b[1;7;97;40m"
+j "\x1b[7;4;97;40m"
+k "\x1b[1;96;40m"
 cursor none

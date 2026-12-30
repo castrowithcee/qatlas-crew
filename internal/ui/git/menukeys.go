@@ -11,6 +11,7 @@ var (
 		buttonBack: "esc",
 	}
 	commitKeys  = map[string]string{actionShow: "enter", buttonNext: "n", buttonSplit: "v", buttonBack: "esc"}
+	compareKeys = map[string]string{actionShow: "enter", buttonNext: "n", buttonSplit: "v", buttonBack: "esc"}
 	historyKeys = map[string]string{actionCommit: "enter", buttonAllFiles: "esc", buttonCurrent: "b"}
 	refKeys     = map[string]string{
 		actionSwitch: "s", actionNew: "n", actionFetch: "f", actionPull: "p", actionPush: "P", actionLog: "enter",
@@ -34,6 +35,8 @@ func menuKey(msg tea.Msg) string {
 			return "esc"
 		}
 		return historyKeys[a.do]
+	case *compare:
+		return compareKeys[a.do]
 	case *branches:
 		return refKeys[a.do]
 	}

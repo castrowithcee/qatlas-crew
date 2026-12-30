@@ -151,7 +151,12 @@ func TestSaveChangedMeanwhile(t *testing.T) {
 
 func setFault(t *testing.T, fn func(step string) error) {
 	t.Helper()
-	fault = fn
+	var one sync.Mutex // the kit works on several entries at once
+	fault = func(step string) error {
+		one.Lock()
+		defer one.Unlock()
+		return fn(step)
+	}
 	t.Cleanup(func() { fault = func(string) error { return nil } })
 }
 

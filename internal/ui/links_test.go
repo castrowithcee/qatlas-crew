@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/colorprofile"
 	uv "github.com/charmbracelet/ultraviolet"
 
@@ -16,6 +17,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -129,6 +132,7 @@ func TestALinkStaysOneAcrossRows(t *testing.T) {
 func TestProgramLinksReachTheTerminal(t *testing.T) {
 	const url = "file://host.invalid/tmp/a%20b;c"
 	f, _ := linked(t, map[string][2]int{url: {0, 2}}, "a b")
+	look.Use(look.Resolve("terminal", tui.ProfileANSI16, appearance.State{})) // nothing but the link around the text
 	content := f.model.View().Content
 	screen := uv.NewScreenBuffer(f.model.width, f.model.height)
 	uv.NewStyledString(content).Draw(screen, screen.Bounds())

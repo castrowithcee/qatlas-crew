@@ -22,11 +22,20 @@ type marks struct {
 }
 
 var gitMarks = map[string]tui.FileMark{
-	api.MarkIgnored:  {Sign: "·", Style: tui.StyleHint},
+	api.MarkIgnored:  {Style: tui.StyleHint},
 	api.MarkStaged:   {Sign: "S", Style: tui.StyleOK},
-	api.MarkNew:      {Sign: "N", Style: tui.StyleOK},
+	api.MarkNew:      {Sign: "?", Style: tui.StyleOK},
 	api.MarkModified: {Sign: "M", Style: tui.StyleWarn},
 	api.MarkConflict: {Sign: "!", Style: tui.StyleFail},
+}
+
+// fileMark is how the browser shows a mark of git, for a folder that of something in it.
+func fileMark(mark string, folder bool) tui.FileMark {
+	out := gitMarks[mark]
+	if folder && out.Sign != "" {
+		out.Sign = "•"
+	}
+	return out
 }
 
 // plainName is a name the browser can hold: it refuses a whole folder for one
@@ -55,10 +64,7 @@ func (n names) convert(in []api.FileEntry, m marks, git bool) []tui.FileEntry {
 		n[shown] = usable
 		f := tui.FileEntry{
 			Name: shown, Size: e.Size, Owner: e.Owner, Hidden: e.Hidden, LinkTarget: e.Target, OpenLink: e.OpenDir && usable,
-			Mark: gitMarks[m.byName[e.Name]],
-		}
-		if m.byName[e.Name] != api.MarkIgnored && f.Mark.Sign != "" && (e.Kind == api.FileKindDir || e.OpenDir) {
-			f.Mark.Sign = "•" // of something in the folder
+			Mark: fileMark(m.byName[e.Name], e.Kind == api.FileKindDir || e.OpenDir),
 		}
 		if m.ignored {
 			f.Mark = gitMarks[api.MarkIgnored]
@@ -71,6 +77,10 @@ func (n names) convert(in []api.FileEntry, m marks, git bool) []tui.FileEntry {
 			f.Kind, f.Unreadable = tui.FileRegular, true
 		case e.Kind == api.FileKindDir:
 			f.Kind = tui.FileDir
+		case expandable(e) && e.Kind == api.FileKindFile:
+			f.Kind, f.Size = tui.FileDir, archiveSize
+		case expandable(e):
+			f.Kind, f.OpenLink, f.Size = tui.FileLink, true, archiveSize
 		case e.Kind == api.FileKindLink:
 			f.Kind = tui.FileLink
 		}
@@ -87,7 +97,7 @@ func (a *Area) askMarks(p *place) {
 }
 
 func (a *Area) askMark(p *place, l *listing) {
-	if p.browser == nil || l.loading || l.failed != "" {
+	if p.browser == nil || l.loading || l.failed != "" || p.inArchive(l.dir) {
 		return
 	}
 	f := &fetch{list: l, seq: l.seq}

@@ -24,7 +24,10 @@ const (
 // headButtons are the actions at the top right: only what applies now.
 func (f *File) headButtons() (out []look.Action) {
 	if f.Editing() {
-		return nil // the editor has its buttons below
+		return f.secretButtons() // the others are below
+	}
+	if f.older() {
+		return f.blameButtons([]look.Action{{Key: barCopyPath, Label: "Copy path"}})
 	}
 	if f.editable() {
 		out = append(out, look.Action{Key: "e", Label: "Edit"})
@@ -32,6 +35,10 @@ func (f *File) headButtons() (out []look.Action) {
 	if f.needsSudo() {
 		out = append(out, look.Action{Key: barUseSudo, Label: "Use sudo"})
 	}
+	if f.doc.content.ReadOnly {
+		return f.sudoButtons(append(out, look.Action{Key: barCopyPath, Label: "Copy path"}))
+	}
+	out = f.blameButtons(out)
 	out = append(out, f.previewButtons()...)
 	return f.sudoButtons(append(out, look.Action{Key: barCopyPath, Label: "Copy path"},
 		look.Action{Key: barInsertPath, Label: "Insert path"}))
@@ -76,10 +83,33 @@ func (f *File) buttons() []look.Action { return slices.Concat(f.headButtons(), f
 // Actions implements ui.ActionLister.
 func (f *File) Actions() []look.Action {
 	out := f.buttons()
+	if f.doc.content.ReadOnly {
+		return f.described(out)
+	}
 	if !f.Editing() && canPreview(f.path) { // above the file there is one button for the preview
 		out = append(out, look.Action{ID: doSafePreview, Label: previewLabels[doSafePreview]})
 	}
+	if f.blame == nil && !f.Editing() && f.doc.view != nil && !f.client.Blames() {
+		out = append(out, look.Action{ID: doBlame, Label: "Blame"}) // which offers the update
+	}
 	return f.described(out)
+}
+
+// blameButtons adds what turns the commits of the lines on and off.
+func (f *File) blameButtons(out []look.Action) []look.Action {
+	switch {
+	case f.blame == nil:
+		if f.doc.view != nil && f.client.Blames() {
+			out = append(out, look.Action{ID: doBlame, Label: "Blame"})
+		}
+		return out
+	case f.loading():
+		out = append(out, look.Action{ID: doStopBlame, Label: "Stop"})
+	}
+	if f.older() {
+		out = append(out, look.Action{ID: doNewer, Label: "Newer version"})
+	}
+	return append(out, look.Action{ID: doHideBlame, Label: "Hide blame"})
 }
 
 // MenuEntries implements ui.ActionLister.
@@ -90,7 +120,29 @@ func (f *File) Typing() bool { return f.Editing() || f.searching() }
 
 // do runs an action that has no key.
 func (f *File) do(id string) bool {
+	switch id {
+	case doBlame:
+		if !f.client.Blames() {
+			f.host.Outdated("Blame")
+			return true
+		}
+		f.startBlame()
+		return true
+	case doHideBlame:
+		f.endBlame()
+		return true
+	case doNewer:
+		f.newer()
+		return true
+	case doStopBlame:
+		f.stopBlame()
+		return true
+	}
 	switch {
+	case f.Editing() && id == doGenerate:
+		f.generate(f.buf)
+	case f.Editing() && id == doFill:
+		f.fillValues(f.buf)
 	case previewLabels[id] == "":
 		return false
 	case id == doStopPreview:
@@ -113,6 +165,10 @@ func (f *File) previewButtons() (out []look.Action) {
 
 // withPath copies the path of the file, or inserts it into the terminal used last.
 func (f *File) withPath(insert bool) {
+	if insert && f.doc.content.ReadOnly {
+		f.doc.note = archiveNote // a terminal cannot go there
+		return
+	}
 	at := f.at()
 	at.Space = f.space
 	if !insert {
@@ -126,7 +182,7 @@ func (f *File) withPath(insert bool) {
 }
 
 // hasText implements textArea.
-func (f *File) hasText() bool { return !f.Editing() && f.doc.view != nil }
+func (f *File) hasText() bool { return !f.Editing() && f.shownDoc().view != nil }
 
 // scrollRow implements textArea.
 func (f *File) scrollRow(step int) {
@@ -134,5 +190,5 @@ func (f *File) scrollRow(step int) {
 	if step < 0 {
 		key = keyUp
 	}
-	f.doc.view.Act(key)
+	f.shownDoc().view.Act(key)
 }

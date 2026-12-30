@@ -32,9 +32,8 @@ func TestMoveToAnotherFileSystem(t *testing.T) {
 	f.until("the originals to go", func() bool { return disk.Has("/srv/a.txt")+disk.Has("/srv/docs") == "" })
 	f.until("the list to show it", func() bool { return !f.shows("a.txt") && !f.shows("docs/") })
 
-	disk.Refuse("/srv/b.txt", "it changed after it was copied")
+	disk.Refuse("/srv/b.txt", "there is no room left")
 	move("b.txt")
-	f.arrives("one", "/srv/mnt/b.txt", "b")
 	f.until("what went wrong", func() bool { return f.shows("Move incomplete") })
 	if disk.Has("/srv/b.txt") != "b" {
 		t.Error("the original is gone")

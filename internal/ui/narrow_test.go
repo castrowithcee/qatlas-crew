@@ -279,6 +279,18 @@ var ways = map[string]way{
 			f.t.Error("no window")
 		}
 	},
+	"clone_repository": func(f *fixture, _ state.ID) {
+		f.line("do:clone_repository")
+		if _, ok := f.model.pop.(*cloneForm); !ok {
+			f.t.Error("no window")
+		}
+	},
+	"clones": func(f *fixture, _ state.ID) {
+		f.line("do:clones")
+		if got := f.model.hint.said(); got != "No repository is being cloned" {
+			f.t.Errorf("hint %q", got)
+		}
+	},
 	"doctor": func(f *fixture, _ state.ID) {
 		withSetup(f)
 		f.line("do:doctor")
@@ -287,6 +299,10 @@ var ways = map[string]way{
 	"leftovers": func(f *fixture, _ state.ID) {
 		f.line("do:leftovers")
 		f.asks(leftoversTitle)
+	},
+	"trash": func(f *fixture, _ state.ID) {
+		f.line("do:trash")
+		f.asks(trashTitle)
 	},
 	"session": func(f *fixture, _ state.ID) {
 		withSessions(f)

@@ -1,5 +1,5 @@
  ≡ Menu   + New space    │ ‹   ▯ ● secret.conf ×   ›   +   ◫            ▱   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │secret.conf
+ ❖ Spaces 1  ⚇ Agents 0  │secret.conf                                          ✧ Generate
  · demo                  │────────────────────────────────────────────────────────────────
                          │Sudo is open for 5 more minutes.
                          │Belongs to root.
@@ -19,6 +19,6 @@
                          │
                          │
                          │
-                         │  undo      search      +6 ›        ● modified  line 1, column 2
-      « Hide sidebar                                             End sudo   Cancel   Save
+                         │  Undo      Search      +6 ›        ● modified  line 1, column 2
+        « Collapse                                               End sudo   Cancel   Save
 

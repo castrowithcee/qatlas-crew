@@ -170,6 +170,35 @@ func TestCodexRecordedScreens(t *testing.T) {
 	}
 }
 
+// A line break that looked like a wrapped line may stand below a full row at another width.
+func TestCodexBreakBelowAFullRow(t *testing.T) {
+	asCodex := func(lines ...string) []row {
+		rows := rowsOf(t, lines...)
+		for i := range rows {
+			rows[i].codex, rows[i].fragment = true, rows[i].head
+		}
+		return rows
+	}
+	was := pattern(asCodex("aaaa bbbbb aaaa bbbb", "cc"), 21)
+	for _, tc := range []struct {
+		rows []string
+		want bool
+	}{
+		{[]string{"aaaa bbbbb", "aaaa bbbb", "cc"}, true},
+		{[]string{"aaaa bbbbb", "", "aaaa bbbb", "cc"}, false},
+	} {
+		if got := matches(asCodex(tc.rows...), was, 10); got != tc.want {
+			t.Errorf("%q: %v", tc.rows, got)
+		}
+	}
+	was = pattern(asCodex("aaaa bbbbb", "cc"), 12)
+	for _, rows := range [][]string{{"aaaa bbbbb", "", "cc"}, {"aaaa bbbbb", "cc"}} {
+		if !matches(asCodex(rows...), was, 10) {
+			t.Errorf("%q is refused", rows)
+		}
+	}
+}
+
 // Codex may continue a row in the next one after some characters.
 func TestCodexMatchesAtAnotherWidth(t *testing.T) {
 	t.Parallel()

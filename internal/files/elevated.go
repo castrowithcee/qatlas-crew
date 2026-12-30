@@ -3,28 +3,41 @@ package files
 import (
 	"crypto/rand"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
 	"path"
+	"sync"
 
+	"github.com/castrowithcee/qatlas-kit/fsys"
+	kit "github.com/castrowithcee/qatlas-kit/fsys/sftp"
 	"github.com/pkg/sftp"
 )
 
 // ErrEnded says that the service of an Elevated is gone.
 var ErrEnded = errors.New("the service for files has ended")
 
-// Elevated reads and saves files through an SFTP service that has more rights than this process. It keeps the
-// rules of Tree.
-type Elevated struct{ client *sftp.Client }
+// Elevated works on files through an SFTP service that has more rights than this process. It keeps the rules of Tree.
+type Elevated struct {
+	client *sftp.Client
+	// files is the way of the kit through the same service, which confines nothing. See Access.
+	files *kit.FS
+	turn  sync.Mutex // see ElevatedAccess
+}
 
 // NewElevated talks to the service behind stream. Closing the stream stays with the caller and ends all calls.
 func NewElevated(stream io.ReadWriteCloser) (*Elevated, error) {
-	client, err := sftp.NewClientPipe(stream, stream)
+	own, forKit := share(stream)
+	client, err := sftp.NewClientPipe(own, own)
 	if err != nil {
 		return nil, err
 	}
-	return &Elevated{client}, nil
+	files, err := kit.New(kit.Options{Stream: forKit, Root: true, TempPrefix: tempPrefix})
+	if err != nil {
+		return nil, err
+	}
+	return &Elevated{client: client, files: files}, nil
 }
 
 // Wait returns when the service has ended.
@@ -47,9 +60,12 @@ func (e *Elevated) Save(root, rel string, edit Edit) (Saved, error) {
 }
 
 func serviceError(err error) error {
-	if errors.Is(err, sftp.ErrSSHFxConnectionLost) || errors.Is(err, sftp.ErrSSHFxNoConnection) ||
-		errors.Is(err, io.ErrClosedPipe) || errors.Is(err, os.ErrClosed) {
+	switch {
+	case errors.Is(err, sftp.ErrSSHFxConnectionLost), errors.Is(err, sftp.ErrSSHFxNoConnection),
+		errors.Is(err, io.ErrClosedPipe), errors.Is(err, os.ErrClosed), errors.Is(err, fsys.ErrDisconnected):
 		return ErrEnded
+	case errors.Is(err, fsys.ErrNotExist) && !errors.Is(err, fs.ErrNotExist):
+		return fmt.Errorf("%w: %w", fs.ErrNotExist, err)
 	}
 	return err
 }
@@ -152,9 +168,8 @@ func (t elevatedTree) fill(tmp string, data []byte, old fs.FileInfo) error {
 	if err := f.Chmod(old.Mode()); err != nil {
 		return errors.Join(ErrRights, err)
 	}
-	var refusal *sftp.StatusError
-	if err := f.Sync(); err != nil && !(errors.As(err, &refusal) && refusal.FxCode() == sftp.ErrSSHFxOpUnsupported) {
-		return err // a service that cannot sync is good enough
+	if err := syncFile(f); err != nil {
+		return err
 	}
 	info, err := f.Stat()
 	if err != nil {
@@ -164,4 +179,13 @@ func (t elevatedTree) fill(tmp string, data []byte, old fs.FileInfo) error {
 		return ErrRights
 	}
 	return f.Close()
+}
+
+// syncFile writes f to the disk. A service that cannot is good enough.
+func syncFile(f *sftp.File) error {
+	var refusal *sftp.StatusError
+	if err := f.Sync(); err != nil && !(errors.As(err, &refusal) && refusal.FxCode() == sftp.ErrSSHFxOpUnsupported) {
+		return err
+	}
+	return nil
 }

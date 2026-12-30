@@ -1,11 +1,12 @@
 |‹  … ×  › +  ◫  ⊞   ▱   ⎇   ≡   Actions |
 |                                        |
-|                                        |
+| ◖                                      |
 
-|aabbbbbaaaaaaaaaaa.aaa.aaa.aaa.aaaaaaaaa|
-|........................................|
-|........................................|
+|aabbbbbaaaaaaaaaaacaaacaaacaaacaaaaaaaaa|
+|cccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccccccccccccccccc|
 
-a "\x1b[2;7m"
-b "\x1b[1;7;34m"
+a "\x1b[2;7;97;40m"
+b "\x1b[1;7;96;40m"
+c "\x1b[97;40m"
 cursor none

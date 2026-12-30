@@ -1,0 +1,47 @@
+| ≡ Menu  + New space     │ ❯ 1  ×    ❯ 2      ❯ 3      ❯ 4     +   ◫      ⊞ Overview  ▱  ⎇   ⤢  ↯ Actions |
+| ❖ Spaces 2  ⚇ Agents 0  │                                                  │ ▱ Files           □   ⋯   × |
+| · app                  ▾│                                                  │                             |
+|   1 repos               │                                                  │29x13 focused true           |
+|   ├─ · login            ╭──────────────────────────────────────────────────────╮ evil                    |
+|   └─ · search           │ Close space?                                       × │                         |
+| · docs                  │ ──────────────────────────────────────────────────── │                         |
+|   1 repos               │ All programs in "app" will end.                      │                         |
+|                         │                                                      │                         |
+|                         │                                      Cancel   Close  │                         |
+|                         ╰──────────────────────────────────────────────────────╯                         |
+|                         │                                                  │                             |
+|                         │                                                  │                             |
+|                         │                                                  │                             |
+|        « Collapse                                                          │                             |
+| ◖                                                                                                        |
+
+|aaaaaaaaaaaaaaaaaaaaabbbbcddddddddbaaaaaaaabaaaaaaaabaaaaaaaabaaabaaabbbbaaaaaaaaaaaaeeeaaabaaaaaaaaaaaaaa|
+|ffffffffffffaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcfffffffffbbbbbbbbbaaabaaabaaa|
+|dddgggddddddddddddddddddhcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|dddhhhhhhhdddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|biiiiicbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|biiiiicbbbbbbbbbbbbbbbbbbjbkkkkkkkkkkkkibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbbjbccccccccccccccccccccccccccccccccccccccccccccccccccccbjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbjjjjjjjbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbllllllllbfffffffbjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+
+a "\x1b[38;2;220;224;236;48;2;48;51;62m"
+b "\x1b[38;2;220;224;236;48;2;27;30;41m"
+c "\x1b[38;2;81;84;96;48;2;27;30;41m"
+d "\x1b[38;2;220;224;236;48;2;68;71;82m"
+e "\x1b[1;38;2;143;214;217;48;2;48;51;62m"
+f "\x1b[1;38;2;27;30;41;48;2;143;214;217m"
+g "\x1b[1;38;2;220;224;236;48;2;68;71;82m"
+h "\x1b[38;2;143;214;217;48;2;68;71;82m"
+i "\x1b[38;2;154;158;170;48;2;27;30;41m"
+j "\x1b[38;2;143;214;217;48;2;27;30;41m"
+k "\x1b[1;38;2;220;224;236;48;2;27;30;41m"
+l "\x1b[4;38;2;220;224;236;48;2;48;51;62m"
+cursor none

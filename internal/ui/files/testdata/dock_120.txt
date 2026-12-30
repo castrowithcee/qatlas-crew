@@ -3,18 +3,18 @@
  · demo                  │                                                               │  demo
                          │                                                               │ + New   ⌕ Find   ☐   ⋯
                          │                                                               │──────────────────────────────
-                         │                                                               │      NAME ▲
-                         │                                                               │      ───────────────────────
-                         │                                                               │>       ..
-                         │                                                               │    ▸ ▱ current -> docs
-                         │                                                               │  • ▸ ▱ docs/
-                         │                                                               │      ▯ a_long_file_name_of_…
-                         │                                                               │      ▯ logo.png
-                         │                                                               │  M   ▯ main.go
-                         │                                                               │      ▯ notes.txt
+                         │                                                               │    NAME ▲
+                         │                                                               │    ─────────────────────────
+                         │                                                               │>     ..
+                         │                                                               │  ▸ ▱ current -> docs
+                         │                                                               │  ▸ ▱ docs/                 •
+                         │                                                               │    ▯ a_long_file_name_of_…
+                         │                                                               │    ▯ logo.png
+                         │                                                               │    ▯ main.go               M
+                         │                                                               │    ▯ notes.txt
                          │                                                               │
                          │                                                               │
                          │                                                               │
                          │                                                               │
-      « Hide sidebar                                                                     │ ⇅   ⇡   ▱   ◉   ⎇   ▦
-
+        « Collapse                                                                       │ ⇅   ⇡   ▱   ◉   ⎇   ▦
+ ◖
