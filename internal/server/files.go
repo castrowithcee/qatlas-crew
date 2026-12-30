@@ -29,6 +29,9 @@ type fileWork struct {
 	running atomic.Int32
 	mu      sync.Mutex
 	stop    context.CancelFunc // ends the latest search
+	// count and counts belong to the goroutine that serves the connection.
+	count  *usageCount
+	counts uint64
 }
 
 func init() {

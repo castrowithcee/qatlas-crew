@@ -89,6 +89,10 @@
       {
         "name": "files.trash",
         "summary": "files can be put into the trash, which can be listed, restored from and emptied"
+      },
+      {
+        "name": "files.usage",
+        "summary": "what takes the room in a folder can be counted"
       }
     ]
   },
@@ -365,6 +369,9 @@
             "files.pack.download",
             "files.job.read",
             "files.job.end",
+            "files.usage.start",
+            "files.usage.read",
+            "files.usage.end",
             "files.draft.write",
             "files.draft.read",
             "files.draft.drop",
@@ -8025,6 +8032,147 @@
         "properties": {
           "job": {
             "description": "job of files.pack, files.unpack or files.pack.download",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.usage.start",
+      "summary": "Start counting what takes the room in a folder",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "job": {
+            "description": "count to read with files.usage.read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.usage.read",
+      "summary": "Read how counting a folder stands",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "job": {
+            "description": "count of files.usage.start on this connection",
+            "type": "string"
+          },
+          "path": {
+            "description": "folder to show, relative to the counted one",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "counted": {
+            "description": "entries counted so far",
+            "type": "integer"
+          },
+          "done": {
+            "description": "the count has ended",
+            "type": "boolean"
+          },
+          "entries": {
+            "description": "the entries of the folder, the largest first",
+            "items": {
+              "properties": {
+                "count": {
+                  "description": "how many entries an empty name stands for",
+                  "type": "integer"
+                },
+                "dir": {
+                  "description": "a folder",
+                  "type": "boolean"
+                },
+                "name": {
+                  "description": "name of the entry, untrusted, empty for the smaller ones together",
+                  "type": "string"
+                },
+                "partly": {
+                  "description": "something in it cannot be read",
+                  "type": "boolean"
+                },
+                "unreadable": {
+                  "description": "the entry itself cannot be read",
+                  "type": "boolean"
+                },
+                "used": {
+                  "description": "bytes it takes with all it holds",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "used"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "failed": {
+            "description": "the folder could not be counted",
+            "type": "boolean"
+          },
+          "partly": {
+            "description": "something cannot be read, so the sizes are only the least",
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "why it failed",
+            "type": "string"
+          },
+          "sizes": {
+            "description": "for some files only their size is known, not the room they take",
+            "type": "boolean"
+          },
+          "used": {
+            "description": "bytes the folder takes with all it holds",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.usage.end",
+      "summary": "Stop counting a folder",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "job": {
+            "description": "count of files.usage.start on this connection",
             "type": "string"
           }
         },

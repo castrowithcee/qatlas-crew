@@ -79,6 +79,9 @@ const (
 	// CapFilesTrash means that the server knows the trash of its machine, see the
 	// methods "files.trash" of package api.
 	CapFilesTrash = "files.trash"
+	// CapFilesUsage means that the server counts what takes the room in a folder,
+	// see the methods "files.usage" of package api.
+	CapFilesUsage = "files.usage"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

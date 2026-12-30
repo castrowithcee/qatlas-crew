@@ -33,6 +33,8 @@ func (a *Area) headButtons() []look.Action {
 	switch {
 	case p.pick != nil:
 		return nil // it has its buttons below
+	case p.usage != nil:
+		return p.usage.headButtons()
 	case p.grep != nil:
 		return a.sudoButtons(p.grep.headButtons())
 	}
@@ -44,6 +46,8 @@ func (a *Area) footButtons() []look.Action {
 	switch p := a.at; {
 	case p.pick != nil:
 		return p.pick.footButtons()
+	case p.usage != nil:
+		return nil
 	case p.grep != nil:
 		if p.grep.typing {
 			return confirm("Search")

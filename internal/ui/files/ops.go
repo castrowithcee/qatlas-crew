@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -31,6 +32,7 @@ const (
 	opSend      = "send"
 	opCopyPath  = "copy path"
 	opUpload    = "upload"
+	opUsage     = "disk usage"
 	opDownload  = "download"
 	// opUploadFolder is for dialogs of a system that ask either for files or for a folder.
 	opUploadFolder = "upload folder"
@@ -69,7 +71,7 @@ type deleteMsg struct {
 
 // browsing reports that the list shows the entries of a folder, to act on.
 func (p *place) browsing() bool {
-	return p.grep == nil && p.pick == nil && p.browser != nil && !p.searching() && p.list.failed == ""
+	return p.grep == nil && p.pick == nil && p.usage == nil && p.browser != nil && !p.searching() && p.list.failed == ""
 }
 
 // marked is the marked entry, as far as the server can take its name back.
@@ -149,6 +151,9 @@ func (p *place) viewChoices(t target) (out []ui.Choice) {
 		add("Filter", opFilter)
 	}
 	add("Find text", opFindText)
+	if p.browsing() {
+		add("Disk usage", opUsage) // of the marked folder, else of the shown one
+	}
 	if p.canGoUp() {
 		add("Parent folder", opParent)
 	}
@@ -240,6 +245,12 @@ func (a *Area) operate(msg opMsg) {
 		a.findText(p)
 	case opParent:
 		a.up(p)
+	case opUsage:
+		dir := t.dir
+		if t.kind == api.FileKindDir {
+			dir = append(slices.Clone(dir), t.name)
+		}
+		a.openUsage(p, dir)
 	case opTop:
 		p.browser = nil
 		a.open(p, nil)

@@ -91,7 +91,7 @@ func packStand(j transfer.Job) (text string, bad, ok bool) {
 		return "Starting", false, true
 	case transfer.Packing:
 		return fmt.Sprintf("%s on %s, %d of %s, %s of %s", doing, j.Order.From.Name, j.EntriesDone,
-			counted(j.Entries, "file", "files"), sizeText(j.BytesDone), sizeText(j.Bytes)), false, true
+			counted(j.Entries, "file", "files"), SizeText(j.BytesDone), SizeText(j.Bytes)), false, true
 	}
 	if work == transfer.WorkZip {
 		return zipStand(j)
