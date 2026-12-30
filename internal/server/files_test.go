@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -103,12 +104,36 @@ func TestFilesAndGit(t *testing.T) {
 	if m := marksOf(api.FilesAt{Root: dir}).Marks; m["repo"] != api.MarkModified {
 		t.Errorf("marks of a repository below: %v", m)
 	}
+	put(t, filepath.Join(repo, "fresh", "deep", "file"), "x")
+	wantMatchMarks(t, c, dir)
 	for _, all := range []bool{false, true} {
 		var found api.FileMatches
 		c.must(api.MethodFilesGrep,
 			api.FilesSearch{FilesAt: api.FilesAt{Root: dir}, Query: "needle", Ignored: all}, &found)
 		if want := map[bool]int{false: 2, true: 3}[all]; len(found.Matches) != want {
 			t.Errorf("ignored %v: %+v", all, found.Matches)
+		}
+	}
+}
+
+// wantMatchMarks looks for names below dir, where TestFilesAndGit has its repository.
+func wantMatchMarks(t *testing.T, c *testClient, dir string) {
+	t.Helper()
+	for query, want := range map[string]map[string]string{
+		"kept": {"repo/sub/kept": api.MarkModified}, "sub": {"repo/sub": api.MarkModified}, "repo": {"repo": api.MarkModified},
+		"e": {"repo": api.MarkModified, "repo/sub/kept": api.MarkModified, "repo/new": api.MarkNew, "repo/staged": api.MarkStaged,
+			"repo/fresh": api.MarkNew, "repo/fresh/deep": api.MarkNew, "repo/fresh/deep/file": api.MarkNew, "repo/.gitignore": ""},
+	} {
+		var found api.FileMatches
+		c.must(api.MethodFilesFind, api.FilesSearch{FilesAt: api.FilesAt{Root: dir}, Query: query}, &found)
+		got := map[string]string{}
+		for _, m := range found.Matches {
+			if !strings.HasPrefix(m.Path, "repo/.git/") && m.Path != "repo/.git" {
+				got[m.Path] = m.Mark
+			}
+		}
+		if fmt.Sprint(got) != fmt.Sprint(want) {
+			t.Errorf("matches of %q: %v, want %v", query, got, want)
 		}
 	}
 }
