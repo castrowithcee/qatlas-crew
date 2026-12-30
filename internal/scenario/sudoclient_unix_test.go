@@ -3,31 +3,21 @@
 package scenario
 
 import (
-	"bufio"
-	"bytes"
 	"encoding/json"
 	"errors"
-	"io"
 	"os/exec"
 	"path/filepath"
-	"time"
+	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
-// rootClient is a connection to the server of the new user, through its bridge as from another machine.
+// rootClient is a connection to the server of the new user.
 type rootClient struct {
-	h    *rootHost
-	conn *proto.Conn
-	last uint64
-	stop func() // ends the connection, so that a read returns
-}
-
-type bridged struct {
-	io.Reader
-	io.WriteCloser
+	*client
+	h *rootHost
 }
 
 // connect starts a bridge as the user of the server, which starts the server if none runs, and attaches.
@@ -39,77 +29,8 @@ func (h *rootHost) connect() *rootClient {
 		"SHELL=/bin/sh", "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
 		"/bin/sh", "-c", `cd "$HOME" && umask 022 && exec "$@"`, "sh",
 		filepath.Join(h.base, "qcrew"), "remote-bridge", "default")
-	var said bytes.Buffer
-	cmd.Stderr, cmd.WaitDelay = &said, time.Minute
-	in, err := cmd.StdinPipe()
-	if err != nil {
-		h.t.Fatal(err)
-	}
-	out, err := cmd.StdoutPipe()
-	if err != nil {
-		h.t.Fatal(err)
-	}
-	if err := cmd.Start(); err != nil {
-		h.t.Fatal(err)
-	}
-	c := &rootClient{h: h, stop: func() { _ = in.Close(); _ = out.Close() }}
-	t := h.t
-	t.Cleanup(func() { c.stop(); _ = cmd.Wait() })
-	limit := time.AfterFunc(deadline, c.stop)
-	defer limit.Stop()
-	r := bufio.NewReader(out)
-	if err := skipToBridge(r); err != nil {
-		t.Fatalf("bridge: %v\n%s", err, said.String())
-	}
-	c.conn, err = proto.ClientHandshake(bridged{r, in}, proto.Hello{Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: []string{proto.CapFilesSudo, proto.CapFilesPermissions, proto.CapFilesCopy, proto.CapFilesUndo,
-			proto.CapFilesTrash, proto.CapFilesRenameMany}, Program: "scenario"})
-	if err != nil {
-		t.Fatalf("handshake: %v\n%s", err, said.String())
-	}
-	c.must(api.MethodClientAttach, api.Size{Cols: 80, Rows: 24}, nil)
-	return c
-}
-
-// call sends a request and waits for its answer. Neither is logged, as one holds the password.
-func (c *rootClient) call(method string, params any) (json.RawMessage, error) {
-	c.h.t.Helper()
-	b, err := json.Marshal(params)
-	if err != nil {
-		c.h.t.Fatal(err)
-	}
-	c.last++
-	limit := time.AfterFunc(deadline, c.stop)
-	defer limit.Stop()
-	err = c.conn.Send(&proto.Message{Kind: proto.KindRequest, ID: c.last, Method: method, Params: b,
-		Secret: method == api.MethodSudoAnswer})
-	for err == nil {
-		var in *proto.Incoming
-		if in, err = c.conn.Recv(); err != nil {
-			break
-		}
-		if m := in.Message; m != nil && m.ID == c.last && (m.Kind == proto.KindResponse || m.Kind == proto.KindError) {
-			if m.Error != nil {
-				return nil, m.Error
-			}
-			return m.Result, nil
-		}
-	}
-	c.h.t.Fatalf("no answer to %s within %s: %v", method, deadline, err)
-	return nil, err
-}
-
-// must is a request that works. It returns the answer as it came.
-func (c *rootClient) must(method string, params, result any) string {
-	c.h.t.Helper()
-	raw, err := c.call(method, params)
-	if err == nil && result != nil {
-		err = json.Unmarshal(raw, result)
-	}
-	if err != nil {
-		c.h.t.Fatalf("%s: %v", method, err)
-	}
-	return string(raw)
+	return &rootClient{h: h, client: dial(func() *testing.T { return h.t }, cmd, proto.CapFilesSudo,
+		proto.CapFilesPermissions, proto.CapFilesCopy, proto.CapFilesUndo, proto.CapFilesTrash, proto.CapFilesRenameMany)}
 }
 
 func (c *rootClient) sudoSays(method string, params any) (out api.SudoState) {
