@@ -1,0 +1,24 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ main.go ×   +   ◫ Split     ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │main.go
+ · demo                  │ ✎ Edit   ☻ Hide blame   ❐ Copy path   ↦ Insert path
+                         │──────────────────────────────────────────────────────────────────────────
+                         │aaaaaaa 2023-11-14 Bea\x1b[3…   1 package main
+                         │                                2
+                         │bbbbbbb 2020-09-13 Christoph…   3 func main() {
+                         │not yet                         4     println("hi")
+                         │                                5 }
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse                                        Search      Wrap lines off           1-5/5
+

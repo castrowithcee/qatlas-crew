@@ -24,6 +24,11 @@ type DiffShower interface {
 	ShowDiff(what any)
 }
 
+// CommitShown is a commit that a DiffShower takes beside what Host.ShowDiff gives.
+type CommitShown struct {
+	Repo, ID, Subject string // Repo as git.repos names it, Subject is untrusted
+}
+
 // Titled is an area that gives its tab a name, "" for the usual one.
 type Titled interface{ Title() string }
 
@@ -111,4 +116,17 @@ func (m *Model) tabName(c *client.Client, sp *state.Space, t *state.Tab) string 
 		}
 	}
 	return TabName(c, sp, t)
+}
+
+// ShowCommit opens the tab for diffs of the folder of the area with a commit of one of its repositories.
+func (h areaHost) ShowCommit(c CommitShown) {
+	if h.gone() {
+		return
+	}
+	if !h.m.client.Diffs() {
+		h.m.tellOutdated(h.m.machine.now.ID, "Showing a commit")
+		return
+	}
+	p := api.TabOpen{Kind: state.KindDiff, Space: h.of.space, Of: h.of.tab, Stack: h.m.client.Stack()}
+	h.m.openTab(p, func(a *areaTab) { h.m.giveDiff(a, c) })
 }

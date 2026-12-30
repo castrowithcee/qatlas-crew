@@ -41,6 +41,8 @@ var about = map[string]look.Action{
 	"Search": {Desc: "In all files"}, "Apply": {Desc: "Keep the filter"}, "Stop": {Desc: "End the search"},
 	"Done": {Desc: "Back to the list as it was"}, "More": {Desc: "Further actions of this folder"}, "Preview in browser": {Desc: "See this file in your browser"},
 	"Safe preview": {Desc: "Without scripts and Internet"}, "Stop preview": {Desc: "End the preview in the browser"},
+	"Blame": {Desc: "Who changed each line last"}, "Hide blame": {Desc: "Only the text"},
+	"Newer version": {Desc: "Back to where you came from"},
 }
 
 // uncounted is label without what it counts.

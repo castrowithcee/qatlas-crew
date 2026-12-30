@@ -109,6 +109,10 @@
       {
         "name": "files.copy",
         "summary": "the server copies and moves files within its machine by itself"
+      },
+      {
+        "name": "git.blame",
+        "summary": "the server tells who changed each line of a file"
       }
     ]
   },
@@ -331,6 +335,8 @@
             "git.log",
             "git.commit",
             "git.commit.diff",
+            "git.blame",
+            "git.blame.text",
             "git.branches",
             "git.worktrees",
             "git.worktree.suggest",
@@ -4318,6 +4324,171 @@
         "required": [
           "revision"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "git.blame",
+      "summary": "Read who changed each line of a file",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "commit": {
+            "description": "commit whose version of the file to read, else the working tree",
+            "type": "string"
+          },
+          "name": {
+            "description": "path of the file in the repository at that commit",
+            "type": "string"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "reader": {
+            "description": "tells the views of one connection apart, each has one reading of a version at a time",
+            "type": "integer"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          },
+          "stop": {
+            "description": "end the reading of the same version and view and do nothing else",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "commits": {
+            "description": "the commits the lines come from",
+            "items": {
+              "properties": {
+                "author": {
+                  "description": "who wrote it, untrusted",
+                  "type": "string"
+                },
+                "boundary": {
+                  "description": "the history ends at this commit",
+                  "type": "boolean"
+                },
+                "id": {
+                  "description": "the commit, all zeros for lines not committed",
+                  "type": "string"
+                },
+                "previous": {
+                  "description": "the commit before it, unset for the first version of the file",
+                  "type": "string"
+                },
+                "previous_name": {
+                  "description": "name of the file there, untrusted",
+                  "type": "string"
+                },
+                "subject": {
+                  "description": "first line of its message, untrusted",
+                  "type": "string"
+                },
+                "when": {
+                  "description": "when, in milliseconds since 1970",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "cut": {
+            "description": "the file has further lines",
+            "type": "boolean"
+          },
+          "lines": {
+            "description": "for each line the position of its commit in commits",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "path of the file in the repository",
+            "type": "string"
+          },
+          "not_tracked": {
+            "description": "no commit holds the file",
+            "type": "boolean"
+          },
+          "repo": {
+            "description": "repository as git.repos names it for the folder",
+            "type": "string"
+          },
+          "shallow": {
+            "description": "the clone lacks the older part of its history",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "git.blame.text",
+      "summary": "Read a file as it was at a commit",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "commit": {
+            "description": "commit whose version of the file to read, else the working tree",
+            "type": "string"
+          },
+          "name": {
+            "description": "path of the file in the repository at that commit",
+            "type": "string"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "reader": {
+            "description": "tells the views of one connection apart, each has one reading of a version at a time",
+            "type": "integer"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          },
+          "stop": {
+            "description": "end the reading of the same version and view and do nothing else",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "binary": {
+            "description": "the file is binary",
+            "type": "boolean"
+          },
+          "cut": {
+            "description": "the file is larger than what came",
+            "type": "boolean"
+          },
+          "text": {
+            "description": "the text, untrusted",
+            "type": "string"
+          }
+        },
         "type": "object"
       }
     },
