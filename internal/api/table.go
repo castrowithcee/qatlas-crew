@@ -106,7 +106,7 @@ var Methods = []Method{
 	{Name: MethodGitStage, Summary: "Stage a file or all changes", Args: GitFiles{}},
 	{Name: MethodGitUnstage, Summary: "Take a file or everything out of the next commit", Args: GitFiles{}},
 	{Name: MethodGitLines, Summary: "Stage or take back lines of a diff", Args: GitLines{}},
-	{Name: MethodGitDiscard, Summary: "Discard the unstaged changes of a file", Args: GitDiscard{}},
+	{Name: MethodGitDiscard, Summary: "Put the unstaged changes of a file into the trash", Args: GitDiscard{}, Result: GitDiscarded{}},
 	{Name: MethodGitCommitLast, Summary: "Read the message of the last commit", Args: GitAt{}, Result: GitLast{}},
 	{Name: MethodGitCommitCreate, Summary: "Commit what is staged, or amend the last commit", Args: GitCommitCreate{},
 		Result: GitCommitted{}},

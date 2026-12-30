@@ -4,6 +4,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -28,13 +29,19 @@ type discardMsg struct {
 }
 
 // change sends a method that changes the repository and then reads it anew.
-func (c *changes) change(method string, params any) {
+func (c *changes) change(method string, params any) { alter(c, method, params, func(struct{}) {}) }
+
+// alter is change for a method with an answer, which done gets if it went well.
+func alter[T any](c *changes, method string, params any, done func(T)) {
 	if c.busy {
 		return
 	}
 	c.busy, c.note = true, ""
-	ask(c.a, method, params, func(_ struct{}, err error) {
+	ask(c.a, method, params, func(res T, err error) {
 		c.busy = false
+		if err == nil {
+			done(res)
+		}
 		c.a.tellOthers()
 		if !c.a.live(c.at, c) {
 			return
@@ -99,8 +106,15 @@ func (c *changes) askDiscard() {
 	if e.change.Untracked {
 		lost = e.path + " is in no commit. The file is removed."
 	}
+	lines := []string{lost}
+	switch {
+	case !c.a.client.Can(proto.CapFilesTrash):
+		lines = append(lines, "A copy stays in the state folder of the server.")
+	case e.change.Tree != "D":
+		lines = append(lines, "The file as it is now goes to the trash.")
+	}
 	c.a.host.Ask(ui.Question{
-		Title: "Discard changes?", Lines: []string{lost, "A copy stays in the state folder of the server."},
+		Title: "Discard changes?", Lines: lines,
 		Choices: []ui.Choice{{Label: "Discard", Msg: discardMsg{c, e.path, e.change.Revision}}, {Label: "Cancel"}},
 	})
 }
@@ -165,6 +179,12 @@ func (c *changes) do(id string) bool {
 
 func (c *changes) takeDiscard(msg tea.Msg) {
 	if m, ok := msg.(discardMsg); ok && m.view == c {
-		c.change(api.MethodGitDiscard, api.GitDiscard{GitAt: c.gitAt(), Path: m.path, Revision: m.revision, Confirm: true})
+		req := api.GitDiscard{GitAt: c.gitAt(), Path: m.path, Revision: m.revision, Confirm: true}
+		at := c.a.client // the one that can take it back
+		alter(c, api.MethodGitDiscard, req, func(res api.GitDiscarded) {
+			if res.Undo != "" {
+				c.a.host.OfferUndo(at, ui.UndoOffer{ID: res.Undo, Said: look.BaseName(m.path) + " discarded"})
+			}
+		})
 	}
 }
