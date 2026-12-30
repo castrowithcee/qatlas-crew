@@ -59,7 +59,15 @@ func (m *Model) sendInto(machine, folder string) {
 	}
 }
 
-// pickerButtons are those of the window that sends. The one for a new space has none, its first row is what it is for.
+// manage is what else the window of a new space offers.
+func (p *picker) manage() []windowButton {
+	if p.send != nil {
+		return nil
+	}
+	return []windowButton{{label: "Clone repository", surface: "pickclone", target: target{kind: onPicker, action: actPickClone}}}
+}
+
+// buttons are those of the window that sends. The one for a new space has none, its first row is what it is for.
 func (p *picker) buttons() []windowButton {
 	if p.send == nil {
 		return nil

@@ -72,6 +72,8 @@ const (
 	// only the folder. For a client that only knows CapTabKinds it is a tab of an
 	// unknown kind.
 	CapTabDiffs = "tab.diffs"
+	// CapGitClone means that the server clones repositories, see "git.clone".
+	CapGitClone = "git.clone"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

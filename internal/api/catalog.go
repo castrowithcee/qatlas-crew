@@ -111,4 +111,5 @@ var Capabilities = []Entry{
 	{proto.CapTabKinds, "a tab can show an overview, files, git or a file in place of a terminal"},
 	{proto.CapTabMirrors, "a tab can show the terminal of a tab in another space"},
 	{proto.CapTabDiffs, "a tab can show the diff or commit that is chosen in git"},
+	{proto.CapGitClone, "the server clones repositories and opens them as spaces"},
 }

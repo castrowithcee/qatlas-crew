@@ -28,14 +28,14 @@
 |  Next agent                            |
 |  Go to notification                    |
 |  Transfers                             |
+|  Clone repository…                     |
+|  Clones                                |
 |  Full screen                           |
 |  Keys                                  |
 |  Reload config                         |
 |  Doctor                                |
 |  Leftover processes                    |
 |  Detach                                |
-|                                        |
-|                                        |
 | × Close   home · ❯ 1                   |
 | 0 waiting · 1 working                  |
 

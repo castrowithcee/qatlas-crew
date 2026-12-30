@@ -20,6 +20,7 @@ var actionIcons = map[string]tui.IconName{
 	// the sidebar
 	"Menu": IconMenu, "New space": icons.Plus, "Spaces": icons.Stack, "Agents": IconAgent,
 	"Sort": icons.SortDescending, "Settings": icons.Settings, "New tab": icons.Plus, "New agent": icons.Plus, "New worktree": IconGit,
+	"Clone repository": icons.Download, "Clones": icons.Download,
 	// files
 	"New": icons.Plus, "New file": icons.Plus, "New folder": icons.Plus, "Edit": icons.Edit, "Rename": icons.Edit,
 	"Find": icons.Search, "Find name": icons.Search, "Find text": icons.Search, "New search": icons.Search,

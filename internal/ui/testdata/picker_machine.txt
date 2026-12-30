@@ -1,7 +1,7 @@
 | ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫   ▱ Files   ⤢   ↯ Actions |
 | ❖ Spaces 3  ⚇ Agents 0  │                                       │                                        |
 | ▾ this machine        ╭──────────────────────────────────────────────────────────╮                       |
-| · home                │ New space                                              × │                       |
+| · home                │ New space                         ⇩ Clone repository   × │                       |
 | ▾ one                 │ ──────────────────────────────────────────────────────── │                       |
 | · on one              │ On machine  one ▾                                        │                       |
 | ▾ two         ○ offlin│ /there                                                   │                       |
@@ -26,7 +26,7 @@
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab.......................................b........................................|
 |.eeffffffffffff........eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................|
-|dddggggdddddddddddddddde.hhhhhhhhhb...............................................e.......................|
+|dddggggdddddddddddddddde.hhhhhhhhhb.......................aaaaaaaaaaaaaaaaaaaa....e.......................|
 |.eefff.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.......................|
 |.b.....................e.bbbbbbbbbbbaaaaaaa.......................................e.......................|
 |.eefff.........bbbbbbbbe.hhhhhh...................................................e.......................|

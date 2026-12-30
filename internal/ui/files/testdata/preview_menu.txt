@@ -7,8 +7,9 @@
                          │ │ ⛨ Safe preview                   │
                          │ │ + New file                     n │
                          │ │ + New folder                   N │
-                         │ │ ▽ Filter                       / │
-                         │>│ ⌕ Find text                    f │
+                         │ │ ⇩ Clone repository               │
+                         │>│ ▽ Filter                       / │
+                         │ │ ⌕ Find text                    f │
                          │ │ ⇡ Parent folder                u │
                          │ ├──────────────────────────────────┤
                          │ │ ➜ Move                           │
@@ -19,6 +20,5 @@
                          │ │ ❐ Copy path                      │
                          │ │ ↦ Insert path into shell         │
                          │ ├──────────────────────────────────┤
-                         │ │ ⌫ Delete                  delete │
-        « Collapse         ╰──────────────────────────────────╯rs first   ◉   ⎇   ▦
-
+        « Collapse         │ ⌫ Delete                  delete │rs first   ◉   ⎇   ▦
+                           ╰──────────────────────────────────╯

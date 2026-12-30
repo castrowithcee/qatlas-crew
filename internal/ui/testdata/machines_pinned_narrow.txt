@@ -1,41 +1,41 @@
 |     ❖ Spaces 3          ⚇ Agents 0     |
 |────────────────────────────────────────|
-| ▾ Pinned                               |
-| · home                               ★ |
-|   this machine                         |
-| · on one                             ★ |
-|   one ○ offline                        |
-| · on two                             ★ |
-|   two                                  |
-| ▾ this machine                         |
-|  No spaces                             |
-| ▾ one                       ○ offline  |
-| ▾ two                               ●  |
-|  No spaces                             |
-| tabs in home ───────────────────────── |
-|  · ❯ 1                                 |
-|  · ❯ 2                                 |
-|  + new tab                             |
-|  + new agent                           |
-| menu ───────────────────────────────── |
-|  Files                                 |
-|  Actions                               |
-|  Settings                              |
-|  + new space                           |
-|  Pane…                                 |
-|  Group…                                |
-|  Tab…                                  |
-|  Space…                                |
-|  Go to                                 |
-|  Snippets                              |
-|  Previous agent                        |
-|  Next agent                            |
-|  Go to notification                    |
-|  Transfers                             |
-|  Full screen                           |
-|  Keys                                  |
-|  Reload config                         |
-|  Doctor                                |
+| ▾ Pinned                              ▐|
+| · home                               ★▐|
+|   this machine                        ▐|
+| · on one                             ★▐|
+|   one ○ offline                       ▐|
+| · on two                             ★▐|
+|   two                                 ▐|
+| ▾ this machine                        ▐|
+|  No spaces                            ▐|
+| ▾ one                       ○ offline ▐|
+| ▾ two                               ● ▐|
+|  No spaces                            ▐|
+| tabs in home ─────────────────────────▐|
+|  · ❯ 1                                ▐|
+|  · ❯ 2                                ▐|
+|  + new tab                            ▐|
+|  + new agent                          ▐|
+| menu ─────────────────────────────────▐|
+|  Files                                ▐|
+|  Actions                              ▐|
+|  Settings                             ▐|
+|  + new space                          ▐|
+|  Pane…                                ▐|
+|  Group…                               ▐|
+|  Tab…                                 ▐|
+|  Space…                               ▐|
+|  Go to                                ▐|
+|  Snippets                             ▐|
+|  Previous agent                       ▐|
+|  Next agent                           ▐|
+|  Go to notification                   ▐|
+|  Transfers                            ▐|
+|  Clone repository…                    ▐|
+|  Clones                               ▐|
+|  Full screen                          ▐|
+|  Keys                                 ▕|
 | × Close   home · ❯ 1                   |
 | 0 waiting · 0 working                  |
 
@@ -76,7 +76,7 @@
 |........................................|
 |........................................|
 |........................................|
-|........................................|
+|.......................................c|
 |iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii|
 |iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii|
 

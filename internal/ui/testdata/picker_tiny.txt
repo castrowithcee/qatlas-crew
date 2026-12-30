@@ -1,5 +1,5 @@
 |╭────────────────────────────╮|
-|│ New space                × │|
+|│ N…  ⇩ Clone repository   × │|
 |│ ────────────────────────── │|
 |│ …y/long/path/to/the/folder │|
 |│  ⌕ type to filter          │|
@@ -8,17 +8,18 @@
 |╰────────────────────────────╯|
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|a.bbbbbbbbbc.................a|
-|a.cccccccccccccccccccccccccc.a|
+|a.bb.cccccccccccccccccccc....a|
+|a.dddddddddddddddddddddddddd.a|
 |a.bbbbbbbbbbbbbbbbbbbbbbbbbb.a|
-|a....dddddddddddddd..........a|
-|a.eeeeeeeeeeeeeeeeeeeeeeeee..a|
+|a....eeeeeeeeeeeeee..........a|
+|a.fffffffffffffffffffffffff..a|
 |a............................a|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
 b "\x1b[1m"
-c "\x1b[90m"
-d "\x1b[1;3;34m"
-e "\x1b[7m"
+c "\x1b[2;7m"
+d "\x1b[90m"
+e "\x1b[1;3;34m"
+f "\x1b[7m"
 cursor 5,4 shape 0 blink true
