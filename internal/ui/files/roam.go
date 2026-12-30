@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // An area of the Files window belongs to no space and goes through all folders of its machine. Its requests always name
@@ -30,7 +31,9 @@ func (a *Area) ShowFolder(at api.FilesAt) {
 	p := a.at
 	p.roams = true
 	a.endCompare(p)
+	a.note()
 	a.goTo(p, at.Root, partsOf(at.Path))
+	a.note()
 }
 
 // Folder implements ui.FolderShower.
@@ -114,6 +117,16 @@ func (a *Area) enterKey(p *place, msg tea.KeyPressMsg) bool {
 
 // placeClick is a click that only the Files window has a meaning for, and reports whether it was one.
 func (a *Area) placeClick(p *place, r tui.MouseResult) bool {
+	switch {
+	case a.suggestClick(p, r.Item):
+		return true
+	case p.path != nil && r.Item == fieldTarget:
+		return true
+	}
+	p.path = nil // a click elsewhere leaves it
+	if a.crumbClick(p, r.Item) {
+		return true
+	}
 	if p.drives == nil {
 		return p.roams && r.Double && a.enterAt(p, r)
 	}
@@ -167,9 +180,8 @@ func (a *Area) openDrive(p *place, id tui.ItemID) {
 }
 
 func (a *Area) viewDrives(g *page, d *drives) {
-	a.headed(g, nil, func(room int) (string, []tui.Target) {
-		return a.styles.Render(tui.StyleTitle, a.styles.Truncate(drivesTitle, room)), nil
-	})
+	a.pathBar(g, a.at)
+	g.lines = append(g.lines, look.Divider(g.width)...)
 	view, targets := d.list.View(a.iconStyles(), g.width, g.room())
 	g.body(view, targets)
 }

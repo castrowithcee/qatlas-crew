@@ -165,8 +165,6 @@ func (f *File) key(msg tea.KeyPressMsg) (done bool) {
 	switch {
 	case msg.Keystroke() == "ctrl+v" && f.searching():
 		f.host.Paste()
-	case msg.String() == keyEndSudo && f.sudoOpen():
-		f.stopSudo()
 	case f.Editing():
 		f.editKey(f.buf, msg)
 	default:

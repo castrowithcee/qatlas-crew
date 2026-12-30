@@ -1,6 +1,7 @@
 package files
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -19,6 +20,8 @@ type page struct {
 	width, height int
 	lines         []string
 	targets       []tui.Target
+	focused       bool
+	cursor        *tea.Cursor // of the field for a path
 }
 
 func (g *page) room() int { return max(g.height-len(g.lines), 0) }
@@ -40,8 +43,9 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	a.width, a.height, a.bars = width, height, nil
 	a.styles = look.Styles() // the theme may have changed
 	a.follows()              // and so may the switches
+	a.note()
 	foot, footTargets := a.foot(width, a.footButtons())
-	g := &page{width: width, height: max(height-len(foot), 0)}
+	g := &page{width: width, height: max(height-len(foot), 0), focused: focused}
 	var cursor *tea.Cursor
 	switch p := a.at; {
 	case p.cmp != nil:
@@ -57,6 +61,7 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	default:
 		a.viewList(g, p)
 	}
+	cursor = cmp.Or(cursor, g.cursor)
 	lines, targets := look.Dock(g.lines, g.targets, height, foot, footTargets)
 	a.targets, a.drawn = targets, a.buttons()
 	return strings.Join(lines, "\n"), cursor
@@ -89,15 +94,20 @@ func (a *Area) viewList(g *page, p *place) {
 
 // listHead shows the path of the folder, whose parts lead to the folders above.
 func (a *Area) listHead(g *page, p *place) {
+	if p.roams {
+		a.pathBar(g, p)
+	}
 	a.headed(g, a.headButtons(), func(room int) (string, []tui.Target) {
 		var line string
 		var targets []tui.Target
 		if p.count() > 0 {
 			return a.styles.Render(tui.StyleTitle, a.styles.Truncate(fmt.Sprintf("%d selected", p.count()), room)), nil
 		}
-		if p.browser != nil {
+		switch {
+		case p.roams: // the line above has the path
+		case p.browser != nil:
 			line, targets = a.pathLine(p, room)
-		} else {
+		default:
 			line = a.styles.Render(tui.StyleTitle, a.styles.Truncate(tui.Escape(p.root), room))
 		}
 		if !p.searching() {

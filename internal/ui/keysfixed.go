@@ -132,7 +132,9 @@ var fixedHelps = []keyHelp{
 	{inFiles, "Hidden entries, columns", ". v"},
 	{inFiles, "Switch a column", "space"},
 	{inFiles, "Stop a search", "x"},
-	{inFiles, "End sudo", "ctrl+l"},
+	{inFiles, "Type a path, in the Files window", "ctrl+l"},
+	{inFiles, "Complete a typed path", "tab"},
+	{inFiles, "Back, forward, up", "alt+← alt+→ alt+↑"},
 
 	{inGit, "Stage or unstage a file or line", "space"},
 	{inGit, "Stage lines, a block", "s S"},

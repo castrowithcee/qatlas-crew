@@ -27,7 +27,8 @@ type Area struct {
 	// Switches are those of the settings, nil if the area keeps its own choice, which is then own.
 	Switches func() config.FileSwitches
 	own      config.FileSwitches
-	binning  bool // entries are on their way into the trash
+	home     string // of the machine, once the field for a path has asked
+	binning  bool   // entries are on their way into the trash
 }
 
 // place is what the area shows.
@@ -57,6 +58,9 @@ type place struct {
 	cmp        *comparing // in place of the list
 	usage      *usage     // what takes the room in a folder, in place of the list
 	drives     *drives    // of Windows, in place of the list
+	hist       history    // of the Files window
+	path       *pathField // open in place of the path
+	peek       bool       // hidden entries show, for the one a typed path named
 }
 
 // New returns the area of the files.
@@ -70,10 +74,13 @@ func New(c *client.Client) *Area {
 func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	a.follows()
 	defer a.keepHidden(a.switching())()
+	a.note()
+	defer a.note()
 	switch msg := msg.(type) {
 	case ui.AreaShown:
 		a.show(msg)
 	case ui.AreaHidden:
+		a.at.path = nil
 		a.pauseUsage()
 		a.hide()
 	case ui.AreaSynced:
