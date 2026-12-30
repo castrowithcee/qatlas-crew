@@ -56,3 +56,15 @@ func TestSudoKeep(t *testing.T) {
 		t.Errorf("%q %v", cfg.Sudo.Keep, probs)
 	}
 }
+
+func TestSudoAskShared(t *testing.T) {
+	for text, want := range map[string]struct {
+		ask bool
+		bad int
+	}{"": {true, 0}, "sudo_ask_shared: false\n": {false, 0}, "sudo_ask_shared: never\n": {true, 1}} {
+		cfg, probs := Parse("config.yaml", []byte("format: 1\n"+text))
+		if cfg.Sudo.AskShared != want.ask || len(probs) != want.bad {
+			t.Errorf("%q: %t, %v", text, cfg.Sudo.AskShared, probs)
+		}
+	}
+}

@@ -20,13 +20,19 @@ var sudoKeeps = []string{SudoOnce, SudoFiveMinutes, SudoFifteenMinutes, SudoConn
 // SudoSettings say how sudo is used for files that need the rights of root.
 type SudoSettings struct {
 	Keep string `yaml:"sudo_keep"`
+	// AskShared says whether a change with sudo asks first where others may write in a folder on the way.
+	AskShared bool `yaml:"sudo_ask_shared"`
 }
 
 // DefaultSudo returns the sudo settings used when nothing else is set.
-func DefaultSudo() SudoSettings { return SudoSettings{Keep: SudoFiveMinutes} }
+func DefaultSudo() SudoSettings { return SudoSettings{Keep: SudoFiveMinutes, AskShared: true} }
 
 func (s *SudoSettings) set(name string, v *yaml.Node) string {
-	if name != "sudo_keep" {
+	switch name {
+	case "sudo_ask_shared":
+		return setSwitch(name, v, &s.AskShared)
+	case "sudo_keep":
+	default:
 		return unknownSetting
 	}
 	var keep string

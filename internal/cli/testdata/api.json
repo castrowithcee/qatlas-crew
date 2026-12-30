@@ -6095,6 +6095,22 @@
     }
   },
   {
+    "name": "files.sudo.confirm",
+    "summary": "Let sudo change files in folders where others may write",
+    "args": {
+      "properties": {
+        "question": {
+          "description": "question of the error sudo_shared; the answer holds for its folders until this sudo ends",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "files.sudo.stop",
     "summary": "End sudo on this connection, or give up its question"
   },

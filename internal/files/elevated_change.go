@@ -347,3 +347,22 @@ func (e *Elevated) Undo(ctx context.Context, dir string, c *Change, remove bool)
 		return own.Access(ctx, s.trashed())
 	})
 }
+
+// GuardUndo is Guard for Undo.
+func (e *Elevated) GuardUndo(ctx context.Context, dir string, c *Change, remove bool) error {
+	var ways []Way
+	for _, s := range c.steps {
+		if !s.elevated {
+			continue
+		}
+		for _, one := range append([]*step{s}, s.many...) {
+			if one.is != "" {
+				ways = append(ways, Way{Path: path.Join(dir, one.is), Deep: remove || s.transfer != nil})
+			}
+			if one.was != "" {
+				ways = append(ways, Way{Path: path.Join(dir, one.was)})
+			}
+		}
+	}
+	return e.Guard(ctx, ways...)
+}

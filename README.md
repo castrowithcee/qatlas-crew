@@ -1178,8 +1178,16 @@ editor, so `$EDITOR` is never started with `sudo` for such a file. The password 
 - It holds only for the window you typed the password in. Commands, scripts and agents never get it.
 - What still runs with `sudo` stops when `sudo` ends, also with the time of `sudo_keep`. `once` is for one action with
   all its questions, for one minute at most. What was not done is named, and you can start it again.
-- With `sudo` nothing outside of the folder is changed and no link is followed. Do not work with `sudo` in a folder where
-  someone else writes at the same time: a link that they put in the way at that very moment is not seen.
+- With `sudo` nothing outside of the folder is changed and no link is followed. But a link that someone puts in the way at
+  that very moment is not seen. So before `sudo` changes anything, `qcrew` asks if others may write in a folder on the
+  way, names the folder and says why. The start and the destination count, and all folders inside one that is copied,
+  deleted or changed with what it holds. An action asks once for all its folders, before it changes anything, and each
+  folder is asked about once while `sudo` is open. `Cancel` is chosen at first and leaves everything as it is.
+- Others may write in a folder that belongs neither to you nor to root, that everyone may write in, or that a group may
+  write in to which someone else than you and root belongs. In one with the sticky bit, like `/tmp`, only the owner of
+  the entry counts. If the members of a group are not certain, `qcrew` asks: always on macOS, and on Linux where accounts
+  also come from a directory such as LDAP. Access control lists are not seen, so it does not ask about a folder that
+  others may write in only through such a list. `sudo_ask_shared: false` (settings, `Files`) turns the question off.
 - Text that only `sudo` can read is never kept as a draft, so unsaved changes of it are lost when `qcrew` closes.
 - Saving keeps owner, group and rights. It is refused if access control lists or extended attributes would be lost,
   or if you may not enter the folder of the file.
@@ -1822,9 +1830,9 @@ next step. The server reads the file when it starts, after a change on the setti
 menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once,
 `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the `notify_`,
 `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
-`confirm_close`, `close_ends_leftovers`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
-`show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`, `prompt_key`, `prompt_layout`,
-`prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `ssh_program`, `host_cursor`,
+`confirm_close`, `close_ends_leftovers`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
+`sudo_ask_shared`, `preview_port`, `show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`,
+`prompt_key`, `prompt_layout`, `prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `ssh_program`, `host_cursor`,
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
@@ -1874,6 +1882,7 @@ narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 snippet_run: true         # whether a snippet can be run at once, not only inserted
 sudo_keep: 5m             # how long sudo stays open in Files: once, 5m, 15m or connection
+sudo_ask_shared: true     # whether Files asks before it uses sudo where others may write
 preview_port: 0           # port for previews in the browser; 0 takes a free one, or 8765 where no browser can be reached
 host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it

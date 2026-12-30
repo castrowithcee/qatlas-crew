@@ -128,3 +128,24 @@ func transferKept(err error, name, at string) error {
 	}
 	return undoError(err, name == at)
 }
+
+// Ways are those of a Run for Guard, also of what an earlier one has left in the folder.
+func (t *Transfer) Ways() []Way {
+	into := path.Join(t.order.To, t.order.Into)
+	ways := []Way{{Path: into, Follow: true}}
+	for _, p := range t.order.Paths {
+		if _, err := Check(p); err != nil {
+			continue // it does not go
+		}
+		ways = append(ways, Way{Path: path.Join(t.order.From, p), Deep: true})
+		if t.order.Taken == Replace {
+			ways = append(ways, Way{Path: path.Join(into, path.Base(p)), Deep: true})
+		}
+	}
+	for _, it := range t.items {
+		if it.put != "" {
+			ways = append(ways, Way{Path: it.put, Deep: true})
+		}
+	}
+	return ways
+}

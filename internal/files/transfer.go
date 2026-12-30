@@ -402,7 +402,7 @@ func transferError(err error) error {
 	}
 	for _, known := range []error{
 		errUnwritten, ErrNoCopy, ErrExists, ErrMeanwhile, ErrOtherKind, ErrLink, ErrRoot, ErrOutside, ErrName, ErrReadOnly,
-		ErrRights, ErrNoRoom, ErrLargeFile, ErrSpecialBits,
+		ErrRights, ErrNoRoom, ErrLargeFile, ErrSpecialBits, ErrShared,
 		ErrSince, ErrNoAccessList, ErrOtherRights, winacl.ErrTooLong, winacl.ErrDamaged,
 	} {
 		if errors.Is(err, known) {

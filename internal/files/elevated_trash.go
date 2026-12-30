@@ -13,7 +13,7 @@ import (
 // bins is the way to the trash of root alone.
 func (e *Elevated) bins(ctx context.Context) (*ElevatedAccess, error) {
 	bin, err := e.rootTrash(ctx)
-	return &ElevatedAccess{files: e.files, tree: elevatedTree{client: e.client}, bin: bin, turn: &e.turn}, err
+	return &ElevatedAccess{files: e.files, tree: elevatedTree{client: e.client}, bin: bin, turn: &e.turn, shared: e.shared}, err
 }
 
 // ListTrash returns what the trash of root holds, the newest first.
@@ -56,6 +56,9 @@ func (e *Elevated) Restore(ctx context.Context, s Shown) (beside string, err err
 	case way.top() != dir:
 		return "", ErrLink
 	}
+	if err = e.Guard(ctx, Way{Path: item.From}); err != nil {
+		return "", err
+	}
 	if err = restore(ctx, way, item); !errors.Is(err, ErrTaken) || item.State.Mode.IsDir() {
 		return "", err
 	}
@@ -87,13 +90,16 @@ func freeBeside(ctx context.Context, files fsys.FS, at string) (string, error) {
 	return "", ErrTaken
 }
 
-// Erase is the function Erase for the trash of root.
+// Erase is the function Erase for the trash of root. With a SharedError it has deleted nothing.
 func (e *Elevated) Erase(ctx context.Context, which []Shown) []error {
 	out := make([]error, len(which))
 	all, err := e.ListTrash(ctx)
 	var way *ElevatedAccess
 	if err == nil {
 		way, err = e.bins(ctx)
+	}
+	if err == nil {
+		err = e.guardErase(ctx, all, which)
 	}
 	for i, s := range which {
 		var item trash.Item
@@ -109,4 +115,14 @@ func (e *Elevated) Erase(ctx context.Context, which []Shown) []error {
 		}
 	}
 	return out
+}
+
+func (e *Elevated) guardErase(ctx context.Context, all []Trashed, which []Shown) error {
+	var ways []Way
+	for _, s := range which {
+		if item, err := find(all, s); err == nil {
+			ways = append(ways, Way{Path: item.Path, Deep: true})
+		}
+	}
+	return e.Guard(ctx, ways...)
 }

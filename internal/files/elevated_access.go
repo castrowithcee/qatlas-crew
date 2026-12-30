@@ -17,7 +17,8 @@ import (
 // and to nothing outside of it but the trash of root. It refuses every link, on the way and at the end.
 //
 // The service only takes paths. Whoever may write in a folder on the way can put a link there between the look at the
-// path, which comes right before every call, and that call, and so lead this one call elsewhere.
+// path, which comes right before every call, and that call, and so lead this one call elsewhere. So a change goes only
+// through such a folder once it was confirmed.
 type ElevatedAccess struct {
 	fsys.NoSecurity
 	files fsys.FS
@@ -28,6 +29,8 @@ type ElevatedAccess struct {
 	// turn lets one call after the other happen with its look, as the service does them. Another one in between would
 	// only give a link more time to come.
 	turn *sync.Mutex
+	// shared refuses a change in a folder where others may write and that nobody has confirmed.
+	shared *sharing
 }
 
 var (
@@ -41,7 +44,7 @@ func (e *Elevated) Access(ctx context.Context, root string, trash bool) (*Elevat
 	if err != nil {
 		return nil, serviceError(err)
 	}
-	a := &ElevatedAccess{files: e.files, tree: elevatedTree{e.client, real}, turn: &e.turn}
+	a := &ElevatedAccess{files: e.files, tree: elevatedTree{e.client, real}, turn: &e.turn, shared: e.shared}
 	info, err := e.files.Lstat(ctx, real)
 	if err != nil {
 		return nil, serviceError(err)
@@ -150,7 +153,10 @@ func (a *ElevatedAccess) walk(ctx context.Context, op fsys.Op, whole bool, names
 			}
 		}
 	}
-	return nil
+	if !changes(op) {
+		return nil
+	}
+	return refusal(op, names[0], a.shared.among(ctx, names, found))
 }
 
 // passes reports why the way to name cannot go through at. A trash has to be out of reach for everybody but root, who

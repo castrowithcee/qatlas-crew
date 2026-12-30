@@ -53,9 +53,10 @@ func (c *client) filesCopy(p api.FilesCopy) (any, error) {
 			}
 		}
 		out, err := c.startCopy(ctx, g, t, p.Taken == "", copyRun{root: to, into: p.Path, undo: rand.Text(), move: p.Move})
+		question, err := c.askShared(g, err)
 		switch {
 		case g == nil || out.Job != "": // which releases it
-		case len(out.Taken) > 0:
+		case question || len(out.Taken) > 0:
 			c.returnSudo(g)
 		default:
 			c.releaseSudo(g)
@@ -84,7 +85,13 @@ func (c *client) startCopy(ctx context.Context, g *sudoGrant, t *files.Transfer,
 		}
 		return out, nil
 	}
-	out.Job, err = c.s.startJob(&fileJob{owner: c, repeats: true, g: g, run: func(ctx context.Context, j *fileJob) error {
+	ways := t.Ways()
+	if g != nil {
+		if err := g.files.Guard(ctx, ways...); err != nil {
+			return out, g.refused(err, fileError)
+		}
+	}
+	out.Job, err = c.s.startJob(&fileJob{owner: c, repeats: true, g: g, ways: ways, run: func(ctx context.Context, j *fileJob) error {
 		if j.g != nil {
 			defer c.releaseSudo(j.g)
 			var stop func()
@@ -119,6 +126,7 @@ func (c *client) copyFiles(ctx context.Context, j *fileJob, t *files.Transfer, r
 	kept := c.keepUndo(r.undo, r.root, out.Change)
 	j.mu.Lock()
 	defer j.mu.Unlock()
+	j.ways = t.Ways()
 	j.state.Root, j.state.Undo = r.root, kept
 	for _, e := range out.Entries {
 		j.state.Entries = append(j.state.Entries, r.entry(e))

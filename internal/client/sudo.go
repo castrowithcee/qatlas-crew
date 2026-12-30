@@ -14,6 +14,9 @@ type SudoHeld struct {
 	Open  bool      // for further requests, never for a grant that is used up
 	Until time.Time // zero without a limit
 	Asked bool      // the server was asked how sudo stands
+	// Confirm asks the person whether a change with sudo may go through folders where others may write, and calls answer
+	// once. nil refuses, as for a client that nobody sits at.
+	Confirm func(q api.SudoShared, answer func(yes bool))
 	// Now is the clock, nil for that of the system.
 	Now func() time.Time
 }

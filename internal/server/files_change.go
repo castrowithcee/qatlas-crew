@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io/fs"
+	"path"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
@@ -71,7 +72,7 @@ func (c *client) filesCreate(p api.FilesCreate) (any, error) {
 			return nil, err
 		}
 		var rev string
-		err := w.one(ctx, func(t *files.Tree) (err error) { rev, err = t.Create(p.Path, p.Folder); return err },
+		err := w.one(ctx, entries(w.root, false, p.Path), func(t *files.Tree) (err error) { rev, err = t.Create(p.Path, p.Folder); return err },
 			func(f *files.ElevatedFolder) (err error) { rev, err = f.Create(ctx, p.Path, p.Folder); return err })
 		if err != nil {
 			return nil, w.g.refused(err, changeFailed)
@@ -86,7 +87,7 @@ func (c *client) filesRename(p api.FilesRename) (any, error) {
 			return nil, err
 		}
 		var path string
-		err := w.one(ctx, func(t *files.Tree) (err error) { path, err = t.Rename(p.Path, p.Name); return err },
+		err := w.one(ctx, entries(w.root, false, p.Path), func(t *files.Tree) (err error) { path, err = t.Rename(p.Path, p.Name); return err },
 			func(f *files.ElevatedFolder) (err error) { path, err = f.Rename(ctx, p.Path, p.Name); return err })
 		if err != nil {
 			return nil, w.g.refused(err, changeFailed)
@@ -111,8 +112,16 @@ func (c *client) filesRemove(p api.FilesRemove) (any, error) {
 			return nil, err
 		}
 		out := api.FileRemoved{Root: w.root, Status: api.FileGone}
-		err := w.one(ctx, func(t *files.Tree) error { return t.Remove(p.Path, p.All) },
-			func(f *files.ElevatedFolder) error { return f.RemoveMany(ctx, []string{p.Path}, p.All)[0].Err })
+		removed, err := w.each(ctx, []string{p.Path}, entries(w.root, p.All, p.Path),
+			func(t *files.Tree) ([]files.Outcome, error) {
+				return []files.Outcome{{Err: t.Remove(p.Path, p.All)}}, nil
+			},
+			func(f *files.ElevatedFolder, left []string) ([]files.Outcome, error) {
+				return f.RemoveMany(ctx, left, p.All), nil
+			})
+		if err == nil {
+			err = removed[0].Err
+		}
 		switch {
 		case errors.Is(err, files.ErrNotEmpty):
 			out.Status, w.question = api.FileNotEmpty, true
@@ -129,7 +138,7 @@ func (c *client) filesMove(p api.FilesMove) (any, error) {
 			return nil, err
 		}
 		w.goesOn(p.Undo)
-		moved, err := w.each(ctx, p.Paths,
+		moved, err := w.each(ctx, p.Paths, moveWays(w.root, p),
 			func(t *files.Tree) ([]files.Outcome, error) { return t.Move(p.Paths, p.Into, p.Replace) },
 			func(f *files.ElevatedFolder, left []string) ([]files.Outcome, error) {
 				return f.Move(ctx, left, p.Into, p.Replace, w.done)
@@ -143,6 +152,20 @@ func (c *client) filesMove(p api.FilesMove) (any, error) {
 		}
 		return out, nil
 	})
+}
+
+func moveWays(root string, p api.FilesMove) []files.Way {
+	ways := entries(root, false, p.Paths...)
+	for _, into := range entries(root, false, p.Into) {
+		into.Follow = true
+		ways = append(ways, into)
+	}
+	if p.Replace {
+		for _, one := range p.Paths { // what it replaces goes with all it holds
+			ways = append(ways, entries(root, true, path.Join(p.Into, path.Base(one)))...)
+		}
+	}
+	return ways
 }
 
 func (w *fileChange) movedEntry(m files.Outcome) api.EntryMoved {
@@ -166,7 +189,7 @@ func (c *client) filesRemoveMany(p api.FilesRemoveMany) (any, error) {
 		if err := files.Writable(w.root, nil, p.Paths...); err != nil {
 			return nil, err
 		}
-		removed, err := w.each(ctx, p.Paths,
+		removed, err := w.each(ctx, p.Paths, entries(w.root, p.All, p.Paths...),
 			func(t *files.Tree) ([]files.Outcome, error) { return t.RemoveMany(p.Paths, p.All), nil },
 			func(f *files.ElevatedFolder, left []string) ([]files.Outcome, error) {
 				return f.RemoveMany(ctx, left, p.All), nil
@@ -197,7 +220,7 @@ func entryReason(err error) string {
 	}
 	for _, known := range []error{
 		files.ErrReadOnly, files.ErrName, files.ErrRoot, files.ErrInside, files.ErrHolds, files.ErrTwice,
-		files.ErrOutside, files.ErrKind, files.ErrApart, files.ErrUnfinished,
+		files.ErrOutside, files.ErrKind, files.ErrApart, files.ErrUnfinished, files.ErrShared,
 	} {
 		if errors.Is(err, known) {
 			return known.Error()

@@ -165,6 +165,7 @@ func TestElevatedUndoDeletesForGood(t *testing.T) {
 		put(t, base, "out/in/x", "outside")
 		put(t, root, "disk/x", "x")
 		none(t, os.Chmod(filepath.Join(root, "disk"), 0o777)) // where others may put a trash
+		e.Confirm([]string{filepath.Join(root, "disk")})
 		job, err := NewTransfer(TransferOrder{From: root, To: root, Into: "disk", Paths: []string{"d"}})
 		none(t, err)
 		none(t, job.pass(t.Context(), e, true, quiet))

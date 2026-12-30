@@ -164,6 +164,7 @@ func (m *Model) wake() <-chan struct{} {
 // syncMachines takes in what has arrived, and which machine shows. An error ends
 // the user interface.
 func (m *Model) syncMachines() error {
+	m.askForSudo()
 	if m.machine.all == nil {
 		err := m.client.Sync()
 		m.noteHandover(m.client.Client)
