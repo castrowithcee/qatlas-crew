@@ -280,8 +280,7 @@ func (w *transferWindow) press(m *Model, label string) {
 	case label == transferShow:
 		m.showInFolder(j)
 	case label == transferForget:
-		m.transfers.all.Remove(j.ID)
-		delete(m.transfers.states, j.ID)
+		m.forgetTransfer(j.ID)
 	case label == transferRetry:
 		m.retryTransfer(j)
 	}
@@ -292,7 +291,7 @@ func (w *transferWindow) press(m *Model, label string) {
 func (m *Model) retryTransfer(j transfer.Job) {
 	from, to := j.Order.From, j.Order.To
 	for _, p := range []*transfer.Place{&from, &to} {
-		if why := m.reach(p); why != "" {
+		if why := m.reach(p); why != "" && (j.Order.Work != transfer.WorkWithin || !m.connected(p.Machine)) {
 			m.cannotReach(m.pop, "Not copied", *p, why)
 			return
 		}

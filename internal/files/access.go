@@ -33,8 +33,7 @@ var device = sync.OnceValues(func() (*local.FS, error) { return local.New(local.
 // Only a move between the folder and a trash outside of it or in the home folder names both to the system. It follows a
 // link that replaces a folder on the way right after the check.
 //
-// Nothing here makes links, replaces the content of a file or changes the rights of Windows: that is
-// fsys.ErrUnsupported.
+// Nothing here replaces the content of a file or changes the rights of Windows: that is fsys.ErrUnsupported.
 type Access struct {
 	fsys.NoSecurity
 	files fsys.FS
@@ -164,7 +163,7 @@ func (a *Access) enter(ctx context.Context, op fsys.Op, name string, change bool
 	case a.inTrash(name, change):
 		return "", nil
 	case name != a.root && under(name, a.root):
-		rel = strings.TrimPrefix(name[len(a.root):], "/")
+		rel = a.rel(name)
 		if _, err := Check(rel); err != nil {
 			return "", refusal(op, name, err)
 		}
@@ -228,7 +227,7 @@ func (a *Access) failed(op fsys.Op, name string, err error, rels ...string) erro
 
 // Can leaves out what is refused here. Only the trash needs commands, which nothing confines, to learn about the user.
 func (a *Access) Can(c fsys.Capability) bool {
-	return c != fsys.CanSymlink && c != fsys.CanSecurity && (c != fsys.CanRun || a.home != "") && a.files.Can(c)
+	return c != fsys.CanSecurity && (c != fsys.CanRun || a.home != "") && a.files.Can(c)
 }
 
 // Run implements fsys.FS.

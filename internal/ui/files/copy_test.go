@@ -196,10 +196,11 @@ func TestPastingBesideTheEntryItself(t *testing.T) {
 	f := amongMachines(t, "one")
 	f.click("docs/")
 	f.press(ctrl('c'), ctrl('v'))
-	f.until("the question", func() bool { return f.shows(`"docs" is there already`) })
-	f.click("Keep both")
-	f.arrives("", "/srv/docs 2/old.txt", "old")
-	f.until("the list to show it", func() bool { return f.shows("docs 2/") })
+	f.arrives("", "/srv/docs (2)/old.txt", "old")
+	f.until("the list to show it", func() bool { return f.shows("docs (2)/") && f.shows("Undo") })
+	f.press(ctrl('z'))
+	f.arrives("", "/srv/docs (2)/old.txt", "")
+	f.until("the list to show it", func() bool { return !f.shows("docs (2)/") && f.shows("docs/") })
 }
 
 func TestCopyPasteAndSendInMenus(t *testing.T) {
@@ -275,6 +276,7 @@ func TestCopyOnTheOnlyMachine(t *testing.T) {
 	f.click("docs/")
 	f.press(ctrl('v'))
 	testutil.WaitFor(t, deadline, "the copy", func() bool {
+		f.model.Update(ui.Wake())
 		f.model.Update(ui.TransferWake())
 		return disk.Has("/work/demo/docs/a.txt") == "a"
 	})

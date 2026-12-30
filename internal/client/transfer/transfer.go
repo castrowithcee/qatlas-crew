@@ -1,6 +1,6 @@
-// Package transfer copies files and folders between machines: from one through this client to the other, which may
-// also be the same. Everything for a machine goes over one connection of its own, which is opened when a transfer
-// needs it and closed after the last one.
+// Package transfer copies files and folders between machines: from one through this client to the other. Within one
+// machine they go the same way only if its server is too old to copy them by itself, see WorkWithin. Everything for a
+// machine goes over one connection of its own, which is opened when a transfer needs it and closed after the last one.
 //
 // A transfer is a job of a Manager. The user interface starts, stops and repeats jobs, answers what to do with names
 // that are taken, and reads how all of them stand whenever Wake gets a value. Unlike a client.Client, a Manager may be
@@ -109,6 +109,10 @@ type Job struct {
 	// folder could not be removed there.
 	Unread   int
 	Leftover bool
+	// Undo names what a WorkWithin that is over has done, for files.undo on the connection of its last try, "" for
+	// nothing. A later try keeps the name. Replaced says that names that were taken were to be replaced.
+	Undo     string
+	Replaced bool
 }
 
 // Error is why a machine ended a job.
@@ -145,6 +149,8 @@ type Manager struct {
 	wake   chan struct{} // capacity 1
 	memory chan struct{} // one is held for each part, see maxParts
 	open   chan struct{} // one is held for each larger file, see maxOpen
+
+	requests []Request // guarded by mu, see Requests
 
 	mu    sync.Mutex
 	last  int
@@ -202,10 +208,10 @@ func (m *Manager) begin(j *job) {
 	j.State, j.Err, j.Taken = Preparing, nil, nil
 	j.Entries, j.EntriesDone, j.Bytes, j.BytesDone, j.Problems, j.Trouble = 0, 0, 0, 0, nil, 0
 	j.Moved = nil
-	j.MadeRoot, j.Made, j.Unread, j.Leftover, j.dropped = "", "", 0, false, false
+	j.MadeRoot, j.Made, j.Unread, j.Leftover, j.dropped, j.Undo = "", "", 0, false, false, ""
 	if j.Order.Work != WorkCopy { // the archive of an earlier try is gone, so everything is done anew
 		j.Order, j.items, j.tried, j.source, j.target = j.asked, nil, false, api.FilesAt{}, api.FilesAt{}
-		j.Order.Paths = slices.Clone(j.asked.Paths)
+		j.Order.Paths, j.Names = slices.Clone(j.asked.Paths), nil
 		j.done, j.moves, j.former = map[key]bool{}, map[key]api.TransferMoved{}, map[key]string{}
 	}
 	select { // an answer to a try that was stopped
@@ -282,6 +288,7 @@ func (m *Manager) Remove(id int) {
 	m.with(id, func(j *job) {
 		if j.State.Over() {
 			m.jobs = slices.DeleteFunc(m.jobs, func(one *job) bool { return one == j })
+			m.forget(j)
 			m.poke()
 		}
 	})

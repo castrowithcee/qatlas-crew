@@ -34,6 +34,7 @@ type transferState struct {
 	copied *copiedFiles           // what a paste in Files means, nil for nothing
 	unseen string                 // says that one went wrong until the user looks at it
 	label  string                 // as in the status line
+	within withinMachines
 }
 
 // copiedFiles are entries of a machine to paste elsewhere.
@@ -51,7 +52,8 @@ type FilesArrived struct {
 }
 
 func newTransferState() transferState {
-	return transferState{all: transfer.New(), states: map[int]transfer.State{}, given: map[int]bool{}}
+	return transferState{all: transfer.New(), states: map[int]transfer.State{}, given: map[int]bool{},
+		within: newWithinMachines()}
 }
 
 // transferMsg says that a transfer stands differently.
@@ -62,6 +64,7 @@ func (transferMsg) fire(m *Model) { m.followTransfers() }
 // followTransfers takes in how the transfers stand and draws only what that changes.
 func (m *Model) followTransfers() {
 	s := &m.transfers
+	m.passRequests()
 	s.jobs = s.all.Jobs()
 	for _, j := range s.jobs {
 		if j.State != transfer.Asking {
@@ -103,7 +106,9 @@ func (m *Model) transferEnded(j transfer.Job) {
 			m.transfers.unseen = transferVerb(j.Order) + " incomplete"
 		}
 	}
-	m.hintEnded(j, here)
+	if !m.offerTransferUndo(j) { // which says it
+		m.hintEnded(j, here)
+	}
 	m.tellCopyOutdated(j)
 }
 
@@ -298,38 +303,23 @@ func (m *Model) pasteFiles(in api.FilesAt, marked string) {
 	m.transfer(transfer.Place{Machine: c.machine, At: api.FilesAt{Root: c.root}}, transfer.Place{Machine: m.machine.now.ID, At: in}, c.paths)
 }
 
-// moveFiles moves entries of the machine that shows to another of its file systems.
-func (m *Model) moveFiles(at []api.FilesAt, into api.FilesAt) {
-	if len(at) == 0 {
-		return
-	}
-	machine := m.machine.now.ID
-	o := transfer.Order{From: transfer.Place{Machine: machine, At: api.FilesAt{Root: at[0].Root}},
-		To: transfer.Place{Machine: machine, At: into}, Move: true}
-	for _, one := range at {
-		o.Paths = append(o.Paths, one.Path)
-	}
-	if m.order(o) {
-		m.hintSay("Moving to another file system, see Transfers")
-	}
-}
-
 // transfer starts to copy, and reports whether it did.
 func (m *Model) transfer(from, to transfer.Place, paths []string) bool {
 	return m.order(transfer.Order{From: from, To: to, Paths: paths})
 }
 
 func (m *Model) order(o transfer.Order) bool {
-	for _, p := range []*transfer.Place{&o.From, &o.To} {
-		if why := m.reach(p); why != "" {
-			m.cannotReach(m.pop, notDone(o), *p, why)
-			return false
+	if !m.staysWithin(&o) {
+		for _, p := range []*transfer.Place{&o.From, &o.To} {
+			if why := m.reach(p); why != "" {
+				m.cannotReach(m.pop, notDone(o), *p, why)
+				return false
+			}
 		}
 	}
 	for _, j := range m.transfers.jobs {
 		if j.State == transfer.Done && j.Trouble == 0 { // there is nothing more to see
-			m.transfers.all.Remove(j.ID)
-			delete(m.transfers.states, j.ID)
+			m.forgetTransfer(j.ID)
 		}
 	}
 	m.transfers.all.Start(o)
@@ -348,9 +338,7 @@ func (m *Model) reach(p *transfer.Place) (why string) {
 	if !ok {
 		return "That machine is no longer there"
 	}
-	if p.Name = machineName(v.Machine); m.machine.all == nil && m.side.Host != "" {
-		p.Name = clean(m.side.Host, false)
-	}
+	p.Name = m.placeName(v)
 	dial := m.side.Extra
 	if m.machine.all != nil {
 		dial, _ = m.machine.all.Extra(p.Machine) // it is among its machines
@@ -444,6 +432,7 @@ func folderOf(at api.FilesAt) string {
 
 // stopLost stops what is copied from or to a machine that was removed or switched off.
 func (m *Model) stopLost() {
+	m.answerLost()
 	for _, j := range m.transfers.running() {
 		for _, machine := range []string{j.Order.From.Machine, j.Order.To.Machine} {
 			if _, ok := m.viewOf(machine); !ok && machine != hereFiles {
@@ -482,12 +471,6 @@ func (h areaHost) AreCopied(text string) bool { return !h.gone() && h.m.transfer
 func (h areaHost) PasteFiles(in api.FilesAt, marked string) {
 	if !h.gone() {
 		h.m.pasteFiles(in, marked)
-	}
-}
-
-func (h areaHost) MoveFiles(at []api.FilesAt, into api.FilesAt) {
-	if !h.gone() {
-		h.m.moveFiles(at, into)
 	}
 }
 

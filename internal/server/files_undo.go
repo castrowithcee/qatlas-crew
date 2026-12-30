@@ -55,13 +55,15 @@ func (f *fileUndo) take(id string) (undoable, bool) {
 
 // undoable keeps what tree has just changed and returns its name for files.undo, "" if there is nothing to take back.
 func (c *client) undoable(root string, tree *files.Tree) string {
-	change := tree.Change()
+	return c.keepUndo(rand.Text(), root, tree.Change()) // never the name of another connection
+}
+
+func (c *client) keepUndo(id, root string, change *files.Change) string {
 	if change == nil || !c.conn.Agreed().Has(proto.CapFilesUndo) {
 		return ""
 	}
-	u := undoable{id: rand.Text(), root: root, change: change} // never one of another connection
-	c.undo.keep(u)
-	return u.id
+	c.undo.keep(undoable{id: id, root: root, change: change})
+	return id
 }
 
 func (c *client) filesUndo(p api.FilesUndo) (any, error) {

@@ -112,7 +112,8 @@ var Capabilities = []Entry{
 	{proto.CapTabKinds, "a tab can show an overview, files, git or a file in place of a terminal"},
 	{proto.CapTabMirrors, "a tab can show the terminal of a tab in another space"},
 	{proto.CapTabDiffs, "a tab can show the diff or commit that is chosen in git"},
-	{proto.CapFilesUndo, "creating, renaming and moving files can be undone on the connection that did it"},
+	{proto.CapFilesUndo, "creating, renaming, moving and copying files can be undone on the connection that did it"},
 	{proto.CapFilesTrash, "files can be put into the trash, which can be listed, restored from and emptied"},
 	{proto.CapFilesRenameMany, "several files can be renamed at once"},
+	{proto.CapFilesCopy, "the server copies and moves files within its machine by itself"},
 }

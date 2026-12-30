@@ -80,12 +80,27 @@ func (f *fleet) apart() {
 func under(t *testing.T, targets ...string) (f *fleet, release func()) {
 	t.Helper()
 	f, _ = among(t, targets...)
+	return f, f.busy()
+}
+
+func (f *fleet) busy() (release func()) {
+	f.t.Helper()
 	f.disk("").Add("/srv/a.txt", "from here")
 	f.takes("a.txt")
 	f.goTo("one")
 	release = f.disk("one").Hold()
 	f.pastes("")
-	return f, release
+	return release
+}
+
+// olderFleet is newFleet with servers that do not copy within their machine by themselves.
+func olderFleet(t *testing.T, targets ...string) *fleet {
+	t.Helper()
+	return fleetStarted(t, false, func(f *fleet, _ *Sidebar) {
+		for _, target := range append(targets, "") {
+			f.lacks[target] = []string{proto.CapFilesCopy}
+		}
+	}, targets...)
 }
 
 func TestCopyToAnotherMachineAndOn(t *testing.T) {
@@ -169,7 +184,7 @@ func TestNamesThatAreTaken(t *testing.T) {
 // The question about names waits for whatever has the keyboard.
 func TestTakenNamesWaitForOtherWindows(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
-		f := newFleet(t, "one")
+		f := olderFleet(t, "one")
 		f.disk("").Add("/srv/a", "a")
 		f.disk("").Add("/srv/b", "b")
 		f.takes("a", "b")
@@ -437,7 +452,8 @@ func TestSendingToAnotherMachine(t *testing.T) {
 
 func TestTransfersOnScreen(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
-		f, release := under(t, "one")
+		f := olderFleet(t, "one")
+		release := f.busy()
 		defer release()
 		for _, name := range []string{"b.txt", "c.txt", "d.txt", "e.txt"} {
 			f.disk("one").Add("/srv/"+name, "x")
@@ -474,9 +490,10 @@ func TestTransfersOnScreen(t *testing.T) {
 	})
 }
 
+// An older server has the client lead the copying.
 func TestMoveToAnotherFileSystem(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
-		f, _ := among(t, "one")
+		f := olderFleet(t, "one")
 		f.goTo("one")
 		disk := f.disk("one")
 		disk.Add("/srv/a.txt", "a")
@@ -507,7 +524,7 @@ func TestMoveToAnotherFileSystem(t *testing.T) {
 
 // A session on another machine that stands alone has only its own files.
 func TestCopyingWithinOneMachine(t *testing.T) {
-	f := start(t, wide, 24, panes)
+	f := startSide(t, wide, 24, &Sidebar{Narrow: func() int { return 0 }}, panes, proto.CapFilesCopy)
 	f.model.side.Host = "example.com"
 	f.host(func(h areaHost) {
 		h.CopyFiles([]api.FilesAt{{Root: "/srv", Path: "a"}})

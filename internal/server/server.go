@@ -160,7 +160,7 @@ type Server struct {
 	loaded   string // notice from restoring, see tell
 
 	syncs    gitSyncs
-	archives archiveJobs
+	fileJobs fileJobs
 	node     nodeDownload // of Sentinel
 	installs agentInstalls
 	notices  notices       // guarded by mu

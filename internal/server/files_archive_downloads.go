@@ -16,14 +16,9 @@ const (
 	lockEnding      = ".lock"
 )
 
-// addDownload gives j a folder. The caller holds s.archives.mu.
-func (s *Server) addDownload(j *archiveJob) error {
-	a := &s.archives
-	select {
-	case <-j.owner.done:
-		return invalid("the connection has ended")
-	default:
-	}
+// addDownload gives j a folder. The caller holds s.fileJobs.mu.
+func (s *Server) addDownload(j *fileJob) error {
+	a := &s.fileJobs
 	if s.opts.CacheDir == "" {
 		return invalid("this server has no folder for downloads")
 	}
@@ -40,7 +35,7 @@ func (s *Server) addDownload(j *archiveJob) error {
 		return invalid("cannot make the folder for downloads")
 	}
 	if a.downloads == nil {
-		a.downloads = map[string]*archiveJob{}
+		a.downloads = map[string]*fileJob{}
 	}
 	a.downloads[j.id] = j
 	return nil
@@ -97,26 +92,9 @@ func (s *Server) sweepDownloads() {
 	}
 }
 
-// dropDownloads removes the archives a client asked for.
-func (s *Server) dropDownloads(c *client) {
-	a := &s.archives
-	var gone []*archiveJob
-	a.mu.Lock()
-	for id, j := range a.downloads {
-		if j.owner == c {
-			gone = append(gone, j)
-			delete(a.downloads, id)
-		}
-	}
-	a.mu.Unlock()
-	for _, j := range gone {
-		j.drop()
-	}
-}
-
 // closeDownloads removes the folder of this server. Its jobs have ended.
 func (s *Server) closeDownloads() {
-	a := &s.archives
+	a := &s.fileJobs
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.folder == "" {

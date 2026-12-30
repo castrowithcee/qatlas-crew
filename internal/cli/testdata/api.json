@@ -5977,8 +5977,110 @@
     }
   },
   {
+    "name": "files.copy",
+    "summary": "Start copying or moving files and folders within the machine",
+    "args": {
+      "properties": {
+        "from": {
+          "description": "root the paths are below, which may be another one than that of the folder",
+          "properties": {
+            "path": {
+              "description": "path below the root with / between names, empty for the root",
+              "type": "string"
+            },
+            "root": {
+              "description": "another absolute folder as the root, to leave that of the space on purpose",
+              "type": "string"
+            },
+            "space": {
+              "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "move": {
+          "description": "remove each original once its copy is complete, only below the same root",
+          "type": "boolean"
+        },
+        "names": {
+          "description": "taken names that the person was asked about, no other one is replaced",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "paths": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "paths of the entries, 5000 at most; a folder goes with all it holds, a link as a link"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+          "type": "string"
+        },
+        "taken": {
+          "description": "what to do with the names given: both, replace or skip; without it taken names come back first",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "paths"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "job": {
+          "description": "job to read with files.job.read, none if names are taken",
+          "type": "string"
+        },
+        "taken": {
+          "description": "names that are taken, nothing has begun",
+          "items": {
+            "properties": {
+              "kind": {
+                "description": "file, dir, link or other",
+                "type": "string"
+              },
+              "name": {
+                "description": "name in the folder, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "kind"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
     "name": "files.undo",
-    "summary": "Take back a create, rename, move or trash of this connection",
+    "summary": "Take back a create, rename, move, copy or trash of this connection",
     "args": {
       "properties": {
         "delete": {
@@ -6040,7 +6142,7 @@
               "type": "null"
             }
           ],
-          "description": "one for each entry that was created, renamed, moved or put into the trash by itself and is not undone yet"
+          "description": "one for each entry that was created, renamed, copied, moved or put into the trash by itself and is not undone yet, then the files that a copied or moved folder has replaced"
         },
         "root": {
           "description": "folder the paths are relative to",
@@ -7408,11 +7510,11 @@
   },
   {
     "name": "files.job.read",
-    "summary": "Read how packing or unpacking stands",
+    "summary": "Read how packing, unpacking or copying stands",
     "args": {
       "properties": {
         "job": {
-          "description": "job of files.pack, files.unpack or files.pack.download",
+          "description": "job of files.pack, files.unpack, files.pack.download or files.copy",
           "type": "string"
         }
       },
@@ -7431,16 +7533,36 @@
           "description": "the job has ended",
           "type": "boolean"
         },
+        "entries": {
+          "description": "of files.copy: what became of each path, in the order asked for",
+          "items": {
+            "properties": {
+              "name": {
+                "description": "name in the folder, none if nothing is there or a folder took it along",
+                "type": "string"
+              },
+              "status": {
+                "description": "copied, moved, skipped or failed",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
         "entry": {
           "description": "entry in work, untrusted",
           "type": "string"
         },
         "failed": {
-          "description": "it failed or was stopped, and nothing was made",
+          "description": "it failed or was stopped, and nothing was made; what files.copy has done by then stays",
           "type": "boolean"
         },
         "files": {
-          "description": "files and links done",
+          "description": "files and links done, for files.copy also folders",
           "type": "integer"
         },
         "left": {
@@ -7489,8 +7611,12 @@
           "type": "integer"
         },
         "total_files": {
-          "description": "files and links in all, 0 while unknown",
+          "description": "files and links in all, 0 while unknown, for files.copy also folders",
           "type": "integer"
+        },
+        "undo": {
+          "description": "of files.copy: names the change for files.undo, only with the capability files.undo",
+          "type": "string"
         },
         "unread": {
           "description": "the first entries that could not be read, so no archive was made",
@@ -7523,11 +7649,27 @@
   },
   {
     "name": "files.job.end",
-    "summary": "Stop packing or unpacking, or remove the archive of a download",
+    "summary": "Stop packing, unpacking or copying, or remove the archive of a download",
     "args": {
       "properties": {
         "job": {
-          "description": "job of files.pack, files.unpack or files.pack.download",
+          "description": "job of files.pack, files.unpack, files.pack.download or files.copy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.job.again",
+    "summary": "Let a job of files.copy that has ended do what it left out",
+    "args": {
+      "properties": {
+        "job": {
+          "description": "job of files.pack, files.unpack, files.pack.download or files.copy",
           "type": "string"
         }
       },

@@ -22,6 +22,7 @@ const (
 	undoShown = 8 * time.Second
 	undoNamed = 8 // entries a question or report about an undo names
 	undoWord  = "Undo"
+	undoing   = "Undoing"
 )
 
 // UndoHost is the part of Host for changes of files that can be taken back.
@@ -42,6 +43,7 @@ type undoStep struct {
 	client   *client.Client // the connection that made the change, the only one that can take it back
 	id, said string
 	stayed   bool // the last try has taken nothing back
+	transfer int  // whose change it is, 0 for none; files may move back from another disk, which takes a while
 }
 
 type undoState struct {
@@ -62,8 +64,10 @@ func (u undoGone) fire(m *Model) {
 }
 
 func (h areaHost) OfferUndo(c *client.Client, u UndoOffer) {
-	m := h.m // also while the machine of the change does not show
-	s := &undoStep{client: c, id: u.ID, said: u.Said}
+	h.m.offerUndo(&undoStep{client: c, id: u.ID, said: u.Said}) // also while the machine of the change does not show
+}
+
+func (m *Model) offerUndo(s *undoStep) {
 	m.undos.steps = append(m.undos.steps, s)
 	m.showUndo(s, "")
 }
@@ -147,6 +151,9 @@ func (m *Model) runUndo(s *undoStep, drop bool, queued int) {
 		m.undos.shows = nil
 		m.relayout()
 	}
+	if s.transfer != 0 {
+		m.showUndo(nil, undoing)
+	}
 	s.client.Call(api.MethodFilesUndo, api.FilesUndo{Undo: s.id, Delete: drop}, func(res json.RawMessage, err error) {
 		queued := m.undos.busy[s.client]
 		delete(m.undos.busy, s.client)
@@ -154,7 +161,9 @@ func (m *Model) runUndo(s *undoStep, drop bool, queued int) {
 		if err == nil {
 			err = json.Unmarshal(res, &out)
 		}
-		m.dirty = true
+		if m.dirty = true; m.undos.note == undoing {
+			m.undos.note = ""
+		}
 		if err != nil {
 			m.undoFailed(s, err)
 			return

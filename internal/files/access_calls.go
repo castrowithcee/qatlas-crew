@@ -4,6 +4,8 @@ import (
 	"context"
 	"io"
 	"io/fs"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/castrowithcee/qatlas-kit/fsys"
@@ -187,19 +189,21 @@ func (a *Access) SetModTime(ctx context.Context, name string, when time.Time) er
 		func() error { return a.files.SetModTime(ctx, name, when) })
 }
 
-// Symlink implements fsys.FS and is refused.
-func (a *Access) Symlink(ctx context.Context, _, name string) error {
-	return a.refused(ctx, fsys.OpSymlink, name)
+// Symlink implements fsys.FS. Where the link leads does not matter, for nothing here follows it out of the folder.
+func (a *Access) Symlink(ctx context.Context, target, name string) error {
+	return a.change(ctx, fsys.OpSymlink, name, func(rel string) error {
+		stored := filepath.FromSlash(target)
+		if strings.HasPrefix(target, "/") {
+			stored = fsys.Native("", target)
+		}
+		return a.tree.root.Symlink(stored, rel)
+	}, func() error { return a.files.Symlink(ctx, target, name) })
 }
 
 // Replace implements fsys.FS and is refused, as Tree.Save saves files.
 func (a *Access) Replace(ctx context.Context, name string, _ fsys.Content, _ fsys.Version) (fsys.Info, error) {
-	return fsys.Info{}, a.refused(ctx, fsys.OpReplace, name)
-}
-
-func (a *Access) refused(ctx context.Context, op fsys.Op, name string) error {
-	if _, err := a.enter(ctx, op, name, true); err != nil {
-		return err
+	if _, err := a.enter(ctx, fsys.OpReplace, name, true); err != nil {
+		return fsys.Info{}, err
 	}
-	return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrUnsupported}
+	return fsys.Info{}, &fsys.Error{Op: fsys.OpReplace, Path: name, Kind: fsys.ErrUnsupported}
 }
