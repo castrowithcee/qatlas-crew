@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                                                              ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                                    ↯ Actions   ⤢ |
 | ❖ Spaces 2  ⚇ Ag╭──────────────────────────────────────────────────────────────────────╮               ▱ |
 | ▾ this machine  │ Add machine                                                        × │                 |
 | · home          │ ──────────────────────────────────────────────────────────────────── │                 |
@@ -23,7 +23,7 @@
 |        « Collaps╰──────────────────────────────────────────────────────────────────────╯                 |
 | ◖                                                                                                        |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbccc|
 |beeffffffffffffbbebggggggggggghbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbb|
 |iiijjjjiiiiiiiiiiebkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbebbbbbbbbbbbbbbbbb|

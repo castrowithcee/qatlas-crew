@@ -324,13 +324,17 @@ func (a *Area) land(p *place) {
 
 // up shows the folder above, also that of the space, with the one it comes from open and marked.
 func (a *Area) up(p *place) {
+	if p.browser == nil { // it could not be read
+		a.leave(p, a.above(p))
+		return
+	}
 	if dir := p.browser.Dir(); len(dir) > 0 {
 		p.setOpen(keyOf(dir), false)
 		a.open(p, dir[:len(dir)-1])
 		p.markName = keyOf(dir)
 		return
 	}
-	parent := parentOf(p.root)
+	parent := a.above(p)
 	if parent == "" {
 		// The browser takes the next folder it reads for the one above, unless this key reads it.
 		res, _ := p.browser.Act(keyReload)

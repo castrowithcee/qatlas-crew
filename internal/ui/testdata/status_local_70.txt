@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                          ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 1  │ ⚇ 1  ×  +  ◫ Split               ⊞   ▱   ⎇ |
 | · one                   │                                            |
 |   1 repos               │                                            |
@@ -7,7 +7,7 @@
 |        « Collapse                                                    |
 | ◖  ⎇ topic  1 change +0 −0  ~/repos/shop-api           ✎ Edit prompt |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbcccbcccbccc|
 |fffgggfffffffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffhhhhhhhfffffffffffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

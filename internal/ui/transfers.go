@@ -93,13 +93,18 @@ func (m *Model) transfersShow() bool {
 
 // transferEnded has the files that show read again, and says how a transfer went or goes on with sudo.
 func (m *Model) transferEnded(j transfer.Job) {
-	here := j.Order.To.Machine == m.machine.now.ID
-	if (here || j.Order.To.Machine == hereFiles && m.machine.now.ID == machines.Own) && !m.away() {
-		root := j.Order.From.At.Root
-		if j.Made != "" {
-			root = j.MadeRoot
-		}
-		m.broadcast(FilesArrived{Root: root, Moved: j.Moved, Made: j.Made})
+	root := j.Order.From.At.Root
+	if j.Made != "" {
+		root = j.MadeRoot
+	}
+	arrived := FilesArrived{Root: root, Moved: j.Moved, Made: j.Made}
+	to := j.Order.To.Machine
+	m.tellFiles(func(f *filesTab) bool {
+		return f.home.id == to || to == hereFiles && f.home.id == machines.Own
+	}, arrived)
+	here := to == m.machine.now.ID
+	if (here || to == hereFiles && m.machine.now.ID == machines.Own) && !m.away() {
+		m.broadcast(arrived)
 	}
 	if !m.lacksSudo(j) {
 		m.tellTransfer(j)
@@ -114,7 +119,7 @@ func (m *Model) tellTransfer(j transfer.Job) {
 		}
 	}
 	if !m.offerTransferUndo(j) { // which says it
-		m.hintEnded(j, j.Order.To.Machine == m.machine.now.ID)
+		m.hintEnded(j, j.Order.To.Machine == m.facing().ID)
 	}
 	m.tellCopyOutdated(j)
 }
@@ -253,13 +258,13 @@ func (m *Model) statusTransfer() statusPart {
 	return out
 }
 
-// copyFiles remembers entries of the machine that shows, and puts their paths on the clipboard. With say the hint
-// tells that they can be pasted.
-func (m *Model) copyFiles(at []api.FilesAt, say bool) {
+// copyFiles remembers entries of the machine v, and puts their paths, which it asks on for, on the clipboard. With say
+// the hint tells that they can be pasted.
+func (m *Model) copyFiles(v *machineView, on caller, at []api.FilesAt, say bool) {
 	if len(at) == 0 {
 		return
 	}
-	c := &copiedFiles{machine: m.machine.now.ID, root: at[0].Root}
+	c := &copiedFiles{machine: v.ID, root: at[0].Root}
 	for _, one := range at {
 		c.paths = append(c.paths, one.Path)
 	}
@@ -268,7 +273,7 @@ func (m *Model) copyFiles(at []api.FilesAt, say bool) {
 	if m.grouped() {
 		hint += " on any machine"
 	}
-	m.copyPaths(at, nil, func(text string) {
+	m.copyPaths(v, on, at, nil, func(text string) {
 		if c.text = text; say {
 			m.copySaid = hint
 		}
@@ -295,19 +300,19 @@ func (m *Model) meansFiles(text string) bool {
 	return ok && !l.Typing() && m.transfers.areCopied(text)
 }
 
-// pasteFiles copies the remembered entries into the folder marked of in, or into in itself if that is "". Pasting on
-// one of the entries themselves puts the copy beside it.
-func (m *Model) pasteFiles(in api.FilesAt, marked string) {
+// pasteFiles copies the remembered entries into the folder marked of in on a machine, or into in itself if that is "".
+// Pasting on one of the entries themselves puts the copy beside it.
+func (m *Model) pasteFiles(machine string, in api.FilesAt, marked string) {
 	c := m.transfers.copied
 	if c == nil {
 		m.hintSay("Nothing copied")
 		return
 	}
 	if into := path.Join(in.Path, marked); marked != "" &&
-		(c.machine != m.machine.now.ID || c.root != in.Root || !slices.Contains(c.paths, into)) {
+		(c.machine != machine || c.root != in.Root || !slices.Contains(c.paths, into)) {
 		in.Path = into
 	}
-	m.transfer(transfer.Place{Machine: c.machine, At: api.FilesAt{Root: c.root}}, transfer.Place{Machine: m.machine.now.ID, At: in}, c.paths)
+	m.transfer(transfer.Place{Machine: c.machine, At: api.FilesAt{Root: c.root}}, transfer.Place{Machine: machine, At: in}, c.paths)
 }
 
 // transfer starts to copy, and reports whether it did.
@@ -461,13 +466,13 @@ func (m *Model) stopsWith(space state.ID) bool {
 
 func (h areaHost) CopyFiles(at []api.FilesAt) {
 	if !h.gone() {
-		h.m.copyFiles(at, true)
+		h.m.copyFiles(h.view(), h.asks(), at, true)
 	}
 }
 
 func (h areaHost) CopyPaths(at []api.FilesAt) {
 	if !h.gone() {
-		h.m.copyFiles(at, false)
+		h.m.copyFiles(h.view(), h.asks(), at, false)
 	}
 }
 
@@ -477,10 +482,10 @@ func (h areaHost) AreCopied(text string) bool { return !h.gone() && h.m.transfer
 
 func (h areaHost) PasteFiles(in api.FilesAt, marked string) {
 	if !h.gone() {
-		h.m.pasteFiles(in, marked)
+		h.m.pasteFiles(h.view().ID, in, marked)
 	}
 }
 
 func (h areaHost) CanSend() bool {
-	return !h.gone() && h.m.machine.all != nil && h.m.machine.now.ID == machines.Own && h.m.grouped()
+	return !h.gone() && h.m.machine.all != nil && h.view().ID == machines.Own && h.m.grouped()
 }

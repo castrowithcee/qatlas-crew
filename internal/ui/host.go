@@ -194,7 +194,7 @@ type areaHost struct {
 }
 
 // gone reports that the area has ended or is one of another machine. Such an area reaches the frame no more.
-func (h areaHost) gone() bool { return !slices.Contains(h.m.areas.tabs, h.of) }
+func (h areaHost) gone() bool { return !h.m.holds(h.of) }
 
 func (h areaHost) WithIcons(styles tui.Styles) tui.Styles { return styles.WithIcons(h.m.icons) }
 
@@ -250,7 +250,7 @@ func (h areaHost) Ask(q Question) {
 
 func (h areaHost) Outdated(lacks string) {
 	if !h.gone() {
-		h.m.tellOutdated(h.m.machine.now.ID, lacks)
+		h.m.tellOutdated(h.view().ID, lacks)
 	}
 }
 
@@ -268,7 +268,7 @@ func (h areaHost) Paste() {
 
 func (h areaHost) CopyPath(path string) {
 	if !h.gone() {
-		h.m.copyPath(path)
+		h.m.copyPath(h.view().Machine, path)
 	}
 }
 

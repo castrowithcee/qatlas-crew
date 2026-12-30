@@ -114,7 +114,7 @@ func (a *Area) choices(t target) []ui.Choice {
 		paths = a.host.PathChoices(t.at())
 		paths[0].Msg = opMsg{t, opCopyPath} // so that the entry can be pasted too
 	}
-	groups := [][]ui.Choice{append(a.entryChoices(t), p.viewChoices(t)...), nil, paths, {a.host.TrashChoice()}}
+	groups := [][]ui.Choice{append(a.entryChoices(t), a.viewChoices(t)...), nil, paths, {a.host.TrashChoice()}}
 	if t.name != "" {
 		groups[1] = []ui.Choice{{Label: "Move", Msg: opMsg{t, opMove}}, {Label: "Rename", Msg: opMsg{t, opRename}}}
 		if a.permittable(t.kind) {
@@ -144,10 +144,10 @@ func (a *Area) entryChoices(t target) (choices []ui.Choice) {
 	if !p.browsing() {
 		return nil
 	}
-	if _, ok := p.editableEntry(); ok && t.name != "" && p.markedPath() == t.path(t.name) {
+	if _, ok := p.editableEntry(); ok && !p.roams && t.name != "" && p.markedPath() == t.path(t.name) {
 		choices = append(choices, ui.Choice{Label: "Edit", Msg: opMsg{t, opEdit}})
 	}
-	if t.name != "" {
+	if t.name != "" && (!p.roams || p.isFolder(t)) {
 		choices = append(choices, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}, As: "Open entry"})
 	}
 	if a.blamable(t) {
@@ -160,7 +160,8 @@ func (a *Area) entryChoices(t target) (choices []ui.Choice) {
 }
 
 // viewChoices are the entries of the menu that are about the list, not an entry.
-func (p *place) viewChoices(t target) (out []ui.Choice) {
+func (a *Area) viewChoices(t target) (out []ui.Choice) {
+	p := t.place
 	add := func(label, what string) { out = append(out, ui.Choice{Label: label, Msg: opMsg{t, what}}) }
 	if p.browser != nil {
 		add("Filter", opFilter)
@@ -169,7 +170,7 @@ func (p *place) viewChoices(t target) (out []ui.Choice) {
 	if p.browsing() {
 		add("Disk usage", opUsage) // of the marked folder, else of the shown one
 	}
-	if p.canGoUp() {
+	if a.canGoUp(p) {
 		add("Parent folder", opParent)
 	}
 	if p.canGoTop() {
@@ -252,7 +253,7 @@ func (a *Area) keyed(t target, what string) {
 		return
 	}
 	_, editable := p.editableEntry()
-	if what == opEdit && editable || what != opEdit && t.name != "" || what == opNewFile || what == opNewFolder {
+	if what == opEdit && editable && !p.roams || what != opEdit && t.name != "" || what == opNewFile || what == opNewFolder {
 		a.operate(opMsg{t, what})
 	}
 }
@@ -425,6 +426,6 @@ func (a *Area) isOp(msg tea.KeyPressMsg, id tui.ActionID) bool {
 
 // blamable reports that the marked entry is a file whose lines the server can tell about.
 func (a *Area) blamable(t target) bool {
-	return t.place.browsing() && t.name != "" && t.kind == api.FileKindFile && a.client.Blames() &&
+	return t.place.browsing() && !t.place.roams && t.name != "" && t.kind == api.FileKindFile && a.client.Blames() &&
 		!t.place.inArchive(t.dir)
 }

@@ -60,7 +60,19 @@ type testKeeper struct {
 	testArea
 	work   Work
 	client *client.Client
+	at     api.FilesAt // in the Files window
 }
+
+// ShowFolder implements FolderShower.
+func (k *testKeeper) ShowFolder(at api.FilesAt) {
+	if at.Root == "" {
+		at.Root = "/home/me"
+	}
+	k.at = at
+}
+
+// Folder implements FolderShower.
+func (k *testKeeper) Folder() api.FilesAt { return k.at }
 
 func (k *testKeeper) Unsaved() Work              { return k.work }
 func (k *testKeeper) Store() tea.Cmd             { return nil }

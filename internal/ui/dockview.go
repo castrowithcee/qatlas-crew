@@ -201,6 +201,7 @@ func (m *Model) openView(kind state.Kind, ask func(Area)) {
 	if tab == nil || m.away() {
 		return
 	}
+	m.closeFiles()
 	m.leaveMode()
 	m.full = false
 	large, beside := m.dock.large, m.dock.beside

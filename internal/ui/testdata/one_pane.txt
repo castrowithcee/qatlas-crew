@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   +    ↯   ⤢ |
+| ≡   +   ▱      ↯ Actions   ⤢ |
 | ❯ 1  ×  +  ◫ Split           |
 |styled text                   |
 |                              |
@@ -7,7 +7,7 @@
 |$                             |
 | ◖                            |
 
-|aaaaaaaaaaaaaaaaabcccbbcccbccc|
+|aaabcccbcccbbbbcccccccccccbccc|
 |ddddddddccccccccccccbbbbbbbbbb|
 |efgh.........................b|
 |.............................b|

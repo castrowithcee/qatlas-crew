@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                                                              ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                                    ↯ Actions   ⤢ |
 | ❖ Spaces 2  ⚇ Agents 0  │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫ Split                   ▱ |
 | ▾ this machine      ╭──────────────────────────────────────────────────────────────╮                     |
 | · home              │ Transfers                                                  × │                     |
@@ -23,7 +23,7 @@
 |        « Collapse        ╰──────────────────────────────────────────────╯                                |
 | ◖                                                                                           2 copies 0 % |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbccc|
 |bgghhhhhhhhhhhhbbbbbbggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbb|
 |bebbbbbbbbbbbbbbbbbbbgbiiiiiiiiijbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgbbbbbbbbbbbbbbbbbbbbb|

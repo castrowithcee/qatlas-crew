@@ -353,7 +353,9 @@ func TestPreviewDoesNotHoldUpTheUser(t *testing.T) {
 		<-ctx.Done()
 		return nil, ctx.Err()
 	}
-	f.model.Update(does(func(m *Model) { m.startPreview(api.FilesAt{Root: "/work", Path: "demo/b.svg"}, false) }))
+	f.model.Update(does(func(m *Model) {
+		m.startPreview(m.machine.now.ID, api.FilesAt{Root: "/work", Path: "demo/b.svg"}, preview.Order{})
+	}))
 	<-asked
 	f.model.Update(tea.WindowSizeMsg{Width: 60, Height: 20})
 	if !f.model.previewing() {

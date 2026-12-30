@@ -47,6 +47,7 @@ var hereActions = []sectionEntry{
 var alwaysActions = []sectionEntry{
 	{id: "do:goto", label: "Go to"},
 	{id: "do:snippets", label: "Snippets"},
+	{id: "do:" + actAllFiles, label: "All files"},
 	{id: "do:settings", label: "Settings"},
 	{id: "do:help", label: "Keys"},
 	{id: "do:" + actDetach, label: "Detach"},
@@ -86,7 +87,7 @@ func (m *Model) sectioned(s commandScope, all []command) []command {
 		}
 	}
 	// On a machine that is away nothing can be done with what shows.
-	if _, tab := m.client.Tab(); tab != nil && !m.away() {
+	if _, tab := m.client.Tab(); (tab != nil || m.inFiles()) && !m.cutOff() {
 		for _, c := range all {
 			if c.here {
 				add(hereGroup, c)

@@ -12,7 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 )
 
-var menuBarIDs = []string{"menu", "newspace", "actions", "full"}
+var menuBarIDs = []string{"menu", "newspace", "files", "actions", "full"}
 
 // A program gets its size once, at its start, and that is all the room the frame leaves.
 func TestPanesStartInTheirSize(t *testing.T) {
@@ -109,10 +109,11 @@ func TestMenuBarInLowWindows(t *testing.T) {
 func TestMenuBarInLittleWidth(t *testing.T) {
 	f := start(t, 60, 12, onePane)
 	for width, want := range map[int]string{
-		60: " ≡ Qatlas Crew ▾   + New space  … ↯ Actions   ⤢ ",
-		45: " ≡ Qatlas Crew ▾   + New space  … ↯   ⤢ ",
-		30: " ≡ Qatlas Crew ▾   +  … ↯   ⤢ ",
-		20: " ≡   +  … ↯   ⤢ ",
+		60: " ≡ Qatlas Crew ▾   + New space   ▱ Files  … ↯ Actions   ⤢ ",
+		50: " ≡ Qatlas Crew ▾   + New space   ▱ Files  … ↯   ⤢ ",
+		45: " ≡ Qatlas Crew ▾   +   ▱  … ↯ Actions   ⤢ ",
+		34: " ≡ Qatlas Crew ▾   +   ▱  … ↯   ⤢ ",
+		20: " ≡   +   ▱  … ↯   ⤢ ",
 	} {
 		f.send(tea.WindowSizeMsg{Width: width, Height: 12})
 		f.settle()

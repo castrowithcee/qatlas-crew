@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files      ↯ Actions   ⤢ |
 | ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫ Split           |
 |╭ 長い title 長い t…   □  × ╮│╭ ]0;evil長い title 長い ti… ╮|
 |│                           │││                            │|
@@ -8,7 +8,7 @@
 |╰───────────────────────────╯│╰────────────────────────────╯|
 | ◖                                                          |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbcccccccccccbccc|
 |ddddddddccccccccccccbbbbbbbbbeffffffffccccccccccccbbbbbbbbbb|
 |gbh h hhhhhhhh h hhhbbccccccgeebeeeeeeee e eeeeeeee e eeeebe|
 |gbbbbbbbbbbbbbbbbbbbbbbbbbbbgeebbbbbbbbbbbbbbbbbbbbbbbbbbbbe|

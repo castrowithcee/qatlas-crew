@@ -6,8 +6,8 @@
 |     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
 |     │  ❯ disk                            Snippet · df -h                                           │     |
 |     │  ✎ Open the output in your editor  Action · All output as a text file               ctrl+b e │     |
+|     │  ⧉ All files                       Action · Every folder on every machine, apart from the…   │     |
 |     │  ▯ disk of staging                 Snippet · Look at the disk of staging.                    │     |
-|     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -31,8 +31,8 @@
 |dddddbdkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkdbddddd|
 |dddddbdllliiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhheedbddddd|
 |dddddbdkkkffffffffffffffffffffffffffffffgggggggggggggggggggggggggggggggggggggggggggggggggkkkkkkkkkkdbddddd|
-|dddddbdmmmffffffffffffffffffffffffffffffgggggggggggggggggggggggggggggggggggggggggggggggggggggggggkkdbddddd|
-|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbdkkkffffffffffffffffffffffffffffffgggggggggggggggggggggggggggggggggggggggggggggggggggggggggkkdbddddd|
+|dddddbdmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnoooooooooooooooooooooooooooooooooooooooooooooooooooooooooppdbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
@@ -60,5 +60,8 @@ i "\x1b[1;7;97;40m"
 j "\x1b[90;40m"
 k "\x1b[1;96;40m"
 l "\x1b[7;35;40m"
-m "\x1b[35;40m"
+m "\x1b[1;4;35;40m"
+n "\x1b[1;4;97;40m"
+o "\x1b[1;4;37;40m"
+p "\x1b[1;4;96;40m"
 cursor 13,4 shape 0 blink true

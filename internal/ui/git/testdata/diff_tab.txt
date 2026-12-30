@@ -1,4 +1,4 @@
- ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                          ↯ Actions   ⤢
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ± guide.md ×   +   ◫ Split                                                     │ ⎇ Git  ×   ⊞   ▱                     □   ⋯
  · demo                  │docs/guide.md                                                                    + Stage │demo  main
    main                  │─────────────────────────────────────────────────────────────────────────────────────────│ + Stage   ⌫   ✓   ⌕   ⎇   ◷   ▤   ⋯

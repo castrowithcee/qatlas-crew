@@ -58,21 +58,29 @@ func (m *Model) titleHere(title string) string {
 
 // TrashChoice implements Host.
 func (h areaHost) TrashChoice() Choice {
-	return Choice{Label: trashTitle, Msg: frameChoice((*Model).showTrash), Key: h.m.boundKey(trashAct, 0)}
+	show := func(m *Model) {
+		if !h.gone() {
+			m.showTrashOf(h.view())
+		}
+	}
+	return Choice{Label: trashTitle, Msg: frameChoice(show), Key: h.m.boundKey(trashAct, 0)}
 }
 
-// showTrash opens the trash of the machine that shows.
-func (m *Model) showTrash() {
-	if !m.client.Can(proto.CapFilesTrash) {
-		m.tellOutdated(m.machine.now.ID, "The trash")
+// showTrash opens the trash of the machine the user looks at.
+func (m *Model) showTrash() { m.showTrashOf(m.facingView()) }
+
+func (m *Model) showTrashOf(v *machineView) {
+	if !v.c.Can(proto.CapFilesTrash) {
+		m.tellOutdated(v.ID, "The trash")
 		return
 	}
-	w := &trashWindow{client: m.client.Client, where: "this machine"}
-	if m.side.Host != "" {
-		w.where = m.nameHere()
+	w := &trashWindow{client: v.c, where: m.placeName(v)}
+	title := trashTitle
+	if !m.isHere(v.ID) {
+		title += " on " + w.where
 	}
 	w.window = &searchList{
-		title: m.titleHere(trashTitle), hint: "Search the trash", height: trashHigh, pickOnly: true, rows: w.rows,
+		title: title, hint: "Search the trash", height: trashHigh, pickOnly: true, rows: w.rows,
 		buttons: []listButton{
 			{key: "enter", label: "Restore", tip: "Put it back where it was", manage: !m.narrow(),
 				with: func(id string) bool { e, ok := w.entry(id); return ok && e.From != "" },

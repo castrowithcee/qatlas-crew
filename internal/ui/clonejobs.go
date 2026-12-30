@@ -105,7 +105,7 @@ func (m *Model) followClone(j *cloneJob, from int) {
 // cloned shows the space of a finished clone, unless the user is busy with something else.
 func (m *Model) cloned(j *cloneJob, space state.ID) {
 	m.dropClone(j)
-	if j.adopted || !m.free() {
+	if j.adopted || !m.free() || m.inFiles() {
 		m.hintSay("Cloned " + j.name + ", and opened it as a space")
 		return
 	}

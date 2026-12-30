@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                          ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  ❯ build  +  ◫ Split         │ ❯ 2  ×  +  ◫ Split                   │ ⎇ Git  ×             □   ⋯ │ ⊞ Overview  ×        □   ⋯ |
 | · one                   │pane pn_5                            │pane pn_8                             │                            │                            |
 |   1 repos               │$                                    │$                                     │28x26 focused false         │28x13 focused false         |
@@ -29,7 +29,7 @@
 |        « Collapse                                             │                                      │                       Collapse »                        |
 | ◖                                                                                                                                                              |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceffffffffcccccccccccccccccccccbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbbeffffffffffbbbbbbbbbbbcccbcccefffffffffffffffbbbbbbcccbccc|
 |fffgggfffffffffffffffffffe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffhhhhhhhfffffffffffffffe....................................be.....................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbb|

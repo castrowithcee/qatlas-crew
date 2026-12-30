@@ -38,15 +38,26 @@ type abroad struct {
 
 func amongMachines(t *testing.T, targets ...string) *abroad {
 	t.Helper()
+	f := amongLater(t, nil, targets...)
+	f.click("▱")
+	return f
+}
+
+// amongLater is amongMachines without the list. The others connect only once the user interface shows, for which before
+// sets up what is remembered.
+func amongLater(t *testing.T, before func(f *abroad), targets ...string) *abroad {
+	t.Helper()
 	const width, height = 180, 30
 	f := &abroad{fixture: &fixture{t: t}, disks: map[string]*clienttest.Files{}, ids: map[string]string{}, servers: map[string]*clienttest.Server{}}
 	layout := store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
 	for _, target := range append([]string{""}, targets...) {
 		f.disks[target] = clienttest.NewFiles("/srv", map[string]string{"/srv/docs/old.txt": "old"})
 		if target != "" {
-			if _, err := remote.Add(layout, target, target, ""); err != nil {
+			one, err := remote.Add(layout, target, target, "")
+			if err != nil {
 				t.Fatal(err)
 			}
+			f.ids[target] = one.ID
 		}
 	}
 	serve := func(target string) *proto.Conn {
@@ -68,7 +79,14 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dial := func(_ context.Context, m remote.Machine, _ bool) (*proto.Conn, error) { return serve(m.Target), nil }
+	shows := make(chan struct{})
+	dial := func(_ context.Context, m remote.Machine, _ bool) (*proto.Conn, error) {
+		<-shows
+		return serve(m.Target), nil
+	}
+	if before != nil {
+		before(f)
+	}
 	f.all = machines.New(machines.Options{Layout: layout, Own: own, Size: room, Dial: dial, DialExtra: dial})
 	t.Cleanup(f.all.Close)
 	f.model = ui.NewMachines(f.all, room, side, func(c *client.Client, tab *state.Tab) ui.Area {
@@ -81,18 +99,22 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 	})
 	f.client, f.area = own, New(own)
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
+	close(shows)
+	f.allConnected()
+	return f
+}
+
+func (f *abroad) allConnected() {
+	f.t.Helper()
 	f.until("all machines", func() bool {
 		n := 0
 		for _, one := range f.all.Machines() {
-			f.ids[one.Target] = one.ID
 			if one.State == machines.Connected {
 				n++
 			}
 		}
-		return n == len(targets)+1
+		return n == len(f.disks)
 	})
-	f.click("▱")
-	return f
 }
 
 // until takes in what comes until cond holds. The hints of the frame are left alone, their end would really wait.

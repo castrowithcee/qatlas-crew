@@ -35,6 +35,7 @@ type place struct {
 	space   state.ID // or the worktree group
 	tab     state.ID // whose folder the server knows
 	outside string   // the folder outside the space the user went to, "" to follow the space
+	roams   bool     // it belongs to no space, see ShowFolder
 	root    string   // the folder the list came from
 	browser *tui.FileBrowser
 	list    listing
@@ -55,6 +56,7 @@ type place struct {
 	pick       *picker    // of the folder to move to, in place of the list
 	cmp        *comparing // in place of the list
 	usage      *usage     // what takes the room in a folder, in place of the list
+	drives     *drives    // of Windows, in place of the list
 }
 
 // New returns the area of the files.

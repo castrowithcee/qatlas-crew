@@ -1,4 +1,4 @@
-| ≡   +        ↯ Actions   ⤢ |
+| ≡   +   ▱    ↯ Actions   ⤢ |
 | ❯ 1  ×  +  ◫ Split         |
 |漢字|かな|                  |
 |é|ñ|                        |
@@ -7,7 +7,7 @@
 |ab   x   🇪|                |
 | ◖                          |
 
-|aaabcccbbbbbbcccccccccccbccc|
+|aaabcccbcccbbcccccccccccbccc|
 |ddddddddccccccccccccbbbbbbbb|
 |. . .. . ..................b|
 |...........................b|

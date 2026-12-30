@@ -89,6 +89,7 @@ var Actions = []Action{
 	{Name: "settings", Group: Everywhere, Help: "Settings", Desc: "Looks, keys and behavior"},
 	{Name: "goto", Group: Everywhere, Help: "Go to a space or pane", Desc: "All spaces, tabs and agents"},
 	{Name: "snippets", Group: Everywhere, Help: "Snippets", Desc: "Insert, run and manage"},
+	{Name: "all_files", Group: Everywhere, Help: "All files", Desc: "Every folder on every machine, apart from the space", Also: "browse disk"},
 	{Name: "transfers", Group: Everywhere, Help: "Transfers", Desc: "Files being copied between folders and machines"},
 	{Name: "clones", Group: Everywhere, Help: "Clones", Desc: "Repositories being cloned"},
 	{Name: "toggle_sidebar", Group: Everywhere, Help: "Collapse or expand the sidebar", Desc: "The list of spaces and agents",

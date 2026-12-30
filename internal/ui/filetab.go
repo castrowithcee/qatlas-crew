@@ -83,6 +83,7 @@ func (m *Model) backToFiles() bool {
 // leaveTab gives the keyboard back from the area that has it: from a view to the tab beside it, else to the terminal.
 func (m *Model) leaveTab() {
 	switch {
+	case m.inFiles():
 	case m.backToFiles():
 		m.openArea(state.KindFiles)
 	case m.viewWithKeys() != "" && !m.narrow():

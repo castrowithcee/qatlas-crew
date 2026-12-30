@@ -199,11 +199,6 @@ func start(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 func startOn(t *testing.T, os string, width, height int, d *disk, lacks ...string) *fixture {
 	t.Helper()
 	server, conn := clienttest.StartOn(t, os, func(s *state.Session) { s.NewSpace("demo", "") }, lacks...)
-	server.Answer(api.MethodFilesList, d.list)
-	server.Answer(api.MethodFilesRead, d.read)
-	server.Answer(api.MethodFilesMarks, d.gitMarks)
-	server.Answer(api.MethodFilesFind, d.search)
-	server.Answer(api.MethodFilesGrep, d.search)
 	d.serve(server)
 	quiet := config.Default().Notify
 	quiet.Copied = false // a test would wait for the end of its hint
@@ -393,11 +388,11 @@ func (f *fixture) tap(x, y int) {
 	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
 }
 
-// click clicks on the first text of the screen that reads as label.
+// click clicks on the first text of the screen that reads as label, "Files" being the view and not the window.
 func (f *fixture) click(label string) {
 	f.t.Helper()
 	for y, line := range f.screen() {
-		if at := strings.Index(line, label); at >= 0 {
+		if at := strings.Index(line, label); at >= 0 && (y > 0 || !strings.Contains("▱ Files", label)) {
 			x := utf8.RuneCountInString(line[:at])
 			f.tap(x, y)
 			f.settle()

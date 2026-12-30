@@ -105,12 +105,12 @@ func (m *Model) modifierPress(k hostKey) {
 
 // typed sends a key to whoever has the keyboard.
 func (m *Model) typed(k hostKey) {
-	if m.away() {
+	if m.cutOff() {
 		return
 	}
 	if m.areaHasKeys() {
 		m.swallowed[k.Code] = true
-		m.client.Ordered(func() { m.toArea(tea.KeyPressMsg(k.Key)) })
+		m.ordered(func() { m.toArea(tea.KeyPressMsg(k.Key)) })
 		return
 	}
 	if !m.imageKey(k) {

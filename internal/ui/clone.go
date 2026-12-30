@@ -51,10 +51,10 @@ type cloneForm struct {
 	job                *cloneJob // the failed clone this shows again
 }
 
-func (m *Model) cloneRepository() { m.openClone(m.machine.now.ID) }
+func (m *Model) cloneRepository() { m.openClone(m.machine.now.ID, "") }
 
-// openClone asks for a repository to clone, on the given machine if it can.
-func (m *Model) openClone(machine string) {
+// openClone asks for a repository to clone, on the given machine if it can, into its folder dir unless that is "".
+func (m *Model) openClone(machine, dir string) {
 	f := &cloneForm{machine: machine}
 	if !f.can(m, machine) {
 		for _, v := range m.cloneViews() {
@@ -63,6 +63,9 @@ func (m *Model) openClone(machine string) {
 				break
 			}
 		}
+	}
+	if dir != "" && f.machine == machine {
+		f.dir, f.placed = field(dir), true
 	}
 	if !f.can(m, f.machine) {
 		f.level, f.note = look.LevelWarning, "No machine here can clone yet. Click one to update it."
@@ -199,6 +202,7 @@ func (f *cloneForm) discard(m *Model) {
 func (f *cloneForm) terminal(m *Model) {
 	m.closePopup()
 	m.onMachine(f.machine, destination{}, func(m *Model) {
+		m.closeFiles()
 		if len(m.client.Spaces()) == 0 {
 			m.client.Act(api.MethodSpaceCreate, api.SpaceCreate{Focus: true})
 			return

@@ -165,7 +165,7 @@ func noButton(id string, t target) bool {
 	switch t.kind {
 	case onTab, onSpace, onAgent, onHost: // entries of lists, which show a cut name only
 		return true
-	case onBar, onSpaceBar, onAgentBar, onEdge, onSplit: // dragged, no buttons
+	case onBar, onSpaceBar, onAgentBar, onPlacesBar, onEdge, onSplit: // dragged, no buttons
 		return true
 	case onRename, onPick, onModeKey, onSwitch, onBack, onSwitchItem: // a field, rows, and the narrow view
 		return true

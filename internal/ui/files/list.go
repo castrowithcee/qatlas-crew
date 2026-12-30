@@ -123,7 +123,9 @@ func parentOf(root string) string {
 func (a *Area) open(p *place, dir []string) {
 	if p.browser == nil {
 		p.list.want = dir
-		a.begin(p, dir)
+		if !a.looksUp(p) {
+			a.begin(p, dir)
+		}
 		return
 	}
 	if res := p.browser.Load(dir); res.Load != nil {
@@ -157,7 +159,7 @@ func (a *Area) start(p *place, l *listing) {
 
 // refresh asks whether the shown folder and the open ones below it changed.
 func (a *Area) refresh(p *place) {
-	if p.list.loading {
+	if p.list.loading || p.list.failed != "" && a.looksUp(p) || p.unrooted() {
 		return
 	}
 	if p.unsure && !a.filtered(p) {
@@ -325,12 +327,15 @@ func reason(err error) string {
 }
 
 // leave shows another folder outside the space, "" for that of the space.
-func (a *Area) leave(p *place, root string) {
+func (a *Area) leave(p *place, root string) { a.goTo(p, root, nil) }
+
+// goTo is leave for the folder dir below root.
+func (a *Area) goTo(p *place, root string, dir []string) {
 	a.closeUsage(p)
 	p.outside, p.root, p.browser, p.list, p.grep, p.note = root, "", nil, listing{seq: p.list.seq}, nil, ""
-	p.selecting, p.pick, p.open = false, nil, nil
+	p.selecting, p.pick, p.open, p.drives = false, nil, nil, nil
 	p.forget()
-	a.open(p, nil)
+	a.open(p, dir)
 }
 
 // entryPath is the path of a name in the shown folder.

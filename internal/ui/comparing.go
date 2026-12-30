@@ -45,7 +45,7 @@ func (m *Model) endArea(a *areaTab) {
 
 // endAreas ends what all areas do, at once, as the user interface ends.
 func (m *Model) endAreas() {
-	all := slices.Concat(m.areas.tabs, m.areas.left)
+	all := slices.Concat(m.areas.tabs, m.areas.left, m.files.tabs)
 	for _, p := range m.areas.parked {
 		all = append(all, p.views...)
 	}
@@ -58,14 +58,14 @@ func (m *Model) endAreas() {
 	}
 }
 
-// Compare compares two entries of the machine that shows, or asks for the other folder or file for one, which file
+// Compare compares two entries of the machine of the area, or asks for the other folder or file for one, which file
 // says it is.
 func (h areaHost) Compare(at []api.FilesAt, file bool) {
 	if h.gone() || len(at) == 0 {
 		return
 	}
 	m := h.m
-	left := transfer.Place{Machine: m.machine.now.ID, At: at[0]}
+	left := transfer.Place{Machine: h.view().ID, At: at[0]}
 	if len(at) > 1 {
 		h.startCompare(left, transfer.Place{Machine: left.Machine, At: at[1]})
 		return

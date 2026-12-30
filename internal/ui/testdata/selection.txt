@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space    ↯   ⤢ |
+| ≡ Qatlas Crew ▾   +   ▱          ↯   ⤢ |
 | ❯ 1  ×  +  ◫      │ ❯ 2  ×  +  ◫ Split |
 |first line         │other              ▕|
 |second             │                   ▕|
@@ -12,7 +12,7 @@
 |                   │                    |
 | ◖                                      |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbcccbccc|
+|aaaaaaaaaaaaaaaaabcccbcccbbbbbbbbcccbccc|
 |ddddddddccccccbbbbbeffffffffcccccccccccc|
 |......ggggggggggggbe...................h|
 |ggggggggggggggggggbe...................h|
