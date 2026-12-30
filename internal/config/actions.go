@@ -52,6 +52,7 @@ var Actions = []Action{
 	{Name: "copy_mode", Group: Panes, Help: "Copy mode", Desc: "Select and copy output with keys"},
 	{Name: "edit_scrollback", Group: Panes, Help: "Open the output in your editor", Desc: "All output as a text file"},
 	{Name: "clear_pane", Group: Panes, Help: "Clear the screen", Desc: "Removes what the pane shows"},
+	{Name: "put_in_terminal", Group: Panes, Help: "Put in a terminal", Desc: "The selected text, in a free terminal, not sent"},
 	{Name: "save_snippet", Group: Panes, Help: "Save as snippet", Desc: "The selected text, or an empty form"},
 	{Name: "rename_pane", Group: Panes, Help: "Rename the pane", Desc: "Give the pane a name"},
 	{Name: "close_pane", Group: Panes, Help: "Close the pane", Desc: "Ends the program in it"},

@@ -128,7 +128,7 @@ func (f *fixture) run(cmd tea.Cmd) {
 		} else {
 			f.raws = append(f.raws, fmt.Sprint(m.Msg))
 		}
-	case told, ownTold, sounded, updateSeen, updateLooked, imageRead, textRead, snippetClip, chosenMsg, shownMsg, droppedFiles, doctorMsg, sessionMsg, previewMsg, syncedMsg, lookedMsg, offeredMsg, programsFound:
+	case told, ownTold, sounded, updateSeen, updateLooked, imageRead, textRead, snippetClip, putClip, chosenMsg, shownMsg, droppedFiles, doctorMsg, sessionMsg, previewMsg, syncedMsg, lookedMsg, offeredMsg, programsFound:
 		f.send(m)
 	case tea.BatchMsg:
 		for _, c := range m {

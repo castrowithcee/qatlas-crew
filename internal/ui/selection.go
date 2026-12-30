@@ -99,7 +99,7 @@ func (m *Model) keepsMark(name string) bool {
 		return false
 	}
 	t, ok := m.keymap().Direct(name)
-	return m.pop != nil || m.opensActions(name) || ok && t.Action == actSaveSnippet && !m.areaHasKeys()
+	return m.pop != nil || m.opensActions(name) || ok && (t.Action == actSaveSnippet || t.Action == actPutTerminal) && !m.areaHasKeys()
 }
 
 func (m *Model) dropDrag() {

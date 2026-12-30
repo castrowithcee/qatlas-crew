@@ -245,6 +245,15 @@ func (c *client) panePaste(p api.PanePaste) (any, error) {
 	if len(p.Text) > maxPaste {
 		return nil, proto.ErrFrameTooLarge
 	}
+	if p.NeedPrompt { // before acting on it: a refusal leaves the pane as it is
+		target, err := c.find(p.Pane)
+		if err == nil {
+			err = target.atPrompt()
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
 	target, err := c.acting(p.Pane)
 	if err != nil {
 		return nil, err
@@ -253,6 +262,22 @@ func (c *client) panePaste(p api.PanePaste) (any, error) {
 		return nil, target.pastePath(p.Text, p.NeedBracketed)
 	}
 	return nil, target.paste(p.Text, p.NeedBracketed)
+}
+
+// atPrompt is why the shell of the pane does not wait for a command, nil if it
+// does. It looks now: what clients were told may be behind.
+func (p *pane) atPrompt() error {
+	p.inMu.Lock()
+	term := p.term
+	p.inMu.Unlock()
+	info, _ := p.about()
+	if term != nil && info.Agent == "" {
+		// The whole job: what a shell runs can be in its own process group.
+		if job, err := term.ForegroundJob(); err == nil && p.s.opts.Agents.Look(job...).Prompt {
+			return nil
+		}
+	}
+	return invalid("no shell waits for a command in the terminal")
 }
 
 func (p *pane) pastePath(path string, needBracketed bool) error {

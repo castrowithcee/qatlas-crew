@@ -260,6 +260,9 @@ type PanePaste struct {
 	// breaks, unless the program takes bracketed pastes. It needs
 	// proto.CapPasteGuard.
 	NeedBracketed bool `json:"need_bracketed,omitempty"`
+	// NeedPrompt refuses unless the shell of the pane waits for a command. Only
+	// for a server that agreed on proto.CapPasteAtPrompt.
+	NeedPrompt bool `json:"need_prompt,omitempty"`
 }
 
 // ClientFocus is the focus of the client's own terminal.
