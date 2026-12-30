@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files      ↯ Actions   ⤢ |
 | ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫ Split           |
 |left                         │upper right                   |
 |pane                         │                              |
@@ -12,7 +12,7 @@
 |                             │                              |
 | ◖                                                          |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbcccccccccccbccc|
 |ddddddddccccccccccccbbbbbbbbbeffffffffccccccccccccbbbbbbbbbb|
 |............................be.............................b|
 |............................be.............................b|

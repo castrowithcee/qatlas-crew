@@ -260,7 +260,7 @@ func TestMissingTabsAndFilesOfferTheUpdate(t *testing.T) {
 		f.send(does(func(m *Model) { m.openTab(api.TabOpen{Kind: "git"}, nil) }))
 		f.says("Git tab", "older")
 		f.presses("Close")
-		f.send(does(func(m *Model) { m.upload(api.FilesAt{Root: "/srv"}, false) }))
+		f.send(does(func(m *Model) { m.upload(m.machine.now.ID, api.FilesAt{Root: "/srv"}, false) }))
 		f.says("Copying files")
 		f.presses("Close")
 		if f.model.machine.now.ID == machines.Own {

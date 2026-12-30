@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                                                              ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                                    ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                                                           |
 | · one                   │a match                                                                         |
 |                         │ab the current one                                                              |
@@ -11,7 +11,7 @@
 |        « Collapse         COPY  2/10000+  y copies, q leaves ×                                           |
 | ◖                                                                                                        |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffgggfffffffffffffffffffeh..............................................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbeii.............................................................................b|

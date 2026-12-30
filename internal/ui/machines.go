@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"os"
 	"slices"
-	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
@@ -135,6 +134,7 @@ func (m *Model) machines() []machines.Machine {
 // showMachine goes to a machine and there to a place, which it reaches once the
 // machine is connected. Unsaved work is treated as when detaching.
 func (m *Model) showMachine(id string, to destination) {
+	m.closeFiles()
 	if id == m.machine.now.ID {
 		m.machine.heading = &to
 		m.goOn()
@@ -202,7 +202,9 @@ func (m *Model) followMachine() error {
 		m.comeBack(sel)
 	case before.State == machines.Connected && sel.State != before.State:
 		m.machine.now = sel
-		m.forget()
+		if m.cutOff() { // else the user is at another machine in the Files window
+			m.forget()
+		}
 	default:
 		m.machine.now = sel
 	}
@@ -309,9 +311,10 @@ func (m *Model) comeBack(sel machines.Machine) {
 	m.introduce()
 	m.relayout()
 	if m.machine.heading == nil {
-		dock := m.dock // which goes there too
+		dock := m.dock        // which goes there too
+		files := m.files.open // the user has not chosen to go there
 		m.machine.heading = &destination{pane: at, then: func(m *Model) {
-			m.dock = dock
+			m.dock, m.files.open = dock, files
 			m.relayout()
 		}}
 	}
@@ -381,80 +384,11 @@ func (m *Model) dropModal() {
 	m.relayout()
 }
 
-// offline are the actions that need no connection.
-var offline = map[string]bool{actDetach: true, "settings": true, "help": true, "toggle_sidebar": true,
-	"fullscreen": true, "update": true, "open_notification_target": true, "transfers": true, "doctor": true, actSession: true}
-
-// awayKey takes every key while the machine is away: what needs no
-// connection works, and nothing is kept for later.
-func (m *Model) awayKey(k hostKey, name string) bool {
-	if !m.away() || m.pop != nil {
-		return false
-	}
-	m.swallowed[k.Code] = true
-	t, direct := m.keymap().Direct(name)
-	switch {
-	case k.IsRepeat:
-	case direct:
-		m.perform(t)
-	}
-	return true
-}
-
-// placeAway leaves out the surfaces that need the machine while it is away.
-func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
-	if !m.away() {
-		return add
-	}
-	return func(s Surface, t target) {
-		// Rows of another machine switch to it, those of one not reached yet wait for it.
-		other := t.machine != m.machine.now.ID || m.grouped() && m.machine.now.Client == nil
-		switch t.kind {
-		case onSpace, onGroups, onAgent:
-			if other {
-				add(s, t)
-			}
-		case onPinned, onHost, onFull, onUnfull, onPrompt, onNotice, onToast, onUndo, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
-			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar:
-			add(s, t)
-		case onStatus:
-			if t.action == statusKeys { // as its key does
-				add(s, t)
-			}
-		}
-	}
-}
-
 func machineName(one machines.Machine) string {
 	if one.ID == machines.Own {
 		return "this machine"
 	}
 	return clean(one.Name, false)
-}
-
-// awayText says why the machine that shows does nothing, empty while it is
-// connected.
-func (m *Model) awayText() string {
-	one := m.machine.now
-	name := machineName(one)
-	var out string
-	switch one.State {
-	case machines.Connected:
-		return ""
-	case machines.Connecting:
-		out = "Connecting to " + name + "."
-	case machines.LoginNeeded:
-		out = "A login is needed for " + name + "."
-	case machines.Outdated:
-		out = "qcrew on " + name + " does not fit this one."
-	default:
-		out = "No connection to " + name + ", trying again."
-	}
-	if m.started {
-		out += " This is its last picture."
-	}
-	why, _, _ := strings.Cut(one.Reason, "\n")
-	return strings.TrimSpace(out + "\n" + clean(why, false))
 }
 
 // takeBehind takes what machines sent on their way to the background. None of it

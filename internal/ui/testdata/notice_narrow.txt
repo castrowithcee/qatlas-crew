@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space    ↯   ⤢ |
+| ≡ Qatlas Crew ▾   +   ▱          ↯   ⤢ |
 | ❯ 1  ×  +  ◫      │ ❯ 2  ×  +  ◫ Split |
 | The saved session could not be read. × |
 | An older state was restored. A copy    |
@@ -15,7 +15,7 @@
 |                   │                    |
 | ◖                                      |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbcccbccc|
+|aaaaaaaaaaaaaaaaabcccbcccbbbbbbbbcccbccc|
 |ddddddddccccccbbbbbeffffffffcccccccccccc|
 |gggggggggggggggggggggggggggggggggggggggg|
 |gggggggggggggggggggggggggggggggggggggggg|

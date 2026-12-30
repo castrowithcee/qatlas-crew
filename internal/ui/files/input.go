@@ -22,6 +22,8 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 		a.stopSudo()
 	case p.cmp != nil:
 		a.cmpKey(p, msg)
+	case p.drives != nil:
+		a.driveKey(p, msg)
 	case msg.Keystroke() == keyUndo && p.pick == nil && p.grep == nil && p.usage == nil && p.field() == nil:
 		a.host.Undo()
 	case p.pick != nil:
@@ -86,7 +88,8 @@ func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 
 func (a *Area) listKey(p *place, msg tea.KeyPressMsg) (done bool) {
 	back := a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
-	if a.onlyReveals(p, msg) || a.copyKey(p, msg) || a.selectionKey(p, msg) || a.opKey(p, msg) || a.listBarKey(p, msg) {
+	if a.onlyReveals(p, msg) || a.copyKey(p, msg) || a.selectionKey(p, msg) || a.opKey(p, msg) || a.listBarKey(p, msg) ||
+		a.enterKey(p, msg) {
 		return false
 	}
 	if p.browser != nil {
@@ -102,12 +105,15 @@ func (a *Area) listKey(p *place, msg tea.KeyPressMsg) (done bool) {
 			return false
 		}
 	}
-	if !back {
-		return false
-	}
+	return back && a.stepBack(p)
+}
+
+// stepBack goes a folder up or back to the space, and reports that there is nothing left to go back from.
+func (a *Area) stepBack(p *place) bool {
 	switch {
 	case p.browser != nil && len(p.browser.Dir()) > 0:
 		a.up(p)
+	case p.roams: // nothing is beside it
 	case p.outside != "":
 		a.leave(p, "")
 	default:
@@ -243,6 +249,8 @@ func (a *Area) wheel(p *place, steps int) {
 		p.usage.cursor = max(min(p.usage.cursor+steps, len(p.usage.entries())-1), 0)
 	case p.grep != nil:
 		p.grep.list.Wheel(steps)
+	case p.drives != nil:
+		p.drives.list.Wheel(steps)
 	case p.browser != nil:
 		p.browser.Wheel(steps)
 	}
@@ -252,6 +260,7 @@ func (a *Area) click(p *place, g ui.Gesture) {
 	r := tui.NewMouseMap(a.targets, true, nil).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: g.LX, Y: g.LY})
 	r.Double = g.Kind == ui.DoubleClick // the map is new for each click and knows none
 	switch {
+	case a.placeClick(p, r):
 	case p.cmp != nil:
 		a.cmpClick(p.cmp, r)
 	case p.pick != nil:

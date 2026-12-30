@@ -20,8 +20,8 @@ const (
 )
 
 // menuBarItems lays out the row over everything, with what is about all of Crew. In little width the names at the right go
-// first, then that of "New space", then that of the menu. Without the mouse nothing in it would react, so only the name
-// of the program is left.
+// first, then those of "New space" and "Files", then that of the menu. Without the mouse nothing in it would react, so
+// only the name of the program is left.
 func (m *Model) menuBarItems(width int) []barItem {
 	if width <= 0 {
 		return nil
@@ -35,6 +35,7 @@ func (m *Model) menuBarItems(width int) []barItem {
 	}
 	styles := m.iconStyles()
 	menu, plus := cmp.Or(styles.Icon(look.IconMenu), "≡"), cmp.Or(styles.Icon(icons.Plus), "+")
+	files := cmp.Or(styles.Icon(look.IconFiles), "▱")
 	right := []look.Action{{ID: "actions", Label: "Actions", Icon: styles.Icon(look.IconActions)},
 		{ID: "full", Icon: cmp.Or(styles.Icon(look.IconZoom), "⤢")}}
 	least := look.LeastWidth(right)
@@ -44,16 +45,21 @@ func (m *Model) menuBarItems(width int) []barItem {
 	}
 	var left []barItem
 	taken := 0
-	for _, texts := range [][2]string{{menu + " " + title + " " + menuSign, plus + " " + newSpaceLabel},
-		{menu + " " + title + " " + menuSign, plus}, {short, plus}} {
+	long := menu + " " + title + " " + menuSign
+	for _, texts := range [][3]string{{long, plus + " " + newSpaceLabel, files + " " + menuNames[onFiles]},
+		{long, plus, files}, {short, plus, files}} {
 		left = []barItem{m.barButton("menu", texts[0], target{kind: onMenu}),
-			m.barButton("newspace", texts[1], target{kind: onNewSpace})}
+			m.barButton("newspace", texts[1], target{kind: onNewSpace}), m.barButton("files", texts[2], target{kind: onFiles})}
 		left[1].x = left[0].w + 1
-		if taken = left[1].x + left[1].w + 1; taken+least <= width {
+		left[2].x = left[1].x + left[1].w + 1
+		if taken = left[2].x + left[2].w + 1; taken+least <= width {
 			break
 		}
 	}
-	left[0].style, left[1].style = menuStyle(look.Current().Accent), menuStyle(uv.Style{})
+	left[0].style, left[1].style, left[2].style = menuStyle(look.Current().Accent), menuStyle(uv.Style{}), menuStyle(uv.Style{})
+	if m.inFiles() {
+		left[2].style = look.Current().ButtonAccent
+	}
 	return clipped(append(left, menuTools(right, taken, width)...), width)
 }
 

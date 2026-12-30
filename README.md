@@ -112,7 +112,7 @@ its own, with its own row of tabs. `Files`, `Git` and `Overview` open in a [seco
 pick `Detach`: the programs keep running, and `qcrew` shows them and your tabs again as you left them.
 
 - Before you type, the list is short. `Here` holds what can be done with the active pane or tab, `Edit prompt` first
-  in a pane with an agent, and `Always` holds `Go to`, `Snippets`, `Settings`, `Keys` and `Detach`.
+  in a pane with an agent, and `Always` holds `Go to`, `Snippets`, `All files`, `Settings`, `Keys` and `Detach`.
 - Once you type, it finds every action, single settings, spaces, tabs, agents, [snippets](#snippets) and your own
   commands, each with its kind and the key you gave it. A setting opens at its place in `Settings`.
 - `ctrl+b` opens the same list, as does `Actions` in the menu row, in the menu and in the switcher of the [narrow
@@ -127,8 +127,11 @@ pick `Detach`: the programs keep running, and `qcrew` shows them and your tabs a
 - `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
 
 With the mouse, the row of tabs of each group holds `+` and `Split`. The menu row over everything holds what is about
-all of Crew: the menu under `Qatlas Crew` and `New space` at the left, `Actions` and `⤢` for full screen at the right.
-What can be clicked lights up under the pointer.
+all of Crew: the menu under `Qatlas Crew`, `New space` and `Files` at the left, `Actions` and `⤢` for full screen at the
+right. What can be clicked lights up under the pointer.
+
+`Files` in the menu row opens a [window with all folders](#the-files-window) on all connected machines, whatever space
+you are in. The view `Files` in the second sidebar stays with the project.
 
 `Open the output in your editor` takes `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), in a tab of its own
 in the same group. When you leave it, the tab before is shown again. In `Resize the group`, `h` `j` `k` `l` or the arrows
@@ -1140,11 +1143,38 @@ or of the worktree.
 - A file that belongs to someone else shows its owner in the list and in the editor.
 - `esc` steps back and at last goes to the terminal used last.
 
+#### The Files window
+
+`Files` in the menu row, or `All files` in the list of actions, shows the folders of all connected machines over the
+whole workspace, apart from any space. It starts in your home folder. The window belongs to the `qcrew` you use: no
+space changes with it, and other clients do not see it.
+
+- Each tab has its own machine and folder and stays with that machine, whichever one the workspace shows. All it does
+  goes there. `+` opens another tab with the same folder, `×` closes one. The status line names machine and folder.
+- A double-click or `Enter` goes into a folder, the arrow before it opens it in place, and `..` or `Parent folder` (`u`)
+  leads up, to the root of the file system or on Windows to the list of drives.
+- The sidebar shows `Machines`, `Places` and `Recent` in place of spaces and agents. A machine opens with your home
+  folder there, and one that is not connected says why: a click signs in or connects it. `Places` are those of the
+  machine of the tab: `Home`, `Downloads` if there is such a folder, `Whole disk` and `Trash`. `Recent` holds the last 8
+  folders of all machines, without the places.
+- `Back to` with the name of the space, `Files` again, or going to a space or an agent, as with `Go to`, leads back. A
+  line below it says how many agents wait for you, and a click on it shows their list. The window keeps its tabs and
+  folders meanwhile, also after you detach and start `qcrew` again.
+- What the view `Files` does with entries works here too: create, rename, move, copy, delete, `Undo`, `Permissions`,
+  archives, `Compare with...`, transfers between machines and [`sudo`](#files-that-need-sudo), which you open for each
+  machine on its own. What needs a space or a terminal is missing, such as `Insert path`. Files open for
+  reading and editing only in the view `Files` of a space.
+- `Preview in browser` serves the folder of the file and nothing above it, also within a git repository. A file at the
+  top of a disk has no preview, as its page could read the whole disk.
+- If the connection to a machine breaks off, its tabs say so and go on in the same folder once it is back.
+- The narrow view has no Files window.
+
 #### Preview in the browser
 
 The page shows with its styles, pictures and scripts, also from another machine, and loads again when one of its files
-changes. The git repository around the file is served, or else the folder of the file, so links with `../` work. Hidden
-files and those below hidden folders are never served; a file in a hidden folder shows with its own folder only.
+changes. The git repository around the file is served, or else the folder of the file, so links with `../` work. From the
+[Files window](#the-files-window) it is always the folder alone. Hidden files and those below hidden folders are never
+served; a file in a hidden folder shows with its own folder only.
 
 - `Preview in browser` lets a page run its scripts and reach the Internet. Such a page can read every file that is
   served and send it elsewhere, so use it for your own pages. `Safe preview` stops both, for pages you do not trust.

@@ -88,11 +88,11 @@ func (m *Model) showUndo(s *undoStep, note string) {
 
 func (h areaHost) Undo() {
 	if !h.gone() {
-		h.m.undoLast(h.m.client.Client)
+		h.m.undoLast(h.view().c)
 	}
 }
 
-func (h areaHost) CanUndo() bool { return !h.gone() && h.m.lastUndo(h.m.client.Client) != nil }
+func (h areaHost) CanUndo() bool { return !h.gone() && h.m.lastUndo(h.view().c) != nil }
 
 // undoMachine is the machine c is the connection of, false once that has ended.
 func (m *Model) undoMachine(c *client.Client) (machines.Machine, bool) {
@@ -307,6 +307,7 @@ func undoLines(lines []string) []string {
 
 // tellUndone has the areas of the machine of c follow what has moved back, also those of one that does not show.
 func (m *Model) tellUndone(c *client.Client, msg FilesArrived) {
+	m.tellFiles(func(f *filesTab) bool { return f.client == c }, msg)
 	if c == m.client.Client {
 		m.broadcast(msg)
 		return
@@ -329,7 +330,7 @@ func (m *Model) undoBox(area Rect) (r Rect, said string, button bool) {
 		if !live {
 			return Rect{}, "", false
 		}
-		if said, button = cmp.Or(said, step.said), true; one.ID != m.machine.now.ID {
+		if said, button = cmp.Or(said, step.said), true; one.ID != m.facing().ID {
 			said += " on " + machineName(one)
 		}
 		extra += len(undoWord) + 2

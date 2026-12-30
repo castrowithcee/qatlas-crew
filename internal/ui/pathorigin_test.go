@@ -19,7 +19,9 @@ func TestPathFromAnotherMachine(t *testing.T) {
 		f := newFleet(t, "one")
 		f.servers["one"].Answer(api.MethodPathOf, func(json.RawMessage) (any, string) { return api.FullPath{Path: "/srv/app/x"}, "" })
 		f.goTo("one")
-		f.send(does(func(m *Model) { m.withPath(api.PathAt{Pane: firstPane}, (*Model).copyPath) }))
+		f.send(does(func(m *Model) {
+			m.withPath(api.PathAt{Pane: firstPane}, func(m *Model, path string) { m.copyPath(m.machine.now, path) })
+		}))
 		f.settle()
 		paste := tea.PasteMsg{Content: "/srv/app/x\n"}
 		f.quiet()

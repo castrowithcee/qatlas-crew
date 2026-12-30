@@ -94,7 +94,7 @@ func (s *secretAsk) submit(m *Model) {
 	value := s.value
 	s.value, m.secret = nil, nil
 	s.close(m)
-	m.client.Ordered(func() {
+	m.ordered(func() {
 		defer clear(value[:cap(value)])
 		if s.lost(m) {
 			s.cancel()

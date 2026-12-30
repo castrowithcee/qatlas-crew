@@ -1,4 +1,4 @@
-| ≡   +        ↯   ⤢ |
+| ≡   +   ▱    ↯   ⤢ |
 | ❯ 1  ×  +  ◫ Split |
 | [2Jab            × |
 | 漢字/漢字/漢字/    |
@@ -8,7 +8,7 @@
 |                    |
 | ◖                  |
 
-|aaabcccbbbbbbcccbccc|
+|aaabcccbcccbbcccbccc|
 |ddddddddcccccccccccc|
 |eeeeeeeeeeeeeeeeeeee|
 |ee e ee e ee e eeeee|

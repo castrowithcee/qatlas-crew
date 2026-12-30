@@ -37,8 +37,12 @@ type sudoQueue struct {
 }
 
 func (h areaHost) WithSudo(u Unlock) {
-	c := h.m.client.Client
-	h.m.withSudo(&sudoWait{Unlock: u, client: c, lost: func() bool { return h.gone() || h.m.client.Client != c }})
+	if h.gone() {
+		u.Fail("")
+		return
+	}
+	c := h.view().c
+	h.m.withSudo(&sudoWait{Unlock: u, client: c, lost: func() bool { return h.gone() || h.view().c != c }})
 }
 
 // withSudoOn is WithSudo for the frame, about any machine.

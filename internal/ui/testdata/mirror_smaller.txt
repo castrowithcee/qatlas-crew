@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                                                                                                      ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                            ↯ Actions   ⤢ |
 | ❖ Spaces 2  ⚇ Agents 1  │ ❯ 1  ×   +   ◫ Split                                      │ ⚇ ● there ×   +   ◫ Split                                  |
 |            ⇅ by space ▾ │own terminal                                               │the size of another                                         |
 | ● there · 1             │$                                                          │place                                                       |
@@ -23,7 +23,7 @@
 |        « Collapse                                                                   │                                                            |
 | ◖                                                                                                                                                |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ccccccccccccdddddddddddddeddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbefffgfffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbhhhhhhhhhhhhbe...........................................................e....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |ijiiiiiikkkkiiiiiiiiiiiiie...........................................................e....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

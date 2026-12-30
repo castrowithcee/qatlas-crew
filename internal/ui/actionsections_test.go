@@ -8,7 +8,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-var alwaysIDs = []string{"do:goto", "do:snippets", "do:settings", "do:help", "do:detach"}
+var alwaysIDs = []string{"do:goto", "do:snippets", "do:all_files", "do:settings", "do:help", "do:detach"}
 
 // sections checks what is listed while nothing is typed.
 func (f *fixture) sections(here ...string) {

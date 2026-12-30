@@ -1,4 +1,4 @@
-| ≡ Qatlas Crew ▾   + New space                          ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                ↯ Actions   ⤢ |
 |Spaces 3Agents 2 │ ❯ 1  ×   ⚇ 👩‍💻 テスト用のタブの名前   +   ◫ Split   |
 | · 漢字漢字漢字…▾│                                                    |
 |   … ↑1234 ↓5678 │                                                    |
@@ -19,7 +19,7 @@
 |    « Collapse                                                        |
 | ◖                                                                    |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddccccccccceddddddddbcccc cc c c c c c c c c c cbcccbcccccccccbb|
 |fffg g g g g g ghebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffhiiiiiijjjjjjfebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

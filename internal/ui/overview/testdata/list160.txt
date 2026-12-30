@@ -1,4 +1,4 @@
- ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                          ↯ Actions   ⤢
  ❖ Spaces 1  ⚇ Agents 1  │  ⚇ 1     ⊞ Overview ×   +   ◫ Split                                                                                        ⊞   ▱   ⎇
  ● demo                  │╭──────────────────────────────────────────────╮                                                                  ⊞ Cards   ↻ Refresh
    main                  ││ ⌕ filter by name, folder, branch, language   │ ● all 15  ○ changed 5  ○ to push 3  ○ to pull 2

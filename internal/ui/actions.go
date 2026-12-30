@@ -25,6 +25,8 @@ const (
 	actSession    = "session"
 	actClone      = "clone_repository"
 	actFullWidth  = "full_width"
+	actAllFiles   = "all_files"
+	actCloseTab   = "close_tab"
 
 	actSaveSnippet = "save_snippet"
 	actPutTerminal = "put_in_terminal"
@@ -60,7 +62,7 @@ func makeActions() map[string]func(*Model) {
 		"edit_scrollback": (*Model).editScrollback,
 		"clear_pane":      func(m *Model) { m.clearPane(m.client.Focused()) },
 		actNewAgent:       (*Model).newAgent,
-		actNewTab:         (*Model).newTab, "close_tab": (*Model).closeTab,
+		actNewTab:         (*Model).newTab, actCloseTab: (*Model).closeTab,
 		actNextTab: stepTab(1), actPrevTab: stepTab(-1),
 		"move_tab_previous": shiftTab(-1), "move_tab_next": shiftTab(1),
 		"rename_tab": (*Model).renameCurrent, "fullscreen": (*Model).toggleFull,
@@ -84,6 +86,7 @@ func makeActions() map[string]func(*Model) {
 		"doctor":    (*Model).showDoctor,
 		"leftovers": (*Model).showLeftovers,
 		trashAct:    (*Model).showTrash,
+		actAllFiles: (*Model).toggleFiles,
 		actSession:  (*Model).showSessions,
 		"snippets":  func(m *Model) { m.showSnippets(m.terminal()) },
 
@@ -102,15 +105,21 @@ func makeIndexed() map[string]func(*Model, int) {
 // do runs an action once the effect of everything before it is known.
 func (m *Model) do(action string) { m.perform(config.Target{Action: action}) }
 
+// withoutTab are the actions for a session without a space.
+var withoutTab = map[string]bool{actDetach: true, actClone: true, actAllFiles: true}
+
 // perform is do for what a key does, which may carry a number.
 func (m *Model) perform(t config.Target) {
+	if m.inFiles() && m.performInFiles(t) {
+		return
+	}
 	if m.away() && !offline[t.Action] {
 		return
 	}
 	m.client.Ordered(func() {
 		if _, tab := m.client.Tab(); tab != nil && t.Action == config.CommandAction {
 			m.runCommand(t.Index)
-		} else if tab != nil || t.Action == actDetach || t.Action == actClone || m.away() {
+		} else if tab != nil || withoutTab[t.Action] || m.away() {
 			if onTerminal[t.Action] && m.areaHasKeys() {
 				m.inTerminal(actions[t.Action])
 			} else if fn := indexed[t.Action]; fn != nil {
@@ -189,6 +198,7 @@ func stepTab(by int) func(*Model) {
 }
 
 func (m *Model) selectTab(id state.ID) {
+	m.closeFiles()
 	m.leaveViewFor(tabIn(m.client.Client, id))
 	if _, tab := m.client.Tab(); tab == nil || tab.ID != id {
 		m.client.Act(api.MethodTabSelect, api.Target{ID: id})

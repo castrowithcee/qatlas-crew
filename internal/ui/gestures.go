@@ -41,6 +41,14 @@ const (
 	onSplitButton
 	onEditPrompt
 	onFull
+	onFiles // opens and closes the Files window, up to onFilesStep
+	onFilesTab
+	onFilesClose
+	onFilesNew
+	onFilesStep // to the tab beside the shown one
+	onPlace     // a line of the sidebar of the Files window, with action its id, up to onPlacesBar
+	onPlaces
+	onPlacesBar
 	onAreaBody // of a tab, or with action of a view
 	onView     // a tab of the second sidebar
 	onViewClose
@@ -102,8 +110,9 @@ type target struct {
 	machine string
 	row     int // of the picker
 	prompt  *promptWindow
-	tip     string // of the tooltip, where the kind alone does not tell it
-	tipKey  string // the key it names
+	tip     string   // of the tooltip, where the kind alone does not tell it
+	tipKey  string   // the key it names
+	area    *areaTab // of the Files window
 }
 
 // drag is what the held button moves. grab is where in the border or thumb it
@@ -151,6 +160,7 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	}
 	m.placePanes(l, add)
 	m.placeAreas(l, add)
+	m.placeFiles(l, add)
 	m.placeRows(l, add)
 	m.placePrompts(add) // over the rows of the groups below
 	if r, _ := m.noticeBox(l.panes); r.Height > 0 {
@@ -167,7 +177,9 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	m.placeFoot(l, add) // over what reaches below the terminal
 	m.placeMode(l, add)
 	m.placeMenuBar(l.menu, add)
-	if l.side.Width > 0 {
+	if l.side.Width > 0 && m.inFiles() {
+		m.placeFilesSide(l.side, add)
+	} else if l.side.Width > 0 {
 		m.placeSide(l.side, add)
 	}
 	m.placeStatus(l.status, add)
@@ -232,7 +244,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 		return
 	}
 	m.toCells(&ev)
-	m.client.Ordered(func() {
+	m.ordered(func() {
 		if m.syncing {
 			m.placeSurfaces()
 		}
@@ -288,7 +300,7 @@ func (m *Model) focusAt(ev Event) {
 	if ev.Kind == Press {
 		m.pressed(t)
 	}
-	if ok {
+	if ok && t.area == nil { // one of the Files window has the keyboard
 		m.focusTarget(t, ev)
 	}
 }
@@ -314,14 +326,10 @@ func (m *Model) focusTarget(t target, ev Event) {
 func (m *Model) gesture(g Gesture) {
 	t, ok := m.targets[g.Surface]
 	if !ok {
-		if g.Kind == DragCancel { // what was dragged is gone
-			m.side.dragged, m.side.slot, m.aim, m.tabDrop, m.dirty = "", nil, nil, nil, true
-			m.dropDrag() // its pane is out of view
-			m.drag.prompt = promptDrag{}
-		}
+		m.gestureOnNothing(g)
 		return
 	}
-	if m.contextGesture(t, g) {
+	if m.contextGesture(t, g) || m.filesGesture(t, g) {
 		return
 	}
 	switch t.kind {
@@ -349,6 +357,14 @@ func (m *Model) gesture(g Gesture) {
 		m.floatGesture(t, g)
 	default:
 		m.sideGesture(t, g)
+	}
+}
+
+func (m *Model) gestureOnNothing(g Gesture) {
+	if g.Kind == DragCancel { // what was dragged is gone
+		m.side.dragged, m.side.slot, m.aim, m.tabDrop, m.dirty = "", nil, nil, nil, true
+		m.dropDrag() // its pane is out of view
+		m.drag.prompt = promptDrag{}
 	}
 }
 

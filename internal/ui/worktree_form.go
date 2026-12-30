@@ -162,6 +162,7 @@ func (f *createForm) create(m *Model) {
 	if f.existing && f.reveal(m) {
 		return
 	}
+	m.closeFiles()
 	f.busy = true
 	f.say(look.LevelHint, false, "Creating the worktree...")
 	m.relayout()

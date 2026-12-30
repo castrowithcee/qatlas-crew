@@ -11,10 +11,10 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
 )
 
-// packOrder is a job on the machine that shows, in the folder of the entries of at, which all have one.
-func (m *Model) packOrder(at []api.FilesAt, work transfer.Work) transfer.Order {
+// packOrder is a job on a machine, in the folder of the entries of at, which all have one.
+func packOrder(machine string, at []api.FilesAt, work transfer.Work) transfer.Order {
 	from := api.FilesAt{Space: at[0].Space, Root: at[0].Root}
-	o := transfer.Order{From: transfer.Place{Machine: m.machine.now.ID, At: from}, Work: work}
+	o := transfer.Order{From: transfer.Place{Machine: machine, At: from}, Work: work}
 	for _, one := range at {
 		o.Paths = append(o.Paths, one.Path)
 	}
@@ -32,7 +32,7 @@ func (h areaHost) PackFiles(at []api.FilesAt, name, format string, sent tea.Msg)
 	if h.gone() || len(at) == 0 {
 		return
 	}
-	o := h.m.packOrder(at, transfer.WorkPack)
+	o := packOrder(h.view().ID, at, transfer.WorkPack)
 	o.Name, o.Format = name, format
 	if h.m.order(o) {
 		h.sending(sent)(h.m)
@@ -42,7 +42,7 @@ func (h areaHost) PackFiles(at []api.FilesAt, name, format string, sent tea.Msg)
 // UnpackFiles implements Host.
 func (h areaHost) UnpackFiles(at api.FilesAt) {
 	if !h.gone() {
-		h.m.order(h.m.packOrder([]api.FilesAt{at}, transfer.WorkUnpack))
+		h.m.order(packOrder(h.view().ID, []api.FilesAt{at}, transfer.WorkUnpack))
 	}
 }
 
@@ -51,7 +51,7 @@ func (h areaHost) DownloadZip(at []api.FilesAt, name string, sent tea.Msg) {
 	if h.Elsewhere() == "" || len(at) == 0 {
 		return
 	}
-	h.m.download(at, func(o *transfer.Order) { o.Work, o.Name = transfer.WorkZip, name }, func(m *Model) {
+	h.m.download(h.view().ID, at, func(o *transfer.Order) { o.Work, o.Name = transfer.WorkZip, name }, func(m *Model) {
 		if !h.gone() {
 			h.sending(sent)(m)
 		}

@@ -11,7 +11,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
 	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
 )
@@ -21,22 +20,29 @@ const dropLimit = 5 * time.Second
 
 // droppedFiles is what a pasted text says about files of this machine. A terminal does not tell a drop from a paste.
 type droppedFiles struct {
-	from  viewed
-	into  api.FilesAt
-	paths []string // none if the files are not here
-	named bool     // the text can only mean files
+	still   func() bool // the user has gone nowhere else
+	machine string      // of into
+	lost    func(*Model) bool
+	into    api.FilesAt
+	paths   []string // none if the files are not here
+	named   bool     // the text can only mean files
 }
 
 // dropFiles asks to copy the files that text names, if they are on this machine, into the folder marked of in, or into
 // in itself if that is "". Any other text does nothing.
-func (m *Model) dropFiles(in api.FilesAt, marked, text string) {
+func (h areaHost) dropFiles(in api.FilesAt, marked, text string) {
+	m, on := h.m, h.view()
 	readings, named := clipboard.DroppedFiles(text, runsInWSL())
 	if copied := m.machine.setup.copied; len(readings) == 0 && !named || copied.path && sameText(copied.text, text) {
 		return // also for a path copied in qcrew, whose machine is known
 	}
-	out := droppedFiles{from: m.client, into: in, named: named}
+	out := droppedFiles{machine: on.ID, into: in, named: named, still: m.client.still,
+		lost: func(m *Model) bool { return m.machine.now.ID != on.ID }}
+	if h.of.files != nil {
+		out.still, out.lost = func() bool { return !h.gone() }, func(*Model) bool { return h.gone() }
+	}
 	out.into.Path = path.Join(in.Path, marked)
-	here := m.machine.now.ID == machines.Own && m.side.Host == ""
+	here := m.isHere(on.ID)
 	m.later = append(m.later, func() tea.Msg {
 		found := make(chan []string, 1)
 		go func() { found <- present(readings) }()
@@ -68,7 +74,7 @@ func onDisk(path string) bool {
 
 func (d droppedFiles) fire(m *Model) {
 	switch {
-	case !d.from.still() || !m.free():
+	case !d.still() || !m.free():
 	case len(d.paths) > 0:
 		m.askDropped(d)
 	case d.named:
@@ -90,7 +96,7 @@ func (m *Model) askDropped(d droppedFiles) {
 		}
 		lines = append(lines, "")
 	}
-	to := transfer.Place{Machine: m.machine.now.ID, At: d.into}
+	to := transfer.Place{Machine: d.machine, At: d.into}
 	if why := m.reach(&to); why != "" {
 		m.cannotReach(nil, "Not copied", to, why)
 		return
@@ -98,13 +104,13 @@ func (m *Model) askDropped(d droppedFiles) {
 	m.show(&dialog{
 		title: "Copy " + title + "?", lines: append(lines, "Into "+clean(folderOf(d.into), false)+" on "+to.Name+"."),
 		buttons: []string{"Copy", "Cancel"},
-		lost:    func(m *Model) bool { return m.machine.now.ID != to.Machine },
+		lost:    d.lost,
 		accept:  func(m *Model) { m.uploadChosen(to, d.paths) },
 	})
 }
 
 func (h areaHost) DropFiles(in api.FilesAt, marked, text string) {
 	if !h.gone() {
-		h.m.dropFiles(in, marked, text)
+		h.dropFiles(in, marked, text)
 	}
 }

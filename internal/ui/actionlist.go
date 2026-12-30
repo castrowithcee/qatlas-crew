@@ -74,15 +74,15 @@ type commandScope struct {
 }
 
 func (m *Model) commandScope() commandScope {
-	s := commandScope{on: m.client, pane: m.keyPane(), area: m.activeArea(), view: m.viewWithKeys(),
+	s := commandScope{on: m.client, pane: m.keyPane(), area: m.activeArea(), view: m.viewInUse(),
 		settings: m.settingCommands()}
-	if s.view == "" {
+	if s.view == "" && !m.inFiles() {
 		s.mirror = m.mirror()
 	}
 	if s.area != nil {
 		s.actions = m.areaCommands(s.area)
 	}
-	if pane := m.terminal(); pane != "" {
+	if pane := m.terminal(); pane != "" && !m.inFiles() {
 		s.book = m.readSnippets(pane)
 	}
 	return s
@@ -99,7 +99,8 @@ func (m *Model) commands(s commandScope) []command {
 	}
 	for _, a := range config.Actions {
 		if a.Name == actSession && m.side.Sessions == nil ||
-			slices.ContainsFunc(s.actions, func(c command) bool { return c.name == a.Help }) { // the area has it too
+			slices.ContainsFunc(s.actions, func(c command) bool { return c.name == a.Help }) || // the area has it too
+			!m.offers(&a) {
 			continue
 		}
 		out = append(out, m.actionCommands(s, a)...)
@@ -268,7 +269,8 @@ func (m *Model) runAction(s commandScope, t config.Target) {
 
 // stillAt reports that the same pane, area or view as in s has the keyboard.
 func (m *Model) stillAt(s commandScope) bool {
-	return m.keyPane() == s.pane && m.viewWithKeys() == s.view && m.activeArea() == s.area && (s.view != "" || m.mirror() == s.mirror)
+	return m.keyPane() == s.pane && m.viewInUse() == s.view && m.activeArea() == s.area &&
+		(s.view != "" || m.inFiles() || m.mirror() == s.mirror)
 }
 
 // runNavigate does what a key of navigate mode does, which it starts.

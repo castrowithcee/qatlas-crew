@@ -1,4 +1,4 @@
- ≡ Qatlas Crew ▾   + New space                                                                                                                    ↯ Actions   ⤢
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                          ↯ Actions   ⤢
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ± 0000029 ×   +   ◫ Split                                                      │ ⎇ Git  ×   ⊞   ▱                     □   ⋯
  · demo                  │0000029  Commit number 29                                    ⇥ Next change   ❐ Copy hash │‹ Changes  demo  History  main    ± Compare
    main                  │─────────────────────────────────────────────────────────────────────────────────────────│────────────────────────────────────────────

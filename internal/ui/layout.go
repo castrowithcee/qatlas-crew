@@ -24,6 +24,7 @@ type layout struct {
 	cuts   []dockLine // between its columns
 	// covered says that a view shows in place of the groups, of which only one row with all tabs is left.
 	covered bool
+	files   Rect // the row of tabs of the Files window, which then shows in place of all that is of a space
 }
 
 // fullArrange splits a terminal for full screen. The status line stays, with the way back, even in a single row.
@@ -75,6 +76,9 @@ func (m *Model) layout() layout {
 	m.placeGroups(&l)
 	l.clearFoot()
 	m.placeDock(&l)
+	if m.inFiles() {
+		l.giveFiles()
+	}
 	return l
 }
 

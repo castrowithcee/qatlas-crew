@@ -58,7 +58,7 @@ func (m *Model) tabIcon(t *state.Tab) (out string) {
 
 // offered are the kinds to open for the folder of the active tab.
 func (m *Model) offered() (out []state.Kind) {
-	if m.space() == nil || m.areas.make == nil {
+	if m.space() == nil || m.areas.make == nil || m.inFiles() {
 		return nil
 	}
 	for _, k := range areaKinds {

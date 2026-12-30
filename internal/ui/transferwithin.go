@@ -45,12 +45,11 @@ func (m *Model) staysWithin(o *transfer.Order) bool {
 	return true
 }
 
-// moveFiles moves entries of the machine that shows to another of its file systems.
-func (m *Model) moveFiles(at []api.FilesAt, into api.FilesAt, sudo bool) {
+// moveFiles moves entries of a machine to another of its file systems.
+func (m *Model) moveFiles(machine string, at []api.FilesAt, into api.FilesAt, sudo bool) {
 	if len(at) == 0 {
 		return
 	}
-	machine := m.machine.now.ID
 	o := transfer.Order{From: transfer.Place{Machine: machine, At: api.FilesAt{Root: at[0].Root}},
 		To: transfer.Place{Machine: machine, At: into}, Move: true, Sudo: sudo}
 	for _, one := range at {
@@ -63,7 +62,7 @@ func (m *Model) moveFiles(at []api.FilesAt, into api.FilesAt, sudo bool) {
 
 func (h areaHost) MoveFiles(at []api.FilesAt, into api.FilesAt, sudo bool) {
 	if !h.gone() {
-		h.m.moveFiles(at, into, sudo)
+		h.m.moveFiles(h.view().ID, at, into, sudo)
 	}
 }
 

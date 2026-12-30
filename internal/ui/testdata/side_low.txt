@@ -1,10 +1,10 @@
-| ≡ Qatlas Crew ▾   + New space                                    ↯ Actions   ⤢ |
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                          ↯ Actions   ⤢ |
 | ❖ Spaces 3  ⚇ Agents 2  │ ⚇ 1  ×   +   ◫ Split                                 |
 | ● api · 1              ▕│                                                      |
 |        « Collapse                                                              |
 | ◖                                                                ✎ Edit prompt |
 
-|aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ccccccccccccdddddddddddddeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |ghgiiiggggggggggggggggggeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |ccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

@@ -1,4 +1,4 @@
-| ≡   +        ↯   ⤢ |
+| ≡   +   ▱    ↯   ⤢ |
 | 1  +  ◫ │ 2   +  ◫ |
 |012345678│          |
 |漢漢漢漢 │          |
@@ -6,7 +6,7 @@
 |         │          |
 | ◖                  |
 
-|aaabcccbbbbbbcccbccc|
+|aaabcccbcccbbcccbccc|
 |dddcccccceffffcccccc|
 |.........ebbbbbbbbbb|
 |. . . . .ebbbbbbbbbb|

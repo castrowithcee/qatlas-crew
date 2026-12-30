@@ -96,6 +96,7 @@ func (m *Model) startable(all []api.Integration) []api.Integration {
 
 // startAgent opens a terminal in the folder of the place and starts the agent in its shell, which stays when it ends.
 func (m *Model) startAgent(at agentPlace, a api.Integration, beside bool) {
+	m.closeFiles()
 	m.side.LastAgent = a.ID
 	m.side.save()
 	// All of it is for this machine, also if the user looks at another one by then.
