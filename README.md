@@ -1041,8 +1041,9 @@ of the worktree.
   the reason and asks before it deletes the entry for good. If the server there is too old for the trash, deleting
   always asks and is for good. The API methods `files.remove` and `files.remove.many` delete for good.
 - `Trash`, in the menus of the list and in the list of actions, shows what the trash of the machine holds, with the
-  place and the time of each entry. `Restore` (`Enter`) puts the chosen one back exactly there. If the name is taken or
-  the folder is gone, it says so and replaces nothing. `Delete for good` (`delete`) and `Empty` (`ctrl+e`) ask first.
+  place and the time of each entry. `Restore` (`Enter`) puts the chosen one back exactly there. If another file has the
+  name by now, a file comes back beside it with a number in its name. If a folder is involved or the folder it was in is
+  gone, it says so. It never replaces anything. `Delete for good` (`delete`) and `Empty` (`ctrl+e`) ask first.
   `Empty` takes only what the list has shown.
 - After creating, renaming, deleting or moving within a file system, a hint offers `Undo`, and `ctrl+z` in the list
   takes back one change after the other, also on another machine. What has changed since stays as it is, and `qcrew`
@@ -1151,8 +1152,10 @@ or a long press opens the menu of a row.
     diff, click a line or drag over the line numbers and signs (a click on a `@@` head takes the whole hunk) and press
     `Stage lines`, or move with the arrows, mark with `space` and press `s`; `S` stages the hunk. A drag over the text
     selects it for [copying](#copying), side by side only within the half where it began.
-  - `Discard` (`delete` or `d`) gives up what is not staged, after asking. The server keeps a copy in its state folder
-    and removes it at a start 30 days later.
+  - `Discard` (`delete` or `d`) gives up what is not staged, after asking. The file as it was goes to the
+    [trash](#files) of its machine, and a hint offers `Undo`. Undo replaces the file only if it has not changed since. If no
+    trash takes the file, nothing changes and `qcrew` names the reason. A server too old for that keeps a copy in its
+    state folder instead. Such copies are removed at a start 30 days later.
   - `Commit` (`c`) opens the message. `Commit` below it, `ctrl+enter` or `ctrl+s` commits, `Cancel` or `esc` keeps the
     message for later and `Discard message` (`ctrl+d`) drops it. `Amend last commit` (`C`) changes the last commit; one
     that is already on a remote needs a second yes, since there is no force push. Git cannot ask for input here: a

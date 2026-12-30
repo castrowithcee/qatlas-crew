@@ -5263,12 +5263,12 @@
     },
     {
       "name": "git.discard",
-      "summary": "Discard the unstaged changes of a file",
+      "summary": "Put the unstaged changes of a file into the trash",
       "protocol_only": true,
       "args": {
         "properties": {
           "confirm": {
-            "description": "needed: what the working tree changes is lost, a copy stays on the server",
+            "description": "needed: the working tree loses the changes, the file with them goes into the trash",
             "type": "boolean"
           },
           "path": {
@@ -5293,6 +5293,15 @@
           "path",
           "revision"
         ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "undo": {
+            "description": "names the change for files.undo, only with the capability files.undo and if something went into the trash",
+            "type": "string"
+          }
+        },
         "type": "object"
       }
     },
@@ -6820,6 +6829,10 @@
       },
       "result": {
         "properties": {
+          "beside": {
+            "description": "path of a restored file beside its old place, only if another file is there",
+            "type": "string"
+          },
           "reason": {
             "description": "why the entry stays in the trash",
             "type": "string"
@@ -6886,6 +6899,10 @@
               {
                 "items": {
                   "properties": {
+                    "beside": {
+                      "description": "path of a restored file beside its old place, only if another file is there",
+                      "type": "string"
+                    },
                     "reason": {
                       "description": "why the entry stays in the trash",
                       "type": "string"

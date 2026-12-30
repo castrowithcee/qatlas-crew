@@ -78,7 +78,10 @@ func trashOutcome(done string, err error) api.TrashOutcome {
 func (c *client) trashRestore(p api.TrashEntryAt) (any, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	return c.fileLater(ctx, cancel, func(ctx context.Context) (any, error) {
-		return trashOutcome(api.FileRestored, files.Restore(ctx, files.Shown(p))), nil
+		beside, err := files.Restore(ctx, files.Shown(p))
+		out := trashOutcome(api.FileRestored, err)
+		out.Beside = beside
+		return out, nil
 	})
 }
 

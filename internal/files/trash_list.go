@@ -81,43 +81,58 @@ func find(all []Trashed, s Shown) (trash.Item, error) {
 	return all[i].item, nil
 }
 
-// Restore moves the entry s of the trash back to the place that was shown. It overwrites nothing, makes no folder, and
-// no link leads it elsewhere.
-func Restore(ctx context.Context, s Shown) error {
+// Restore moves the entry s of the trash back to the place that was shown. A file whose place another file has goes
+// beside that, and beside is its path there. It overwrites nothing, makes no folder, and no link leads it elsewhere.
+func Restore(ctx context.Context, s Shown) (beside string, err error) {
 	all, err := ListTrash(ctx)
 	if err != nil {
-		return err
+		return "", err
 	}
 	item, err := find(all, s)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if item.From == "" {
-		return ErrNoOrigin
+		return "", ErrNoOrigin
 	}
 	writes.Lock()
 	defer writes.Unlock()
 	dir := path.Dir(item.From)
 	tree, err := Open(fsys.Native("", dir))
 	if errors.Is(err, ErrKind) {
-		return ErrNoFolder
+		return "", ErrNoFolder
 	}
 	if err != nil {
-		return undoError(err, false)
+		return "", undoError(err, false)
 	}
 	defer func() { _ = tree.Close() }()
 	ctx, stop := context.WithTimeout(ctx, undoTime)
 	defer stop()
 	a, err := tree.Access(ctx, true)
 	if err != nil {
-		return err
+		return "", err
 	}
 	// The access looks right before the move whether the folder that was opened is still at this path.
 	if real, err := fsys.RealPath(ctx, a.files, dir); err != nil {
-		return undoError(err, false)
+		return "", undoError(err, false)
 	} else if real != dir || a.root != dir {
-		return ErrLink
+		return "", ErrLink
 	}
+	if err = a.restore(ctx, item); !errors.Is(err, ErrTaken) || item.State.Mode.IsDir() {
+		return "", err
+	}
+	there := tree.Free([]string{path.Base(item.From)})[0]
+	if there.Kind == KindDir || there.Free == "" {
+		return "", ErrTaken
+	}
+	item.From = path.Join(dir, there.Free)
+	if err = a.restore(ctx, item); err != nil {
+		return "", err
+	}
+	return shownText(fsys.Native("", item.From)), nil
+}
+
+func (a *Access) restore(ctx context.Context, item trash.Item) error {
 	return ended(finished(ctx, fileops.NewRestoration(fileops.RestoreSpec{
 		Items:   []trash.Item{item},
 		Connect: func(context.Context, string) (fsys.FS, error) { return a, nil },

@@ -16,6 +16,7 @@ type binOf struct {
 	list   []api.TrashEntry
 	part   int               // entries per answer, 0 for all
 	kept   map[string]string // why an entry stays, by its ID
+	beside string            // where a restored entry goes instead
 	erased []api.TrashErase
 	back   []api.TrashEntryAt
 }
@@ -57,7 +58,9 @@ func binned(f *fixture) *binOf {
 		var e api.TrashEntryAt
 		_ = json.Unmarshal(raw, &e)
 		b.back = append(b.back, e)
-		return take(e, api.FileRestored), ""
+		out := take(e, api.FileRestored)
+		out.Beside = b.beside
+		return out, ""
 	})
 	f.server.Answer(api.MethodTrashErase, func(raw json.RawMessage) (any, string) {
 		var p api.TrashErase
@@ -120,6 +123,16 @@ func TestTrashRestores(t *testing.T) {
 	if len(b.back) != 2 {
 		t.Errorf("%+v", b.back)
 	}
+}
+
+func TestTrashSaysWhereElseAFileIsRestored(t *testing.T) {
+	f := start(t, wide, 30, threeTabs)
+	binned(f).beside = "/home/me/notes 2.txt"
+	f.model.showTrash()
+	f.settle()
+	f.press("enter")
+	f.settle()
+	f.says("Restored as /home/me/notes 2.txt, another file has its old place")
 }
 
 func TestTrashErasesAfterAQuestion(t *testing.T) {
