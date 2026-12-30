@@ -412,6 +412,23 @@ func TestTrashOfRootAsksAgainForSudo(t *testing.T) {
 	}
 }
 
+// With --remote the password is for the sudo of the other machine.
+func TestSudoNamesTheRemoteMachine(t *testing.T) {
+	f := start(t, wide, 30, threeTabs)
+	f.model.side.Host = "build"
+	_, r := rootsBin(f)
+	f.model.client.Sudo.Open, r.open = true, true
+	f.model.showTrash()
+	f.settle()
+	r.open = false
+	f.press("down")
+	f.press("down")
+	f.press("enter")
+	f.settle()
+	f.asks("Password for sudo")
+	f.says("Machine: build")
+}
+
 func TestEmptySaysWhatIsOfRoot(t *testing.T) {
 	f := start(t, wide, 30, threeTabs)
 	b, r := rootsBin(f)

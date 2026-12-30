@@ -124,6 +124,7 @@ var Capabilities = []Entry{
 	{proto.CapFilesArchive, "archives are listed and read like folders"},
 	{proto.CapFilesCopy, "the server copies and moves files within its machine by itself"},
 	{proto.CapFilesPermissions, "owner, group and permissions of files can be changed, but not on Windows"},
+	{proto.CapFilesSecurity, "owner, attributes and access lists of files can be changed on Windows"},
 	{proto.CapFilesSudo, "all changes of files, their undo, the trash of root and lists of folders can use sudo"},
 	{proto.CapGitBlame, "the server tells who changed each line of a file"},
 	{proto.CapGitClone, "the server clones repositories and opens them as spaces"},

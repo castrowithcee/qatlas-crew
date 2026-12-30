@@ -14,6 +14,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/fsys/winacl"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -60,6 +62,7 @@ func Reason(err error) string {
 		files.ErrRoot, files.ErrChanged, files.ErrSpecial, files.ErrOtherKind, files.ErrNoRoom, files.ErrLargeFile, files.ErrStalled,
 		files.ErrIncomplete, files.ErrMeanwhile, files.ErrUnfit, files.ErrLeft, files.ErrAside,
 		files.ErrStale, files.ErrNoCopy, files.ErrNotEmpty, files.ErrIntoItself, files.ErrSameFile, files.ErrLink, files.ErrSpecialBits,
+		files.ErrSince, files.ErrNoAccessList, files.ErrOtherRights, winacl.ErrTooLong, winacl.ErrDamaged,
 	}) {
 		if errors.Is(err, known) {
 			return err.Error()

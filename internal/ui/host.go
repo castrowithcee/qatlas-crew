@@ -88,6 +88,7 @@ type Host interface {
 	UndoHost
 	RenameHost
 	PermissionsHost
+	SecurityHost
 	SudoHost
 	// ToTerminal gives the keyboard to the terminal used last.
 	ToTerminal()

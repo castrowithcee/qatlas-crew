@@ -119,6 +119,10 @@
         "summary": "owner, group and permissions of files can be changed, but not on Windows"
       },
       {
+        "name": "files.security",
+        "summary": "owner, attributes and access lists of files can be changed on Windows"
+      },
+      {
         "name": "files.sudo",
         "summary": "all changes of files, their undo, the trash of root and lists of folders can use sudo"
       },
@@ -426,6 +430,8 @@
             "files.permissions.read",
             "files.permissions.accounts",
             "files.permissions.set",
+            "files.security.read",
+            "files.security.set",
             "files.usage.start",
             "files.usage.read",
             "files.usage.end",
@@ -9378,6 +9384,332 @@
         },
         "required": [
           "paths"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "job": {
+            "description": "job to read with files.job.read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.security.read",
+      "summary": "Read owner, attributes and access lists of files and folders on Windows",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "paths of the entries, 5000 at most"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "attributes": {
+                      "description": "attributes the entry has",
+                      "items": {
+                        "enum": [
+                          "read_only",
+                          "hidden",
+                          "system"
+                        ],
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "inherits": {
+                      "description": "the entry takes over what its folder passes on",
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "description": "file, dir, or link for a link itself",
+                      "enum": [
+                        "file",
+                        "dir",
+                        "link"
+                      ],
+                      "type": "string"
+                    },
+                    "list": {
+                      "description": "place of the access list in lists",
+                      "type": "integer"
+                    },
+                    "open": {
+                      "description": "there is no list, so everybody may do everything; an empty list lets nobody in",
+                      "type": "boolean"
+                    },
+                    "owner": {
+                      "description": "name of the owner, or the SID of one without a name",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "why the entry cannot be read",
+                      "type": "string"
+                    },
+                    "revision": {
+                      "description": "names this state, for files.security.set",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "list"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each path, in the order asked for"
+          },
+          "lists": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "properties": {
+                      "account": {
+                        "description": "name of the user or group, or the SID of one without a name",
+                        "type": "string"
+                      },
+                      "deny": {
+                        "description": "the entry takes the rights away instead of giving them",
+                        "type": "boolean"
+                      },
+                      "fixed": {
+                        "description": "the entry can be removed, but not changed",
+                        "type": "boolean"
+                      },
+                      "inherited": {
+                        "description": "the entry comes from the folder and can only change there",
+                        "type": "boolean"
+                      },
+                      "level": {
+                        "description": "the usual set of rights that rights is, or special",
+                        "enum": [
+                          "read",
+                          "modify",
+                          "full",
+                          "special"
+                        ],
+                        "type": "string"
+                      },
+                      "raw": {
+                        "description": "the entry as Windows stores it, to remove it",
+                        "type": "string"
+                      },
+                      "rights": {
+                        "description": "the rights as Windows numbers them",
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "scope": {
+                        "description": "of a folder: 1 for the files in it, 2 for the folders in it, 4 for only what is directly in it, 8 to leave out the folder itself",
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "sid": {
+                        "description": "SID of the user or group, none for a kind of entry that cannot be read",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "level",
+                      "rights"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the access lists, which the entries share"
+          }
+        },
+        "required": [
+          "entries",
+          "lists"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.security.set",
+      "summary": "Start changing owner, attributes and access lists of files and folders on Windows",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "add": {
+            "description": "new entries of the access list, 1000 at most",
+            "items": {
+              "properties": {
+                "account": {
+                  "description": "name or SID of the user or group",
+                  "type": "string"
+                },
+                "deny": {
+                  "description": "take the rights away instead of giving them",
+                  "type": "boolean"
+                },
+                "level": {
+                  "description": "the rights: read, modify or full",
+                  "enum": [
+                    "read",
+                    "modify",
+                    "full"
+                  ],
+                  "type": "string"
+                },
+                "scope": {
+                  "description": "of a folder: 1 for the files in it, 2 for the folders in it, 4 for only what is directly in it, 8 to leave out the folder itself",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "account",
+                "level"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "clear": {
+            "description": "attributes to take",
+            "items": {
+              "enum": [
+                "read_only",
+                "hidden",
+                "system"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "path": {
+                      "description": "path of the entry",
+                      "type": "string"
+                    },
+                    "revision": {
+                      "description": "what files.security.read said; an entry that has changed since stays as it is",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "revision"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the entries, 5000 at most"
+          },
+          "inherit": {
+            "description": "on takes over what the folder passes on, off keeps it as entries of its own",
+            "enum": [
+              "on",
+              "off"
+            ],
+            "type": "string"
+          },
+          "inside": {
+            "description": "also everything the folders hold, without following links",
+            "type": "boolean"
+          },
+          "owner": {
+            "description": "name or SID of the new owner, none to keep the present one",
+            "type": "string"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "remove": {
+            "description": "raw of the entries of the access list to remove, 1000 at most",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "set": {
+            "description": "attributes to give",
+            "items": {
+              "enum": [
+                "read_only",
+                "hidden",
+                "system"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entries"
         ],
         "type": "object"
       },

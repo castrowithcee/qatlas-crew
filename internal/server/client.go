@@ -136,6 +136,7 @@ func (c *client) handshake() error {
 			proto.CapFilesSudo,
 			proto.CapFilesArchive,
 			proto.CapFilesPermissions,
+			proto.CapFilesSecurity,
 			proto.CapFilesCopy,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
 			proto.CapTransfer, proto.CapFileSums, proto.CapFilesReadable, proto.CapPaneInset,

@@ -14,6 +14,7 @@ func capabilities(lacks []string) []string {
 		proto.CapFilesSudo,
 		proto.CapFilesArchive,
 		proto.CapFilesPermissions,
+		proto.CapFilesSecurity,
 		proto.CapFilesCopy,
 		proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapFileSums, proto.CapFilesReadable,
 		proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors, proto.CapTabDiffs,

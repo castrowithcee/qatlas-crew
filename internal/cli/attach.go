@@ -276,6 +276,7 @@ var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, pro
 	proto.CapFilesSudo,
 	proto.CapFilesArchive,
 	proto.CapFilesPermissions,
+	proto.CapFilesSecurity,
 	proto.CapFilesCopy,
 	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
 	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapFileSums, proto.CapFilesReadable,

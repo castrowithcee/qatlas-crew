@@ -67,6 +67,7 @@ func (h areaHost) MoveFiles(at []api.FilesAt, into api.FilesAt, sudo bool) {
 	}
 }
 
+// placeName names the machine of v. With --remote the only one is not this one.
 func (m *Model) placeName(v *machineView) string {
 	if m.machine.all == nil && m.side.Host != "" {
 		return clean(m.side.Host, false)

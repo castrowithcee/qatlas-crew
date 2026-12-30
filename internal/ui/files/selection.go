@@ -228,11 +228,8 @@ func (a *Area) selectionChoices(p *place) []ui.Choice {
 		}
 		return append(out, choice("Copy paths", doCopyPaths), ui.Choice{}, choice("Done", barDone))
 	}
-	out := []ui.Choice{choice("Move", barMove), choice("Rename", barRename)}
-	if a.permittable() {
-		out = append(out, choice("Permissions", opPermit))
-	}
-	out = append(out, choice("Copy", keyCopy), choice("Pack", doPack))
+	out := []ui.Choice{choice("Move", barMove), choice("Rename", barRename), choice("Permissions", opPermit),
+		choice("Copy", keyCopy), choice("Pack", doPack)}
 	if a.host.CanSend() {
 		out = append(out, choice("Send to", doSend))
 	}

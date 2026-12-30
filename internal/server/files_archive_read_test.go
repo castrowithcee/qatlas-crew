@@ -88,13 +88,18 @@ func TestArchiveRefusesEveryChange(t *testing.T) {
 	c := s.connect(proto.CapFilesArchive, proto.CapFilesCopy, proto.CapFilesUndo, proto.CapTransfer)
 	at := func(path string) api.FilesAt { return api.FilesAt{Root: dir, Path: path} }
 	inside, folder := []string{"a.zip/f"}, "a.zip"
-	if runtime.GOOS != "windows" {
-		for method, params := range map[string]any{
-			api.MethodFilesPermissionsRead: api.FilesPermissionsRead{FilesAt: at(""), Paths: inside},
-			api.MethodFilesPermissionsSet:  api.FilesPermissionsSet{FilesAt: at(""), Paths: inside},
-		} {
-			c.wantCode(api.CodeArchiveReadOnly, method, params)
+	rights := map[string]any{
+		api.MethodFilesPermissionsRead: api.FilesPermissionsRead{FilesAt: at(""), Paths: inside},
+		api.MethodFilesPermissionsSet:  api.FilesPermissionsSet{FilesAt: at(""), Paths: inside},
+	}
+	if runtime.GOOS == "windows" {
+		rights = map[string]any{
+			api.MethodFilesSecurityRead: api.FilesPermissionsRead{FilesAt: at(""), Paths: inside},
+			api.MethodFilesSecuritySet:  api.FilesSecuritySet{FilesAt: at(""), Entries: []api.SecurityEntry{{Path: "a.zip/f"}}},
 		}
+	}
+	for method, params := range rights {
+		c.wantCode(api.CodeArchiveReadOnly, method, params)
 	}
 	for method, params := range map[string][]any{
 		api.MethodFilesWrite:  {api.FilesWrite{FilesAt: at("a.zip/f"), Text: "new"}},

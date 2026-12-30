@@ -32,7 +32,7 @@ func init() {
 func permissionsHere(paths []string) error {
 	switch {
 	case runtime.GOOS == "windows":
-		return invalid("permissions on Windows cannot be changed here yet")
+		return invalid("Windows keeps owner and rights in another way, see files.security.read")
 	case len(paths) == 0 || len(paths) > api.MaxPermissionPaths:
 		return invalid("between 1 and %d paths", api.MaxPermissionPaths)
 	}
@@ -181,7 +181,11 @@ func (j *fileJob) changePermissions(ctx context.Context, root string, o files.Pe
 			}
 		}
 	}
-	left, err := ownPermissions(ctx, root, o, report)
+	var left []files.Untransferred
+	err := withAccess(ctx, root, func(access *files.Access) (err error) {
+		left, err = files.ChangePermissions(ctx, access, o, report)
+		return err
+	})
 	lacking := lacksRights(err) || err == nil && slices.ContainsFunc(left, func(l files.Untransferred) bool { return lacksRights(l.Err) })
 	if lacking && g != nil {
 		var way *files.ElevatedAccess
@@ -189,25 +193,33 @@ func (j *fileJob) changePermissions(ctx context.Context, root string, o files.Pe
 			left, err = files.ChangePermissions(ctx, way, o, report)
 		}
 	}
+	j.leave(left)
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	j.state.NoRights = lacking && g == nil && sudoMissing() == nil
+	return err
+}
+
+// leave tells what stayed as it was.
+func (j *fileJob) leave(left []files.Untransferred) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
 	j.state.LeftCount = len(left)
 	for _, l := range left[:min(len(left), maxLeftListed)] {
 		j.state.Left = append(j.state.Left, fileLeft(l.Path, l.Err))
 	}
-	return err
 }
 
-func ownPermissions(ctx context.Context, root string, o files.PermissionsOrder, report func(files.TransferState)) ([]files.Untransferred, error) {
+// withAccess gives do the way of the kit into the folder root with the rights of the server.
+func withAccess(ctx context.Context, root string, do func(*files.Access) error) error {
 	tree, err := files.Open(root)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer func() { _ = tree.Close() }()
 	access, err := tree.Access(ctx, false)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return files.ChangePermissions(ctx, access, o, report)
+	return do(access)
 }
