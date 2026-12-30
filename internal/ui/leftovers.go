@@ -52,21 +52,21 @@ func (m *Model) showLeftovers() {
 		below: []string{"Known services stay unless you end them one by one."},
 		rows:  w.rows,
 		buttons: []listButton{
-			{key: "delete", label: "End", tip: "End the chosen process (delete)", manage: !m.narrow(),
+			{key: "delete", label: "End", tip: "End the chosen process", manage: !m.narrow(),
 				with: can,
 				run: func(m *Model, _ *searchList, id string) {
 					if can(id) {
 						w.end(m, api.LeftoverEnd{IDs: []string{id}})
 					}
 				}},
-			{key: "ctrl+e", label: "End all", tip: "End every process but known services (ctrl+e)", manage: !m.narrow(),
+			{key: "ctrl+e", label: "End all", tip: "End every process but known services", manage: !m.narrow(),
 				with: func(string) bool { return w.endable() },
 				run: func(m *Model, _ *searchList, _ string) {
 					if w.endable() {
 						w.end(m, api.LeftoverEnd{All: true})
 					}
 				}},
-			{key: "esc", label: "Close", tip: "Close the list (esc)", main: true,
+			{key: "esc", label: "Close", tip: "Close the list", main: true,
 				run: func(m *Model, _ *searchList, _ string) { m.closePopup() }},
 		},
 	}

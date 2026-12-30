@@ -131,7 +131,7 @@ func (s *searchList) window() popupWindow {
 		height: cmp.Or(s.height, searchHeight), fills: true}
 	for i, b := range s.buttons {
 		wb := windowButton{label: b.label, surface: "choice:" + strconv.Itoa(i),
-			target: target{kind: onItem, action: "button", row: i, tip: b.tip}, main: b.main}
+			target: target{kind: onItem, action: "button", row: i, tip: b.tip, tipKey: b.key}, main: b.main}
 		switch {
 		case b.label == "" || b.with != nil && !b.with(s.chosen):
 		case b.manage:

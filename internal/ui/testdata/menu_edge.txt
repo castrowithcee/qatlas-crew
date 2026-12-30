@@ -3,7 +3,7 @@
 | · one                   │                                 │ § Save as snippet                           ▐|
 |                         │                                 │ § Snippets                         ctrl+b & ▐|
 |                         │                                 ├─────────────────────────────────────────────▐|
-|                         │                                 │ ✎ Rename pane                ctrl+b shift+p ▐|
+|                         │                                 │ ✐ Rename pane                ctrl+b shift+p ▐|
 |                         │                                 ├─────────────────────────────────────────────▐|
 |                         │                                 │ ◫ Split right                      ctrl+b v ▐|
 |                         │                                 │ ◫ Split left                                ▐|

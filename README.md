@@ -264,9 +264,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 - What can be clicked lights up under the pointer, lighter in a dark theme and darker in a light one. Programs in
   panes and everything else stay as they are.
-- A button explains itself in a tooltip when the pointer rests on it, with its key in brackets, and a name cut short
-  shows in full. A click, a key or the wheel closes it. Terminals and the narrow view have none. `tooltips: false`
-  turns them off, also under `Appearance` in the settings.
+- A button explains itself in a tooltip when the pointer rests on it, with its key at the end in the accent color, and
+  a name cut short shows in full. A click, a key or the wheel closes it. Terminals and the narrow view have none.
+  `tooltips: false` turns them off, also under `Appearance` in the settings.
 - Dragging over text [selects it](#copying). It never presses what it starts or ends on.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
 - `Menu` at the top of the sidebar opens the settings, lists the keys, reads the settings again,
