@@ -1,7 +1,7 @@
 | ≡ Qatlas Crew ▾   + New space                                                                                                                                                            ↯ Actions   ⤢ |
 | ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   ❯ build   +   ◫ Split                          │ ❯ 2  ×   +   ◫ Split                                    │ ⎇ Git  ×   ⊞   ▱                                   □   ⋯ |
 | · one                   │pane pn_5                                                │pane pn_8                                                │                                                          |
-|   1 repos               │$                                                        │$                                                        │58x27 focused true                                        |
+|   1 repos               │$                                                        │$                                                        │58x26 focused true                                        |
 |                         │01234567890123456789012345678901234567890123456789012345 │01234567890123456789012345678901234567890123456789012345 │bold evil                                                 |
 |                         │                                                         │                                                         │                                                          |
 |                         │                                                         │                                                         │                                                          |
@@ -26,7 +26,7 @@
 |                         │                                                         │                                                         │                                                          |
 |                         │                                                         │                                                         │                                                          |
 |                         │                                                         │                                                         │                                                          |
-|        « Collapse                                                                 │                                                         │                                                          |
+|        « Collapse                                                                 │                                                         │                        Collapse »                        |
 | ◖                                                                                                                                                                                                      |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
@@ -57,7 +57,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe........................................................be........................................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe........................................................be........................................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe........................................................be........................................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|cccccccccccccccccccccccccc........................................................be........................................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccc........................................................be........................................................becccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
 a "\x1b[1;2;7;97;40m"

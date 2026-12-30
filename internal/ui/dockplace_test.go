@@ -208,7 +208,7 @@ func TestSizeOfTheSecondSidebar(t *testing.T) {
 		{"files", DockTop, 90, 0, Rect{Width: 134, Height: 27}, 10},
 		{"files", DockBottom, 90, 0, Rect{Width: 134, Height: 26}, 10},
 		{"files", DockBottom, 0, 100, Rect{Width: 134, Height: 26}, 17},
-		{"files/git/overview", DockBottom, 0, 7, Rect{Width: 134, Height: 26}, 15},
+		{"files/git/overview", DockBottom, 0, 7, Rect{Width: 134, Height: 26}, 16},
 		{"files/git/overview", DockBottom, 0, 7, Rect{Width: 134, Height: 22}, 7}, // as tabs
 		{"files", DockTop, 0, 0, Rect{Width: 134, Height: 14}, 0},
 		{"files", DockTop, 0, 0, Rect{Width: 134, Height: 15}, dockLow},

@@ -54,10 +54,10 @@ func TestSecondSidebarAtEverySide(t *testing.T) {
 		cols, rows int
 		views      []string
 	}{
-		DockRight:  {134 - 58, 27, []string{"git {103 1 28 28}", "overview {132 1 28 14}", "files {132 15 28 14}"}},
-		DockLeft:   {134 - 58, 27, []string{"git {26 1 28 28}", "overview {55 1 28 14}", "files {55 15 28 14}"}},
-		DockTop:    {134, 28 - 1 - 10, []string{"git {26 1 67 10}", "overview {94 1 66 5}", "files {94 6 66 5}"}},
-		DockBottom: {134, 28 - 1 - 10, []string{"git {26 19 67 10}", "overview {94 19 66 5}", "files {94 24 66 5}"}},
+		DockRight:  {134 - 58, 27, []string{"git {103 1 28 27}", "overview {132 1 28 14}", "files {132 15 28 13}"}},
+		DockLeft:   {134 - 58, 27, []string{"git {26 1 28 27}", "overview {55 1 28 14}", "files {55 15 28 13}"}},
+		DockTop:    {134, 28 - 1 - 11, []string{"git {26 1 67 10}", "overview {94 1 66 5}", "files {94 6 66 5}"}},
+		DockBottom: {134, 28 - 1 - 11, []string{"git {26 18 67 10}", "overview {94 18 66 5}", "files {94 23 66 5}"}},
 	} {
 		name := dockNames[side]
 		f := arranged(t, 160, 30, side, "git|overview/files")
@@ -202,7 +202,7 @@ func TestMenuOfAViewInLittleRoom(t *testing.T) {
 		{115, 40, DockRight, []string{"Full width", "Move up", "Move down", "Sidebar left", "Sidebar top", "Sidebar bottom", "Close"}},
 		{116, 40, DockRight, []string{"Full width", "Move right", "Move left", "Move up", "Move down", "Sidebar left", "Sidebar top", "Sidebar bottom", "Close"}},
 		{160, 18, DockBottom, []string{"Full width", "Move right", "Move left", "Sidebar right", "Sidebar left", "Sidebar top", "Close"}},
-		{160, 12, DockLeft, []string{"Full width", "Move right", "Move left", "Move up", "Move down", "Sidebar right", "Close"}},
+		{160, 13, DockLeft, []string{"Full width", "Move right", "Move left", "Move up", "Move down", "Sidebar right", "Close"}},
 		{80, 24, DockRight, []string{"Sidebar top", "Sidebar bottom", "Close"}},
 		{80, 12, DockRight, []string{"Close"}},
 	} {
@@ -327,7 +327,7 @@ func TestDragTheLineToTheSecondSidebar(t *testing.T) {
 }
 
 func TestDragLinesBetweenViews(t *testing.T) {
-	f := arranged(t, 200, 41, DockRight, "files|git/overview")
+	f := arranged(t, 200, 42, DockRight, "files|git/overview")
 	if got, want := f.onScreen(), []string{"files {125 1 37 39}", "git {163 1 37 20}", "overview {163 21 37 19}"}; !slices.Equal(got, want) {
 		t.Fatalf("%v", got)
 	}
@@ -406,14 +406,14 @@ func TestArrangementOutlivesASmallWindow(t *testing.T) {
 	size := func(width, height int) { f.send(tea.WindowSizeMsg{Width: width, Height: height}); f.settle() }
 	f.on("areabody:overview")
 	size(100, 40)
-	if got := f.onScreen(); !slices.Equal(got, []string{"overview {71 1 29 38}"}) {
+	if got := f.onScreen(); !slices.Equal(got, []string{"overview {71 1 29 37}"}) {
 		t.Errorf("with little width %v", got)
 	}
 	f.mustHave(true, "view:files", "view:git", "view:overview")
 	f.snapshot("dock_together")
 	f.on("view:files")
 	f.on("pane:" + string(f.paneIDs()[0]))
-	if got := f.onScreen(); !slices.Equal(got, []string{"files {71 1 29 38}"}) || f.shownKind() != state.KindTerminal {
+	if got := f.onScreen(); !slices.Equal(got, []string{"files {71 1 29 37}"}) || f.shownKind() != state.KindTerminal {
 		t.Errorf("the view chosen last is gone: %v", got)
 	}
 	f.on("viewclose:files")
@@ -455,7 +455,7 @@ func TestKeyboardBetweenTheViews(t *testing.T) {
 		DockBottom: {{"down", "files"}, {"right", "git"}, {"down", "overview"}, {"up", "git"}, {"up", "terminal"},
 			{"down", "files"}},
 	} {
-		f := arranged(t, 200, 41, side, "files|git/overview")
+		f := arranged(t, 200, 42, side, "files|git/overview")
 		for i, step := range steps {
 			f.model.do("focus_pane_" + step[0])
 			f.settle()

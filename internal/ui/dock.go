@@ -18,6 +18,8 @@ type Dock struct {
 	Side   DockSide  `json:"side,omitempty"`
 	Width  int       `json:"width,omitempty"`  // as dragged at the left or right, 0 for the default
 	Height int       `json:"height,omitempty"` // as dragged at the top or bottom, 0 for the default
+	// Folded says that the sidebar is collapsed: its views stay where they are, but none shows.
+	Folded bool `json:"folded,omitempty"`
 	// Large are the views that were closed in full width, by the key of the space. They open so again there.
 	Large map[state.ID][]state.Kind `json:"large,omitempty"`
 
@@ -99,6 +101,7 @@ func (d *Dock) prune() {
 	if len(d.Widths) != len(d.Columns) {
 		d.Widths = nil
 	}
+	d.Folded = d.Folded && len(d.Columns) > 0
 }
 
 // at is the column of a view and the place of its group in that, -1 without one.
@@ -151,9 +154,10 @@ func (d *Dock) together(front state.Kind) DockGroup {
 	return g
 }
 
-// open puts a view in front. A new one goes behind the last tab of the group that holds beside, else of the first one.
+// open puts a view in front, which expands the sidebar. A new one goes behind the last tab of the group that holds
+// beside, else of the first one.
 func (d *Dock) open(kind, beside state.Kind) {
-	d.last = kind
+	d.last, d.Folded = kind, false
 	if g := d.group(kind); g != nil {
 		g.Front = kind
 		return

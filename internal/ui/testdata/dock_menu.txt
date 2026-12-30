@@ -26,7 +26,7 @@
 |                         │                                            │                                            │                                            |
 |                         │                                            │                                            │                                            |
 |                         │                                            │                                            │                                            |
-|        « Collapse                                                    │                                            │                                            |
+|        « Collapse                                                    │                                            │                 Collapse »                 |
 | ◖                                                                                                                                                              |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
@@ -57,7 +57,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbe...........................................be...........................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|cccccccccccccccccccccccccc...........................................be...........................................bebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccc...........................................be...........................................becccccccccccccccccccccccccccccccccccccccccccc|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
 a "\x1b[1;2;7;97;40m"

@@ -150,7 +150,7 @@ func (m *Model) groupPlaces(l layout, b dockBox, x, y int) viewPlaces {
 	if hit, ok := zoneAt(at.zones, x, y); ok {
 		room := b.at
 		if hit.side == dropLeft || hit.side == dropRight { // a column of its own
-			room.Y, room.Height = l.dockAt.Y+1, l.dockAt.Height-1
+			room.Y, room.Height = l.dockAt.Y+1, above(l.dockAt).Height-1
 		}
 		at.hit, at.gives, at.change = hit, dropRoom(room, hit.side), change(hit.side)
 	}

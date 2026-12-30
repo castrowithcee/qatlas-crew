@@ -1,7 +1,7 @@
 | ≡ Qatlas Crew ▾   + New space                                                              ↯ Actions   ⤢ |
 | ❖ Spaces 3  ⚇ Agents 0  │ ❯ 1  ×  +  ◫ Split     │ ❯ 2  ×  +  ◫ Split      │ ▱ Files  ×            □   ⋯ |
 | ▾ this machine          │                        │                         │                             |
-| · home                  │                        │                         │29x21 focused true           |
+| · home                  │                        │                         │29x20 focused true           |
 | ▾ one                 ● │                        │                         │bold evil                    |
 | · on one                │                        │                         │                             |
 | ▾ two                 ● │                        │                         │                             |
@@ -20,7 +20,7 @@
 |                         │╰──────────────────────────────────────────────╯  │                             |
 |                         │                  ▌ 2 entries copied to sub  Undo │                             |
 |                         │                        │                         │                             |
-|        « Collapse                                │                         │                             |
+|        « Collapse                                │                         │         Collapse »          |
 | ◖                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
@@ -45,7 +45,7 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbejjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbdffffffffffffffffffffffffffddddfebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|ccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|ccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbeccccccccccccccccccccccccccccc|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
 a "\x1b[1;2;7;97;40m"

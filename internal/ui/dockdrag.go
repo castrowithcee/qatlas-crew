@@ -40,8 +40,9 @@ func (m *Model) dragged(g Gesture) {
 // dragCut moves a line inside the second sidebar, which only changes the two beside it. A double click evens out all
 // columns, or all groups of that one.
 func (m *Model) dragCut(cut dockCut, g Gesture) {
-	d, at := &m.side.Dock, m.layout().dockAt
-	if g.Kind != DoubleClick && !moves(g) || !d.fits(at) || cut.column >= len(d.Columns) || cut.row >= len(d.Columns[cut.column]) {
+	d, whole := &m.side.Dock, m.layout().dockAt
+	at := above(whole)
+	if g.Kind != DoubleClick && !moves(g) || !d.fits(whole) || cut.column >= len(d.Columns) || cut.row >= len(d.Columns[cut.column]) {
 		return
 	}
 	even := g.Kind == DoubleClick

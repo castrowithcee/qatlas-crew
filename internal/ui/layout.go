@@ -22,6 +22,7 @@ type layout struct {
 	edge   Rect        // the line between it and the groups if that is upright, else the row below is the line
 	dock   []dockBox
 	cuts   []dockLine // between its columns
+	fold   Rect       // the button at its bottom that collapses it
 	// covered says that a view shows in place of the groups, of which only one row with all tabs is left.
 	covered bool
 }
@@ -96,7 +97,7 @@ func PaneRoom(width, height int, side *Sidebar) api.Size {
 		return room
 	}
 	l := wideArrange(width, height, sideWidth(width, side), side.statusLine())
-	l.giveDock(&side.Dock, side.Dock.size(l.main))
+	l.giveDock(&side.Dock, side.Dock.room(l.main))
 	return roomOf(l.panes)
 }
 
