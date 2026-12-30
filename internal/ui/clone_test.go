@@ -128,6 +128,18 @@ func TestCloneWithoutLoginKeepsTheInputs(t *testing.T) {
 	}
 }
 
+// With --remote the machine that clones is the other one, also in what says why it could not.
+func TestCloneNamesTheRemoteMachine(t *testing.T) {
+	f := cloning(t, 100, api.GitJob{Done: true, Failed: true, Login: true}, "https://example.com/tool")
+	f.model.side.Host = "build"
+	for _, want := range []string{"On machine, with its Git login", "Git on build could not log in"} {
+		if screen := f.screen(); !strings.Contains(screen, want) || strings.Contains(screen, "this machine") {
+			t.Errorf("want %q, no \"this machine\":\n%s", want, screen)
+		}
+		f.enter()
+	}
+}
+
 func TestCloneRunsBehindAndCancels(t *testing.T) {
 	for name, width := range map[string]int{"clone_running": 100, "clone_narrow": 46} {
 		f := cloning(t, width, clienttest.Silent, "https://example.com/tool")

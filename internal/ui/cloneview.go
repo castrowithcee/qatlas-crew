@@ -45,7 +45,7 @@ func (f *cloneForm) window() popupWindow {
 
 func (f *cloneForm) machineName(m *Model) string {
 	if v, ok := m.viewOf(f.machine); ok {
-		return clean(machineName(v.Machine), false)
+		return m.placeName(v)
 	}
 	return "the machine"
 }
@@ -76,9 +76,9 @@ func (f *cloneForm) layout(m *Model) cloneLayout {
 	var names []string
 	var widths []int
 	for _, v := range views {
-		name := " " + clean(machineName(v.Machine), false) + " "
+		name := " " + m.placeName(v) + " "
 		if !f.can(m, v.ID) {
-			name = " " + clean(machineName(v.Machine), false) + " (needs update) "
+			name = " " + m.placeName(v) + " (needs update) "
 		}
 		names, widths = append(names, name), append(widths, m.method.StringWidth(name))
 	}
