@@ -67,7 +67,7 @@ func (a *Area) pathBar(g *page, p *place) {
 		a.pathHelp(g, f)
 		return
 	}
-	edit := a.iconStyles().Icon(icons.Pencil)
+	edit := a.iconStyles().Icon(icons.Edit)
 	if edit == "" {
 		edit = "✎"
 	}

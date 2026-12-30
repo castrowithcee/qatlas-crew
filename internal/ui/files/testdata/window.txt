@@ -1,6 +1,6 @@
  ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
  ‹ Back to demo          │ ▱ demo ×   +
-                         │‹ › ↑  /work/demo ✐
+                         │‹ › ↑  /work/demo ✎
  Machines                │                                       + New   ⌕ Find   ☐ Select   ⋯ More
 ▎● this machine          │──────────────────────────────────────────────────────────────────────────
                          │    NAME ▲               SIZE  MODIFIED  OWNER

@@ -41,7 +41,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningDisconnect: {"Disconnect"},
 	tui.MeaningDone:       {"Done"},
 	tui.MeaningDownload:   {"Download", "Download as ZIP"},
-	tui.MeaningEdit:       {"Edit", "Edit prompt", "Open the output in your editor", "Output in editor"},
+	tui.MeaningEdit:       {"Edit", "Edit prompt", "Open the output in your editor", "Output in editor", "Type a path"},
 	tui.MeaningExpand:     {"Expand"},
 	tui.MeaningFetch:      {"Fetch"},
 	tui.MeaningFilter:     {"Filter"},
@@ -59,7 +59,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningNext:         {"Next change"},
 	tui.MeaningOpenExternal: {"Open entry"},
 	tui.MeaningPack:         {"Pack"},
-	tui.MeaningParent:       {"Parent folder", "Up"},
+	tui.MeaningParent:       {"Parent folder", "Up", "Folder above"},
 	tui.MeaningPin:          {"Pin to top", "Unpin"},
 	tui.MeaningPreview:      {"Preview in browser", "Safe preview"},
 	tui.MeaningPull:         {"Pull"},
@@ -105,7 +105,7 @@ var meanings = map[tui.Meaning][]string{
 // close to one of it.
 var ownLabels = []string{
 	"Generate", "Generate a password or key", "Fill values", "Disk usage", "Permissions", "Trash", "Restore", "Empty",
-	"Blame", "Hide blame", "Newer version",
+	"Blame", "Hide blame", "Newer version", "Previous folder", "Next folder",
 	"Compare", "Compare with now", "Compare with another", "Swap sides", "Full difference", "Since common base",
 	"Spaces", "Agents", "Session", "Leftover processes", "What's new", "Detach, programs go on",
 	"Folders first", "Hidden", "git", "All files", "Current branch", "Cards", "Table", "Side by side", "Below each other",
