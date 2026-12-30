@@ -117,8 +117,8 @@ func (m *Model) leaveFor(next string) {
 		m.side.Sessions.Next = next
 		m.quit(nil)
 	}
-	if m.sessions.ended { // the work was kept before the session stopped
-		leave(m)
+	if m.sessions.ended {
+		m.leaveStopped(leave)
 		return
 	}
 	if u := m.side.Updates; u != nil {

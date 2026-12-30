@@ -2,6 +2,7 @@ package ui
 
 import (
 	"cmp"
+	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -63,14 +64,40 @@ func (h areaHost) EditedElsewhere() bool {
 	if h.gone() {
 		return false
 	}
-	for _, a := range h.m.areas.tabs {
-		if f, ok := a.Area.(FileShower); ok && a != h.of && a.File() == h.of.File() && f.Editing() {
-			h.m.selectTab(a.tab)
-			h.m.hintSay("This file is being edited in this tab")
+	for _, a := range slices.Concat(h.m.areas.tabs, h.m.files.tabs) {
+		f, ok := a.Area.(FileShower)
+		if ok && a != h.of && a.File() == h.of.File() && h.m.areaHome(a) == h.m.areaHome(h.of) && f.Editing() {
+			h.m.goToEdited(a)
 			return true
 		}
 	}
 	return false
+}
+
+// areaHome is the machine of an area that reaches the frame.
+func (m *Model) areaHome(a *areaTab) home {
+	if a.files != nil {
+		return a.files.home
+	}
+	return homeOf(m.machine.now)
+}
+
+// goToEdited shows the tab where a file is being edited, in the space or in the Files window.
+func (m *Model) goToEdited(a *areaTab) {
+	switch {
+	case a.files == nil:
+		m.closeFiles()
+		m.selectTab(a.tab)
+	case m.narrow():
+		m.hintSay("This file is being edited in the Files window, which needs a wider terminal")
+		return
+	default:
+		if !m.files.open {
+			m.openFiles()
+		}
+		m.selectFilesTab(slices.Index(m.files.tabs, a))
+	}
+	m.hintSay("This file is being edited in this tab")
 }
 
 // backToFiles reports that the way back leads to the list of files: in the narrow view a file fills the screen, and
@@ -84,6 +111,7 @@ func (m *Model) backToFiles() bool {
 func (m *Model) leaveTab() {
 	switch {
 	case m.inFiles():
+		m.backToFolder()
 	case m.backToFiles():
 		m.openArea(state.KindFiles)
 	case m.viewWithKeys() != "" && !m.narrow():

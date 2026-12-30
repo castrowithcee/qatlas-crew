@@ -139,11 +139,14 @@ func (m *Model) leaveArea(a *areaTab) {
 // settleLeft ends the areas that are left once their work is kept, and says what became of it. Whatever closed the tab,
 // also another client or a command, what cannot be kept is only lost if the user says so.
 func (m *Model) settleLeft() {
-	for _, a := range slices.Clone(m.areas.left) {
+	if m.files.ending != nil {
+		m.settleFiles() // nothing comes back
+	}
+	for _, a := range slices.Concat(m.areas.left, m.files.left) {
 		switch work := a.unsaved(); {
 		case work == WorkPending:
 		case work == WorkAtRisk:
-			if !a.asked && m.free() && m.leaving == nil && !m.away() {
+			if m.free() && m.leaving == nil && m.asksLeft(a) {
 				a.asked = true
 				m.askLeft(a)
 			}
@@ -154,13 +157,30 @@ func (m *Model) settleLeft() {
 			m.dropLeft(a)
 		}
 	}
+	if m.files.ending != nil && len(m.files.left) == 0 {
+		m.quit(m.files.ending)
+	}
+}
+
+// asksLeft reports that the user is to be asked about an area that is left.
+func (m *Model) asksLeft(a *areaTab) bool {
+	if a.files != nil {
+		return !a.asked || m.files.ending != nil
+	}
+	return !a.asked && !m.away()
 }
 
 func (m *Model) dropLeft(a *areaTab) {
-	m.areas.left = slices.DeleteFunc(m.areas.left, func(b *areaTab) bool { return a == b })
+	for _, left := range []*[]*areaTab{&m.areas.left, &m.files.left} {
+		*left = slices.DeleteFunc(*left, func(b *areaTab) bool { return a == b })
+	}
 }
 
 func (m *Model) askLeft(a *areaTab) {
+	if a.files != nil {
+		m.askLeftFile(a)
+		return
+	}
 	m.show(&dialog{
 		title:   a.name() + " was closed",
 		lines:   []string{"Its unsaved changes for " + clean(cmp.Or(a.File(), a.where()), false) + " are kept nowhere else."},

@@ -117,7 +117,7 @@ func TestEachActionReachesTheMachineOfItsTab(t *testing.T) {
 	f.see("named.txt")
 
 	f.click("main.go")
-	f.press(tea.Key{Code: tea.KeyDelete}, enter)
+	f.press(tea.Key{Code: tea.KeyDelete})
 	f.onlyOne(api.MethodFilesTrash)
 	f.gone("▯ main.go")
 	f.press(ctrl('z'))
@@ -169,7 +169,7 @@ func TestSudoInAWindowTab(t *testing.T) {
 		}
 	})
 	f.click("main.go")
-	f.press(tea.Key{Code: tea.KeyDelete}, enter)
+	f.press(tea.Key{Code: tea.KeyDelete})
 	f.see("Password for sudo", "Machine: one", "/work/demo/main.go")
 	f.type_(typed)
 	f.press(enter)
@@ -219,7 +219,6 @@ func TestAnAnswerAfterTheChoiceOfAnotherMachine(t *testing.T) {
 	})
 	f.click("main.go")
 	f.send(tea.KeyPressMsg{Code: tea.KeyDelete})
-	f.send(tea.KeyPressMsg{Code: tea.KeyEnter})
 	<-begun
 	f.tapText("Back to")
 	f.tapText("demo two")
@@ -236,16 +235,6 @@ func TestAnAnswerAfterTheChoiceOfAnotherMachine(t *testing.T) {
 	f.press(ctrl('z'))
 	f.see("▯ main.go")
 	f.onlyOne(api.MethodFilesTrash, api.MethodFilesUndo)
-}
-
-// tapHeld is a second click on label, whose hint stays for the test to see: no timer runs.
-func (f *fixture) tapHeld(label string) {
-	f.t.Helper()
-	f.second = true
-	x, y := f.find(label)
-	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
-	f.model.Update(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
-	f.second = false
 }
 
 // tapText is click without waiting for anything.
@@ -274,24 +263,15 @@ func TestTheWindowLeavesOutWhatNeedsASpace(t *testing.T) {
 	for _, c := range f.area.choices(f.area.at.about()) {
 		labels[c.Label] = true
 	}
-	for _, no := range []string{"Edit", "Open", "Insert path", "Paste path into terminal", "Blame"} {
+	for _, no := range []string{"Insert path", "Paste path into terminal"} {
 		if labels[no] {
 			t.Errorf("the menu has %q", no)
 		}
 	}
-	for _, yes := range []string{"Copy", "Move", "Copy path", "Rename", "Delete", "Permissions", "Clone repository"} {
+	for _, yes := range []string{"Edit", "Open", "Blame", "Copy", "Move", "Copy path", "Rename", "Delete", "Permissions", "Clone repository"} {
 		if !labels[yes] {
 			t.Errorf("no %q in the menu: %v", yes, labels)
 		}
-	}
-	sp, _ := f.client.Tab()
-	tabs := len(sp.Tabs)
-	f.click("main.go")
-	f.tapHeld("main.go")
-	f.see("So far a file opens only in the view Files of a space")
-	f.press(enter, tea.Key{Code: 'e', Text: "e"})
-	if sp, _ = f.client.Tab(); len(sp.Tabs) != tabs || len(f.opened) != 0 {
-		t.Errorf("the space has %d tabs, %d files are open", len(sp.Tabs), len(f.opened))
 	}
 }
 
