@@ -89,3 +89,6 @@ jobs:
       - name: Scenarios
         run: just scenarios ${{ matrix.target }}
         shell: bash
+        env:
+          # One scenario then creates a user and uses the real sudo, which only a throwaway runner is for.
+          QCREW_SUDO_SCENARIO: ${{ runner.os != 'Windows' && '1' || '' }}

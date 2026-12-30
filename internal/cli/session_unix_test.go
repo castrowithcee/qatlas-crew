@@ -78,6 +78,7 @@ func TestCrashIsLogged(t *testing.T) {
 // panes stay saved, and their commands stand ready with the session.
 func TestShutdownKeepsPanes(t *testing.T) {
 	t.Setenv("SHELL", "/bin/sh")
+	t.Setenv("PS1", "") // a prompt can land in the middle of the typed command
 	l := newHome(t)
 	k := startTicker(t, l)
 	server, holder, before := serverPID(t, l, session.Default), holderPID(t, l), k.pid
