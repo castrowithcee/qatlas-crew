@@ -8,6 +8,11 @@ import (
 // minContrast is the least contrast of text on a fill, as WCAG asks.
 const minContrast = 4.5
 
+// Readable reports that text of the color fg can be read on bg. Without one of them, that is not known.
+func Readable(fg, bg color.Color) bool {
+	return fg != nil && bg != nil && contrast(fg, bg) >= minContrast
+}
+
 // contrast is the WCAG contrast ratio of two colors, from 1 to 21.
 func contrast(a, b color.Color) float64 {
 	la, lb := luminance(a), luminance(b)

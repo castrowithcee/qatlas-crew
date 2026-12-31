@@ -1,0 +1,61 @@
+| ≡ Qatlas Crew ▾   + New space   ▱ ╭─────────────────────────────────────────────╮          ↯ Actions   ⤢ |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×  │ ↗ Open                                      │                      ▱ |
+| · one                   │● Read(sr│ ▱ Show in Files                             │                        |
+|                         │         │ ❐ Copy path                                 │                        |
+|                         │         ├─────────────────────────────────────────────┤                        |
+|                         │         │ ❐ Copy folder path                          │                        |
+|                         │         │ § Save as snippet                           │                        |
+|                         │         │ § Snippets                         ctrl+b & │                        |
+|                         │         ├─────────────────────────────────────────────┤                        |
+|                         │         │ ✐ Rename pane                ctrl+b shift+p │                        |
+|                         │         ├─────────────────────────────────────────────┤                        |
+|                         │         │ ◫ Split right                      ctrl+b v │                        |
+|                         │         │ ◫ Split left                                │                        |
+|                         │         │ ⊟ Split up                                  │                        |
+|                         │         │ ⊟ Split down                       ctrl+b - │                        |
+|                         │         ├─────────────────────────────────────────────┤                        |
+|                         │         │ ➜ Move to…                                  │                        |
+|                         │         │ ⌖ Last group                                │                        |
+|                         │         ├─────────────────────────────────────────────┤                        |
+|                         │         │ ⌦ Clear screen                              │                        |
+|                         │         │ ◖ Send right-clicks to pane                 │                        |
+|                         │         ├─────────────────────────────────────────────┤                        |
+|        « Collapse                 │ ✕ Close pane                       ctrl+b x │                        |
+| ◖                                 ╰─────────────────────────────────────────────╯                        |
+
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccdddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbcccccccccccbccc|
+|eeeeeeeeeeeecccccccccccccfeeeeeeeebdgggggggggggggggggggggggggggggggggggggggggggggdbbbbbbbbbbbbbbbbbbbbbccc|
+|ggghhhgggggggggggggggggggf.......iidbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........ddddddddddddddddddddddddddddddddddddddddddddddd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........ddddddddddddddddddddddddddddddddddddddddddddddd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........ddddddddddddddddddddddddddddddddddddddddddddddd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........ddddddddddddddddddddddddddddddddddddddddddddddd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........ddddddddddddddddddddddddddddddddddddddddddddddd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbf.........ddddddddddddddddddddddddddddddddddddddddddddddd.......................b|
+|cccccccccccccccccccccccccc.........dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjbd.......................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbb|
+
+a "\x1b[1;2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[96;40m"
+e "\x1b[1;7;96;40m"
+f "\x1b[90;40m"
+g "\x1b[7;97;40m"
+h "\x1b[1;7;97;40m"
+i "\x1b[96m"
+j "\x1b[37;40m"
+cursor none

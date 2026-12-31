@@ -128,9 +128,9 @@ func TestALinkStaysOneAcrossRows(t *testing.T) {
 	}
 }
 
-// What ls --hyperlink marks reaches the terminal as OSC 8.
+// What programs mark as a link to a web page reaches the terminal as OSC 8.
 func TestProgramLinksReachTheTerminal(t *testing.T) {
-	const url = "file://host.invalid/tmp/a%20b;c"
+	const url = "https://host.invalid/tmp/a%20b;c"
 	f, _ := linked(t, map[string][2]int{url: {0, 2}}, "a b")
 	look.Use(look.Resolve("terminal", tui.ProfileANSI16, appearance.State{})) // nothing but the link around the text
 	content := f.model.View().Content

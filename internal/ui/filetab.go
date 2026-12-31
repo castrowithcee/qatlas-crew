@@ -34,8 +34,12 @@ func (h areaHost) OpenFile(at api.FilesAt, spot FileSpot) {
 		return
 	}
 	p := api.TabOpen{Kind: state.KindFile, Space: h.of.space, Group: h.of.group, Dir: at.Root, Path: at.Path}
-	from := h.from()
-	h.m.openTab(p, func(a *areaTab) {
+	h.m.openFile(p, h.from(), spot)
+}
+
+// openFile opens a file in a tab. from is the tab with the folder it is opened for, see areaTab.
+func (m *Model) openFile(p api.TabOpen, from state.ID, spot FileSpot) {
+	m.openTab(p, func(a *areaTab) {
 		a.from = from
 		if f, ok := a.Area.(FileShower); ok {
 			f.ShowFile(spot)

@@ -84,10 +84,10 @@ func (m *Model) releaseMark() {
 	}
 }
 
-// dropUnused drops the selection unless something that may use it is open now.
+// dropUnused drops the selection unless something that may use it is open now or about to be.
 func (m *Model) dropUnused() {
 	m.client.Ordered(func() {
-		if m.pop == nil {
+		if m.pop == nil && !m.paths.menu {
 			m.clearSelection()
 		}
 	})

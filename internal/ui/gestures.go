@@ -194,6 +194,7 @@ func (m *Model) placePanes(l layout, add func(Surface, target)) {
 		}
 	}
 	for _, t := range tiles {
+		m.watchPaths(t)
 		wants := t.screen != nil && t.screen.Mouse != proto.MouseOff
 		add(Surface{ID: "pane:" + string(t.id), Rect: t.inner, Passthrough: wants, PassRight: m.client.Pane(t.id).PassRight,
 			PassMods: m.passModifiers()}, target{kind: onScreen, tile: t})

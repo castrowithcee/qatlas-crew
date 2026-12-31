@@ -67,7 +67,10 @@ func (m *Model) drawPanes(c *canvas, l layout) (out []tile) {
 		case info.Status == api.StatusFailed:
 			m.drawFailed(c, t, info)
 		case t.screen != nil:
+			c.ownFiles = m.findsPaths()
 			drawScreen(c, t)
+			c.ownFiles = false
+			m.colorPaths(c, t)
 			m.underlineLink(c, t)
 		}
 	}

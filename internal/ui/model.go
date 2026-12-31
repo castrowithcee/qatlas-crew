@@ -78,6 +78,7 @@ type Model struct {
 	selections int        // counts selections, so that a late answer leaves a newer one alone
 	link       *linkPress // a Ctrl+click the server has not answered yet
 	hover      linkHover  // the link under the pointer while Ctrl is held
+	paths      pathWatch  // the files and folders that the panes name
 	pointer    pointer    // where the mouse is
 	hot        hot        // what is drawn as under the pointer
 	tip        tui.Tooltip
