@@ -366,6 +366,12 @@ func (f *fixture) screen() []string {
 	return out
 }
 
+// rule measures the tooltips of the buttons on the screen.
+func (f *fixture) rule() {
+	f.t.Helper()
+	looktest.WantRule(f.t, f.model, map[looktest.Case]int{})
+}
+
 func (f *fixture) shows(want string) bool {
 	return slices.ContainsFunc(f.screen(), func(l string) bool { return strings.Contains(l, want) })
 }

@@ -36,7 +36,10 @@ type windowTabs struct {
 	pick func(m *Model, i int)
 }
 
-var tabLabels = [2]string{"From your ssh config", "Enter by hand"}
+var (
+	tabLabels = [2]string{"From your ssh config", "Enter by hand"}
+	tabTips   = [2]string{"Pick a machine that ssh already knows", "Type the address of the machine yourself"}
+)
 
 // key reports the keys that go to the other tab from anywhere.
 func (t *windowTabs) key(k tea.Key) bool {
@@ -57,7 +60,8 @@ func (t *windowTabs) layout(m *Model, in Rect) ([]Rect, Rect) {
 
 func (t *windowTabs) place(at []Rect, add func(Surface, target)) {
 	for i, r := range at {
-		add(Surface{ID: "tab:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "tab", row: i, tip: tabLabels[i]})
+		add(Surface{ID: "tab:" + strconv.Itoa(i), Rect: r},
+			target{kind: onItem, action: "tab", row: i, name: tabLabels[i], tip: tabTips[i]})
 	}
 }
 

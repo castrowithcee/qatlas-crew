@@ -252,6 +252,7 @@ func TestAFileOfRootAfterARestart(t *testing.T) {
 	f.settle()
 	f.refresh()
 	f.see("Could not read the file", "Use sudo")
+	f.rule()
 	f.gone("Password for sudo")
 	f.click("Use sudo")
 	f.see("Password for sudo")
@@ -259,6 +260,7 @@ func TestAFileOfRootAfterARestart(t *testing.T) {
 	f.press(enter)
 	f.see("package main")
 	f.gone("Use sudo")
+	f.rule()
 }
 
 // The same file in two spaces has one editor, so that neither writes over the draft of the other.

@@ -100,8 +100,6 @@ func (m *Model) viewTab(id string, kind state.Kind, t target, named bool) barIte
 		label = title
 	case named:
 		label += " " + title
-	default:
-		t.tip = iconTip(title)
 	}
 	text := " " + strings.TrimSpace(label+" "+count) + " "
 	return barItem{id: id, target: t, w: m.method.StringWidth(text), text: text, count: count, icon: true}

@@ -83,7 +83,7 @@ func Main(m *testing.M) {
 
 // Untipped lists the buttons among targets, those of look, that tip leaves without a tooltip. Other targets are
 // rows and text.
-func Untipped(targets []tui.Target, tip func(x, y int) (tui.Target, bool)) (out []string) {
+func Untipped(targets []tui.Target, tip func(x, y int) (tui.Target, string, bool)) (out []string) {
 	for _, t := range targets {
 		hit := tui.MouseResult{Item: t.Item}
 		id, ok := look.ActionClicked(hit)
@@ -93,8 +93,8 @@ func Untipped(targets []tui.Target, tip func(x, y int) (tui.Target, bool)) (out 
 		if !ok || t.Rect.Width == 0 {
 			continue
 		}
-		if at, _ := tip(t.Rect.X, t.Rect.Y); at.Tip == "" {
-			out = append(out, fmt.Sprintf("button %q at %d,%d has no tooltip: give its action a description",
+		if at, name, _ := tip(t.Rect.X, t.Rect.Y); at.Tip == "" || name == "" {
+			out = append(out, fmt.Sprintf("button %q at %d,%d has no tooltip or no name: give its action a description",
 				strings.TrimSpace(id), t.Rect.X, t.Rect.Y))
 		}
 	}

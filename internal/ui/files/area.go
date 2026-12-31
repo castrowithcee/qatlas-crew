@@ -24,9 +24,10 @@ const marksEvery = 5
 // Area shows the files of the folder of its tab.
 type Area struct {
 	base
-	at        *place
-	git       api.Git
-	searchBox tui.Rect // of the field of the text search
+	at          *place
+	git         api.Git
+	optionNames map[tui.ActionID]string // what the buttons of the options say, as drawn last
+	searchBox   tui.Rect                // of the field of the text search
 	// Switches are those of the settings, nil if the area keeps its own choice, which is then own.
 	Switches func() config.FileSwitches
 	own      config.FileSwitches

@@ -79,6 +79,7 @@ type Model struct {
 	pointer    pointer    // where the mouse is
 	hot        hot        // what is drawn as under the pointer
 	tip        tui.Tooltip
+	frame      string   // the last screen without the tooltip
 	unwanted   string   // the notice the user has closed
 	problems   []string // of the settings files, until closed
 
@@ -412,7 +413,8 @@ func (m *Model) View() tea.View {
 	c.usePrograms(m.colors.programs)
 	cursor, at := m.placeCursor(c, m.draw(c))
 	icons := m.placeIcons(c)
-	v := tea.NewView(m.drawTip(c.render()))
+	m.frame = c.render()
+	v := tea.NewView(m.drawTip(m.frame))
 	if cursor != nil && m.underTip(cursor.X, cursor.Y) {
 		cursor, at = nil, nil
 	}

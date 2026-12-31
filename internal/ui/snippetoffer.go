@@ -37,8 +37,8 @@ func (m *Model) offerRows(width int) []listRow {
 	second := []span{{offerOn, link}, {"  ", quiet}, {offerClose, quiet}}
 	links := func(x int) []rowLink {
 		on := m.method.StringWidth(offerOn)
-		return []rowLink{{x: x, width: on, name: offerLinkOn, offer: true, tip: "Show the snippets that Qatlas provides"},
-			{x: x + on + 2, width: 1, name: offerLinkClose, offer: true, tip: "Do not offer this again"}}
+		return []rowLink{{x: x, width: on, name: offerLinkOn, offer: true, label: offerOn, tip: "Show the snippets that Qatlas provides"},
+			{x: x + on + 2, width: 1, name: offerLinkClose, offer: true, label: "Close", tip: "Do not offer this again"}}
 	}
 	if at+m.method.StringWidth(offerOn)+3 <= width {
 		return []listRow{{}, {spans: append(first, second...), links: links(at)}}

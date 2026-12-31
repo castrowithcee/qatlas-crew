@@ -19,6 +19,9 @@ const (
 var tourTips = map[string]string{"Skip": "End the tour", "Back": "The stop before", "Next": "The next stop",
 	"Done": "End the tour"}
 
+// tourKeys are the keys of its buttons, by their actions.
+var tourKeys = map[string]string{"skip": "esc", "back": "left", "next": "enter"}
+
 // tour is the walk over the real places of the screen. It gives way to every question and goes on after it.
 type tour struct {
 	on   bool
@@ -194,7 +197,7 @@ func (m *Model) tourWindow(shown []Surface) tourWindow {
 		text := " " + l[1] + " "
 		x -= m.method.StringWidth(text)
 		w.buttons = append(w.buttons, footButton{"tour:" + l[0], text, Rect{x, y, m.method.StringWidth(text), 1},
-			target{kind: onTour, action: l[0], tip: tourTips[l[1]]}})
+			target{kind: onTour, action: l[0], name: l[1], tip: tourTips[l[1]], tipKey: tourKeys[l[0]]}})
 		x--
 	}
 	return w

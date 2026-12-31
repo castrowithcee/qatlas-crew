@@ -40,6 +40,7 @@ func (a *base) iconStyles() tui.Styles {
 
 // back is the way back at the left of a head.
 func (a *base) back(name string, width int) (string, []tui.Target) {
+	a.wayBack = name
 	text := a.styles.Truncate("‹ "+name, width)
 	w := lipgloss.Width(text)
 	accent := look.Current().Accent

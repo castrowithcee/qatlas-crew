@@ -46,9 +46,13 @@ func (m *Model) menuBarItems(width int) []barItem {
 	var left []barItem
 	taken := 0
 	long := menu + " " + title + " " + menuSign
-	for _, texts := range [][3]string{{long, plus + " " + newSpaceLabel, files + " " + menuNames[onFiles]},
+	for _, texts := range [][3]string{{long, plus + " " + newSpaceLabel, files + " " + frameTips[onFiles].name},
 		{long, plus, files}, {short, plus, files}} {
-		left = []barItem{m.barButton("menu", texts[0], target{kind: onMenu}),
+		name := frameTips[onMenu].name
+		if texts[0] == long {
+			name = title
+		}
+		left = []barItem{m.barButton("menu", texts[0], target{kind: onMenu, name: name}),
 			m.barButton("newspace", texts[1], target{kind: onNewSpace}), m.barButton("files", texts[2], target{kind: onFiles})}
 		left[1].x = left[0].w + 1
 		left[2].x = left[1].x + left[1].w + 1

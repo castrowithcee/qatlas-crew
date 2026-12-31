@@ -75,6 +75,7 @@ func TestNarrowShowsOneAfterTheOther(t *testing.T) {
 	f.see("‹ Changes", "+ # The guide")
 	f.gone("Untracked")
 	f.snapshot("narrow_diff")
+	f.rule()
 	f.click("‹ Changes")
 	f.see("Untracked")
 	f.press(enter)

@@ -68,7 +68,7 @@ func (m *Model) tools() []tool {
 	}
 	if sp := m.space(); sp != nil && sp.Zoomed { // the way out of a zoom by mouse
 		out = append(out, tool{Action: look.Action{ID: "unzoom", Label: "Unzoom", Icon: styles.Icon(look.IconZoom)},
-			target: target{kind: onButton, action: actZoom}})
+			target: target{kind: onButton, action: actZoom, name: "Unzoom"}})
 	}
 	return out
 }
@@ -82,7 +82,6 @@ func (m *Model) viewTools() []tool {
 	for i := range out {
 		t := &out[i]
 		if t.Icon != "" { // without icons the name stays
-			t.target.tip = iconTip(kindTitle(state.Kind(t.target.action)))
 			t.Icon, t.Label = strings.TrimSpace(t.Icon+" "+t.count), ""
 		}
 	}
