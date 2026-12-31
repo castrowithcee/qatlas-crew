@@ -29,6 +29,8 @@ type Host interface {
 	Outdated(lacks string)
 	// Copy puts text on the clipboard.
 	Copy(text string)
+	// OpenAddress opens a web address in the browser, or copies it where none can be shown.
+	OpenAddress(url string)
 	// Paste reads the clipboard, whose text comes as a tea.PasteMsg if the area still has the keyboard then.
 	Paste()
 	// Generate asks for a password or key at the text of the area, which then gets what put makes of the value.

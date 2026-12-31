@@ -55,6 +55,7 @@ func keymap() *tui.Keymap {
 		tui.ActionRename, tui.ActionDelete, tui.ActionMenu)
 	pick(tui.TextViewActions(), tui.ActionTextNumbers)
 	pick(tui.LogViewActions(), tui.ActionLogNextMatch, tui.ActionLogPrevMatch, tui.ActionLogWrap)
+	pick(tui.MarkdownViewActions(), tui.ActionMarkdownNextLink, tui.ActionMarkdownPrevLink)
 	for _, k := range []struct {
 		id  tui.ActionID
 		key string

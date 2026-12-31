@@ -22,9 +22,11 @@ const (
 type document struct {
 	revision string
 	view     *tui.TextView // nil until a text has come
-	message  string        // instead of the text
-	note     string        // above the text
-	edit     bool          // go on into the editor once the text is there
+	text     string
+	md       *tui.MarkdownView // the formatted view of a Markdown file, while it shows
+	message  string            // instead of the text
+	note     string            // above the text
+	edit     bool              // go on into the editor once the text is there
 	// line and query are where to go once the view has been drawn.
 	line  int
 	query string
@@ -133,6 +135,13 @@ func (f *File) newView() *tui.TextView {
 
 // setText shows the text where the one before it was read.
 func (f *File) setText(d *document, text string, spans [][]tui.TextSpan) {
+	d.text = text
+	if d.md != nil { // formatted it stays at the line it was
+		if d.line == 0 && f.blame == nil {
+			d.line = f.markdownLine(d.md)
+		}
+		d.md.SetText(text)
+	}
 	defer func() {
 		if f.blame != nil && d == f.shownDoc() {
 			f.askBlame(f.version())
