@@ -105,7 +105,8 @@ var meanings = map[tui.Meaning][]string{
 // close to one of it.
 var ownLabels = []string{
 	"Generate", "Generate a password or key", "Fill values", "Disk usage", "Permissions", "Trash", "Restore", "Empty",
-	"Blame", "Hide blame", "Newer version", "Previous folder", "Next folder",
+	"Blame", "Hide blame", "Newer version", "Add to favorites", "Remove from favorites",
+	"Previous folder", "Next folder",
 	"Compare", "Compare with now", "Compare with another", "Swap sides", "Full difference", "Since common base",
 	"Spaces", "Agents", "Session", "Leftover processes", "What's new", "Detach, programs go on",
 	"Folders first", "Hidden", "git", "All files", "Current branch", "Cards", "Table", "Side by side", "Below each other",

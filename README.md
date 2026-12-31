@@ -1187,10 +1187,16 @@ space changes with it, and other clients do not see it.
   It suggests what the machine of the tab has there, and `Tab` completes, `Enter` goes there and `Esc` cancels. The path
   of a file opens its folder with the file marked. A path that is not there is named up to the first part that is
   missing.
-- The sidebar shows `Machines`, `Places` and `Recent` in place of spaces and agents. A machine opens with your home
+- The sidebar shows `Machines`, `Places`, `Favorites` and `Recent` in place of spaces and agents. A machine opens with your home
   folder there, and one that is not connected says why: a click signs in or connects it. `Places` are those of the
   machine of the tab: `Home`, `Downloads` if there is such a folder, `Whole disk` and `Trash`. `Recent` holds the last 8
   folders of all machines, without the places.
+- `Favorites` are folders and files of all machines, the same list as in Qatlas Files. `Add to favorites` and
+  `Remove from favorites` in the context menu of an entry change it, also in the view `Files` of a space. A favorite
+  of another machine names it. Its host counts as a machine of `qcrew` if the name is the target of that machine or
+  `ssh -G` gives both the same user, host and port. A dimmed one is on a machine `qcrew` does not know, and a click
+  opens `Add machine` with it. A file favorite opens its folder with the file marked. Changes by other programs show
+  within a few seconds. A file that cannot be read stays as it is, and the list says so.
 - `Back to` with the name of the space, `Files` again, or going to a space or an agent, as with `Go to`, leads back. A
   line below it says how many agents wait for you, and a click on it shows their list. The window keeps its tabs
   meanwhile, also after you detach and start `qcrew` again.
@@ -1794,6 +1800,10 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 [Sentinel](#sentinel), and `tools/`, which holds programs downloaded with your consent, such as Node.js. To remove
 that Node.js, switch Sentinel off or install Node 22 or newer, then delete `tools/node/`. `qcrew` creates the folders
 itself, readable only by you (`0700`, files `0600`) on Linux and macOS.
+
+The [favorites](#the-files-window) are in `~/.qatlas/files/favorites.yaml` on the machine `qcrew` runs on, not below
+`QCREW_HOME`, also if Qatlas Files is not installed. You may edit the file: a change from `qcrew` keeps comments, tags
+and unknown fields.
 
 Every new pane gets a folder of its own for temporary files in `tmp/`, named to its programs with `TMPDIR` on Linux and
 macOS, `TEMP` and `TMP` on Windows, and `CLAUDE_CODE_TMPDIR`. A value you set for a pane yourself wins. The folder goes
