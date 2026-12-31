@@ -380,7 +380,7 @@ func TestMenuOfAPath(t *testing.T) {
 	f.choose("Show in Files")
 	f.settle()
 	a := f.model.activeArea()
-	if files := a.Area.(*filesArea); f.model.inFiles() || a.Kind != state.KindFiles || !slices.Equal(files.dir, []string{"src"}) || files.entry != "a.go" {
+	if files := a.Area.(*filesArea); f.model.inFiles() || a.Kind != state.KindFiles || !slices.Equal(files.dir, []string{"src"}) || files.entry != "src/a.go" {
 		t.Errorf("shows %+v %+v", a.Content, a.Area)
 	}
 	f.model.focusPane(id)

@@ -20,13 +20,6 @@ import (
 // menuWait is how long a menu waits to learn whether a path was clicked.
 const menuWait = 300 * time.Millisecond
 
-// MarkShower is an area of files that can mark one of them.
-type MarkShower interface {
-	DirShower
-	// MarkEntry marks an entry of the folder that ShowDir or ShowFolder was given last.
-	MarkEntry(name string)
-}
-
 // leavesLinks reports a terminal that opens links and paths on Ctrl+click itself and passes the click on all the same.
 // VS Code and others with xterm.js do, but on a Mac with Cmd, which does not arrive here.
 func leavesLinks(goos, program, version string) bool {
@@ -148,9 +141,11 @@ func (m *Model) showPath(id state.ID, p api.PanePath) {
 		}
 		parts := strings.Split(path, "/")
 		m.openView(state.KindFiles, func(a Area) {
-			if a, ok := a.(MarkShower); ok {
+			if a, ok := a.(DirShower); ok {
 				a.ShowDir(parts[:len(parts)-1])
-				a.MarkEntry(parts[len(parts)-1])
+			}
+			if a, ok := a.(EntryMarker); ok {
+				a.MarkEntry(path)
 			}
 		})
 	})
@@ -166,7 +161,7 @@ func (m *Model) showInWindow(folder, entry string) {
 		m.openFiles()
 	}
 	if a := m.files.front(); a != nil && entry != "" {
-		if a, ok := a.Area.(MarkShower); ok {
+		if a, ok := a.Area.(EntryMarker); ok {
 			a.MarkEntry(entry)
 		}
 	}

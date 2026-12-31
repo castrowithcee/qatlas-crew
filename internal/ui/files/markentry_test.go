@@ -7,7 +7,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
-var _ ui.MarkShower = (*Area)(nil)
+var _ ui.EntryMarker = (*Area)(nil)
 
 func TestMarkEntryInTheFilesOfASpace(t *testing.T) {
 	d := demo()
@@ -16,7 +16,7 @@ func TestMarkEntryInTheFilesOfASpace(t *testing.T) {
 		f := opened(t, 90, 20, d)
 		f.press(esc)
 		f.area.ShowDir([]string{"docs"})
-		f.area.MarkEntry(name)
+		f.area.MarkEntry("docs/" + name)
 		f.listed()
 		f.marked(name)
 	}
