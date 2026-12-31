@@ -11,6 +11,7 @@
 |  + new agent                          ▐|
 | menu ─────────────────────────────────▐|
 |  Files                                ▐|
+|  All files                            ▕|
 |  Actions                              ▕|
 |  Settings                             ▕|
 |  + new space                          ▕|
@@ -19,7 +20,6 @@
 |  Tab…                                 ▕|
 |  Space…                               ▕|
 |  Go to                                ▕|
-|  Snippets                             ▕|
 | × Close   home · ❯ 1                   |
 | 0 waiting · 0 working                  |
 

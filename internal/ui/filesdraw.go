@@ -19,15 +19,23 @@ const (
 	drivesName = "Drives"
 )
 
-// giveFiles gives the Files window the room of the workspace, in full screen all above the status line. The room of the
-// groups stays as it is for the server.
-func (l *layout) giveFiles() {
+// giveFiles gives the Files window the room of the workspace, in full screen and the narrow view all above the lines at
+// the bottom. The room of the groups stays as it is for the server.
+func (l *layout) giveFiles(narrow bool) {
 	at := l.main
 	if at.Width <= 0 {
 		at = l.panes
 	}
+	var ways Rect
+	if narrow {
+		if l.foot.Height > 0 {
+			at.Height = l.foot.Y - at.Y // it may have a row that leads back
+		}
+		ways = Rect{at.X, at.Y, at.Width, min(at.Height, 1)}
+		at.Y, at.Height = at.Y+ways.Height, at.Height-ways.Height
+	}
 	row := min(at.Height, 1)
-	*l = layout{menu: l.menu, main: l.main, side: l.side, status: l.status, room: l.room, covered: true,
+	*l = layout{menu: l.menu, main: l.main, foot: l.foot, side: l.side, status: l.status, room: l.room, covered: true, ways: ways,
 		files: Rect{at.X, at.Y, at.Width, row}, panes: Rect{at.X, at.Y + row, at.Width, at.Height - row}}
 }
 
@@ -168,6 +176,7 @@ func (m *Model) filesTip(a *areaTab) string {
 
 // drawFiles draws the window and returns the cursor of its tab.
 func (m *Model) drawFiles(c *canvas, l layout) *tea.Cursor {
+	m.drawFilesWays(c, l.ways)
 	a := m.files.front()
 	if l.files.Height <= 0 || a == nil {
 		return nil
@@ -187,6 +196,9 @@ func (m *Model) drawFiles(c *canvas, l layout) *tea.Cursor {
 
 // placeFiles makes the window react to the mouse. Without its machine only the tabs do.
 func (m *Model) placeFiles(l layout, add func(Surface, target)) {
+	for _, it := range m.filesWays(l.ways) {
+		add(Surface{ID: it.id, Rect: Rect{l.ways.X + it.x, l.ways.Y, it.w, 1}}, it.target)
+	}
 	if l.files.Height <= 0 {
 		return
 	}
@@ -214,6 +226,8 @@ func (m *Model) filesGesture(t target, g Gesture) bool {
 		m.closeFilesTab(t.row)
 	case t.kind == onFilesNew:
 		m.anotherFilesTab()
+	case t.kind == onFilesPlaces:
+		m.openPlaces()
 	case t.kind == onFilesStep:
 		m.selectFilesTab(m.files.at + t.row)
 	}

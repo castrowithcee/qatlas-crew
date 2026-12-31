@@ -45,8 +45,9 @@ const (
 	onFilesTab
 	onFilesClose
 	onFilesNew
-	onFilesStep // to the tab beside the shown one
-	onPlace     // a line of the sidebar of the Files window, with action its id, up to onPlacesBar
+	onFilesPlaces // lists the places in the narrow view
+	onFilesStep   // to the tab beside the shown one
+	onPlace       // a line of the sidebar of the Files window, with action its id, up to onPlacesBar
 	onPlaces
 	onPlacesBar
 	onAreaBody // of a tab, or with action of a view

@@ -88,9 +88,6 @@ func (m *Model) goToEdited(a *areaTab) {
 	case a.files == nil:
 		m.closeFiles()
 		m.selectTab(a.tab)
-	case m.narrow():
-		m.hintSay("This file is being edited in the Files window, which needs a wider terminal")
-		return
 	default:
 		if !m.files.open {
 			m.openFiles()
@@ -101,8 +98,11 @@ func (m *Model) goToEdited(a *areaTab) {
 }
 
 // backToFiles reports that the way back leads to the list of files: in the narrow view a file fills the screen, and
-// there is no tab row.
+// there is no tab row. In the Files window it does so for a diff too.
 func (m *Model) backToFiles() bool {
+	if a := m.files.front(); m.inFiles() {
+		return m.narrow() && a != nil && a.Kind != state.KindFiles
+	}
 	_, tab := m.client.Tab()
 	return m.narrow() && m.viewWithKeys() == "" && tab != nil && tab.Kind == state.KindFile
 }

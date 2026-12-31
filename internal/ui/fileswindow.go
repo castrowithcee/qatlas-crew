@@ -60,16 +60,12 @@ func (w *filesWindow) front() *areaTab {
 	return w.tabs[w.at]
 }
 
-// inFiles reports that the window shows. The narrow view has none.
-func (m *Model) inFiles() bool { return m.files.open && !m.narrow() }
+func (m *Model) inFiles() bool { return m.files.open }
 
 func (m *Model) toggleFiles() {
-	switch {
-	case m.inFiles():
+	if m.inFiles() {
 		m.closeFiles()
-	case m.narrow():
-		m.hintSay("All files needs a wider terminal")
-	default:
+	} else {
 		m.openFiles()
 	}
 }
@@ -320,10 +316,7 @@ func worksInFiles(action string) bool {
 
 // offers reports that the list of actions has a now, which it describes as it works here.
 func (m *Model) offers(a *config.Action) bool {
-	if a.Name == actAllFiles {
-		return !m.narrow()
-	}
-	if !m.inFiles() {
+	if !m.inFiles() || a.Name == actAllFiles {
 		return true
 	}
 	if desc := filesActions[a.Name]; desc != "" {
