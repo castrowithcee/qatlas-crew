@@ -1,6 +1,7 @@
   d▌ notes.txt moved to the trash  Undo
  + New   ⌕ Find   ☐ Select   ⋯ More
 ────────────────────────────────────────
+ ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦
     NAME ▲               SIZE  MODIFIED
     ───────────────────────────────────
       ..
@@ -14,7 +15,6 @@
 
 
 
- ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦
  ‹ Terminal
  ≡ Switch   demo · ▱ Files
  0 waiting · 0 working

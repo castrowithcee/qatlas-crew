@@ -2,6 +2,7 @@
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                       ▱
  · demo                  │  demo                                 + New   ⌕ Find   ☐ Select   ⋯ More
                          │──────────────────────────────────────────────────────────────────────────
+                         │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
                          │    NAME ▲               SIZE  MODIFIED  OWNER
                          │    ──────────────────────────────────────────
                          │      ..
@@ -17,8 +18,7 @@
                          │
                          │
                          │
-                         │
                          │                                     ▌ notes.txt moved to the trash  Undo
                          │
-        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+        « Collapse
 

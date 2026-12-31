@@ -99,9 +99,9 @@ func (p *place) onlyGit(l *listing) bool {
 
 // sayOnlyGit replaces the sentence of the kit that such a folder is empty.
 func (a *Area) sayOnlyGit(p *place, lines []string, targets []tui.Target, width int) {
-	say := "Only .git here. Turn on .git below."
+	say := "Only .git here. Turn on .git above."
 	if !a.switches().ShowHidden {
-		say = "Only .git here. Turn on Hidden and .git below."
+		say = "Only .git here. Turn on Hidden and .git above."
 	}
 	replace := func(y int) {
 		lines[y] = ansi.Truncate(strings.Replace(lines[y], a.text.Lookup(tui.TextFileEmpty), say, 1), width, "") // which cuts the padding of the row

@@ -2,9 +2,9 @@
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                       ▱
  · demo                  │  demo                                 + New   ⌕ Find   ☐ Select   ⋯ More
                          │──────────────────────────────────────────────────────────────────────────
+                         │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
                          │    NAME ▲               SIZE  MODIFIED  OWNER
                          │    ──────────────────────────────────────────
-                         │      ..
                  ╭────────────────────────────────────────────────────────────────╮
                  │ Permissions docs                                             × │
                  │ ────────────────────────────────────────────────────────────── │
@@ -32,5 +32,5 @@
                          │
                          │
                          │
-        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+        « Collapse
 
