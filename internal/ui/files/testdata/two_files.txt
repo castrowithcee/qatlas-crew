@@ -1,6 +1,6 @@
  ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                      ↯ Actions   ⤢
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ ● main.go ×   +   ◫ Split         │ ▯ guide.md ×   +   ◫ Split                            ▱
- · demo                  │main.go                                      ✧ Generate │docs/guide.md                                 ✧ Generate
+ · demo                  │main.go                                      ✧ Generate │docs/guide.md                      ⟨ Source   ✧ Generate
                          │────────────────────────────────────────────────────────│─────────────────────────────────────────────────────────
                          │1 one package main                                      │Saved.
                          │2                                                       │1 two # Guide

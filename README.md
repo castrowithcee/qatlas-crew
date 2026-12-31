@@ -365,10 +365,25 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `qcrew pane move`.
 - Drag the line between groups to resize them: only the two at it change. Double-click it to give all groups of its
   row the same size again, see [Panes](#panes). The wheel and the scrollbar move through the output of a pane.
+- Files and folders that exist show in the accent color where a terminal names them, also in programs that use the
+  mouse, shortly after the output rests. On a background of the program's own that would be hard to read, they are
+  underlined instead. Ctrl+click opens a file in a tab of the space, at the line that follows it as in `main.go:12`,
+  and a folder in the Files window. Right-click a path for `Open`, `Show in Files`, which marks it in its folder, and
+  `Copy path`. A path belongs to the machine of its pane. A click only shows a file and never starts anything.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
-  Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
-  programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
-- A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button.
+  Hold Ctrl over a web link or a path to underline it; most terminals need a pointer movement to report the key. Links
+  that programs mark, such as `ls --hyperlink`, open the same way. Those to web pages also reach your terminal, which
+  can open and copy them itself. Those to files do not, since your terminal may run on another machine.
+- Your terminal sees each click first, and some keep Ctrl+click for links they find themselves. The right-click works
+  in all of them.
+  - Windows Terminal opens web links itself and does not pass that click on. It does not look for paths, so Ctrl+click
+    on one reaches `qcrew`.
+  - VS Code opens web links and paths itself and passes the click on as well. There, and in other terminals built on
+    xterm.js, `qcrew` leaves Ctrl+click on both to the terminal, so that nothing opens twice. VS Code looks for a path
+    where its own window is at work, so for others use `Open` in the menu. On a Mac VS Code uses `cmd` for this, and a
+    `qcrew` that runs on the Mac opens links and paths on Ctrl+click itself. Inside tmux `qcrew` may not notice VS Code.
+- An older server finds no paths. Then only web links open, and links to files go to your terminal as they are.
+- A program that uses the mouse gets these events itself, apart from Ctrl+click on a link or path and the right button.
   `Send right-clicks to pane` in the menu of a pane hands it that button too, for this pane only. The menu then opens
   on the frame of the pane, with a modifier key held, such as `ctrl`, or while the program does not use the mouse. The
   mouse at the left end of the status line says where right-clicks in the active terminal go, and a click on it
@@ -377,8 +392,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `mouse_scroll_lines` is how many lines a step of the wheel moves the output of a pane, 3 by default.
 - `mouse_capture: false` leaves the mouse to your terminal, except while the focused program asks for it. Menus, the
   sidebar, the second sidebar, the tab row, borders, the status line, Ctrl+click and the tabs with files, git and the
-  overview then do not react, and the buttons for a new tab and those of the menu row are gone; `ctrl+space` finds what
-  they do. Panes, messages and the narrow view still react while a program has the mouse.
+  overview then do not react, paths have no color, and the buttons for a new tab and those of the menu row are gone;
+  `ctrl+space` finds what they do. Panes, messages and the narrow view still react while a program has the mouse.
 
 ### Panes
 
@@ -1044,6 +1059,11 @@ or of the worktree.
 - A file opens to be read, with syntax colors. The status row below it searches the text and switches wrapping and line
   numbers. `Copy path` (`c`) and `Insert path` (`i`, into the terminal used last in the space) are at the top, the first
   also in the menu of the tab. [Drag to copy](#copying) from it or from the matches of `Find text`.
+- Markdown files (`.md`, `.markdown`) open formatted, with headings, lists and tables drawn, also in the editor: there
+  only the block with the cursor shows its Markdown. `Source`, above the file, shows the text as it is and `Formatted`
+  goes back. The menu of a file in the list opens it the other way. `qcrew` remembers the last choice. In the open file
+  `Ctrl`+click a link: a web address goes to your browser, a path opens the file in a tab, on the machine of the
+  Markdown file. Nothing else is opened or loaded. `Blame` and files too long for syntax colors show the source.
 - `Edit` (`e`), in the list or in the open file, opens the same tab and changes a text file in an editor with undo,
   search and replace and syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character
   set. Click to place the cursor and drag to select, or use the [keys of desktop apps](#text-fields).

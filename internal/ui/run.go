@@ -63,6 +63,7 @@ func Run(m *Model) error {
 	m.colors.profile = tui.DetectColorProfile(os.Stdout, os.Environ())
 	m.colors.terminal.Palette = asksPalette()
 	m.restyle()
+	m.paths.left = leavesLinks(runtime.GOOS, os.Getenv("TERM_PROGRAM"), "")
 	// As in herdr, a Windows console is not asked.
 	m.cell.query, m.cell.window = runtime.GOOS != "windows", windowPixels
 	if side.Alerts != nil {

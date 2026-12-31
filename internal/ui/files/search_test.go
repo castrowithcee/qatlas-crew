@@ -28,13 +28,13 @@ func TestSearchNames(t *testing.T) {
 	f.refresh()
 	f.see("docs/guide.md")
 	f.open("docs/guide.md")
-	f.see("# Guide")
+	f.see("⟨ Source") // formatted, as Markdown opens
 
 	f.listed()
 	f.click("Find")
 	f.type_("gui")
 	f.press(esc) // leaves the matches and opens nothing
-	f.gone("# Guide")
+	f.gone("⟨ Source")
 }
 
 func TestSearchContents(t *testing.T) {

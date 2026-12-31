@@ -43,6 +43,7 @@ var about = map[string]look.Action{
 	"Search": {Desc: "In all files"}, "Apply": {Desc: "Keep the filter"}, "Stop": {Desc: "End the search"},
 	"Done": {Desc: "Back to the list as it was"}, "More": {Desc: "Further actions of this folder"}, "Preview in browser": {Desc: "See this file in your browser"},
 	"Safe preview": {Desc: "Without scripts and Internet"}, "Stop preview": {Desc: "End the preview in the browser"},
+	"Source": {Desc: "The text of the file as it is"}, "Formatted": {Desc: "Headings, lists and tables drawn, still editable"},
 	"Blame": {Desc: "Who changed each line last"}, "Hide blame": {Desc: "Only the text"},
 	"Newer version":    {Desc: "Back to where you came from"},
 	"Clone repository": {Desc: "Opened as a space"},

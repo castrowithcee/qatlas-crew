@@ -237,6 +237,7 @@ func startWith(t *testing.T, side *ui.Sidebar, os string, width, height int, d *
 
 func (f *fixture) newArea() *Area {
 	area := New(f.client)
+	area.Markdown = f.side
 	area.after = f.after
 	return area
 }
@@ -257,6 +258,7 @@ func (f *fixture) after(_ time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
 func (f *fixture) newFile(c *client.Client, tab *state.Tab) ui.Area {
 	file := NewFile(c, tab.Dir, tab.Path)
 	file.after = f.after
+	file.Markdown = f.side
 	f.opened = append(f.opened, file)
 	return pacedFile{file, f}
 }

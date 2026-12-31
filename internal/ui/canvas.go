@@ -29,6 +29,8 @@ type canvas struct {
 	profile tui.ColorProfile
 	// link is the last hyperlink drawn, since neighbors mostly share theirs.
 	link uv.Link
+	// ownFiles says that qcrew opens what is drawn as a link to a file, so that the terminal gets none.
+	ownFiles bool
 	// images are the pictures of the panes. covered holds the layer in which
 	// qcrew drew each cell last, nil without pictures.
 	images  []drawnImage
@@ -42,7 +44,7 @@ type canvas struct {
 // may not go there. The id keeps the cells of an address one link, also over
 // the rows of a pane, which a frame separates on the screen.
 func (c *canvas) hyperlink(url string) uv.Link {
-	if url == "" {
+	if url == "" || c.ownFiles && isFileLink(url) {
 		return uv.Link{}
 	}
 	if url != c.link.URL {
@@ -55,6 +57,8 @@ func (c *canvas) hyperlink(url string) uv.Link {
 	}
 	return c.link
 }
+
+func isFileLink(url string) bool { return len(url) >= 7 && strings.EqualFold(url[:7], "file://") }
 
 // paint covers the canvas with ground.
 func (c *canvas) paint(ground uv.Style) {

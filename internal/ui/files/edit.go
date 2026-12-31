@@ -49,6 +49,8 @@ type buffer struct {
 	closed  bool // to be removed once the server has dropped the draft
 	changes int  // counts changes of the text
 
+	formattable bool // a Markdown text short enough to show formatted
+
 	places *places // of the values to fill, as last looked up
 }
 
@@ -66,6 +68,7 @@ func (f *File) newEditor(text string) (*tui.Editor, error) {
 	if len(text) <= maxColored {
 		syntax, path := f.syntax, f.path
 		spec.Highlight = func(s string) [][]tui.TextSpan { return syntax.Highlight(path, s) }
+		spec.HighlightCode, spec.MaxFormatBytes = syntax.Highlight, maxColored
 	}
 	e, err := tui.NewEditor(spec, keys, translator)
 	if err != nil {
@@ -272,9 +275,9 @@ func (f *File) openBuffer(d *document, text string) *buffer {
 		return nil
 	}
 	if d.view != nil {
-		goToLine(e, f.topLine(d.view)+1)
+		goToLine(e, f.firstLine(d)) // before it is formatted, where the keys skip lines
 	}
-	b := &buffer{editor: e}
+	b := &buffer{editor: e, formattable: isMarkdown(f.path) && len(text) <= maxColored}
 	b.draft.stored, b.draft.tried = -1, -1
 	f.buf, f.kept = b, false
 	return b

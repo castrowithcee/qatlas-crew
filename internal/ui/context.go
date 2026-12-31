@@ -39,6 +39,10 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 		open = func() { m.viewMenu(state.Kind(t.action), g.X, g.Y) }
 	case onScreen, onFrame:
 		open = func() { m.paneMenu(t.tile.id, g.X, g.Y) }
+		if t.kind == onScreen && t.tile.screen != nil {
+			at, was := cell(t.tile, g.LX, g.LY), still(t.tile.screen)
+			open = func() { m.screenMenu(was, at, g.X, g.Y) }
+		}
 	case onAgent:
 		open = func() {
 			menu := func(m *Model) { m.agentMenu(t.id, g.X, g.Y) }
@@ -193,13 +197,18 @@ func (m *Model) agentMenu(id state.ID, x, y int) {
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, entries)
 }
 
-func (m *Model) paneMenu(id state.ID, x, y int) {
+// paneMenu opens the menu of a pane, below what is said about the place in it.
+func (m *Model) paneMenu(id state.ID, x, y int, place ...entry) {
 	sp := m.space()
 	if sp == nil || sp.ShowingPane(id) == nil {
 		return
 	}
 	tab := sp.ShowingPane(id)
-	entries := append(append(m.promptEntries(id), m.copyPathEntry(api.PathAt{Pane: id})), m.putEntries(id)...)
+	folder := m.copyPathEntry(api.PathAt{Pane: id})
+	if len(place) > 0 { // which has the path there
+		folder.label, folder.as = "Copy folder path", folder.label
+	}
+	entries := slices.Concat(place, m.promptEntries(id), []entry{folder}, m.putEntries(id))
 	entries = append(entries,
 		entry{label: "Save as snippet", run: func(m *Model) { m.saveSelection(id) }, key: m.boundKey(actSaveSnippet, 0)},
 		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(id) }, key: m.boundKey("snippets", 0)},
