@@ -128,7 +128,7 @@ func TestSettingsClickAppliesAtOnce(t *testing.T) {
 func TestSettingsTypedValue(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
 	f.press("ctrl+b", "s")
-	f.on("setting:2") // after the theme and the status line
+	f.on("setting:3") // after the theme, the terminal colors and the status line
 	f.press("backspace", "backspace")
 	f.typeText("9")
 	f.press("enter") // too small

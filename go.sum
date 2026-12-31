@@ -16,8 +16,8 @@ github.com/aymanbagabas/go-udiff v0.4.1 h1:OEIrQ8maEeDBXQDoGCbbTTXYJMYRCRO1fnodZ
 github.com/aymanbagabas/go-udiff v0.4.1/go.mod h1:0L9PGwj20lrtmEMeyw4WKJ/TMyDtvAoK9bf2u/mNo3w=
 github.com/bits-and-blooms/bitset v1.30.1 h1:j8e6+BNhuBmK3P8ZCuxfanOP5jq+HDWBsSJcrbqUBt4=
 github.com/bits-and-blooms/bitset v1.30.1/go.mod h1:7hO7Gc7Pp1vODcmWvKMRA9BNmbv6a/7QIWpPxHddWR8=
-github.com/castrowithcee/qatlas-kit v0.69.0 h1:gpxSLDpGfhs7NzMsm1KnPBFVJ9gvtvrgTrsMxvSgYFM=
-github.com/castrowithcee/qatlas-kit v0.69.0/go.mod h1:OufWnbaxYseP+8YFIGOJxw6UA4sInFQqJ4SpIBKFxAk=
+github.com/castrowithcee/qatlas-kit v0.70.0 h1:dTS320OmkX0GqtnfTd/fwb+zM+uh+Z+Tu2ESzbTdMCk=
+github.com/castrowithcee/qatlas-kit v0.70.0/go.mod h1:xXhoTXtyRwqO20+l7gBFJL5Gk+VD3XHUizwBROiqlb8=
 github.com/charlievieth/fastwalk v1.0.14 h1:3Eh5uaFGwHZd8EGwTjJnSpBkfwfsak9h6ICgnWlhAyg=
 github.com/charlievieth/fastwalk v1.0.14/go.mod h1:diVcUreiU1aQ4/Wu3NbxxH4/KYdKpLDojrQ1Bb2KgNY=
 github.com/charmbracelet/colorprofile v0.4.3 h1:QPa1IWkYI+AOB+fE+mg/5/4HRMZcaXex9t5KX76i20Q=
@@ -85,6 +85,8 @@ github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
 github.com/xo/terminfo v1.0.0 h1:2ZpYzqWzyyytjk3TP6aJVDhkMAkc99/1xKQdA3TDTBY=
 github.com/xo/terminfo v1.0.0/go.mod h1:RbqR21r5mrJuqunuUZ/Dhy/avygyECGrLceyNeo4LiM=
+github.com/yuin/goldmark v1.8.8 h1:3d904NfCeRD2QNSLf6VB0NRJlQTiYQZG5rBdaiaA5CI=
+github.com/yuin/goldmark v1.8.8/go.mod h1:ip/1k0VRfGynBgxOz0yCqHrbZXhcjxyuS66Brc7iBKg=
 go.mitchellh.com/libghostty v0.0.0-20261210190507-cb560b30038f h1:VofupiXTriqMqqhyBfWu8tPbGV7DBPYEww1ruSW+PpM=
 go.mitchellh.com/libghostty v0.0.0-20261210190507-cb560b30038f/go.mod h1:sx8yDvnDrQC/PzsrFfYx7ROmH8my91nz7lOxQb6sbo0=
 go.uber.org/goleak v1.3.0 h1:2K3zAYmnTNqV73imy9J1T3WC+gmCePx2hEGkimedGto=

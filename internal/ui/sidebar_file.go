@@ -75,6 +75,8 @@ type Sidebar struct {
 	Mouse func() config.Mouse `json:"-"`
 	// Theme returns the theme setting, nil for the default.
 	Theme func() string `json:"-"`
+	// TerminalColors returns the terminal_colors setting, nil for the default.
+	TerminalColors func() string `json:"-"`
 	// Icons returns the icons setting, nil for the default.
 	Icons func() string `json:"-"`
 	// Cursor returns how the cursor shows, nil for the defaults.

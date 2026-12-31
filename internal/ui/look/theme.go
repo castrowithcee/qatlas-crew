@@ -21,12 +21,15 @@ const (
 )
 
 // Theme is every color of the user interface: Kit for the widgets and areas,
-// the rest for the frame. The colors of programs in panes are not part of it.
+// the rest for the frame.
 type Theme struct {
 	Kit tui.Styles
 	// Ground is what cells without a color of their own get, zero where the
 	// theme paints nothing.
 	Ground uv.Style
+	// ANSI are the 16 colors of programs in panes, whose default colors are
+	// those of Ground. Nil where the theme has none for them.
+	ANSI *[16]color.Color
 
 	Quiet  uv.Style // secondary text
 	Head   uv.Style // headings of lists
@@ -95,7 +98,11 @@ func Resolve(name string, profile tui.ColorProfile, term appearance.State) Theme
 	if reported != nil && kit.Palette().Text == "" {
 		diffColors(kit, term.Foreground)
 	}
-	return themeOf(kit)
+	t := themeOf(kit)
+	if kit.Paints() && (profile == tui.ProfileTrueColor || profile == tui.ProfileANSI256) {
+		t.ANSI = programColors(name)
+	}
+	return t
 }
 
 func themeOf(kit tui.Styles) Theme {
