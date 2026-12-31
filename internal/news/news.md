@@ -5,6 +5,98 @@ Under it, each piece of news is a "### Title" with one sentence below, and "### 
 as one paragraph. Write for users, without internal numbers or names.
 -->
 
+## v0.5.0
+
+### A window for all your files
+`Files` in the new row at the top shows the folders of all connected machines, whatever space you are in, with tabs, favorites, recent folders and a path you can type.
+
+### Two folders side by side
+`Two panes` in that window shows a second folder beside the first, on the same machine or another one, to move and copy files between them.
+
+### Drag, cut and paste files
+Drag files onto a folder or into the other pane, or cut and paste them; `ctrl+x` cuts in `Files` now, and `Move`, which had that key, is in the menu and above a selection.
+
+### Deleted files go to the trash
+`Delete` in `Files` uses the trash of the machine the file is on, and `Trash` lists what is in there and puts it back.
+
+### Undo for files
+`ctrl+z` takes back one change after the other: creating, renaming, moving, deleting and copying within a machine.
+
+### Rename several files at once
+Select them and press `f2` to edit all names in one window, one line for each.
+
+### Owner and permissions
+`Permissions` in the menu of files and folders changes who may read, write and run them, also for everything inside and for the access lists of Windows.
+
+### `sudo` for more changes of files
+On Linux and macOS, `Files` offers `sudo` also for creating, renaming, moving, copying and deleting, and asks first where others could interfere.
+
+### Look into archives
+ZIP and TAR files open in `Files` like folders, so that you can read and copy what they hold without unpacking them.
+
+### Compare folders and files
+`Compare with...` shows what differs between two folders or files, also between two machines.
+
+### See what takes the room
+`Disk usage` lists what a folder holds by size, the largest first.
+
+### Markdown, formatted
+Markdown files show headings, lists and tables as you read and edit them, and `Source` shows the plain text.
+
+### Passwords and keys without another tool
+`Generate` puts a new password, key or UUID into a file, and `Fill values` fills the empty ones of an env or Compose file.
+
+### Clone a repository
+`Clone repository` in the window of `New space` clones into a new folder on any machine and opens it as a space.
+
+### Compare commits and branches
+`Compare` in `Git` shows what differs between two commits or what a branch would bring.
+
+### Who changed each line
+`Blame` shows commit, date and author before each line of a file and leads to its version before that change.
+
+### Discarded changes come back
+`Discard` in `Git` puts the file as it was into the trash and offers `Undo`.
+
+### Open the files a terminal names
+Paths of files and folders in a terminal show in color: ctrl+click opens them, at the line that is named, and a right-click offers more.
+
+### Put selected text in a terminal
+`Put in a terminal` takes a command you have selected, such as one from an agent, to a free terminal, where you read it and send it yourself.
+
+### A row for all of Crew
+The menu, `New space`, `Files`, `Actions` and full screen are in one row at the top now, and `Overview`, `Files` and `Git` of the project are icons beside the tabs.
+
+### The second sidebar folds away
+`Collapse` hides it with all its views, and a click on an icon brings it back as it was.
+
+### Edit prompts in the second sidebar
+The new layout `Sidebar` keeps the prompt of the agent in front beside your terminals, and takes the place of `Beside`.
+
+### Your theme in the terminals too
+`qcrew` starts in a new theme, and programs in the terminals take the colors of the theme; choose `like your terminal` for `Terminal colors` in the settings to keep yours.
+
+### A tour to start with
+`Take the tour` in the menu points at the places of the screen one after the other.
+
+### The agent on its tab
+A tab shows the icon of the agent that runs in it.
+
+### See where right-clicks go
+A mouse in the status line says whether right-clicks in the terminal go to its program, and a click on it switches that.
+
+### Choose the `ssh` for other machines
+Pick another `ssh` under `Terminal` in the settings, and let `Doctor` tell whether the key exchange with each machine can withstand quantum computers.
+
+### Sentinel checks skills in Claude Code
+With Claude Code 2.1.332 or newer, the commands that a skill runs as it loads are checked too; renew the hook in the settings if you use Sentinel already.
+
+### Fixed
+- A prompt for Codex that exactly fills a row is no longer reported as not shown and comes back without an extra line break.
+- Snippets with values are refused in shells that read quotes in another way, such as `nu` and `tcsh`, where a value could run as a command.
+- In `Files`, a key no longer acts on an entry that the wheel has scrolled out of sight, but brings it back first.
+- The wheel goes on scrolling the settings at the end of a list of snippet sources.
+
 ## v0.4.0
 
 ### Groups with their own tabs
