@@ -42,6 +42,8 @@ type Host interface {
 	// PathChoices are the menu entries about a path on the server's machine: to copy it and to insert it
 	// into the focused pane. at.Space is the space it belongs to.
 	PathChoices(at api.FilesAt) []Choice
+	// FavoriteChoices are the menu entry that adds the path at to the favorites or removes it, none without favorites.
+	FavoriteChoices(at api.FilesAt, folder bool) []Choice
 	// Run does what choosing c in a menu does.
 	Run(c Choice)
 	// CopyPaths copies the absolute paths of the entries of one root, one per line, as CopyPath does with one. It
