@@ -13,6 +13,7 @@ import (
 
 // The actions without a key, by the ID of their button.
 const (
+	doMove      = "move to"
 	doSend      = "send"
 	doCopyPaths = "copypaths"
 	doUpload    = "upload"
@@ -21,22 +22,21 @@ const (
 
 const (
 	keyCopy  = "ctrl+c"
+	keyCut   = "ctrl+x"
 	keyPaste = "ctrl+v"
 	keyUndo  = "ctrl+z"
 )
 
-// copyKey takes the keys that copy and paste entries.
+// copyKey takes the keys that copy, cut and paste entries.
 func (a *Area) copyKey(p *place, msg tea.KeyPressMsg) bool {
 	if !p.browsing() || p.browser.Input() == tui.InputText || p.choosing() {
 		return false
 	}
-	switch msg.Keystroke() {
-	case keyCopy:
-		a.copyEntries(p)
+	switch key := msg.Keystroke(); key {
+	case keyCopy, keyCut:
+		a.takeEntries(p, key == keyCut)
 	case keyPaste:
 		a.pasteEntries(p.marked())
-	case barMove: // one entry is cut nowhere, in an archive that has a reason
-		return p.count() == 0 && a.refused(p, p.inArchive(p.marked().dir))
 	default:
 		return false
 	}
@@ -77,8 +77,15 @@ func (a *Area) usable(b batch) bool {
 	return len(b.entries) > 0
 }
 
-func (a *Area) copyEntries(p *place) {
-	if b := p.chosen(); a.usable(b) {
+// takeEntries has a paste copy the entries, or with cut move them. Those of an archive cannot leave it.
+func (a *Area) takeEntries(p *place, cut bool) {
+	archived := cut && (p.count() > 0 && p.holdsArchived(p.picked()) || p.count() == 0 && p.inArchive(p.marked().dir))
+	b := p.chosen()
+	switch {
+	case a.refused(p, archived) || !a.usable(b):
+	case cut:
+		a.host.CutFiles(b.at())
+	default:
 		a.host.CopyFiles(b.at())
 	}
 }
@@ -142,6 +149,7 @@ func (a *Area) copyChoices(t target) (out []ui.Choice) {
 	add := func(label, what string) { out = append(out, ui.Choice{Label: label, Msg: opMsg{t, what}}) }
 	usable := t.name != ""
 	if usable {
+		add("Cut", opCut)
 		add("Copy", opCopy)
 	}
 	if a.host.FilesCopied() {
@@ -168,6 +176,8 @@ func (a *Area) copyOp(msg opMsg) {
 	switch msg.what {
 	case opCopy:
 		a.host.CopyFiles([]api.FilesAt{t.at()})
+	case opCut:
+		a.host.CutFiles([]api.FilesAt{t.at()})
 	case opCopyPath:
 		a.host.CopyPaths([]api.FilesAt{t.at()})
 	case opPaste:
@@ -203,6 +213,8 @@ func (a *Area) do(id string) bool {
 		a.sendEntries(p)
 	case doCopyPaths:
 		a.copyPaths(p)
+	case doMove:
+		a.selectionChoice(selectionMsg{p, doMove})
 	case doCompareWith:
 		a.compareSelected(p)
 	case doUpload:

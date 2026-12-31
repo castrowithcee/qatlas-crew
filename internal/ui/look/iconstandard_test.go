@@ -104,6 +104,7 @@ var meanings = map[tui.Meaning][]string{
 // ownLabels are the labels of actionIcons that mean nothing the table of the kit has, though the words of some are
 // close to one of it.
 var ownLabels = []string{
+	"Cut", "Two panes", "One pane", "Other pane",
 	"Generate", "Generate a password or key", "Fill values", "Disk usage", "Permissions", "Trash", "Restore", "Empty",
 	"Blame", "Hide blame", "Newer version", "Previous folder", "Next folder",
 	"Compare", "Compare with now", "Compare with another", "Swap sides", "Full difference", "Since common base",

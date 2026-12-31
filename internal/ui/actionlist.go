@@ -97,6 +97,7 @@ func (m *Model) commands(s commandScope) []command {
 			out = append(out, handCommand(w))
 		}
 	}
+	out = append(out, m.filesCommands()...)
 	for _, a := range config.Actions {
 		if a.Name == actSession && m.side.Sessions == nil ||
 			slices.ContainsFunc(s.actions, func(c command) bool { return c.name == a.Help }) || // the area has it too

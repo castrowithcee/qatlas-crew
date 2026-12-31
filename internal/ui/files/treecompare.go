@@ -144,6 +144,7 @@ func (a *Area) endCompare(p *place) {
 
 // Close implements ui.Closer.
 func (a *Area) Close() tea.Cmd {
+	a.endWork(a.at)
 	c := a.at.cmp
 	if c == nil {
 		return nil

@@ -21,6 +21,7 @@ var about = map[string]look.Action{
 	"Permissions": {Desc: "Who it belongs to and who may do what with it"},
 	"Move":        {Desc: "To another folder"}, "Move here": {Desc: "Into the shown folder"},
 	"Select": {Desc: "More than one entry"}, "Copy paths": {Desc: "Of the selected entries, one per line"},
+	"Cut":  {Key: keyCut, Desc: "To move it to any folder of the machine"},
 	"Copy": {Key: keyCopy, Desc: "To paste it in any folder"}, "Paste here": {Key: keyPaste, Desc: "Into the marked folder"},
 	"Send to": {Desc: "Another machine"},
 	"Pack":    {Desc: "Into one archive"}, "Unpack": {Desc: "Into a new folder"},

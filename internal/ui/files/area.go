@@ -5,12 +5,16 @@
 package files
 
 import (
+	"strconv"
+	"sync/atomic"
+
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
@@ -27,6 +31,7 @@ type Area struct {
 	// Switches are those of the settings, nil if the area keeps its own choice, which is then own.
 	Switches func() config.FileSwitches
 	own      config.FileSwitches
+	name     string // of its searches
 	home     string // of the machine, once the field for a path has asked
 	binning  bool   // entries are on their way into the trash
 }
@@ -63,9 +68,12 @@ type place struct {
 	peek       bool       // hidden entries show, for the one a typed path named
 }
 
+// areas counts those made so far.
+var areas atomic.Uint64
+
 // New returns the area of the files.
 func New(c *client.Client) *Area {
-	a := &Area{base: newBase(c), at: &place{}}
+	a := &Area{base: newBase(c), at: &place{}, name: strconv.FormatUint(areas.Add(1), 10)}
 	a.base.area = a
 	return a
 }
@@ -192,5 +200,22 @@ func (a *Area) synced() {
 	}
 }
 
-// cancelSearch ends the search the server runs for this client.
-func (a *Area) cancelSearch() { a.client.Send(api.MethodFilesFind, api.FilesSearch{}) }
+// search asks for query. It has the name of the area, so that others can search at the same time.
+func (a *Area) search(at api.FilesAt, query string) api.FilesSearch {
+	s := api.FilesSearch{FilesAt: at, Query: query}
+	if a.client.Can(proto.CapFilesSearches) {
+		s.Search = a.name
+	}
+	return s
+}
+
+// cancelSearch ends the search the server runs for this area.
+func (a *Area) cancelSearch() { a.client.Send(api.MethodFilesFind, a.search(api.FilesAt{}, "")) }
+
+// endWork ends the search and the count of the area.
+func (a *Area) endWork(p *place) {
+	if p.finding || p.grep != nil && p.grep.running || p.pick != nil && p.pick.finding {
+		a.cancelSearch()
+	}
+	a.closeUsage(p)
+}

@@ -41,12 +41,15 @@ const (
 	onSplitButton
 	onEditPrompt
 	onFull
-	onFiles // opens and closes the Files window, up to onFilesStep
+	onFiles // opens and closes the Files window, up to onFilesLine
 	onFilesTab
 	onFilesClose
 	onFilesNew
-	onFilesStep // to the tab beside the shown one
-	onPlace     // a line of the sidebar of the Files window, with action its id, up to onPlacesBar
+	onFilesStep  // to the tab beside the shown one
+	onFilesPanes // a button for the panes, with action its id
+	onFilesPane  // a pane whose machine is away
+	onFilesLine  // between two panes
+	onPlace      // a line of the sidebar of the Files window, with action its id, up to onPlacesBar
 	onPlaces
 	onPlacesBar
 	onAreaBody // of a tab, or with action of a view
@@ -114,6 +117,7 @@ type target struct {
 	tip     string   // of the tooltip, where the kind alone does not tell it
 	tipKey  string   // the key it names
 	area    *areaTab // of the Files window
+	pane    int      // of that window
 }
 
 // drag is what the held button moves. grab is where in the border or thumb it
@@ -301,7 +305,13 @@ func (m *Model) focusAt(ev Event) {
 	if ev.Kind == Press {
 		m.pressed(t)
 	}
-	if ok && t.area == nil { // one of the Files window has the keyboard
+	switch {
+	case !ok:
+	case t.area != nil || t.kind == onFilesPane:
+		if ev.Kind == Press {
+			m.focusFilesPane(t.pane)
+		}
+	default:
 		m.focusTarget(t, ev)
 	}
 }

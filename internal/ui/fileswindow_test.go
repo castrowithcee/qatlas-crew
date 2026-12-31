@@ -67,7 +67,7 @@ func (f *fleet) types(key ...string) {
 
 // tabFolders are what the tabs of the window show.
 func (f *fleet) tabFolders() (out []string) {
-	for _, a := range f.model.files.tabs {
+	for _, a := range f.model.files.all() {
 		out = append(out, folderOf(a.Area.(FolderShower).Folder()))
 	}
 	return out
@@ -148,7 +148,7 @@ func TestSidebarOfTheWindow(t *testing.T) {
 		if f.surface("place:downloads") {
 			t.Error("two has no Downloads")
 		}
-		if n := len(f.model.files.tabs); n != 1 {
+		if n := len(f.model.files.all()); n != 1 {
 			t.Errorf("%d tabs", n)
 		}
 		f.clickOn("place:recent:0")
@@ -241,8 +241,8 @@ func TestTheWindowOutlivesTheClient(t *testing.T) {
 
 		f.clickOn("files")
 		again()
-		if f.model.inFiles() || len(f.model.files.tabs) != 2 {
-			t.Errorf("open %t, %d tabs", f.model.inFiles(), len(f.model.files.tabs))
+		if f.model.inFiles() || len(f.model.files.all()) != 2 {
+			t.Errorf("open %t, %d tabs", f.model.inFiles(), len(f.model.files.all()))
 		}
 	})
 }
@@ -297,7 +297,7 @@ func TestHostOfAWindowTab(t *testing.T) {
 		f.inTab(func(h Host) { h.CopyFiles(paths("a.txt")) })
 		f.inTab(func(h Host) { h.PasteFiles(api.FilesAt{Root: "/srv/sub"}, "") })
 		on("paste", true)
-		f.inTab(func(h Host) { h.MoveFiles(paths("a.txt"), api.FilesAt{Root: "/srv/sub"}, false) })
+		f.inTab(func(h Host) { h.MoveFiles(paths("a.txt"), api.FilesAt{Root: "/srv/other"}, false) })
 		on("move", true)
 		f.has("", map[string]string{"/srv/a.txt": "a", "/srv/sub/a.txt": ""})
 

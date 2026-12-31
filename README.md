@@ -1072,10 +1072,10 @@ or of the worktree.
   says too. New files, folders and copies go into the trash, and without one `qcrew` asks before it deletes them. Undo
   ends with the connection, and is missing if the server there is too old. It does not cover what was copied from
   another machine or deleted for good.
-- `Select` (`x`), `space` or `ctrl`+click select several entries, also of several open folders. Then `Move` (`ctrl+x`),
-  `Copy` (`ctrl+c`), `Copy paths` and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. What a
-  selected folder holds goes with it. Closing a folder with selected entries, going to another one with `..`, filtering
-  or switching hidden entries also ends it.
+- `Select` (`x`), `space` or `ctrl`+click select several entries, also of several open folders. Then `Move`,
+  `Cut` (`ctrl+x`), `Copy` (`ctrl+c`), `Copy paths` and `Delete` (`delete`) work on all of them, and `Done` or `esc`
+  ends it. What a selected folder holds goes with it. Closing a folder with selected entries, going to another one with
+  `..`, filtering or switching hidden entries also ends it.
 - `Rename` (`f2`) with several entries selected opens one line for each name, in the order of the list, and renames
   all of them at once (`ctrl+s`). Two entries may swap their names, and a name may change only in case. All names are
   checked first: a wrong number of lines, or a name that is not usable, used twice or taken, is named and nothing is
@@ -1111,6 +1111,9 @@ or of the worktree.
   your rights allow. The progress shows under [`Transfers`](#copying-files-between-machines). If you stop or disconnect,
   the copying ends and leaves no half file. If the server there is too old, the files go through the `qcrew` you use, and
   there is no `Undo`.
+- `Cut` (`ctrl+x`) takes entries as `Copy` does, and `Paste here` then moves them, to any folder of the same machine. The
+  same question comes first if a name is taken, and `Undo` brings them back. Pasted on another machine, or on another
+  drive of Windows, they are only copied and the originals stay.
 - In a space on another machine, `Upload` brings files from the machine `qcrew` runs on into the marked folder, or beside
   the marked file. `Download` puts the selected entries, or else the marked one, there. See
   [Upload and download](#upload-and-download). `Download as ZIP`, in the menu, packs them into one zip file on the way
@@ -1147,8 +1150,9 @@ or of the worktree.
 - `Disk usage`, in the menu of a folder or of the list and among the actions, shows what takes the room in the marked
   folder, or else in the shown one, the largest first, each with a bar. A click on a folder goes into it, `Up` (`u`) back
   up, `Refresh` (`r`) counts anew and `Back` (`esc`) returns to the list. The machine of the folder counts, only when you
-  ask: the sizes grow while it does, and leaving the view stops it. One count runs per connection. It stays on the file
-  system of the folder and follows no links. A folder that cannot be read says so, and sizes with `≥` are only the least.
+  ask: the sizes grow while it does, and leaving the view stops it. Two folders can be counted at a time. It stays on
+  the file system of the folder and follows no links. A folder that cannot be read says so, and sizes with `≥` are only
+  the least.
   On Windows the sizes are those of the files, not the room they take on disk. It needs a server with a newer version,
   else `qcrew` offers the update, and it does not use `sudo`.
 - List and files follow changes on their own.
@@ -1163,6 +1167,14 @@ space changes with it, and other clients do not see it.
 
 - Each tab has its own machine and folder and stays with that machine, whichever one the workspace shows. All it does
   goes there. `+` opens another tab with the same folder, `×` closes one. The status line names machine and folder.
+- `Two panes`, at the end of the row of tabs, shows a second folder beside the first one. Each pane has its own tabs,
+  machine, folder, path and searches. A click or `f6` gives a pane the keyboard, which the accent of its tab shows, and
+  the sidebar and the status line are about that one. Drag the line between them, a double-click makes them equal.
+  `One pane` puts all tabs into one row again, with unsaved text as it is. If there is not enough room for two, only the
+  pane with the keyboard shows, and `Other pane` or `f6` goes to the other one. Closing the last tab of a pane closes it.
+  With an older server, a search or a count of `Disk usage` in one pane ends that of the other one on the same machine.
+- `Cut` or `Copy` in one pane and `Paste here` in the other [move or copy](#files) files between them, also between
+  [machines](#copying-files-between-machines), which only copies.
 - A double-click or `Enter` on a file opens it in a tab beside its folder, or goes to the tab where it is open. It reads,
   edits and saves as in a space, with `Generate`, `Fill values`, `Blame`, the preview and `sudo`. `esc` goes back to the
   folder and leaves the file open. A place chosen in the sidebar shows in the tab of the folder, not over the file.
@@ -1186,7 +1198,7 @@ space changes with it, and other clients do not see it.
   machine of the tab: `Home`, `Downloads` if there is such a folder, `Whole disk` and `Trash`. `Recent` holds the last 8
   folders of all machines, without the places.
 - `Back to` with the name of the space, `Files` again, or going to a space or an agent, as with `Go to`, leads back. A
-  line below it says how many agents wait for you, and a click on it shows their list. The window keeps its tabs
+  line below it says how many agents wait for you, and a click on it shows their list. The window keeps its tabs and panes
   meanwhile, also after you detach and start `qcrew` again.
 - What the view `Files` does with entries works here too: create, rename, move, copy, delete, `Undo`, `Permissions`,
   archives, `Compare with...`, transfers between machines and [`sudo`](#files-that-need-sudo), which you open for each
@@ -1667,7 +1679,8 @@ last picture stays and takes no input.
 
 ### Copying files between machines
 
-Copy entries in `Files` on one machine, go to a space on another one and paste them there. Both have to be connected, but
+Copy entries in `Files` on one machine, go to a space on another one and paste them there, or use the two panes of the
+[Files window](#the-files-window). What you cut is copied too, and the originals stay. Both have to be connected, but
 neither has to be the one you sit at. On your own machine, `Send to` picks another machine and a folder there instead.
 
 - If names are taken, `qcrew` asks once for all of them: `Keep both` gives the new ones another name, `Replace` takes the

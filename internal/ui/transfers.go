@@ -41,6 +41,7 @@ type transferState struct {
 type copiedFiles struct {
 	machine, root string
 	paths         []string
+	cut           bool   // a paste moves them, where that is possible
 	text          string // what went to the clipboard, "" before the server has told
 }
 
@@ -258,23 +259,23 @@ func (m *Model) statusTransfer() statusPart {
 	return out
 }
 
-// copyFiles remembers entries of the machine v, and puts their paths, which it asks on for, on the clipboard. With say
-// the hint tells that they can be pasted.
-func (m *Model) copyFiles(v *machineView, on caller, at []api.FilesAt, say bool) {
+// copyFiles remembers entries of the machine v, and puts their paths, which it asks on for, on the clipboard. said is what
+// the hint tells about them, "" for the paths alone, and with cut a paste moves them.
+func (m *Model) copyFiles(v *machineView, on caller, at []api.FilesAt, said string, cut bool) {
 	if len(at) == 0 {
 		return
 	}
-	c := &copiedFiles{machine: v.ID, root: at[0].Root}
+	c := &copiedFiles{machine: v.ID, root: at[0].Root, cut: cut}
 	for _, one := range at {
 		c.paths = append(c.paths, one.Path)
 	}
 	m.transfers.copied = c
-	hint := strconv.Itoa(len(at)) + " copied, paste in any folder"
-	if m.grouped() {
+	hint := strconv.Itoa(len(at)) + " " + said + ", paste in any folder"
+	if m.grouped() && !cut {
 		hint += " on any machine"
 	}
 	m.copyPaths(v, on, at, nil, func(text string) {
-		if c.text = text; say {
+		if c.text = text; said != "" {
 			m.copySaid = hint
 		}
 	})
@@ -298,21 +299,6 @@ func (m *Model) meansFiles(text string) bool {
 	}
 	l, ok := a.Area.(ActionLister)
 	return ok && !l.Typing() && m.transfers.areCopied(text)
-}
-
-// pasteFiles copies the remembered entries into the folder marked of in on a machine, or into in itself if that is "".
-// Pasting on one of the entries themselves puts the copy beside it.
-func (m *Model) pasteFiles(machine string, in api.FilesAt, marked string) {
-	c := m.transfers.copied
-	if c == nil {
-		m.hintSay("Nothing copied")
-		return
-	}
-	if into := path.Join(in.Path, marked); marked != "" &&
-		(c.machine != machine || c.root != in.Root || !slices.Contains(c.paths, into)) {
-		in.Path = into
-	}
-	m.transfer(transfer.Place{Machine: c.machine, At: api.FilesAt{Root: c.root}}, transfer.Place{Machine: machine, At: in}, c.paths)
 }
 
 // transfer starts to copy, and reports whether it did.
@@ -466,13 +452,19 @@ func (m *Model) stopsWith(space state.ID) bool {
 
 func (h areaHost) CopyFiles(at []api.FilesAt) {
 	if !h.gone() {
-		h.m.copyFiles(h.view(), h.asks(), at, true)
+		h.m.copyFiles(h.view(), h.asks(), at, "copied", false)
+	}
+}
+
+func (h areaHost) CutFiles(at []api.FilesAt) {
+	if !h.gone() {
+		h.m.copyFiles(h.view(), h.asks(), at, "cut", true)
 	}
 }
 
 func (h areaHost) CopyPaths(at []api.FilesAt) {
 	if !h.gone() {
-		h.m.copyFiles(h.view(), h.asks(), at, false)
+		h.m.copyFiles(h.view(), h.asks(), at, "", false)
 	}
 }
 

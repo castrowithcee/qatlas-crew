@@ -29,6 +29,7 @@ const (
 	opParent    = "parent"
 	opTop       = "top"
 	opMove      = "move"
+	opCut       = "cut"
 	opCopy      = "copy"
 	opPaste     = "paste"
 	opSend      = "send"
@@ -290,7 +291,7 @@ func (a *Area) operate(msg opMsg) {
 	case opMove, opPermit:
 		b := batch{place: p, root: t.root, dir: t.dir, entries: []batched{{t.name, t.kind}}}
 		map[string]func(batch){opMove: a.startPick, opPermit: a.askPermissions}[msg.what](b)
-	case opCopy, opCopyPath, opPaste, opSend, opUpload, opUploadFolder, opDownload:
+	case opCut, opCopy, opCopyPath, opPaste, opSend, opUpload, opUploadFolder, opDownload:
 		a.copyOp(msg)
 	case opDelete:
 		a.deleteEntry(t)

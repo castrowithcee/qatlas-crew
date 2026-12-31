@@ -57,7 +57,7 @@ func (m *Model) scrollText() []tea.Cmd {
 // clearTexts drops the selections of the window and the areas.
 func (m *Model) clearTexts() {
 	all := []any{m.pop}
-	for _, a := range slices.Concat(m.areas.tabs, m.files.tabs) {
+	for _, a := range slices.Concat(m.areas.tabs, m.files.all()) {
 		all = append(all, a.Area)
 	}
 	for _, of := range all {

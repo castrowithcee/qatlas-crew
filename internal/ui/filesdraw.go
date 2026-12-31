@@ -19,18 +19,6 @@ const (
 	drivesName = "Drives"
 )
 
-// giveFiles gives the Files window the room of the workspace, in full screen all above the status line. The room of the
-// groups stays as it is for the server.
-func (l *layout) giveFiles() {
-	at := l.main
-	if at.Width <= 0 {
-		at = l.panes
-	}
-	row := min(at.Height, 1)
-	*l = layout{menu: l.menu, main: l.main, side: l.side, status: l.status, room: l.room, covered: true,
-		files: Rect{at.X, at.Y, at.Width, row}, panes: Rect{at.X, at.Y + row, at.Width, at.Height - row}}
-}
-
 // filesWhere is the whole path of what a tab shows, "" while it is not known, and what the row calls it, both cleaned.
 func (m *Model) filesWhere(a *areaTab) (path, name string) {
 	switch a.Kind {
@@ -63,11 +51,21 @@ func (m *Model) filesName(a *areaTab) string {
 	return m.method.Truncate(name, maxTabName, "…")
 }
 
-// filesItems lays out the row of the tabs in width cells, with a button for a new tab behind them.
-func (m *Model) filesItems(width int) []barItem {
-	w, gap, controls := &m.files, barGap(width), m.mouseSettings().Capture
+// side names the surfaces of a pane apart from those of the first one.
+func (b filesBox) side() string {
+	if b.pane == 0 {
+		return ""
+	}
+	return "right:"
+}
+
+// filesItems lays out the row of the tabs of a pane, with a button for a new tab behind them and those for the panes at
+// the end.
+func (m *Model) filesItems(b filesBox) []barItem {
+	width, controls := b.row.Width, m.mouseSettings().Capture
+	p, gap, side := m.files.panes[b.pane], barGap(width), b.side()
 	row := &rowItems{gap: gap}
-	if m.sideGone() && controls {
+	if b.first && m.sideGone() && controls {
 		show := m.barButton("sidetoggle", showLabel, target{kind: onSideToggle})
 		row.list, row.x = []barItem{show}, show.w+gap
 	}
@@ -75,42 +73,48 @@ func (m *Model) filesItems(width int) []barItem {
 	if controls {
 		room -= newWidth + gap
 	}
-	each := make([]int, len(w.tabs))
-	for i, a := range w.tabs {
-		each[i] = m.filesTabWidth(a, m.filesCloses(i)) + gap
+	each := make([]int, len(p.tabs))
+	for i, a := range p.tabs {
+		each[i] = m.filesTabWidth(a, m.filesCloses(p, i)) + gap
 		total += each[i]
 	}
-	lo, hi, arrow := 0, len(w.tabs)-1, arrowWidth(gap)
+	tools, taken := m.filesTools(b, gap, room-total)
+	room -= taken
+	lo, hi, arrow := 0, len(p.tabs)-1, arrowWidth(gap)
 	arrows := total > room && controls && room-2*(arrow+gap) > tabExtra
 	if arrows {
 		room -= 2 * (arrow + gap)
 	}
 	if total > room {
-		lo, hi = window(each, w.first, w.at, room, true)
+		lo, hi = window(each, p.first, p.at, room, true)
 	}
-	w.first = lo
+	p.first = lo
 	step := func(id, text string, by int) {
-		row.add(id, m.pad(text, arrow), arrow, target{kind: onFilesStep, row: by}, look.Current().Button)
+		row.add(id, m.pad(text, arrow), arrow, target{kind: onFilesStep, pane: b.pane, row: by}, look.Current().Button)
 		row.x += gap
 	}
 	if arrows {
-		step("filesprev", strings.Repeat(" ", gap)+"‹", -1)
+		step("filesprev"+suffix(side), strings.Repeat(" ", gap)+"‹", -1)
 	}
 	for i := lo; i <= hi; i++ {
-		m.addFilesTab(row, i, min(each[i]-gap, max(room-gap, tabExtra+1)))
+		m.addFilesTab(row, b, i, min(each[i]-gap, max(room-gap, tabExtra+1)))
 	}
 	if arrows {
-		step("filesnext", " ›", 1)
+		step("filesnext"+suffix(side), " ›", 1)
 	}
 	if controls {
-		row.add("filesnew", " + ", newWidth, target{kind: onFilesNew}, look.Current().Button)
+		row.add("filesnew"+suffix(side), " + ", newWidth, target{kind: onFilesNew, pane: b.pane}, look.Current().Button)
+	}
+	for _, it := range tools {
+		it.x += max(width-taken+gap, row.x+gap)
+		row.list = append(row.list, it)
 	}
 	return clipped(row.list, width)
 }
 
-func (m *Model) filesCloses(i int) bool {
+func (m *Model) filesCloses(p *filesPane, i int) bool {
 	sign := m.tabSettings().CloseSign
-	return sign == config.CloseSignEvery || i == m.files.at && sign == config.CloseSignActive
+	return sign == config.CloseSignEvery || i == p.at && sign == config.CloseSignActive
 }
 
 // filesIcon is tabIcon for a tab of the window.
@@ -136,23 +140,27 @@ func (m *Model) filesTabWidth(a *areaTab, closes bool) int {
 	return max(w, m.tabSettings().MinWidth)
 }
 
-func (m *Model) addFilesTab(row *rowItems, i, w int) {
-	a, style := m.files.tabs[i], look.Current().Button
-	if i == m.files.at {
+// addFilesTab adds the tab i of a pane. The accent is for the pane with the keyboard alone.
+func (m *Model) addFilesTab(row *rowItems, b filesBox, i, w int) {
+	p, style := m.files.panes[b.pane], look.Current().Button
+	switch {
+	case i == p.at && b.pane == m.files.cur:
 		style = look.Current().ButtonAccent
+	case i == p.at:
+		style = look.Current().Selected
 	}
-	closes := m.filesCloses(i) && w > tabExtra+closeWidth
+	a, closes := p.tabs[i], m.filesCloses(p, i) && w > tabExtra+closeWidth
 	if closes {
 		w -= closeWidth
 	}
-	at := target{kind: onFilesTab, row: i, tip: m.filesTip(a)}
+	at := target{kind: onFilesTab, pane: b.pane, row: i, tip: m.filesTip(a)}
 	name := m.method.Truncate(m.filesIcon(a)+m.filesName(a), w-tabExtra, "…")
 	before := (w - m.method.StringWidth(name)) / 2
-	id := strconv.Itoa(i)
+	id := b.side() + strconv.Itoa(i)
 	row.add("filestab:"+id, m.pad(strings.Repeat(" ", before)+name, w), w, at, style)
 	row.list[len(row.list)-1].icon = true
 	if closes {
-		row.add("filesclose:"+id, "× ", closeWidth, target{kind: onFilesClose, row: i}, style)
+		row.add("filesclose:"+id, "× ", closeWidth, target{kind: onFilesClose, pane: b.pane, row: i}, style)
 	}
 	row.x += row.gap
 }
@@ -166,35 +174,55 @@ func (m *Model) filesTip(a *areaTab) string {
 	return where
 }
 
-// drawFiles draws the window and returns the cursor of its tab.
-func (m *Model) drawFiles(c *canvas, l layout) *tea.Cursor {
-	a := m.files.front()
-	if l.files.Height <= 0 || a == nil {
-		return nil
-	}
-	for _, it := range m.filesItems(l.files.Width) {
-		at := Rect{l.files.X + it.x, l.files.Y, it.w, 1}
-		c.text(at.X, at.Y, at.Width, it.text, it.style)
-		if it.icon {
-			m.markIcons(c, at, look.IconNames()...)
+// drawFiles draws the window and returns the cursor of the tab with the keyboard.
+func (m *Model) drawFiles(c *canvas, l layout) (at *tea.Cursor) {
+	for _, b := range l.files {
+		a := m.files.panes[b.pane].front()
+		if b.row.Height <= 0 || a == nil {
+			continue
 		}
+		for _, it := range m.filesItems(b) {
+			at := Rect{b.row.X + it.x, b.row.Y, it.w, 1}
+			c.text(at.X, at.Y, at.Width, it.text, it.style)
+			if it.icon {
+				m.markIcons(c, at, look.IconNames()...)
+			}
+		}
+		if b.at.Width <= 0 || b.at.Height <= 0 {
+			continue
+		}
+		if cursor := m.drawArea(c, a, state.KindFiles, b.at, b.pane == m.files.cur); cursor != nil {
+			at = cursor
+		}
+		m.drawFilesAway(c, b, a)
 	}
-	if l.panes.Width <= 0 || l.panes.Height <= 0 {
-		return nil
-	}
-	return m.drawArea(c, a, state.KindFiles, l.panes, true)
+	drawFilesLine(c, l.filesLine)
+	return at
 }
 
-// placeFiles makes the window react to the mouse. Without its machine only the tabs do.
+// placeFiles makes the window react to the mouse. Of a tab without its machine nothing does.
 func (m *Model) placeFiles(l layout, add func(Surface, target)) {
-	if l.files.Height <= 0 {
-		return
+	if l.filesLine.Height > 0 {
+		add(Surface{ID: "filesline", Rect: l.filesLine}, target{kind: onFilesLine})
 	}
-	for _, it := range m.filesItems(l.files.Width) {
-		add(Surface{ID: it.id, Rect: Rect{l.files.X + it.x, l.files.Y, it.w, 1}}, it.target)
-	}
-	if a := m.files.front(); a != nil && !m.cutOff() {
-		add(Surface{ID: "filesbody", Rect: l.panes}, target{kind: onAreaBody, area: a})
+	for _, b := range l.files {
+		if b.row.Height <= 0 {
+			continue
+		}
+		if len(m.files.panes) > 1 {
+			add(Surface{ID: "filesrow" + suffix(b.side()), Rect: b.row}, target{kind: onFilesPane, pane: b.pane})
+		}
+		for _, it := range m.filesItems(b) {
+			add(Surface{ID: it.id, Rect: Rect{b.row.X + it.x, b.row.Y, it.w, 1}}, it.target)
+		}
+		body := target{kind: onFilesPane, pane: b.pane}
+		a := m.files.panes[b.pane].front()
+		if v, ok := m.filesView(a); ok && v.State == machines.Connected {
+			body.kind, body.area = onAreaBody, a
+		}
+		if body.area != nil || len(m.files.panes) > 1 {
+			add(Surface{ID: "filesbody" + suffix(b.side()), Rect: b.at}, body)
+		}
 	}
 }
 
@@ -205,9 +233,23 @@ func (m *Model) filesGesture(t target, g Gesture) bool {
 		return false
 	case t.kind >= onPlace:
 		m.placesGesture(t, g)
+	case t.kind == onFilesLine:
+		m.dragFilesLine(g)
 	case !clicked(g):
 	case t.kind == onFiles:
 		m.do(actAllFiles)
+	case t.kind == onFilesPanes:
+		m.filesToolClick(t.action)
+	default:
+		m.focusFilesPane(t.pane)
+		m.filesRowClick(t)
+	}
+	return true
+}
+
+// filesRowClick is a click on the row of tabs of the pane with the keyboard.
+func (m *Model) filesRowClick(t target) {
+	switch {
 	case t.kind == onFilesTab:
 		m.selectFilesTab(t.row)
 	case t.kind == onFilesClose:
@@ -215,9 +257,8 @@ func (m *Model) filesGesture(t target, g Gesture) bool {
 	case t.kind == onFilesNew:
 		m.anotherFilesTab()
 	case t.kind == onFilesStep:
-		m.selectFilesTab(m.files.at + t.row)
+		m.selectFilesTab(m.files.pane().at + t.row)
 	}
-	return true
 }
 
 // filesStatus is what the status line says about the tab in front: its machine and its folder or file.

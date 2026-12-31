@@ -156,8 +156,6 @@ func (a *Area) selectionKey(p *place, msg tea.KeyPressMsg) bool {
 // selectedKey takes the keys of the actions on the selected entries.
 func (a *Area) selectedKey(p *place, msg tea.KeyPressMsg) bool {
 	switch {
-	case msg.Keystroke() == barMove:
-		a.selectionChoice(selectionMsg{p, barMove})
 	case a.isOp(msg, tui.ActionRename):
 		a.selectionChoice(selectionMsg{p, barRename})
 	case a.isOp(msg, tui.ActionDelete):
@@ -176,8 +174,8 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 	switch msg.what {
 	case barDone:
 		p.unselect()
-	case keyCopy:
-		a.copyEntries(p)
+	case keyCut, keyCopy:
+		a.takeEntries(p, msg.what == keyCut)
 	case doSend:
 		a.sendEntries(p)
 	case doUpload:
@@ -192,7 +190,7 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 		a.copyPaths(p)
 	case doCompareWith:
 		a.compareSelected(p)
-	case barMove:
+	case doMove:
 		a.startPick(p.selected())
 	case barRename:
 		a.renameSelected(p)
@@ -210,7 +208,7 @@ func (a *Area) barred(msg selectionMsg) bool {
 		return true
 	}
 	switch msg.what {
-	case barMove, barRename, opPermit, barDeleteMany:
+	case doMove, barRename, opPermit, barDeleteMany:
 		return a.refused(p, p.holdsArchived(p.picked()))
 	}
 	return false
@@ -228,8 +226,8 @@ func (a *Area) selectionChoices(p *place) []ui.Choice {
 		}
 		return append(out, choice("Copy paths", doCopyPaths), ui.Choice{}, choice("Done", barDone))
 	}
-	out := []ui.Choice{choice("Move", barMove), choice("Rename", barRename), choice("Permissions", opPermit),
-		choice("Copy", keyCopy), choice("Pack", doPack)}
+	out := []ui.Choice{choice("Move", doMove), choice("Rename", barRename), choice("Permissions", opPermit),
+		choice("Cut", keyCut), choice("Copy", keyCopy), choice("Pack", doPack)}
 	if a.host.CanSend() {
 		out = append(out, choice("Send to", doSend))
 	}

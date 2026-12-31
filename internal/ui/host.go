@@ -49,11 +49,14 @@ type Host interface {
 	CopyPaths(at []api.FilesAt)
 	// CopyFiles remembers the entries of one root for PasteFiles, on any machine, and copies their paths.
 	CopyFiles(at []api.FilesAt)
+	// CutFiles is CopyFiles for entries that PasteFiles moves if it goes to a folder of the same machine, on Windows of
+	// the same drive. Elsewhere it copies them.
+	CutFiles(at []api.FilesAt)
 	// FilesCopied reports that there is something for PasteFiles, and AreCopied that text, which a terminal has
 	// pasted, stands for it.
 	FilesCopied() bool
 	AreCopied(text string) bool
-	// PasteFiles copies the remembered entries into the folder marked of in, or into in itself if that is "".
+	// PasteFiles copies or moves the remembered entries into the folder marked of in, or into in itself if that is "".
 	PasteFiles(in api.FilesAt, marked string)
 	// MoveFiles moves entries of one root into the folder into on another file system of the machine, which takes a while.
 	// The areas get FilesArrived afterwards. sudo says that the move goes on with the sudo of an earlier part.
@@ -361,7 +364,7 @@ func (a *areaTab) within(id state.ID) bool {
 
 // store asks every area to keep its work.
 func (m *Model) store() {
-	for _, a := range slices.Concat(m.areas.tabs, m.areas.left, m.files.tabs, m.files.left) {
+	for _, a := range slices.Concat(m.areas.tabs, m.areas.left, m.files.all(), m.files.left) {
 		m.storeArea(a)
 	}
 }

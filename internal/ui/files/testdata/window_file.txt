@@ -1,5 +1,5 @@
  ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
- ‹ Back to demo          │ ▱ demo   ▯ main.go ×   +
+ ‹ Back to demo          │ ▱ demo   ▯ main.go ×   +                                     ◫ Two panes
                          │main.go                                    ✎ Edit   ☻ Blame   ❐ Copy path
  Machines                │──────────────────────────────────────────────────────────────────────────
 ▎● this machine          │  1 package main

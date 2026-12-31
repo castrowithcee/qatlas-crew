@@ -1,5 +1,5 @@
  ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
- ‹ Back to demo          │ ▱ Drives ×   +
+ ‹ Back to demo          │ ▱ Drives ×   +                                               ◫ Two panes
                          │‹ › ↑  Drives ✎
  Machines                │  NAME
 ▎● this machine          │  ────
