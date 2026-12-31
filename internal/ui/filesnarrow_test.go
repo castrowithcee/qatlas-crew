@@ -160,3 +160,15 @@ func TestTheNarrowFilesWindowInFewCells(t *testing.T) {
 		}
 	})
 }
+
+func TestFavoritesByTapping(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f := newFleet(t, "one")
+		f.withHomes()
+		f.model.side.Favorites.File = favoritesFile(t, "favorites:\n  - {host: one, path: ~/docs}\n")
+		f.resizes(39, 24)
+		f.walks("do:" + actAllFiles)
+		f.place("docs · one")
+		f.shown("one", "/home/me/docs")
+	})
+}

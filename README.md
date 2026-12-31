@@ -474,8 +474,8 @@ first row, and a large button fills the two rows at the bottom, so that it stays
   Swipe to scroll, tap to go there, long-press a space, an agent or a tab for its menu.
 - `Overview`, `Files`, `Git` and an open file fill the screen. `‹ Terminal`, above the button, leads back, from a file
   `‹ Files` to the list.
-- `All files` opens [the Files window](#the-files-window) with the machines, places and recent folders behind `Places ▾`
-  and `Back to the space` at the top. Its tabs and folders stay when the terminal gets wider or narrower.
+- `All files` opens [the Files window](#the-files-window) with the machines, places, favorites and recent folders behind
+  `Places ▾` and `Back to the space` at the top. Its tabs and folders stay when the terminal gets wider or narrower.
 - In copy and resize mode the two bottom rows hold the buttons to move, select, copy and leave instead. Long-press a
   pane for its menu.
 - On very narrow terminals long names are cut with `…`.
