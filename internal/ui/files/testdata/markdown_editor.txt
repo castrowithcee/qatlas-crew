@@ -1,0 +1,26 @@
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ README.MD ×   +   ◫ Split                         ▱
+ · demo                  │README.MD                                           ⟨ Source   ✧ Generate
+                         │──────────────────────────────────────────────────────────────────────────
+                         │ 1 # Guide
+                         │ 2
+                         │ 3 See the code (../main.go), the site (https://example.org/a), the gone
+                         │   (missing.md) and the mail (mailto:a@example.org).
+                         │ 4
+                         │ 5 • one
+                         │ 6 • two
+                         │ 7
+                         │ 8 Name │ Value
+                         │   ━━━━━┿━━━━━━
+                         │10 a    │ 1
+                         │11
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │  Undo      Search      Redo      +5 ›                    line 1, column 1
+        « Collapse                                                                    Cancel   Save
+

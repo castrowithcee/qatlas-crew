@@ -1058,6 +1058,11 @@ or of the worktree.
 - A file opens to be read, with syntax colors. The status row below it searches the text and switches wrapping and line
   numbers. `Copy path` (`c`) and `Insert path` (`i`, into the terminal used last in the space) are at the top, the first
   also in the menu of the tab. [Drag to copy](#copying) from it or from the matches of `Find text`.
+- Markdown files (`.md`, `.markdown`) open formatted, with headings, lists and tables drawn, also in the editor: there
+  only the block with the cursor shows its Markdown. `Source`, above the file, shows the text as it is and `Formatted`
+  goes back. The menu of a file in the list opens it the other way. `qcrew` remembers the last choice. In the open file
+  `Ctrl`+click a link: a web address goes to your browser, a path opens the file in a tab, on the machine of the
+  Markdown file. Nothing else is opened or loaded. `Blame` and files too long for syntax colors show the source.
 - `Edit` (`e`), in the list or in the open file, opens the same tab and changes a text file in an editor with undo,
   search and replace and syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character
   set. Click to place the cursor and drag to select, or use the [keys of desktop apps](#text-fields).

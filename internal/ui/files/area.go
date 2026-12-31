@@ -30,6 +30,8 @@ type Area struct {
 	// Switches are those of the settings, nil if the area keeps its own choice, which is then own.
 	Switches func() config.FileSwitches
 	own      config.FileSwitches
+	// Markdown is that of File, for the entries of the menu.
+	Markdown MarkdownChoice
 	home     string // of the machine, once the field for a path has asked
 	binning  bool   // entries are on their way into the trash
 }
@@ -69,7 +71,7 @@ type place struct {
 
 // New returns the area of the files.
 func New(c *client.Client) *Area {
-	a := &Area{base: newBase(c), at: &place{}}
+	a := &Area{base: newBase(c), at: &place{}, Markdown: &ownChoice{}}
 	a.base.area = a
 	return a
 }

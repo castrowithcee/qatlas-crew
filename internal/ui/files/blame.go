@@ -81,6 +81,9 @@ func (f *File) blameReq(v *blameVersion) api.GitBlameRead {
 
 func (f *File) startBlame() {
 	if f.blame == nil {
+		if d := f.doc; d.md != nil {
+			scrollTo(d.view, f.firstLine(d)-1)
+		}
 		f.blame = &blaming{versions: []*blameVersion{{}}, reader: int(blameReaders.Add(1))}
 		f.askBlame(f.version())
 	}

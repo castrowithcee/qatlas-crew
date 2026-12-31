@@ -24,6 +24,8 @@ const (
 	opDelete    = "delete"
 	opOpen      = "open"
 	opBlame     = "blame"
+	opSource    = doSource // open Markdown as its source, or formatted
+	opFormatted = doFormatted
 	opFilter    = "filter"
 	opFindText  = "find text"
 	opParent    = "parent"
@@ -154,7 +156,7 @@ func (a *Area) entryChoices(t target) (choices []ui.Choice) {
 	if a.blamable(t) {
 		choices = append(choices, ui.Choice{Label: "Blame", Msg: opMsg{t, opBlame}})
 	}
-	choices = append(choices, a.previewChoices(t)...)
+	choices = append(append(choices, a.markdownChoices(t)...), a.previewChoices(t)...)
 	return append(choices, ui.Choice{Label: "New file", Msg: opMsg{t, opNewFile}},
 		ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}},
 		ui.Choice{Label: "Clone repository", Msg: cloneMsg{}})
@@ -282,8 +284,8 @@ func (a *Area) operate(msg opMsg) {
 	case opTop:
 		p.browser = nil
 		a.open(p, nil)
-	case opEdit, opBlame:
-		a.openFile(t.root, t.path(t.name), ui.FileSpot{Edit: msg.what == opEdit, Blame: msg.what == opBlame})
+	case opEdit, opBlame, opSource, opFormatted:
+		a.openAs(t, msg.what)
 	case opNewFile, opNewFolder:
 		a.newEntry(t, msg.what)
 	case opRename:

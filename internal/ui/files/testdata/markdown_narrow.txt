@@ -1,0 +1,24 @@
+README.MD
+ ✎ Edit   ⟨ Source   ☻ Blame   ❐   ↦
+────────────────────────────────────────
+  Guide
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  See the code (../main.go), the site
+  (https://example.org/a), the gone
+  (missing.md) and the mail
+  (mailto:a@example.org).
+
+  • one
+  • two
+
+  Name │ Value
+  ━━━━━┿━━━━━━
+  a    │ 1
+
+
+
+  Search      Next link          1-10/10
+ ‹ Files
+ ≡ Switch   demo · ▯ README.MD
+ 0 waiting · 0 working

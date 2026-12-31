@@ -128,11 +128,21 @@ func (f *File) editClick(b *buffer, g ui.Gesture) {
 		return
 	}
 	if b.editor.Mouse(m, click) {
-		b.editor.Mouse(m, tea.MouseReleaseMsg(click))
+		f.release(b, m, tea.MouseReleaseMsg(click))
 		return
 	}
 	res, _ := b.editor.Click(r)
 	f.editResult(b, res)
+}
+
+// release lets go of the button in the text, which may tick a formatted check box. The editor tells that only by its
+// revision.
+func (f *File) release(b *buffer, m *tui.MouseMap, msg tea.MouseReleaseMsg) {
+	_, was := b.editor.Snapshot()
+	b.editor.Mouse(m, msg)
+	if _, now := b.editor.Snapshot(); now != was {
+		f.changed(b)
+	}
 }
 
 // drag selects text.
@@ -151,8 +161,8 @@ func (f *File) drag(b *buffer, g ui.Gesture) {
 		b.editor.Mouse(m, move)
 	case ui.DragEnd:
 		b.editor.Mouse(m, move)
-		b.editor.Mouse(m, tea.MouseReleaseMsg(move))
+		f.release(b, m, tea.MouseReleaseMsg(move))
 	case ui.DragCancel:
-		b.editor.Mouse(m, tea.MouseReleaseMsg(move))
+		f.release(b, m, tea.MouseReleaseMsg(move))
 	}
 }
