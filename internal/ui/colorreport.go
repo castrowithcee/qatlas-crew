@@ -28,8 +28,8 @@ const (
 	paletteWait = 100 * time.Millisecond
 )
 
-// colorReport is what the server hears about the colors of the terminal. It
-// never depends on the theme of the user interface.
+// colorReport is what the server hears about the colors of the terminal, with
+// those of the theme in place of the ones programs are shown in.
 type colorReport struct {
 	palette map[uint8]string
 	// wanted is the scheme of the terminal, held the one to report.
@@ -120,6 +120,9 @@ func (m *Model) reportColors() {
 		theme.Scheme = api.SchemeDark
 	case appearance.Light:
 		theme.Scheme = api.SchemeLight
+	}
+	if m.colors.programs != nil {
+		m.colors.programs.tell(&theme)
 	}
 	same := func(a, b api.ClientTheme) bool {
 		return a.Foreground == b.Foreground && a.Background == b.Background && a.Cursor == b.Cursor &&

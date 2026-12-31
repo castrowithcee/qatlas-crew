@@ -284,6 +284,39 @@ continues it and the pause between two agents (`internal/server/resume.go`) and 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 
+## Terminal color schemes
+
+The 16 terminal colors in `internal/ui/look/programs.go` are those of the schemes below. Apart from Solarized they are
+taken from [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes) at commit
+`470683d5e5b58a28a15a243c8fef868abef3940f`, MIT, Copyright (c) 2011 to Present Mark Badolato.
+
+- Tokyo Night, <https://github.com/folke/tokyonight.nvim>, Apache-2.0, Copyright Folke Lemaitre
+- Dracula, <https://github.com/dracula/dracula-theme>, MIT, Copyright (c) 2023 Dracula Theme
+- Gruvbox, <https://github.com/morhetz/gruvbox>, MIT, Copyright (c) Pavel Pertsev
+- Solarized, <https://github.com/altercation/solarized>, MIT, Copyright (c) 2011 Ethan Schoonover
+- Kanagawa, <https://github.com/rebelot/kanagawa.nvim>, MIT, Copyright (c) 2021 Tommaso Laurenzi
+- Vesper, <https://github.com/raunofreiberg/vesper>, MIT, Copyright (c) 2023 Rauno Freiberg
+
+The MIT License, under which all of these but Tokyo Night come:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 ## Tabler Icons
 
 The icons of the tab row are pictures that `qatlas-kit` (`tui/icons`) embeds, scaled from SVG files of Tabler Icons
@@ -354,6 +387,13 @@ Syntax colors of the file view, through `qatlas-kit`, versions v2.27.0 and v2.2.
 
 - Source: <https://github.com/alecthomas/chroma>, <https://github.com/dlclark/regexp2>
 - License: MIT, Copyright (C) 2017 Alec Thomas (chroma); MIT, Copyright (c) Doug Clark (regexp2)
+
+## github.com/yuin/goldmark
+
+Parser of Markdown, through `qatlas-kit`, version v1.8.8.
+
+- Source: <https://github.com/yuin/goldmark>
+- License: MIT, Copyright (c) 2019 Yusuke Inuzuka
 
 ## github.com/charmbracelet/ultraviolet
 

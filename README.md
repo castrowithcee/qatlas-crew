@@ -1874,13 +1874,21 @@ beside the file. The page never writes a file with broken syntax or an unknown f
 file changed in the meantime is read again, not overwritten. Keys are set under [`Keys`](#your-own-keys); `commands`, the
 sound files and `agent_rules_url` are edited in the file.
 
-`theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
-the terminal with `qatlas light` or `qatlas dark` and changes with it; until a terminal says which it is, `qatlas dark`
-shows. `qatlas pastel` is a softer dark theme. `terminal` takes the colors of your terminal. The other values are
+`theme` colors the whole user interface and, with `terminal_colors: theme`, what programs in the panes leave to the
+terminal. The default `auto` follows light and dark of the terminal with `qatlas light` or `qatlas dark` and changes
+with it; until a terminal says which it is, `qatlas dark` shows. `qatlas pastel` is a softer dark theme. `terminal` takes
+the colors of your terminal. The other values are
 `catppuccin mocha`, `catppuccin latte`, `nord`, `atom one dark`, `atom one light`, `rose pine`,
 `rose pine dawn`, `selenized dark`, `selenized light`, `tomorrow night`, `tokyo night`, `tokyo night day`, `dracula`,
 `gruvbox`, `gruvbox light`, `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the
 settings page shows at once, one made in the file after `Reload config`.
+
+`terminal_colors` is `Terminal colors` under `Appearance`. With `theme`, `like the theme` on the page and the default,
+the foreground, the background and the 16 basic colors of every terminal come from the theme, and programs that ask for
+colors or for light or dark are answered with them. Colors a program sets itself stay, as do those of the 256-color
+palette from 16 on. With `terminal`, `like your terminal`, the terminals keep the colors of your terminal; only then a
+background picture or transparency of your terminal shows in them. The theme `terminal`, terminals with 16 colors and
+`NO_COLOR` keep the colors of your terminal either way.
 
 The cursor of your terminal stands where the program of the focused pane has it, also while the program hides it, so that
 input methods for Chinese, Japanese or Korean open their window there. It has the shape of your terminal until a program
@@ -1905,8 +1913,8 @@ detaching, terminals that can remember a title show the earlier one again.
 with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and the
 next step. The server reads the file when it starts, after a change on the settings page and with `Reload config` in the
 menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once,
-`mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the `notify_`,
-`tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
+`mouse_scroll_lines` and the `pane_` settings too. `theme`, `terminal_colors`, `window_title`, the other mouse
+settings, the `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
 `confirm_close`, `close_ends_leftovers`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
 `sudo_ask_shared`, `preview_port`, `show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`,
 `prompt_key`, `prompt_layout`, `prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `ssh_program`, `host_cursor`,
@@ -1925,6 +1933,7 @@ qcrew config defaults     # print a file with all defaults, as qcrew --default-c
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
+terminal_colors: theme    # theme, or terminal to keep the colors of your terminal in the panes
 window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" for none
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a tab of its own
