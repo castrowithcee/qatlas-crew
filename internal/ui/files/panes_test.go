@@ -51,6 +51,16 @@ func (f *fixture) searches() (out []string) {
 	return out
 }
 
+// searched waits for as many searches as wanted, since a search shows here before the server has it.
+func (f *fixture) searched(want ...string) {
+	f.t.Helper()
+	var got []string
+	f.awaits("the searches", func() bool { got = append(got, f.searches()...); return len(got) >= len(want) })
+	if !slices.Equal(got, want) {
+		f.t.Errorf("searches %q, want %q", got, want)
+	}
+}
+
 func (f *fixture) finds(text string) {
 	f.press(ctrl('f'))
 	for _, r := range text {
@@ -91,14 +101,15 @@ func TestBothPanesSearch(t *testing.T) {
 	f.area = left
 	f.finds("m")
 	f.awaits("both searches", func() bool { return left.at.finding && right.at.finding })
-	want := []string{right.name + ":g", left.name + ":m"}
-	if got := f.searches(); !slices.Equal(got, want) || left.name == right.name {
-		t.Errorf("searches %q, want %q", got, want)
+	if left.name == right.name {
+		t.Errorf("both are named %q", left.name)
 	}
+	f.searched(right.name+":g", left.name+":m")
 	f.tapOn("×") // of the left one
 	f.awaits("one pane", func() bool { return f.shows("Two panes") })
-	if got := f.searches(); !slices.Equal(got, []string{left.name + ":"}) || !right.at.finding {
-		t.Errorf("then %q, the other one goes on: %t", got, right.at.finding)
+	f.searched(left.name + ":")
+	if !right.at.finding {
+		t.Error("the other one has ended")
 	}
 }
 

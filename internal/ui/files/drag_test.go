@@ -151,6 +151,7 @@ func TestDraggingInTheListOfASpace(t *testing.T) {
 	f.onDisk("", map[string]string{"/srv/a.txt": "a", "/srv/docs/a.txt": "old"})
 	f.click("Keep both")
 	f.onDisk("", map[string]string{"/srv/a.txt": "", "/srv/docs/a.txt": "old", "/srv/docs/a.txt (2)": "a"})
+	f.until("the hint", func() bool { return f.shows("moved to docs") }) // only then it can be undone
 	f.press(ctrl('z'))
 	f.onDisk("", map[string]string{"/srv/a.txt": "a", "/srv/docs/a.txt (2)": ""})
 
