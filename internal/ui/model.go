@@ -68,6 +68,7 @@ type Model struct {
 	aim        *tabAim                // the dragged tab, nil while none is
 	rows       map[state.ID]rowScroll // by group
 	full       bool                   // only the terminals show
+	tour       tour
 	drag       drag
 	pop        overlay    // the open menu or dialog, nil if none
 	secret     *secretAsk // the question of askSecret on the screen
@@ -334,7 +335,7 @@ func (m *Model) keyPress(k hostKey) {
 	}
 	m.clearTexts()
 	switch {
-	case m.recordKey(k), m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name), m.modalKey(k.Key, name):
+	case m.recordKey(k), m.tourKey(k.Key), m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name), m.modalKey(k.Key, name):
 	case k.IsRepeat && m.imageKey(k): // which reads already
 	default:
 		repeats := k.IsRepeat && m.swallowed[k.Code]
@@ -406,7 +407,7 @@ func (m *Model) paste(text string) {
 	if m.pop == nil { // else it goes there
 		m.clearSelection()
 	}
-	if !m.askForeign(text) {
+	if !m.touring() && !m.askForeign(text) {
 		m.pasteHere(text)
 	}
 }
@@ -494,5 +495,5 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	}
 	m.drawScrollbars(c)
 	m.drawHover(c)
-	return m.drawTabZones(c, cursor)
+	return m.drawTabZones(c, m.drawTour(c, cursor))
 }
