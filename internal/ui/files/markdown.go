@@ -87,6 +87,9 @@ func (f *File) formattable() bool {
 // syncMarkdown makes or drops the formatted view as the file and the choice of
 // the user say, and has it do the work that is due.
 func (f *File) syncMarkdown() {
+	if b := f.buf; b != nil && b.formattable {
+		b.editor.SetFormatted(!f.Markdown.MarkdownSource())
+	}
 	d := f.doc
 	switch {
 	case f.blame != nil: // what was formatted stays for afterwards
@@ -140,6 +143,14 @@ func (f *File) markdownRows(v *tui.MarkdownView) (drawn string, from, to int) {
 	from, _ = strconv.Atoi(all[len(all)-1][1])
 	to, _ = strconv.Atoi(all[len(all)-1][2])
 	return drawn, from, to
+}
+
+// firstLine is the first line of d in sight.
+func (f *File) firstLine(d *document) int {
+	if d.md != nil {
+		return f.markdownLine(d.md)
+	}
+	return f.topLine(d.view) + 1
 }
 
 // markdownLine is the first line of the text in sight.

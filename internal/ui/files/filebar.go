@@ -24,7 +24,7 @@ const (
 // headButtons are the actions at the top right: only what applies now.
 func (f *File) headButtons() (out []look.Action) {
 	if f.Editing() {
-		return f.secretButtons() // the others are below
+		return append(f.viewButtons(), f.secretButtons()...) // the others are below
 	}
 	if f.older() {
 		return f.blameButtons([]look.Action{{Key: barCopyPath, Label: "Copy path"}})
@@ -50,8 +50,12 @@ func (f *File) headButtons() (out []look.Action) {
 
 // viewButtons switch between the formatted text and its source.
 func (f *File) viewButtons() []look.Action {
+	can := f.formattable()
+	if f.Editing() {
+		can = f.buf.formattable && f.buf.compare == nil
+	}
 	switch {
-	case !f.formattable():
+	case !can:
 		return nil
 	case f.Markdown.MarkdownSource():
 		return []look.Action{{ID: doFormatted, Label: viewLabels[doFormatted]}}
