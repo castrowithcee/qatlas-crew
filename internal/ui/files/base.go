@@ -33,6 +33,7 @@ type base struct {
 	width, height int
 	targets       []tui.Target  // of the last drawing
 	drawn         []look.Action // the buttons of the last drawing
+	wayBack       string        // what the way back above names, as drawn last
 	bars          []ui.Bar      // those of the last drawing that the area draws
 	grip          ui.BarGrip
 	pick          picked   // the text selected with the mouse

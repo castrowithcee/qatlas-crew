@@ -373,7 +373,7 @@ func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 		p.placeSourceTips(m, l.panel, add)
 	}
 	add(Surface{ID: "settingsearch", Rect: l.search},
-		target{kind: onItem, action: "search", tip: "Search all settings", tipKey: "ctrl+f"})
+		target{kind: onItem, action: "search", name: "Search", tip: "Search all settings", tipKey: "ctrl+f"})
 	if l.selector.Height > 0 {
 		add(Surface{ID: "settingspick", Rect: l.selector}, target{kind: onItem, action: "pick", tip: "Choose a section of the settings"})
 	}
@@ -386,8 +386,9 @@ func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 		}
 		for _, h := range l.lines[p.first+y].hits {
 			at := Rect{l.body.X + h.x, l.body.Y + y, h.width, 1}
+			name, tip := l.controlTip(h.control)
 			add(Surface{ID: "setting:" + strconv.Itoa(h.control), Rect: at},
-				target{kind: onItem, action: "control", row: h.control, tip: l.controlTip(h.control)})
+				target{kind: onItem, action: "control", row: h.control, name: name, tip: tip})
 		}
 	}
 	if l.list.open() {

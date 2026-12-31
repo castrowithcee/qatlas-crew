@@ -116,12 +116,13 @@ func (m *Model) spaceRow(main Rect) group {
 // sizeButton changes the size of a view. The way back has its name, for it is what leads to the terminals.
 func (m *Model) sizeButton(kind state.Kind) barItem {
 	text := cmp.Or(m.iconStyles().Icon(look.IconLarge), "□")
-	tip, key := m.actionTip(actFullWidth)
+	name, tip, key := m.actionTip(actFullWidth)
 	if m.large() {
 		text = look.Labeled(m.iconStyles(), withTerminal)
-		tip, key = Tip("", "Show the terminals again, with this view beside them", m.boundKey(actFullWidth, 0), 0)
+		name, tip = withTerminal, "Show the terminals again, with this view beside them"
 	}
-	it := m.barButton("viewsize:"+string(kind), text, target{kind: onViewSize, action: string(kind), tip: tip, tipKey: key})
+	at := target{kind: onViewSize, action: string(kind), name: name, tip: tip, tipKey: key}
+	it := m.barButton("viewsize:"+string(kind), text, at)
 	it.icon = true
 	return it
 }

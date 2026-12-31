@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"strings"
+
 	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -25,7 +27,8 @@ func (m *Model) filesWays(r Rect) []barItem {
 		back = toSpaceShort
 	}
 	w := min(m.method.StringWidth(back), r.Width)
-	out := []barItem{{id: "filesback", text: back, x: r.Width - w, w: w, target: target{kind: onFiles}, style: look.Current().Button}}
+	out := []barItem{{id: "filesback", text: back, x: r.Width - w, w: w, target: target{kind: onFiles,
+		name: strings.TrimSpace(back), tip: "Back to the space"}, style: look.Current().Button}}
 	if room := r.Width - w - 1; room > 0 && m.files.front() != nil {
 		out = append(out, barItem{id: "filesplaces", text: placesLabel, w: min(places, room), target: target{kind: onFilesPlaces}, style: look.Current().Button})
 	}

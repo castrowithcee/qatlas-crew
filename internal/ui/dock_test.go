@@ -150,8 +150,9 @@ func TestTheClosedViewsStandInTheLastColumn(t *testing.T) {
 	if row.Y != last.Y || row.X <= last.X {
 		t.Errorf("files is at %+v, the last column has its tab at %+v", row, last)
 	}
-	if got := f.model.targets["area:files"].tip; got != "Files. "+areaTips["Files"] {
-		t.Errorf("tooltip %q", got)
+	f.model.View()
+	if got, _ := f.model.TipTarget(row.X, row.Y); got.Tip != "Files. "+areaTips["Files"] {
+		t.Errorf("tooltip %q", got.Tip)
 	}
 	f.on("area:files")
 	f.isArranged("git files*|overview")
