@@ -114,7 +114,8 @@ func (a *Area) choices(t target) []ui.Choice {
 		paths = a.host.PathChoices(t.at())
 		paths[0].Msg = opMsg{t, opCopyPath} // so that the entry can be pasted too
 	}
-	groups := [][]ui.Choice{append(a.entryChoices(t), a.viewChoices(t)...), nil, paths, {a.host.TrashChoice()}}
+	groups := [][]ui.Choice{append(a.entryChoices(t), a.viewChoices(t)...), nil, append(a.favoriteChoices(t), paths...),
+		{a.host.TrashChoice()}}
 	if t.name != "" {
 		groups[1] = []ui.Choice{{Label: "Move", Msg: opMsg{t, opMove}}, {Label: "Rename", Msg: opMsg{t, opRename}}}
 		if a.permittable(t.kind) {

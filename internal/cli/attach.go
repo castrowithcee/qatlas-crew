@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/favorites"
 	manager "github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/desktop"
@@ -155,6 +157,7 @@ func sidebarFor(s *session.Session, f *far, stdout io.Writer) (*ui.Sidebar, stor
 	side.Setup = &ui.Setup{Layout: layout, Wanted: setup.Wanted, SSHConfig: remote.DefaultSSHConfig(), AutoUpdates: autoUpdates(settings),
 		Host: func(to, file string) ui.SetupHost { return telling(sshTo(layout, to, file), side.Renewals) }}
 	side.Here = here()
+	side.Favorites = favoritesFor(layout, f)
 	if layout.Unused() { // before the server saves its session there
 		side.Welcome = layout.Greet
 	}
@@ -162,6 +165,21 @@ func sidebarFor(s *session.Session, f *far, stdout io.Writer) (*ui.Sidebar, stor
 		side.Sessions = sessionControl(layout, s.Name())
 	}
 	return side, layout, nil
+}
+
+// favoritesFor is where the favorites are and how their machines are matched, nothing without a home folder.
+func favoritesFor(layout store.Layout, f *far) ui.Favorites {
+	file, err := store.FavoritesFile()
+	if err != nil {
+		return ui.Favorites{}
+	}
+	out := ui.Favorites{File: file, Resolve: func(ctx context.Context, to, config string) (remote.Endpoint, error) {
+		return sshTo(layout, to, config).Resolve(ctx)
+	}}
+	if f != nil {
+		out.Far = favorites.Machine{Target: f.ssh.Target, Config: f.ssh.Config}
+	}
+	return out
 }
 
 // sayEnd says why the session is no longer on the screen, after ui.Run has ended with err. ended is that the server
