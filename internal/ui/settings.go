@@ -72,6 +72,10 @@ const sectionIntegrations = "Integrations"
 var settingsSections = []settingsSection{
 	{name: "Appearance", items: settingRows(
 		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
+		settingRow{"terminal_colors", "Terminal colors",
+			"Colors a program sets itself stay as they are. " +
+				"A background picture or transparency of your terminal shows only with the second",
+			[]settingChoice{{"like the theme", config.ColorsTheme}, {"like your terminal", config.ColorsTerminal}}},
 		settingRow{"status_line", "Status line", "Branch, changes and push state of the folder you work in", onOff},
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
 		settingRow{"tooltips", "Tooltips", "What a button does, when the pointer rests on it", onOff},

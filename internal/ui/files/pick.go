@@ -26,6 +26,9 @@ type picker struct {
 }
 
 func (pk *picker) footButtons() []look.Action {
+	if pk.choosing() {
+		return []look.Action{{Key: "esc", Label: "Done", Active: true}}
+	}
 	if pk.browser.Input() == tui.InputText {
 		return confirm("Apply")
 	}
@@ -143,6 +146,8 @@ func (a *Area) pickKey(p *place, msg tea.KeyPressMsg) {
 	typing, searching := pk.browser.Input() == tui.InputText, pk.browser.Searching()
 	back := !typing && a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
 	switch {
+	case pk.choosing():
+		pk.browser.Update(msg)
 	case back && !searching:
 		a.closePick(p)
 	case !typing && !searching && msg.String() == barMoveHere:
@@ -163,6 +168,9 @@ func (a *Area) pickKey(p *place, msg tea.KeyPressMsg) {
 		})
 	}
 }
+
+// choosing reports that the list of the columns is open, which takes the keys.
+func (pk *picker) choosing() bool { return (&place{browser: pk.browser}).choosing() }
 
 // match is the path of the marked match.
 func (pk *picker) match() []string { return (&place{browser: pk.browser}).match() }
@@ -208,10 +216,7 @@ func (a *Area) pickClick(p *place, r tui.MouseResult) {
 		(&place{browser: pk.browser}).markRow(r.Item) // so that it is the match opened
 		match = pk.match()
 	}
-	a.pickDo(pk, match, func() tui.FileResult {
-		res, _ := pk.browser.Click(r)
-		return res
-	})
+	a.pickDo(pk, match, func() tui.FileResult { return clickBrowser(pk.browser, r) })
 }
 
 func (a *Area) moveHere(p *place, pk *picker) {

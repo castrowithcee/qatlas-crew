@@ -46,10 +46,11 @@ var about = map[string]look.Action{
 	"Blame": {Desc: "Who changed each line last"}, "Hide blame": {Desc: "Only the text"},
 	"Newer version":    {Desc: "Back to where you came from"},
 	"Clone repository": {Desc: "Opened as a space"},
-	"Previous folder":  {Key: "alt+left", Desc: "Back to the folder before"},
-	"Next folder":      {Key: "alt+right", Desc: "Forward again"},
-	"Folder above":     {Key: "alt+up", Desc: "One folder up"},
-	"Type a path":      {Key: "ctrl+l", Desc: "Go to any folder or file"},
+	"Add to favorites": {Desc: "In the list of the Files window"}, "Remove from favorites": {Desc: "The entry itself stays"},
+	"Previous folder": {Key: "alt+left", Desc: "Back to the folder before"},
+	"Next folder":     {Key: "alt+right", Desc: "Forward again"},
+	"Folder above":    {Key: "alt+up", Desc: "One folder up"},
+	"Type a path":     {Key: "ctrl+l", Desc: "Go to any folder or file"},
 }
 
 // uncounted is label without what it counts.

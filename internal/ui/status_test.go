@@ -134,7 +134,7 @@ func TestStatusLineGivesItsRowBack(t *testing.T) {
 	rows := f.model.room.Rows
 	f.press("ctrl+b", "s")
 	f.server.Requests()
-	f.on("setting:1") // the switch of the status line
+	f.on("setting:2") // the switch of the status line
 	f.want("config.reload", resize(f.model.room.Cols, rows+1))
 	f.wantFile(path, settingsFile+"status_line: false\n")
 	f.press("esc")

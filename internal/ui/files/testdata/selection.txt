@@ -3,6 +3,7 @@
  · demo                  │2 selected
                          │ ➜ Move   ✐ Rename   ▤ Pack   ± Compare with   ❐ Copy paths   ⌫   ✓
                          │──────────────────────────────────────────────────────────────────────────
+                         │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
                          │        NAME ▲               SIZE  MODIFIED  OWNER
                          │        ──────────────────────────────────────────
                          │          ..
@@ -25,6 +26,5 @@
                          │
                          │
                          │
-                         │
-        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+        « Collapse
 
