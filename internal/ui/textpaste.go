@@ -2,9 +2,16 @@ package ui
 
 import (
 	"time"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
+
+// pasteChunk keeps a paste below the size of a request however it is encoded.
+const pasteChunk = 256 << 10
 
 // textReadLimit is how long input waits for a clipboard that does not answer.
 const textReadLimit = 4 * time.Second
@@ -107,5 +114,29 @@ func (r textRead) fire(m *Model) {
 		if !m.waitsForPaste(msg) { // one of them may paste again
 			m.take(msg)
 		}
+	}
+}
+
+func (m *Model) paste(text string) {
+	m.dropTip()
+	m.texts.program.outdatedBy(text)
+	if m.pop == nil { // else it goes there
+		m.clearSelection()
+	}
+	if !m.touring() && !m.askForeign(text) {
+		m.pasteHere(text)
+	}
+}
+
+// pasteText sends a paste in pieces.
+func (m *Model) pasteText(id state.ID, text string) {
+	m.noteTyped(id)
+	for len(text) > 0 {
+		n := min(len(text), pasteChunk)
+		for n < len(text) && !utf8.RuneStart(text[n]) {
+			n--
+		}
+		m.client.Send(api.MethodPanePaste, api.PanePaste{Pane: id, Text: text[:n]})
+		text = text[n:]
 	}
 }

@@ -21,11 +21,11 @@
 |   │  Notifications    │ All keys  no key                                                    Add key ▕│   |
 |   │  Updates          │ And how to work with the mouse                                              ▕│   |
 |   │  Input methods    │                                                                             ▕│   |
+|   │                   │ Take the tour  no key                                               Add key ▕│   |
+|   │                   │ What stands where, in a minute                                              ▕│   |
+|   │                   │                                                                             ▕│   |
 |   │                   │ Settings  no key                                                    Add key ▕│   |
 |   │                   │ Looks, keys and behavior                                                    ▕│   |
-|   │                   │                                                                             ▕│   |
-|   │                   │ Go to a space or pane  no key                                       Add key ▕│   |
-|   │                   │ All spaces, tabs and agents                                                 ▕│   |
 |   │                   │                                                                              │   |
 | ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -52,11 +52,11 @@
 |eeebeeeeeeeeeeeeeeeeeeegeffffffffggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccccccccibeee|
 |eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
 |eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccccccccibeee|
+|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
 |eeebeeeeeeeeeeeeeeeeeeegeffffffffggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccccccccibeee|
 |eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffffffffggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccccccccibeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
 |cccbeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeee|
 

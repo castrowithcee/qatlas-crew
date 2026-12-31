@@ -261,6 +261,12 @@ var ways = map[string]way{
 		f.line("do:reload_config")
 		f.sends(api.MethodConfigReload)
 	},
+	"tour": func(f *fixture, _ state.ID) {
+		f.line("do:tour")
+		if !f.model.tour.on {
+			f.t.Error("no tour")
+		}
+	},
 	"settings": func(f *fixture, _ state.ID) {
 		f.line("do:settings")
 		f.asks("Settings") // there is no file here

@@ -33,9 +33,9 @@
 |  Clones                               ▐|
 |  Full screen                          ▐|
 |  Keys                                 ▐|
-|  Reload config                        ▐|
+|  Take the tour                        ▕|
+|  Reload config                        ▕|
 |  Doctor                               ▕|
-|  Leftover processes                   ▕|
 | × Close   home · ❯ 1                   |
 | 0 waiting · 1 working                  |
 
@@ -74,7 +74,7 @@
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
-|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddj|
 |dddddddddddddddddddddddddddddddddddddddj|
 |dddddddddddddddddddddddddddddddddddddddj|
 |llllllllllllllllllllllllllllllllllllllll|

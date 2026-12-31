@@ -27,6 +27,7 @@ const (
 	actFullWidth  = "full_width"
 	actAllFiles   = "all_files"
 	actCloseTab   = "close_tab"
+	actTour       = "tour"
 
 	actSaveSnippet = "save_snippet"
 	actPutTerminal = "put_in_terminal"
@@ -88,6 +89,7 @@ func makeActions() map[string]func(*Model) {
 		"leftovers": (*Model).showLeftovers,
 		trashAct:    (*Model).showTrash,
 		actAllFiles: (*Model).toggleFiles,
+		actTour:     (*Model).startTour,
 		actSession:  (*Model).showSessions,
 		"snippets":  func(m *Model) { m.showSnippets(m.terminal()) },
 
@@ -107,7 +109,7 @@ func makeIndexed() map[string]func(*Model, int) {
 func (m *Model) do(action string) { m.perform(config.Target{Action: action}) }
 
 // withoutTab are the actions for a session without a space.
-var withoutTab = map[string]bool{actDetach: true, actClone: true, actAllFiles: true}
+var withoutTab = map[string]bool{actDetach: true, actClone: true, actAllFiles: true, actTour: true}
 
 // perform is do for what a key does, which may carry a number.
 func (m *Model) perform(t config.Target) {

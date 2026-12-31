@@ -113,6 +113,7 @@ func roomOf(r Rect) api.Size {
 // relayout follows a change of what shows where.
 func (m *Model) relayout() {
 	m.dirty = true
+	m.followTour()
 	m.checkRename()
 	m.followNarrow()
 	m.checkViews()

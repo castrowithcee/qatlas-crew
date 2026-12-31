@@ -4,6 +4,7 @@
 
  + New   ⌕ Find   ☐ Select   ⋯ More
 ───────────────────────────────────────
+ ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦
     NAME ▲               SIZE
     ─────────────────────────
 >     ..
@@ -19,6 +20,5 @@
 
 
 
- ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦
  ≡ Switch   ⧉ All files · demo
  0 waiting · 0 working

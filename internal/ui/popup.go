@@ -60,6 +60,8 @@ func (m *Model) overlayGesture(t target, g Gesture) {
 		return
 	}
 	switch {
+	case t.kind == onTour:
+		m.tourGesture(t, g)
 	case t.kind == onSwitch || t.kind == onBack || t.kind == onModeKey:
 		m.footGesture(t, g)
 	case t.kind == onPick || t.kind == onPicker || t.kind == onAway:

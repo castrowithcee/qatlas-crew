@@ -32,7 +32,7 @@
 |  Previous agent                       ▐|
 |  Next agent                           ▐|
 |  Go to notification                   ▐|
-|  Transfers                            ▐|
+|  Transfers                            ▕|
 |  Clone repository…                    ▕|
 |  Clones                               ▕|
 |  Full screen                          ▕|
@@ -73,7 +73,7 @@
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
-|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddi|
 |dddddddddddddddddddddddddddddddddddddddi|
 |dddddddddddddddddddddddddddddddddddddddi|
 |dddddddddddddddddddddddddddddddddddddddi|
