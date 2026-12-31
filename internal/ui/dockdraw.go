@@ -243,8 +243,10 @@ func (m *Model) areaAt(t target) *areaTab {
 // areaRect is where an area is on the screen.
 func (m *Model) areaRect(a *areaTab) Rect {
 	l := m.layout()
-	if a.files != nil {
-		return l.panes
+	for _, b := range l.files {
+		if a.files != nil && m.files.panes[b.pane].front() == a {
+			return b.at
+		}
 	}
 	for _, b := range l.dock {
 		if a.docked() && b.Front == a.Kind {

@@ -82,7 +82,7 @@ func (f *Files) readCopy(c *copying) any {
 }
 
 func (f *Files) copyOne(c *copying, one string, job *api.FileJob) api.EntryCopied {
-	from, to := path.Join(job.Root, one), f.at(c.ask.FilesAt, path.Base(one))
+	from, to := path.Join(f.root(c.ask.From), one), f.at(c.ask.FilesAt, path.Base(one))
 	done := api.EntryCopied{Status: api.FileCopied}
 	if c.ask.Move {
 		done.Status = api.FileMoved
@@ -135,7 +135,7 @@ func (f *Files) undoCopy(p api.FilesUndo) any {
 			}
 			e := api.EntryUndone{Path: strings.TrimPrefix(to, f.Root+"/"), Status: api.FileUndone}
 			if c.ask.Move {
-				f.shift(to, path.Join(f.Root, one), true)
+				f.shift(to, path.Join(f.root(c.ask.From), one), true)
 				e.To = one
 			} else {
 				f.drop(to)

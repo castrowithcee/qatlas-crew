@@ -231,16 +231,21 @@ func (a *Area) gesture(g ui.Gesture) {
 	switch {
 	case g.Kind == ui.WheelStep && !g.Sideways:
 		a.wheel(p, g.Steps)
-	case a.grip.Own(a.bars, g, g.LX, g.LY) || a.grip.Kit(a.targets, g, g.LX, g.LY):
+	case a.onBar(g):
 	case a.barClick(g):
 	case p.usage != nil:
 		a.usageClick(p, g)
-	case a.inSearch(p, g) || a.selects(g):
+	case a.inSearch(p, g) || a.selects(g) || a.drags(p, g):
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		a.contextMenu(p, g.LX, g.LY)
 	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
 		a.click(p, g)
 	}
+}
+
+// onBar reports a gesture that is about a scroll bar, which it moves.
+func (a *Area) onBar(g ui.Gesture) bool {
+	return a.grip.Own(a.bars, g, g.LX, g.LY) || a.grip.Kit(a.targets, g, g.LX, g.LY)
 }
 
 func (a *Area) wheel(p *place, steps int) {

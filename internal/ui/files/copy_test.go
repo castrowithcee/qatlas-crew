@@ -276,7 +276,7 @@ func TestActionsAboutCopying(t *testing.T) {
 	f.click("docs/")
 	has("Send to ", "Copy ctrl+c", "Copy path ")
 	f.ctrlClick("docs/")
-	has("Send to ", "Copy ctrl+c", "Copy paths ", "Move ctrl+x")
+	has("Send to ", "Copy ctrl+c", "Copy paths ", "Move ", "Cut ctrl+x")
 	f.area.Update(ui.ActionMsg{ID: doCopyPaths})
 	f.settle()
 	has("Send to ")

@@ -122,6 +122,7 @@ var Capabilities = []Entry{
 	{proto.CapFilesUndo, "creating, renaming, moving and copying files can be undone on the connection that did it"},
 	{proto.CapFilesTrash, "files can be put into the trash, which can be listed, restored from and emptied"},
 	{proto.CapFilesUsage, "what takes the room in a folder can be counted"},
+	{proto.CapFilesSearches, "a connection can search files several times at once, each search with a name"},
 	{proto.CapFilesRenameMany, "several files can be renamed at once"},
 	{proto.CapFilesArchive, "archives are listed and read like folders"},
 	{proto.CapFilesCopy, "the server copies and moves files within its machine by itself"},

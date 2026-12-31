@@ -107,6 +107,10 @@
         "summary": "what takes the room in a folder can be counted"
       },
       {
+        "name": "files.searches",
+        "summary": "a connection can search files several times at once, each search with a name"
+      },
+      {
         "name": "files.rename.many",
         "summary": "several files can be renamed at once"
       },
@@ -3262,6 +3266,10 @@
             "description": "another absolute folder as the root, to leave that of the space on purpose",
             "type": "string"
           },
+          "search": {
+            "description": "any name for what searches, a new search ends only the one before it with the same name",
+            "type": "string"
+          },
           "space": {
             "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
             "type": "string"
@@ -3377,6 +3385,10 @@
           },
           "root": {
             "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "search": {
+            "description": "any name for what searches, a new search ends only the one before it with the same name",
             "type": "string"
           },
           "space": {

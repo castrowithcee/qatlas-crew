@@ -1,0 +1,63 @@
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                                    ↯ Actions   ⤢ |
+| ‹ Back to home          │ ▱ one: a ×  +                         │ ▱ one: b ×  +               □ One pane |
+|                         │                                       │                                        |
+| Machines                │39x21 focused true                     │40x21 focused false                     |
+| ● this machine          │bold evil                              │bold evil                               |
+|▎● one                   │                                       │                                        |
+| ● two                   │                                       │      Move 2 entries to b               |
+|                         │                                       │                                        |
+| Places                  │                                       │                                        |
+| ⌂ Home                  │                                       │                                        |
+| ⇩ Downloads             │                                       │                                        |
+| ▥ Whole disk            │                                       │                                        |
+| ⌫ Trash                 │                                       │                                        |
+|                         │                                       │                                        |
+| Recent                  │                                       │                                        |
+| ◷ a                     │                                       │                                        |
+| ◷ b                     │                                       │                                        |
+|                         │                                       │                                        |
+|                         │                                       │                                        |
+|                         │                                       │                                        |
+|                         │                                       │                                        |
+|                         │                                       │                                        |
+|        « Collapse                                               │                                        |
+| one  /srv/a                                                                                              |
+
+|aaaaaaaaaaaaaaaaabcccccccccccccbdddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|beebbbbbbbbbbbbbbbbbbbbbbfddddddddddddcccbbbbbbbbbbbbbbbbbbbbbbbbfggggggggggggcccbbbbbbbbbbbbbcccccccccccc|
+|bbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfgggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|hhhhhhhhhbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfgggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|biibbbbbbbbbbbbbbbbbbbbbbfjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfgggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|eiibbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|biibbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbdddddddddddddddddddddbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|hhhhhhhbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|beebbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|beebbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|beebbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|beebbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|hhhhhhhbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|gddkgggggggggggggggggggggfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|beebbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|ccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bjjjbbllllllbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+
+a "\x1b[1;2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[1;96;40m"
+f "\x1b[90;40m"
+g "\x1b[7;97;40m"
+h "\x1b[1;37;40m"
+i "\x1b[92;40m"
+j "\x1b[1;97;40m"
+k "\x1b[1;7;97;40m"
+l "\x1b[37;40m"
+cursor 27,3 shape 0 blink true

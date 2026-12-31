@@ -3,6 +3,7 @@ package files
 import (
 	"cmp"
 	"context"
+	"errors"
 	"io/fs"
 	"path"
 	"strings"
@@ -44,6 +45,9 @@ func (t *Transfer) open(ctx context.Context, more *Elevated) (err error) {
 		}
 	}
 	if t.into, err = t.target.folder(t.order.Into); err != nil {
+		if errors.Is(err, ErrOutside) { // which Check allows, so a link leads out
+			err = errLinked
+		}
 		return err
 	}
 	if t.items == nil || more != nil {
@@ -51,6 +55,14 @@ func (t *Transfer) open(ctx context.Context, more *Elevated) (err error) {
 		t.limit(ctx)
 	}
 	return nil
+}
+
+// linkError says more about a link on the way.
+func linkError(err error) error {
+	if errors.Is(err, ErrLink) {
+		return errLinked
+	}
+	return err
 }
 
 // find finds the entries. With more rights it finds those that it has not found without.
@@ -75,7 +87,7 @@ func (t *Transfer) find() {
 			continue
 		}
 		name, err := t.locate(it)
-		if it.err = err; err != nil {
+		if it.err = linkError(err); err != nil {
 			continue
 		}
 		found = append(found, it)

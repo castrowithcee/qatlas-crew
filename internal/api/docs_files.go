@@ -47,6 +47,7 @@ var fileDocs = map[string]string{
 	"api.FileContent.owner":     "user the file belongs to, none for the one of the server, untrusted",
 
 	"api.FilesSearch.query":   "text to find, without case unless it has a capital letter",
+	"api.FilesSearch.search":  "any name for what searches, a new search ends only the one before it with the same name",
 	"api.FilesSearch.ignored": "also search what git ignores",
 	"api.FileMatches.root":    "the root that was used",
 	"api.FileMatches.matches": "findings, near folders first",

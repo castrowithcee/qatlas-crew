@@ -15,10 +15,10 @@
                          │ │ ➜ Move                           ▐
                          │ │ ✐ Rename                      f2 ▐
                          │ │ ∎ Permissions                    ▐
+                         │ │ ➜ Cut                     ctrl+x ▐
                          │ │ ❐ Copy                    ctrl+c ▐
-                         │ │ ▤ Pack                           ▐
-                         │ │ ± Compare with...                ▐
+                         │ │ ▤ Pack                           ▕
+                         │ │ ± Compare with...                ▕
                          │ ├──────────────────────────────────▕
-                         │ │ ❐ Copy path                      ▕
-        « Collapse         │ ↦ Insert path into shell         ▕
+        « Collapse         │ ❐ Copy path                      ▕
                            ╰──────────────────────────────────╯

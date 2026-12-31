@@ -115,28 +115,14 @@ func (c *client) blameLater(p api.GitBlameRead, fn func(ctx context.Context, at 
 		return nil, err
 	}
 	key := string(id)
-	c.files.mu.Lock()
-	defer c.files.mu.Unlock()
-	if stop := c.files.blames[key]; stop != nil {
-		(*stop)()
-		delete(c.files.blames, key)
-	}
 	if stopping {
+		c.files.blames.end(key)
 		return api.GitBlame{}, nil
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), blameDeadline)
-	if c.files.blames == nil {
-		c.files.blames = map[string]*context.CancelFunc{}
-	}
-	c.files.blames[key] = &cancel
+	ended := c.files.blames.begin(key, cancel)
 	return c.fileLater(ctx, cancel, func(ctx context.Context) (any, error) {
-		defer func() {
-			c.files.mu.Lock()
-			defer c.files.mu.Unlock()
-			if c.files.blames[key] == &cancel {
-				delete(c.files.blames, key)
-			}
-		}()
+		defer ended()
 		at, err := c.locateBlame(p)
 		if err != nil {
 			return nil, err

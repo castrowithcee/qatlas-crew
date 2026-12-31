@@ -53,7 +53,9 @@ func (a *Area) openUsage(p *place, dir []string) {
 	a.countUsage(p, slices.Clone(dir))
 }
 
+// countUsage takes the place of the count before it, which it ends.
 func (a *Area) countUsage(p *place, dir []string) {
+	a.closeUsage(p)
 	u := &usage{base: dir, dir: dir, client: a.client, starting: true}
 	p.usage = u
 	c := a.client
@@ -83,7 +85,7 @@ func (a *Area) readUsage(p *place, u *usage) {
 		case p.usage != u:
 		case gone && u.reused: // another count took the place of the one before
 			a.countUsage(p, u.dir)
-		case gone: // not started again, two views would take turns forever
+		case gone: // not started again, views would take turns forever
 			u.job, u.failed = "", "The count was stopped. Refresh counts again."
 		case err != nil:
 			u.failed = reason(err)
@@ -173,9 +175,7 @@ func (a *Area) usageKey(p *place, msg tea.KeyPressMsg) {
 	case key == barParent && len(u.dir) > 0:
 		a.showUsage(p, u.dir[:len(u.dir)-1])
 	case key == barRefresh:
-		dir := u.dir
-		a.closeUsage(p)
-		a.countUsage(p, dir)
+		a.countUsage(p, u.dir)
 	case key == "enter":
 		a.enterUsage(p, u.cursor)
 	case key == "up":

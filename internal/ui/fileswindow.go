@@ -15,12 +15,11 @@ import (
 // The Files window shows folders and files of all machines over the whole workspace. It belongs to this client: no server
 // knows of it, and no space changes with it.
 
-// filesWindow keeps its tabs and their folders while it is closed. Open, it has at least one tab.
+// filesWindow keeps its tabs and their folders while it is closed. Open, it has at least one tab, and no pane without one.
 type filesWindow struct {
 	open  bool
-	tabs  []*areaTab
-	at    int // the tab in front
-	first int // the first one that the row shows
+	panes []*filesPane // from the left
+	cur   int          // the one with the keyboard
 
 	left   []*areaTab // closed, but with unsaved work, see settleLeft
 	ending error      // the user interface ends for it once left is empty
@@ -53,13 +52,6 @@ type FolderShower interface {
 	Folder() api.FilesAt
 }
 
-func (w *filesWindow) front() *areaTab {
-	if w.at >= len(w.tabs) {
-		return nil
-	}
-	return w.tabs[w.at]
-}
-
 func (m *Model) inFiles() bool { return m.files.open }
 
 func (m *Model) toggleFiles() {
@@ -71,7 +63,7 @@ func (m *Model) toggleFiles() {
 }
 
 func (m *Model) openFiles() {
-	if len(m.files.tabs) == 0 && !m.openFilesTab(filesPlace{Machine: m.machine.now.ID}) {
+	if len(m.files.panes) == 0 && !m.openFilesTab(filesPlace{Machine: m.machine.now.ID}) {
 		return
 	}
 	m.leaveMode()
@@ -89,7 +81,7 @@ func (m *Model) closeFiles() {
 	}
 }
 
-// openFilesTab adds a tab behind the one in front, which it takes the place of, and reports whether it could.
+// openFilesTab adds a tab to the pane with the keyboard, behind the one in front, which it takes the place of, and reports whether it could.
 func (m *Model) openFilesTab(at filesPlace) bool {
 	added := m.insertFilesTab(at)
 	m.relayout()
@@ -122,11 +114,7 @@ func (m *Model) insertFilesArea(machine string, shows state.Content) *areaTab {
 	if h, ok := a.Area.(Hosted); ok {
 		h.Attach(filesHost{areaHost{m, a}})
 	}
-	w := &m.files
-	if len(w.tabs) > 0 {
-		w.at++
-	}
-	w.tabs = slices.Insert(w.tabs, w.at, a)
+	m.files.insert(a)
 	return a
 }
 
@@ -138,9 +126,9 @@ func (m *Model) showFilesFolder(at api.FilesAt) {
 	}
 }
 
-// filesPlaces are what the tabs show, and which one is in front. A diff is no place, the tab before it stands for it.
-func (m *Model) filesPlaces() (out []filesPlace, at int) {
-	for i, a := range m.files.tabs {
+// places are what the tabs show, and which one is in front. A diff is no place, the tab before it stands for it.
+func (p *filesPane) places() (out []filesPlace, at int) {
+	for i, a := range p.tabs {
 		one := filesPlace{Machine: a.files.home.id, FilesAt: api.FilesAt{Root: a.Dir, Path: a.Path}, File: true}
 		switch a.Kind {
 		case state.KindDiff:
@@ -148,7 +136,7 @@ func (m *Model) filesPlaces() (out []filesPlace, at int) {
 		case state.KindFiles:
 			one.FilesAt, one.File = a.folder(), false
 		}
-		if i <= m.files.at {
+		if i <= p.at {
 			at = len(out)
 		}
 		out = append(out, one)
@@ -156,9 +144,11 @@ func (m *Model) filesPlaces() (out []filesPlace, at int) {
 	return out, at
 }
 
+// selectFilesTab goes to a tab of the pane with the keyboard.
 func (m *Model) selectFilesTab(i int) {
-	if n := len(m.files.tabs); n > 0 {
-		m.files.at = (i + n) % n
+	if p := m.files.pane(); p != nil {
+		n := len(p.tabs)
+		p.at = (i + n) % n
 		m.relayout()
 	}
 }
@@ -173,7 +163,7 @@ func (m *Model) anotherFilesTab() {
 // filesView is the machine of a tab with the connection its area has, false once the tab or the machine is gone. The
 // machine counts as connected only by that connection.
 func (m *Model) filesView(a *areaTab) (*machineView, bool) {
-	if !slices.Contains(m.files.tabs, a) {
+	if pane, _ := m.files.find(a); pane < 0 {
 		return nil, false
 	}
 	v, ok := m.viewAt(a.files.home)
@@ -221,7 +211,7 @@ func (m *Model) ordered(fn func()) {
 
 // followFiles goes on with the new connections of the machines of the tabs, and ends the tabs of those that are gone.
 func (m *Model) followFiles() {
-	for _, a := range slices.Clone(m.files.tabs) {
+	for _, a := range m.files.all() {
 		v, ok := m.viewAt(a.files.home)
 		switch {
 		case !ok:
@@ -237,11 +227,16 @@ func (m *Model) followFiles() {
 	m.noteFiles()
 }
 
-// tellFilesShown tells the tabs whether they are on the screen, and asks for the home folder of the one that is.
+// tellFilesShown tells the tabs whether they are on the screen, and asks for the home folders of those that are.
 func (m *Model) tellFilesShown() {
-	for _, a := range slices.Clone(m.files.tabs) {
-		shows := m.inFiles() && a == m.files.front()
-		if !shows {
+	var on []*areaTab
+	if m.inFiles() {
+		for _, b := range m.layout().files {
+			on = append(on, m.files.panes[b.pane].front())
+		}
+	}
+	for _, a := range m.files.all() {
+		if !slices.Contains(on, a) {
 			m.hideArea(a)
 			continue
 		}
@@ -291,7 +286,7 @@ func (m *Model) filesMsg(msg areaMsg) {
 
 // tellFiles hands the tabs that which names a message.
 func (m *Model) tellFiles(which func(*filesTab) bool, msg tea.Msg) {
-	for _, a := range slices.Clone(m.files.tabs) {
+	for _, a := range m.files.all() {
 		if which(a.files) {
 			m.filesMsg(areaMsg{a, msg})
 		}
@@ -333,11 +328,17 @@ func (m *Model) performInFiles(t config.Target) bool {
 	case actNewTab:
 		m.anotherFilesTab()
 	case actCloseTab, actClosePane:
-		m.closeFilesTab(m.files.at)
+		m.closeFilesTab(m.files.pane().at)
 	case actNextTab:
-		m.selectFilesTab(m.files.at + 1)
+		m.selectFilesTab(m.files.pane().at + 1)
 	case actPrevTab:
-		m.selectFilesTab(m.files.at - 1)
+		m.selectFilesTab(m.files.pane().at - 1)
+	case "focus_pane_left":
+		m.focusFilesPane(0)
+	case "focus_pane_right":
+		m.focusFilesPane(1)
+	case "cycle_pane_next", "cycle_pane_previous", "last_pane":
+		m.otherFilesPane()
 	case trashAct: // also while the machine that shows is away
 		m.showTrash()
 	default:

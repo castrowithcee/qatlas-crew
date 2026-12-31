@@ -67,12 +67,12 @@ func (a *Area) refusedInto(t target) bool {
 	if p.unsure && !a.filtered(p) {
 		a.apply(p) // only that tells whether the archive is still open
 	}
-	in, marked := t.into()
-	dir := partsOf(in.Path)
-	if marked != "" {
-		dir = append(dir, marked)
-	}
-	return a.refused(p, p.inArchive(dir) || p.openArchive(t))
+	return a.refused(p, p.archivedInto(t))
+}
+
+// archivedInto reports that what is put beside t or into it would go into an archive.
+func (p *place) archivedInto(t target) bool {
+	return p.inArchive(partsOf(t.folder())) || p.openArchive(t)
 }
 
 // archiveChoices are those of the menu for an entry in an archive, or for the note of an open one.

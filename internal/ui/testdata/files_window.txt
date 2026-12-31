@@ -1,5 +1,5 @@
 | ≡ Qatlas Crew ▾   + New space   ▱ Files                                                    ↯ Actions   ⤢ |
-| ‹ Back to home          │ ▱ one: etc ×   +                                                               |
+| ‹ Back to home          │ ▱ one: etc ×   +                                                   ◫ Two panes |
 | ● 1 agent waits for you │                                                                                |
 |                         │80x21 focused true                                                              |
 | Machines                │bold evil                                                                       |
@@ -24,7 +24,7 @@
 | one  /etc                                                                                                |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbdddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
-|beebbbbbbbbbbbbbbbbbbbbbbfddddddddddddddbcccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|beebbbbbbbbbbbbbbbbbbbbbbfddddddddddddddbcccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc|
 |bggbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |hhhhhhhhhbbbbbbbbbbbbbbbbfiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

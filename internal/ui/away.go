@@ -41,7 +41,7 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 			}
 		case onPinned, onHost, onFull, onUnfull, onPrompt, onNotice, onToast, onUndo, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
 			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar,
-			onFiles, onFilesTab, onFilesClose, onFilesNew, onFilesPlaces, onFilesStep, onPlace, onPlaces, onPlacesBar:
+			onFiles, onFilesTab, onFilesClose, onFilesNew, onFilesPlaces, onFilesStep, onFilesPanes, onFilesPane, onFilesLine, onPlace, onPlaces, onPlacesBar:
 			add(s, t)
 		case onAreaBody:
 			if t.area != nil {
@@ -59,23 +59,29 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 // connected.
 func (m *Model) awayText() string {
 	one := m.facing()
-	name := machineName(one)
-	var out string
-	switch one.State {
-	case machines.Connected:
+	out := awayWhy(one)
+	if out == "" {
 		return ""
-	case machines.Connecting:
-		out = "Connecting to " + name + "."
-	case machines.LoginNeeded:
-		out = "A login is needed for " + name + "."
-	case machines.Outdated:
-		out = "qcrew on " + name + " does not fit this one."
-	default:
-		out = "No connection to " + name + ", trying again."
 	}
 	if m.started {
 		out += " This is its last picture."
 	}
 	why, _, _ := strings.Cut(one.Reason, "\n")
 	return strings.TrimSpace(out + "\n" + clean(why, false))
+}
+
+// awayWhy is the first sentence of that about a machine, "" while it is connected.
+func awayWhy(one machines.Machine) string {
+	name := machineName(one)
+	switch one.State {
+	case machines.Connected:
+		return ""
+	case machines.Connecting:
+		return "Connecting to " + name + "."
+	case machines.LoginNeeded:
+		return "A login is needed for " + name + "."
+	case machines.Outdated:
+		return "qcrew on " + name + " does not fit this one."
+	}
+	return "No connection to " + name + ", trying again."
 }

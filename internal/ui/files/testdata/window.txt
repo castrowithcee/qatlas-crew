@@ -1,5 +1,5 @@
  ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
- ‹ Back to demo          │ ▱ demo ×   +
+ ‹ Back to demo          │ ▱ demo ×   +                                                 ◫ Two panes
                          │‹ › ↑  /work/demo ✎
  Machines                │                                       + New   ⌕ Find   ☐ Select   ⋯ More
 ▎● this machine          │──────────────────────────────────────────────────────────────────────────

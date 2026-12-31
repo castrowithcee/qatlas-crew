@@ -3,6 +3,7 @@ package files
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path"
@@ -18,6 +19,9 @@ import (
 
 // ErrLink says that a link on the way leads somewhere else, such as out of the folder.
 var ErrLink = errors.New("a link is in the way")
+
+// errLinked is ErrLink on the way to an entry or folder that a person has chosen.
+var errLinked = fmt.Errorf("%w: open the folder at its real place", ErrLink)
 
 // tempPrefix begins the names of the files the kit fills before they appear.
 const tempPrefix fsys.TempPrefix = ".qcrew-"

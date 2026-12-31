@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -20,6 +21,9 @@ import (
 // maxUsageEntries is how many entries of a folder an answer names, the rest are added up.
 const maxUsageEntries = 2000
 
+// maxCounts is how many counts a connection has at a time: two folders can show side by side.
+const maxCounts = 2
+
 // usageFiles lets a test put itself into the way of a count.
 var usageFiles = func(f fsys.FS) fsys.FS { return f }
 
@@ -29,7 +33,7 @@ func init() {
 	methods[api.MethodFilesUsageEnd] = handle((*client).filesUsageEnd)
 }
 
-// usageCount is the count of a connection.
+// usageCount is a count of a connection.
 type usageCount struct {
 	id     string
 	usage  *diskusage.Usage
@@ -43,12 +47,12 @@ func (c *client) filesUsageStart(p api.FilesAt) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.endUsage()
+	c.makeRoomForCount()
 	ctx, cancel := context.WithCancel(context.Background())
-	c.files.counts++
-	u := &usageCount{id: strconv.FormatUint(c.files.counts, 10), usage: diskusage.New(), cancel: cancel,
+	c.files.lastCount++
+	u := &usageCount{id: strconv.FormatUint(c.files.lastCount, 10), usage: diskusage.New(), cancel: cancel,
 		done: make(chan struct{})}
-	c.files.count = u
+	c.files.counts = append(c.files.counts, u)
 	c.s.clientWork.Add(1) // the stop waits, the connection itself keeps the count above zero
 	go c.s.runUsage(ctx, u, root, p.Path)
 	return api.FileUsageStarted{Job: u.id}, nil
@@ -80,26 +84,53 @@ func countUsage(ctx context.Context, u *diskusage.Usage, root, rel string) error
 	return u.Read(ctx, diskusage.Tree{Files: usageFiles(access), Root: at})
 }
 
-// endUsage stops the count of the connection, if there is one, and forgets it.
-func (c *client) endUsage() {
-	if u := c.files.count; u != nil {
-		u.cancel()
-		c.files.count = nil
+// makeRoomForCount gives up the oldest count once there are as many as there may be, first one that is over.
+func (c *client) makeRoomForCount() {
+	if len(c.files.counts) >= maxCounts {
+		c.endCount(max(slices.IndexFunc(c.files.counts, (*usageCount).over), 0))
 	}
 }
 
+func (u *usageCount) over() bool {
+	select {
+	case <-u.done:
+		return true
+	default:
+		return false
+	}
+}
+
+// endCount stops a count and forgets it.
+func (c *client) endCount(i int) {
+	c.files.counts[i].cancel()
+	c.files.counts = slices.Delete(c.files.counts, i, i+1)
+}
+
+// endUsage ends all counts of the connection.
+func (c *client) endUsage() {
+	for len(c.files.counts) > 0 {
+		c.endCount(0)
+	}
+}
+
+// countOf is the place of a count, -1 if there is none with that id.
+func (c *client) countOf(id string) int {
+	return slices.IndexFunc(c.files.counts, func(u *usageCount) bool { return u.id == id })
+}
+
 func (c *client) filesUsageEnd(p api.FileUsageRef) (any, error) {
-	if u := c.files.count; u != nil && u.id == p.Job {
-		c.endUsage()
+	if i := c.countOf(p.Job); i >= 0 {
+		c.endCount(i)
 	}
 	return nil, nil
 }
 
 func (c *client) filesUsageRead(p api.FileUsageRead) (any, error) {
-	u := c.files.count
-	if u == nil || u.id != p.Job {
+	i := c.countOf(p.Job)
+	if i < 0 {
 		return nil, fmt.Errorf("%w: no such count", state.ErrNotFound)
 	}
+	u := c.files.counts[i]
 	ctx, cancel := context.WithTimeout(context.Background(), jobPace)
 	return c.fileLater(ctx, cancel, func(ctx context.Context) (any, error) {
 		select {
@@ -113,11 +144,7 @@ func (c *client) filesUsageRead(p api.FileUsageRead) (any, error) {
 // state is how the folder path stands.
 func (u *usageCount) state(path string) (api.FileUsage, error) {
 	var out api.FileUsage
-	select {
-	case <-u.done: // looked at before the folder, so a done answer holds all
-		out.Done = true
-	default:
-	}
+	out.Done = u.over() // looked at before the folder, so a done answer holds all
 	if out.Done && u.err != nil {
 		out.Failed, out.Reason = true, usageReason(u.err)
 		return out, nil

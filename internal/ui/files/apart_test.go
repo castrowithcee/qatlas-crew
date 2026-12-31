@@ -22,7 +22,7 @@ func TestMoveToAnotherFileSystem(t *testing.T) {
 		for _, name := range names {
 			f.ctrlClick(name)
 		}
-		f.press(ctrl('x'))
+		f.click("Move")
 		f.open("mnt/")
 		f.press(tea.Key{Code: 'h', Text: "h"})
 	}

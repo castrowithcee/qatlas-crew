@@ -34,7 +34,7 @@ type grep struct {
 // find asks for the names the browser wants.
 func (a *Area) find(p *place, s tui.FileSearch) {
 	p.finding = true
-	req := api.FilesSearch{FilesAt: p.at(strings.Join(s.Dir, "/")), Query: s.Query}
+	req := a.search(p.at(strings.Join(s.Dir, "/")), s.Query)
 	browser := p.browser
 	ask(a, api.MethodFilesFind, req, func(res api.FileMatches, err error) {
 		if p.browser != browser {
@@ -109,7 +109,7 @@ func (a *Area) run(p *place) {
 	g.list.SetEmpty("Searching…")
 	g.list.SetNote("", false)
 	query := g.query
-	req := api.FilesSearch{FilesAt: p.at(strings.Join(g.dir, "/")), Query: query}
+	req := a.search(p.at(strings.Join(g.dir, "/")), query)
 	ask(a, api.MethodFilesGrep, req, func(res api.FileMatches, err error) {
 		if p.grep == g && g.query == query {
 			a.grepped(g, res, err)

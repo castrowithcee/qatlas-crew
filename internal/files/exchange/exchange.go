@@ -47,6 +47,8 @@ func Refused(err error) error {
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		return fmt.Errorf("%w: no such file or folder", state.ErrNotFound)
+	case errors.Is(err, files.ErrLink):
+		return invalid("%s", Reason(err))
 	case errors.Is(err, files.ErrOutside):
 		return invalid("%v", files.ErrOutside)
 	case errors.Is(err, files.ErrKind):
