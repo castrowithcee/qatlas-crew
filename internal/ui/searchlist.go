@@ -33,7 +33,8 @@ type listRow struct {
 type rowLink struct {
 	x, width int
 	name     string
-	offer    bool // of a row that cannot be chosen, for searchList.offer
+	offer    bool   // of a row that cannot be chosen, for searchList.offer
+	label    string // of a link that is a button, for its tooltip
 	tip      string
 }
 
@@ -379,7 +380,7 @@ func (s *searchList) place(m *Model, add func(Surface, target)) {
 		for _, link := range l.rows[i].links {
 			if link.offer {
 				add(Surface{ID: "offer:" + link.name, Rect: Rect{l.body.X + link.x, l.body.Y + i - s.first, link.width, 1}},
-					target{kind: onItem, action: "offer", id: state.ID(link.name), tip: link.tip})
+					target{kind: onItem, action: "offer", id: state.ID(link.name), name: link.label, tip: link.tip})
 			}
 		}
 	}
@@ -387,7 +388,7 @@ func (s *searchList) place(m *Model, add func(Surface, target)) {
 		s.tabs.place(l.tabs, add)
 	}
 	for i, r := range l.chipsAt {
-		add(Surface{ID: "chip:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "filter", row: i, tip: l.chips[i].tip})
+		add(Surface{ID: "chip:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "filter", row: i, name: l.chips[i].label, tip: l.chips[i].tip})
 	}
 }
 

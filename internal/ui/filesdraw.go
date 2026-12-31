@@ -90,7 +90,7 @@ func (m *Model) filesItems(b filesBox) []barItem {
 	}
 	p.first = lo
 	step := func(id, text string, by int) {
-		row.add(id, m.pad(text, arrow), arrow, target{kind: onFilesStep, pane: b.pane, row: by}, look.Current().Button)
+		row.add(id, m.pad(text, arrow), arrow, target{kind: onFilesStep, pane: b.pane, row: by, name: stepName(by)}, look.Current().Button)
 		row.x += gap
 	}
 	if arrows {
@@ -163,6 +163,14 @@ func (m *Model) addFilesTab(row *rowItems, b filesBox, i, w int) {
 		row.add("filesclose:"+id, "× ", closeWidth, target{kind: onFilesClose, pane: b.pane, row: i}, style)
 	}
 	row.x += row.gap
+}
+
+// stepName is what the arrow to the tab by places beside the shown one stands for.
+func stepName(by int) string {
+	if by < 0 {
+		return "Previous tab"
+	}
+	return "Next tab"
 }
 
 // filesTip says what of which machine a tab shows.

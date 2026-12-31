@@ -101,109 +101,125 @@ var layoutTips = map[string]string{
 // tipped is the target of b with its tooltip.
 func (b windowButton) tipped() target {
 	t := b.target
-	t.tip = cmp.Or(t.tip, buttonTips[strings.TrimRight(b.label, " 0123456789")]) // a label can count
+	t.name = strings.TrimRight(b.label, " 0123456789")
+	t.tip = cmp.Or(t.tip, buttonTips[t.name]) // a label can count
+	if t.name == "Cancel" {
+		t.tipKey = cmp.Or(t.tipKey, "esc")
+	}
 	if t.tip == "" && look.Untold != nil {
 		look.Untold(b.label)
 	}
 	return t
 }
 
-// controlTip is the tooltip of control i of the settings page.
-func (l settingsLayout) controlTip(i int) string {
+// controlTip is the tooltip of control i of the settings page, and its name where it is a button with a label.
+func (l settingsLayout) controlTip(i int) (name, tip string) {
 	for _, it := range l.items {
 		if i >= len(it.controls) {
 			i -= len(it.controls)
 			continue
 		}
-		c, name := it.controls[i], cmp.Or(it.label, it.hint)
+		c, about := it.controls[i], cmp.Or(it.label, it.hint)
 		if c.tip != "" {
-			return c.tip
+			return c.label, c.tip
 		}
 		switch c.kind {
 		case switchControl:
-			return "Switch " + name + " on or off"
+			return "", "Switch " + about + " on or off"
 		case listControl:
-			return "Choose " + name
+			return "", "Choose " + about
 		case valueControl:
-			return "Change " + name
+			return "", "Change " + about
 		}
 		text := cmp.Or(buttonTips[c.label], c.label)
-		if name != "" {
-			text += ": " + name
+		if about != "" {
+			text += ": " + about
 		}
-		return text
+		return c.label, text
+	}
+	return "", ""
+}
+
+// surfaceTip is the tooltip of a surface of the frame or of a window, all "" for what is no button and has no name cut
+// short. name is that of a button.
+func (m *Model) surfaceTip(id string, t target, r Rect) (name, text, key string) {
+	switch {
+	case t.tip != "":
+		return t.name, t.tip, t.tipKey
+	case id == "popupclose" || id == "pickclose":
+		return "Close", "Close this window", "esc"
+	case id == "pickmachine":
+		return "", "Choose the machine of the folder", ""
+	}
+	switch t.kind {
+	case onButton:
+		label, sentence, key := m.actionTip(t.action)
+		return cmp.Or(t.name, label), sentence, key
+	case onArea, onView, onViewClose:
+		return m.viewTip(t)
+	case onTab, onSpace, onAgent:
+		return "", m.fullName(t, r), ""
+	case onStatus:
+		return m.statusTip(t.action)
+	}
+	if t.kind == onMode && t.action == actSpaceList {
+		return "", "Pick a space from the list", ""
+	}
+	if v, ok := m.viewOf(t.machine); t.kind == onHost && ok && v.State == machines.LoginNeeded {
+		return "", "", "" // a click signs in
+	}
+	at := frameTips[t.kind]
+	return cmp.Or(t.name, m.toggleName(t.kind), at.name), at.sentence, m.tipKey(t.kind, at.action)
+}
+
+// toggleName is what the button of the hidden sidebar brings back, "" for every other one.
+func (m *Model) toggleName(kind targetKind) string {
+	if kind == onSideToggle && m.side.Hidden {
+		return "Sidebar"
 	}
 	return ""
 }
 
-// surfaceTip is the tooltip of a surface of the frame or of a window, "" for what is no button and has no name cut
-// short.
-func (m *Model) surfaceTip(id string, t target, r Rect) (text, key string) {
-	switch {
-	case t.tip != "":
-		return t.tip, t.tipKey
-	case id == "popupclose" || id == "pickclose":
-		return "Close this window", "esc"
-	case id == "pickmachine":
-		return "Choose the machine of the folder", ""
-	}
-	switch t.kind {
-	case onButton:
-		return m.actionTip(t.action)
-	case onArea, onView, onViewClose:
-		return m.viewTip(t, r.Width)
-	case onTab, onSpace, onAgent:
-		return m.fullName(t, r), ""
-	case onStatus:
-		return m.statusTip(t.action, r.Width)
-	}
-	if t.kind == onMode && t.action == actSpaceList {
-		return "Pick a space from the list", ""
-	}
-	if v, ok := m.viewOf(t.machine); t.kind == onHost && ok && v.State == machines.LoginNeeded {
-		return "", "" // a click signs in
-	}
-	at := frameTips[t.kind]
-	return Tip(menuNames[t.kind], at.sentence, m.tipKey(t.kind, at.action), r.Width)
-}
-
 // viewTip is that of the buttons and tabs of the views.
-func (m *Model) viewTip(t target, width int) (text, key string) {
-	kind := state.Kind(t.action)
-	title := kindTitle(kind)
+func (m *Model) viewTip(t target) (name, text, key string) {
+	title := kindTitle(state.Kind(t.action))
 	if t.kind == onViewClose {
-		return Tip("", "Close "+title, "", 0)
+		return "Close", "Close " + title, ""
 	}
-	return Tip(title, areaTips[title], "", width)
+	return title, areaTips[title], ""
 }
 
-// iconTip is the tooltip of an icon of a view that stands without its name.
-func iconTip(title string) string { return title + ". " + areaTips[title] }
-
-// menuNames are those of the buttons of the menu row, for where that shows only their icons.
-var menuNames = map[targetKind]string{onMenu: "Menu", onNewSpace: newSpaceLabel, onFull: fullLabel, onFiles: "Files"}
-
-// frameTips are the sentences of the buttons of the frame and the actions whose keys do the same.
-var frameTips = map[targetKind]struct{ sentence, action string }{
-	onFiles: {"All files on all machines, apart from any space", actAllFiles}, onFilesClose: {"Close this tab", actCloseTab},
-	onFilesNew: {"Another tab with this folder", actNewTab}, onFilesStep: {"Go to the tab beside this one", ""},
-	onFilesPlaces: {"Machines, places and recent folders", ""},
-	onRetry:       {"Start the program again", ""}, onClose: {"Close this tab", "close_tab"},
-	onNewTab: {"New tab, a terminal. A right-click has agents too", actNewTab}, onPrev: {"Show the tabs before", ""},
-	onNext:        {"Show the tabs after", ""},
-	onSplitButton: {"A new terminal left, right, above or below", ""},
-	onEditPrompt:  {"Write the input of this agent in an editor of its own", ""},
-	onFull:        {"Only the terminals and the status line", "fullscreen"}, onUnfull: {"Exit full screen", "fullscreen"},
-	onNotice: {"Close this notice", ""}, onToast: {"Go to the pane of the notification", "open_notification_target"},
-	onSideToggle: {"Collapse or expand the sidebar", "toggle_sidebar"},
-	onDockFold:   {"Overview, Files and Git stay open and come back with one click", "toggle_second_sidebar"},
-	onNewSpace:   {"Open a folder on this or another machine", "new_workspace"},
-	onSort:       {"Order the agents by space or by urgency", ""},
-	onSpacesTab:  {"List the spaces", ""}, onAgentsTab: {"List the agents of all spaces", ""},
-	onMenu:   {"Settings, keys, snippets and everything about Crew", ""},
-	onHost:   {"Fold or unfold the spaces of this machine", ""},
-	onPinned: {"Fold or unfold the pinned spaces", ""}, onGroups: {"Fold or unfold the worktrees", ""},
-	onFloatClose: {"Close this popup", ""}, onMode: {"Leave this mode", ""},
+// frameTips are the names and sentences of the buttons of the frame and the actions whose keys do the same. Without a
+// name it is a heading or what says something, not a button.
+var frameTips = map[targetKind]struct{ name, sentence, action string }{
+	onFiles:       {"Files", "All files on all machines, apart from any space", actAllFiles},
+	onFilesClose:  {"Close", "Close this tab", actCloseTab},
+	onFilesNew:    {"New tab", "Another tab with this folder", actNewTab},
+	onFilesStep:   {"", "Go to the tab beside this one", ""},
+	onFilesPlaces: {"Places", "Machines, places and recent folders", ""},
+	onRetry:       {"", "Start the program again", ""},
+	onClose:       {"Close", "Close this tab", "close_tab"},
+	onNewTab:      {"New tab", "New tab, a terminal. A right-click has agents too", actNewTab},
+	onPrev:        {"Earlier tabs", "Show the tabs before", ""},
+	onNext:        {"Later tabs", "Show the tabs after", ""},
+	onSplitButton: {"Split", "A new terminal left, right, above or below", ""},
+	onEditPrompt:  {"Edit prompt", "Write the input of this agent in an editor of its own", ""},
+	onFull:        {fullLabel, "Only the terminals and the status line", "fullscreen"},
+	onUnfull:      {"Exit full screen", "Exit full screen", "fullscreen"},
+	onNotice:      {"", "Close this notice", ""},
+	onToast:       {"", "Go to the pane of the notification", "open_notification_target"},
+	onSideToggle:  {"Collapse", "Collapse or expand the sidebar", "toggle_sidebar"},
+	onDockFold:    {"Collapse", "Overview, Files and Git stay open and come back with one click", "toggle_second_sidebar"},
+	onNewSpace:    {newSpaceLabel, "Open a folder on this or another machine", "new_workspace"},
+	onSort:        {"", "Order the agents by space or by urgency", ""},
+	onSpacesTab:   {"Spaces", "List the spaces", ""},
+	onAgentsTab:   {"Agents", "List the agents of all spaces", ""},
+	onMenu:        {"Menu", "Settings, keys, snippets and everything about Crew", ""},
+	onHost:        {"", "Fold or unfold the spaces of this machine", ""},
+	onPinned:      {"", "Fold or unfold the pinned spaces", ""},
+	onGroups:      {"", "Fold or unfold the worktrees", ""},
+	onFloatClose:  {"Close", "Close this popup", ""},
+	onMode:        {"Leave mode", "Leave this mode", ""},
 }
 
 func (m *Model) tipKey(kind targetKind, action string) string {
@@ -218,14 +234,14 @@ func (m *Model) tipKey(kind targetKind, action string) string {
 	return m.boundKey(action, 0)
 }
 
-// actionTip is the tooltip of a button that runs the action of that name.
-func (m *Model) actionTip(name string) (text, key string) {
+// actionTip is the tooltip of a button that runs the action of that name, and what that action is called.
+func (m *Model) actionTip(name string) (label, sentence, key string) {
 	i := slices.IndexFunc(config.Actions, func(a config.Action) bool { return a.Name == name })
 	if i < 0 {
-		return "", ""
+		return "", "", ""
 	}
 	a := config.Actions[i]
-	return Tip("", a.Help+". "+a.Desc, m.boundKey(name, 0), 0)
+	return a.Help, a.Desc, m.boundKey(name, 0)
 }
 
 // areaTips say what the buttons of the areas show.
@@ -236,33 +252,37 @@ var areaTips = map[string]string{
 	"Prompt":   "Write the input of the agent in the active tab",
 }
 
-func (m *Model) statusTip(action string, width int) (text, key string) {
+func (m *Model) statusTip(action string) (name, text, key string) {
 	switch action {
 	case statusSync:
-		return Tip("", "Snippets. "+m.syncText()+" Click for the settings", "", 0)
+		return "Snippets", "Snippets. " + m.syncText() + " Click for the settings", ""
 	case statusSnippets:
-		return Tip("", "Open your snippets", "", 0)
+		return "Snippets", "Open your snippets", ""
 	case statusKeys: // the button "Actions" of the menu row
 		if keys := m.actionsKeys(); len(keys) > 0 {
 			key = keys[0]
 		}
-		return Tip("Actions", "Find everything you can do", key, width)
+		return "Actions", "Find everything you can do", key
 	case statusMouse:
-		return m.mouseTip(), ""
+		name = "Mouse"
+		if m.client.Pane(m.statusTerminal()).PassRight {
+			name = passText
+		}
+		return name, m.mouseTip(), ""
 	case statusRepo:
-		return "Open Git for this folder", ""
+		return "", "Open Git for this folder", ""
 	case statusFolder:
-		return "Show the repositories of this folder", ""
+		return "", "Show the repositories of this folder", ""
 	case statusPrompt:
-		return Tip("", frameTips[onEditPrompt].sentence, m.promptKey(), 0)
+		return frameTips[onEditPrompt].name, frameTips[onEditPrompt].sentence, m.promptKey()
 	case statusUpdate:
-		return Tip("", "Get the newest version", m.boundKey("update", 0), 0)
+		return "Update", "Get the newest version", m.boundKey("update", 0)
 	case statusClone:
-		return Tip("", "Repositories being cloned", m.boundKey("clones", 0), 0)
+		return m.cloneLabel(), "Repositories being cloned", m.boundKey("clones", 0)
 	case statusTransfers:
-		return Tip("", "Files being copied between folders and machines", m.boundKey("transfers", 0), 0)
+		return m.transfers.label, "Files being copied between folders and machines", m.boundKey("transfers", 0)
 	}
-	return "", ""
+	return "", "", ""
 }
 
 // fullName is the name of a tab, space or agent whose row cuts it short, and always the path of a file.
@@ -326,23 +346,33 @@ func (m *Model) agentName(t target) string {
 
 // promptTip is the close sign or a button of the prompt editor at x, y. The targets of its editor explain
 // themselves.
-func promptTip(w *promptWindow, x, y int) (tui.Target, bool) {
+func promptTip(w *promptWindow, x, y int) (tui.Target, string, bool) {
 	if w.closeSign.contains(x, y) {
 		return tui.Target{Rect: tui.Rect(w.closeSign), Zone: tui.ZoneRows, Item: "close",
-			Tip: "Close and keep the input as it was", TipKey: "esc"}, true
+			Tip: "Close and keep the input as it was", TipKey: "esc"}, "Close", true
 	}
 	t, ok := TargetAt(w.targets, x, y)
 	id, button := look.Clicked(tui.MouseResult{Item: t.Item})
 	if !ok || !button {
-		return t, ok
+		return t, "", ok
 	}
 	if way, moves := strings.CutPrefix(id, promptMove); moves {
 		t.Tip = layoutTips[way]
-		return t, true
+		return t, layoutName(way), true
 	}
 	label, key := w.buttonKey(id)
-	t.Tip, t.TipKey = Tip(label, buttonTips[label], key, t.Rect.Width)
-	return t, true
+	t.Tip, t.TipKey = buttonTips[label], key
+	return t, label, true
+}
+
+// layoutName is what the button of a layout says.
+func layoutName(way string) string {
+	for _, c := range promptLayouts() {
+		if c.value == way {
+			return strings.ToUpper(c.label[:1]) + c.label[1:]
+		}
+	}
+	return ""
 }
 
 // buttonKey is the label of the button of that ID in the window and the key that does the same.

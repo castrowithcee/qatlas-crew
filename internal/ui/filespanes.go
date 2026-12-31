@@ -227,8 +227,7 @@ func (m *Model) filesTools(b filesBox, gap, room int) (out []barItem, width int)
 			if icon := m.iconStyles().Icon(look.ActionIcon(one.label)); short && icon != "" {
 				text = icon
 			}
-			tip, key := Tip(one.label, one.tip, one.key, m.method.StringWidth(text)+2)
-			it := m.barButton(one.id, text, target{kind: onFilesPanes, action: one.id, tip: tip, tipKey: key})
+			it := m.barButton(one.id, text, target{kind: onFilesPanes, action: one.id, name: one.label, tip: one.tip, tipKey: one.key})
 			it.icon, it.x = true, width
 			out, width = append(out, it), width+it.w+gap
 		}

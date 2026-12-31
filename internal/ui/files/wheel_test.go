@@ -47,6 +47,7 @@ func TestWheelLeavesTheMarkOfTheMatches(t *testing.T) {
 	f.more("Find text")
 	f.type_("needle")
 	f.press(enter)
+	f.rule()
 	marked, _ := f.area.at.grep.list.Selected()
 	for range 4 {
 		f.wheel(30, 12, tea.MouseWheelDown)

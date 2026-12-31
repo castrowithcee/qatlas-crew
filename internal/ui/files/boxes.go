@@ -7,7 +7,6 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -52,10 +51,12 @@ func (a *Area) optionBar(p *place, width, height int) ([]string, []tui.Target) {
 	options := a.options(p)
 	lines, targets := look.Toolbar(width, options)
 	lines = lines[:max(min(len(lines), height-1-leastEntries), 0)]
+	a.optionNames = map[tui.ActionID]string{}
 	for i := range targets { // one for each option, in their order
 		t, o := &targets[i], options[i]
 		t.Item, t.Action = optionTarget, tui.ActionID(o.ID)
-		t.Tip, t.TipKey = ui.Tip(o.Label, o.Desc, o.Key, t.Rect.Width)
+		t.Tip, t.TipKey = o.Desc, o.Key
+		a.optionNames[t.Action] = o.Label
 	}
 	return lines, slices.DeleteFunc(targets, func(t tui.Target) bool { return t.Rect.Y >= len(lines) })
 }

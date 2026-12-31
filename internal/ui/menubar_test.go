@@ -126,9 +126,11 @@ func TestMenuBarInLittleWidth(t *testing.T) {
 	}
 	f.send(tea.WindowSizeMsg{Width: 20, Height: 12})
 	f.rest("newspace")
-	f.wantTip("New space. Open", true)
+	f.wantTip("│ New space      │", true)
+	f.wantTip("│ ctrl+b shift+n │", true)
 	f.move(f.find("full"))
-	f.wantTip("Full screen.", true)
+	f.wantTip("│ Full screen │", true)
+	f.wantTip("│ ctrl+b f    │", true)
 	for width := range 20 {
 		f.send(tea.WindowSizeMsg{Width: width, Height: 12})
 		for _, s := range f.model.router.surfaces {

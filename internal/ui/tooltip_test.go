@@ -66,14 +66,14 @@ func TestTooltipShowsAndEnds(t *testing.T) {
 			f := start(t, wide, 24, twoTabs)
 			x, y := f.find("new")
 			waiting := f.move(x, y)
-			f.wantTip("New tab, a terminal", false)
+			f.wantTip("New tab  ctrl+b c", false)
 			if len(waiting) != 1 {
 				t.Fatalf("%d ticks wait", len(waiting))
 			}
 			f.model.Update(waiting[0])
-			f.wantTip("New tab, a terminal", true)
+			f.wantTip("New tab  ctrl+b c", true)
 			f.model.Update(msg)
-			f.wantTip("New tab, a terminal", false)
+			f.wantTip("New tab  ctrl+b c", false)
 		})
 	}
 }
@@ -83,10 +83,10 @@ func TestTooltipNeighborAndEdge(t *testing.T) {
 	f.rest("menu")
 	f.wantTip("everything about Crew", true)
 	f.move(f.find("newspace")) // at once, without a tick
-	f.wantTip("Open a folder on this", true)
+	f.wantTip("ctrl+b shift+n", true)
 	f.wantTip("everything about Crew", false)
 	f.move(f.find("actions")) // the right end of the screen
-	f.wantTip("Find everything you can do", true)
+	f.wantTip("ctrl+space", true)
 	for _, line := range strings.Split(f.overlaid(), "\n") {
 		if w := ansi.StringWidth(line); w > wide {
 			t.Errorf("a line of %d cells: %q", w, line)
@@ -185,7 +185,27 @@ func noButton(id string, t target) bool {
 	return false
 }
 
-// untipped lists the clickable surfaces of the frame on screen that no tooltip explains.
+// stateTip reports a surface that is no button: its tooltip says how something stands, or heads or picks.
+func stateTip(id string, t target, sentence string) bool {
+	if id == "pickmachine" || strings.HasPrefix(id, "secret:") { // a picker, and the choices of a window
+		return true
+	}
+	switch t.kind {
+	case onStatus:
+		return t.action == statusRepo || t.action == statusFolder
+	case onFilesTab, onPlace, onPinned, onGroups, onHost, onSort, onNotice, onToast, onRetry:
+		return true
+	case onMode:
+		return t.action == actSpaceList
+	case onItem: // switches, lists and values of the settings show how they stand
+		return t.action == "pick" || t.action == "sources" || t.action == "control" &&
+			(strings.HasPrefix(sentence, "Switch ") || strings.HasPrefix(sentence, "Choose ") ||
+				strings.HasPrefix(sentence, "Change "))
+	}
+	return false
+}
+
+// untipped lists the buttons of the frame on screen that have no tooltip or no name for the rule.
 func (f *fixture) untipped() (out []string) {
 	m := f.model
 	for _, s := range m.router.surfaces {
@@ -194,65 +214,118 @@ func (f *fixture) untipped() (out []string) {
 			t.kind == onAreaBody || t.kind == onPrompt {
 			continue
 		}
-		if text, _ := m.surfaceTip(s.ID, t, s.Rect); text == "" {
-			out = append(out, fmt.Sprintf("surface %s (kind %d, action %q) has no tooltip", s.ID, t.kind, t.action))
+		if at, _ := m.router.at(s.Rect.X, s.Rect.Y); at.ID == s.ID {
+			what := fmt.Sprintf("surface %s (kind %d, action %q)", s.ID, t.kind, t.action)
+			tip, name, _ := m.ButtonAt(s.Rect.X, s.Rect.Y)
+			out = append(out, unnamed(what, name, tip, stateTip(s.ID, t, tip.Tip))...)
 		}
 	}
 	for _, w := range m.prompts {
 		for _, b := range w.targets {
-			if _, button := look.Clicked(tui.MouseResult{Item: b.Item}); !button {
-				continue
-			}
-			if got, _ := promptTip(w, b.Rect.X, b.Rect.Y); got.Tip == "" {
-				out = append(out, fmt.Sprintf("button %q of the prompt editor has no tooltip", b.Item))
+			if _, button := look.Clicked(tui.MouseResult{Item: b.Item}); button {
+				tip, name, _ := promptTip(w, b.Rect.X, b.Rect.Y)
+				out = append(out, unnamed("button "+b.Item+" of the prompt editor", name, tip, false)...)
 			}
 		}
 	}
 	return out
 }
 
-func TestEveryButtonHasATooltip(t *testing.T) {
-	check := func(t *testing.T, f *fixture) {
-		t.Helper()
-		f.settle()
-		for _, problem := range f.untipped() {
-			t.Error(problem)
-		}
+// unnamed says what the button what lacks for the rule, with the tooltip at and its name.
+func unnamed(what, name string, at tui.Target, state bool) []string {
+	switch {
+	case at.Tip == "" && at.TipKey == "":
+		return []string{what + " has no tooltip"}
+	case name == "" && !state:
+		return []string{fmt.Sprintf("%s has no name for the tooltip %q", what, at.Tip)}
 	}
-	t.Run("frame", func(t *testing.T) {
-		f, _, _ := withAreas(t, wide, 24)
-		check(t, f)
-		f.model.side.Agents = true
-		f.model.relayout()
-		check(t, f)
-		f.model.side.Hidden = true
-		f.model.relayout()
-		check(t, f)
+	return nil
+}
+
+// boundKeys gives the actions behind buttons of the frame a key, as a user would.
+const boundKeys = `format: 1
+keys:
+  new_tab: ["alt+1"]
+  close_tab: ["alt+2"]
+  toggle_sidebar: ["alt+3"]
+  toggle_second_sidebar: ["alt+4"]
+  new_workspace: ["alt+5"]
+  full_width: ["alt+6"]
+  all_files: ["alt+7"]
+`
+
+// measure checks every button on the screen of f against the rule and counts their kinds in seen.
+func (f *fixture) measure(seen map[looktest.Case]int) {
+	f.t.Helper()
+	f.settle()
+	f.model.View()
+	for _, problem := range f.untipped() {
+		f.t.Error(problem)
+	}
+	looktest.WantRule(f.t, f.model, seen)
+}
+
+// measureFrame measures the frame with each sidebar, and panes, with the keys of file.
+func measureFrame(t *testing.T, seen map[looktest.Case]int, keys, file string) {
+	for _, width := range []int{wide, 62} { // in the second, names give way to icons
+		t.Run(fmt.Sprintf("frame %d, %s", width, keys), func(t *testing.T) {
+			f, _, _ := withAreas(t, width, 24)
+			f.readKeys(file)
+			f.measure(seen)
+			f.model.side.Agents = true
+			f.model.relayout()
+			f.measure(seen)
+			f.model.side.Hidden = true
+			f.model.relayout()
+			f.measure(seen)
+		})
+	}
+	t.Run("panes, "+keys, func(t *testing.T) {
+		f := start(t, wide, 24, panes)
+		f.readKeys(file)
+		f.measure(seen)
 	})
-	t.Run("panes", func(t *testing.T) { check(t, start(t, wide, 24, panes)) })
+}
+
+func TestEveryButtonHasATooltip(t *testing.T) {
+	seen := map[looktest.Case]int{}
+	measureFrame(t, seen, "own keys", boundKeys)
+	measureFrame(t, seen, "default keys", "format: 1\n")
 	t.Run("settings", func(t *testing.T) {
 		f, _ := startSettings(t, wide, 30, "format: 1\n")
 		for i := range settingsSections {
 			f.model.openSettingsAt(i)
-			check(t, f)
+			f.measure(seen)
 		}
 	})
 	t.Run("windows", func(t *testing.T) {
 		f := start(t, wide, 24, onePane)
 		f.model.showActions()
-		check(t, f)
+		f.measure(seen)
 		f.model.pop = nil
 		f.model.showSnippets(f.paneIDs()[0])
 		f.model.relayout()
-		check(t, f)
+		f.measure(seen)
 	})
-	t.Run("prompt", func(t *testing.T) {
-		f, _ := claude(t, wide, 24)
-		f.model.openPrompt(f.paneIDs()[0], nil)
-		f.settle()
-		check(t, f)
-		if f.model.prompt() == nil {
-			t.Fatal("no prompt editor")
+	t.Run("tour", func(t *testing.T) {
+		f := toured(t, wide, 24)
+		f.model.startTour()
+		f.model.tourGo(1)
+		f.measure(seen)
+	})
+	for _, width := range []int{wide, 62} {
+		t.Run(fmt.Sprintf("prompt %d", width), func(t *testing.T) {
+			f, _ := claude(t, width, 24)
+			f.model.openPrompt(f.paneIDs()[0], nil)
+			f.measure(seen)
+			if f.model.prompt() == nil {
+				t.Fatal("no prompt editor")
+			}
+		})
+	}
+	for _, c := range []looktest.Case{{Labeled: true}, {Labeled: true, Keyed: true}, {Keyed: true}, {}} {
+		if seen[c] == 0 {
+			t.Errorf("no button of the kind %+v was measured", c)
 		}
-	})
+	}
 }

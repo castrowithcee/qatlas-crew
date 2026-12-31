@@ -137,6 +137,7 @@ func TestOptionsOfTheFolderToMoveTo(t *testing.T) {
 	barRow(t, f)
 	f.click("Sort: name")
 	f.see("Sort: size")
+	f.rule()
 	f.click("Ascending")
 	f.see("Descending")
 	f.click("Folders first")
@@ -147,6 +148,7 @@ func TestOptionsOfTheFolderToMoveTo(t *testing.T) {
 	for _, done := range []func(){func() { f.click("Done") }, func() { f.press(tea.Key{Code: tea.KeyEscape}) }} {
 		f.click("Columns")
 		f.gone("Sort: ", "Move here")
+		f.rule()
 		done()
 		f.see("Sort: size", "Move here")
 	}
@@ -168,9 +170,9 @@ func TestOptionsExplainThemselves(t *testing.T) {
 		if target.Action != keyHidden {
 			continue
 		}
-		got, ok := f.area.TipAt(target.Rect.X, target.Rect.Y)
-		if !ok || !strings.HasPrefix(got.Tip, "Hidden. ") || got.TipKey != "." {
-			t.Errorf("the tooltip is %q with %q", got.Tip, got.TipKey)
+		got, name, ok := f.area.TipAt(target.Rect.X, target.Rect.Y)
+		if !ok || name != "Hidden" || got.Tip == "" || got.TipKey != "." {
+			t.Errorf("the tooltip of %q is %q with %q", name, got.Tip, got.TipKey)
 		}
 		return
 	}

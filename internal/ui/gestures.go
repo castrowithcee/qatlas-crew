@@ -117,6 +117,7 @@ type target struct {
 	row     int // of the picker
 	prompt  *promptWindow
 	tip     string   // of the tooltip, where the kind alone does not tell it
+	name    string   // of its button for the tooltip, where the kind alone does not tell it
 	tipKey  string   // the key it names
 	area    *areaTab // of the Files window
 	pane    int      // of that window

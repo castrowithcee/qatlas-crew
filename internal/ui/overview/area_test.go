@@ -313,6 +313,7 @@ func TestClickAndEnterOpenTheDetails(t *testing.T) {
 	f.click("trunk")
 	f.sync()
 	f.has("‹ Overview", "trunk", "No code yet.")
+	looktest.WantRule(t, f.model, map[looktest.Case]int{})
 	f.click("‹ Overview")
 	f.click("worktree tree") // inside the space, so it has a page of its own
 	f.sync()

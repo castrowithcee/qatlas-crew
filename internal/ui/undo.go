@@ -16,6 +16,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -372,8 +373,24 @@ func (m *Model) drawUndo(c *canvas, area Rect) Rect {
 	return r
 }
 
+// filesHaveKeys reports that the keyboard is in a view of the files.
+func (m *Model) filesHaveKeys() bool {
+	if m.inFiles() {
+		return true
+	}
+	if k := m.viewWithKeys(); k != "" {
+		return k == state.KindFiles
+	}
+	_, tab := m.client.Tab()
+	return tab != nil && tab.Kind == state.KindFiles
+}
+
 func (m *Model) placeUndo(area Rect, add func(Surface, target)) {
 	if r, _, button := m.undoBox(area); button {
-		add(Surface{ID: "undo", Rect: r}, target{kind: onUndo, tip: "Take back this change", tipKey: "ctrl+z"})
+		at := target{kind: onUndo, name: undoWord, tip: "Take back this change"}
+		if m.filesHaveKeys() { // elsewhere ctrl+z goes to the program or to another view
+			at.tipKey = "ctrl+z"
+		}
+		add(Surface{ID: "undo", Rect: r}, at)
 	}
 }

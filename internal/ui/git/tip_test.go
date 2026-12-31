@@ -8,5 +8,6 @@ import (
 
 func TestTooltipsNameTheirKeys(t *testing.T) {
 	f := opened(t, 110, 20, longRepo())
+	f.rule()
 	looktest.WantKeyTip(t, f.model, "Stage", "space")
 }

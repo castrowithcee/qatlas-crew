@@ -22,7 +22,7 @@ var dockSides = []struct {
 // viewOptions is the button for the menu of a view.
 func (m *Model) viewOptions(kind state.Kind) barItem {
 	it := m.barButton("viewoptions:"+string(kind), cmp.Or(m.iconStyles().Icon(look.ActionIcon("Options")), "⋯"),
-		target{kind: onViewOptions, action: string(kind), tip: "Arrange this view and the sidebar"})
+		target{kind: onViewOptions, action: string(kind), name: "Options", tip: "Arrange this view and the sidebar"})
 	it.icon = true
 	return it
 }

@@ -127,6 +127,7 @@ func TestSelectingByMouseAndKey(t *testing.T) {
 	f.see("[ ] ▸", "Done")
 	f.click("[ ] ▸")
 	f.see("1 selected", "[x] ▸", "Move", "Copy paths", "Delete", "Done")
+	f.rule()
 	f.gone("+ New   ⌕", "⌕ Find")
 	f.click("Done")
 	f.gone("1 selected", "[x] ▸", "[ ] ▸")
