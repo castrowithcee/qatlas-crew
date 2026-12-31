@@ -89,6 +89,7 @@ type Host interface {
 	UnpackFiles(at api.FilesAt)
 	// DownloadZip is DownloadFiles for entries of one folder that are packed into one zip file name on the way.
 	DownloadZip(at []api.FilesAt, name string, sent tea.Msg)
+	DragHost
 	PreviewHost
 	UndoHost
 	RenameHost

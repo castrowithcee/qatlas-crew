@@ -62,6 +62,7 @@ type Model struct {
 	rename     *renaming              // the tab name being edited, nil if none
 	tabDrop    *tabDrop               // where a dragged tab would go, nil if nowhere
 	aim        *tabAim                // the dragged tab, nil while none is
+	filesDrag  *filesDrag             // the dragged files, nil while none are
 	rows       map[state.ID]rowScroll // by group
 	full       bool                   // only the terminals show
 	tour       tour
@@ -470,5 +471,5 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	}
 	m.drawScrollbars(c)
 	m.drawHover(c)
-	return m.drawTabZones(c, m.drawTour(c, cursor))
+	return m.drawFilesDrag(c, m.drawTabZones(c, m.drawTour(c, cursor)))
 }

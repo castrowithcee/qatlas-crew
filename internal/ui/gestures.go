@@ -344,6 +344,12 @@ func (m *Model) focusTarget(t target, ev Event) {
 }
 
 func (m *Model) gesture(g Gesture) {
+	if !m.draggedFiles(g) {
+		m.gestureOnTarget(g)
+	}
+}
+
+func (m *Model) gestureOnTarget(g Gesture) {
 	t, ok := m.targets[g.Surface]
 	if !ok {
 		m.gestureOnNothing(g)

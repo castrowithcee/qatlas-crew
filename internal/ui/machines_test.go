@@ -74,6 +74,11 @@ func (k *testKeeper) ShowFolder(at api.FilesAt) {
 // Folder implements FolderShower.
 func (k *testKeeper) Folder() api.FilesAt { return k.at }
 
+// FilesDropAt implements FilesDropper.
+func (k *testKeeper) FilesDropAt(int, int) FilesDrop {
+	return FilesDrop{In: k.at, At: Rect{Width: 9, Height: 3}}
+}
+
 func (k *testKeeper) Unsaved() Work              { return k.work }
 func (k *testKeeper) Store() tea.Cmd             { return nil }
 func (k *testKeeper) Reconnect(c *client.Client) { k.client = c }

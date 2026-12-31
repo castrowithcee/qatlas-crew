@@ -383,34 +383,6 @@ func TestACutThatFails(t *testing.T) {
 	})
 }
 
-func TestCommonRoot(t *testing.T) {
-	for _, tt := range []struct {
-		a, b, want string
-		at         api.FilesAt
-		below      string
-	}{
-		{"/srv/a", "/srv/a", "/srv/a", api.FilesAt{Root: "/srv/a", Path: "x/y"}, "x/y"},
-		{"/srv", "/srv/a", "/srv", api.FilesAt{Root: "/srv/a", Path: "x"}, "a/x"},
-		{"/srv/a", "/srv", "/srv", api.FilesAt{Root: "/srv/a"}, "a"},
-		{"/srv/a", "/srv/ab", "/", api.FilesAt{Root: "/srv/ab", Path: "x"}, "srv/ab/x"},
-		{"/", "/srv", "/", api.FilesAt{Root: "/srv"}, "srv"},
-		{`C:\Users`, `c:\Windows`, `C:\`, api.FilesAt{Root: `c:\Windows`, Path: "a/b"}, "Windows/a/b"},
-		{`C:\`, `C:\Users`, `C:\`, api.FilesAt{Root: `C:\`, Path: "a"}, "a"},
-		{`C:\Users`, `D:\Users`, "", api.FilesAt{}, ""},
-		{`\\host\share\a`, `\\host\share\b`, `\\host\share\`, api.FilesAt{Root: `\\host\share\b`, Path: "x"}, "b/x"},
-		{`\\host\one\a`, `\\host\two\a`, "", api.FilesAt{}, ""},
-		{"", "/srv", "", api.FilesAt{}, ""},
-	} {
-		got, ok := commonRoot(tt.a, tt.b)
-		if got != tt.want || ok != (tt.want != "") {
-			t.Errorf("%s and %s: %q, %t", tt.a, tt.b, got, ok)
-		}
-		if ok && belowRoot(got, tt.at) != tt.below {
-			t.Errorf("%+v is %q below %s", tt.at, belowRoot(got, tt.at), got)
-		}
-	}
-}
-
 // A saved window without a second pane says nothing about one, so that an earlier version reads it as before.
 func TestOnePaneIsSavedAsBefore(t *testing.T) {
 	b, err := json.Marshal(filesSaved{Open: true, Tabs: []filesPlace{{FilesAt: api.FilesAt{Root: "/srv"}}}})

@@ -1,6 +1,7 @@
 package files
 
 import (
+	"path"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -102,6 +103,12 @@ func (t target) into() (in api.FilesAt, marked string) {
 		marked = t.name
 	}
 	return api.FilesAt{Root: t.root, Path: strings.Join(t.dir, "/")}, marked
+}
+
+// folder is the path of the folder that new entries go to.
+func (t target) folder() string {
+	in, marked := t.into()
+	return path.Join(in.Path, marked)
 }
 
 // pasteEntries puts what was copied into the folder t is about, or else beside it.

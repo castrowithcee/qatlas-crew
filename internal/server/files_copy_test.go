@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -198,4 +199,35 @@ func TestFilesCopyEndsWithTheConnection(t *testing.T) {
 		defer s.fileJobs.mu.Unlock()
 		return len(s.fileJobs.jobs) == 0
 	})
+}
+
+// The server follows no link that leads out of the root, and says so for a link on the way to either side.
+func TestFilesCopyMovesOverALink(t *testing.T) {
+	dir, real := t.TempDir(), t.TempDir()
+	put(t, filepath.Join(dir, "here", "a"), "a")
+	put(t, filepath.Join(real, "there", "b"), "b")
+	if err := os.Symlink(real, filepath.Join(dir, "way")); err != nil {
+		t.Skip(err) // Windows asks for a right
+	}
+	c := startServer(t, newFake()).connect(proto.CapFilesUndo)
+	const why = "a link is in the way: open the folder at its real place"
+	root := api.FilesAt{Root: dir}
+	into := api.FilesCopy{FilesAt: api.FilesAt{Root: dir, Path: "way/there"}, From: root, Paths: []string{"here/a"}, Move: true}
+	if err := c.call(api.MethodFilesCopy, into, nil); err == nil || !strings.Contains(err.Error(), why) {
+		t.Errorf("says %v", err)
+	}
+	out := api.FilesCopy{FilesAt: api.FilesAt{Root: dir, Path: "here"}, From: root, Paths: []string{"way/there/b"}, Move: true}
+	got := c.finished(c.copies(out).Job)
+	if got.LeftCount != 1 || got.Left[0].Reason != why || got.Undo != "" || got.NoRights {
+		t.Errorf("%+v", got)
+	}
+	wantText(t, dir, "here/a", "a")
+	wantText(t, real, "there/b", "b")
+
+	// Below the link both sides are reached.
+	put(t, filepath.Join(real, "beside", "c"), "c")
+	below := filepath.Join(dir, "way")
+	in := api.FilesCopy{FilesAt: api.FilesAt{Root: below, Path: "beside"}, From: api.FilesAt{Root: below}, Paths: []string{"there/b"}, Move: true}
+	wantCopied(t, c.finished(c.copies(in).Job), api.EntryCopied{Status: api.FileMoved, Name: "b"})
+	wantText(t, real, "beside/b", "b")
 }

@@ -70,9 +70,15 @@ func (f *fleet) password(secret string) {
 func guarded(t *testing.T) (*fleet, *sudoOf) {
 	t.Helper()
 	f := alone(t, map[string]string{"a.txt": "a", "b.txt": "b", "sub": clienttest.Folder})
-	const b = "/srv/b.txt"
+	r := f.guards("/srv/b.txt")
+	f.takes("a.txt", "b.txt")
+	return f, r
+}
+
+// guards leaves what becomes of a path of the machine one to root.
+func (f *fleet) guards(path string) *sudoOf {
 	disk, server := f.disk("one"), f.servers["one"]
-	disk.Refuse(b, "no permission")
+	disk.Refuse(path, "no permission")
 	r := sudoOn(server)
 	server.Around(api.MethodFilesJobRead, func(was clienttest.Answer) clienttest.Answer {
 		return func(raw json.RawMessage) (any, string) {
@@ -91,13 +97,12 @@ func guarded(t *testing.T) (*fleet, *sudoOf) {
 				if code := r.refuse(true); code != "" {
 					return nil, code
 				}
-				disk.Refuse(b, "")
+				disk.Refuse(path, "")
 			}
 			return was(raw)
 		}
 	})
-	f.takes("a.txt", "b.txt")
-	return f, r
+	return r
 }
 
 func TestCopyingGoesOnWithSudo(t *testing.T) {

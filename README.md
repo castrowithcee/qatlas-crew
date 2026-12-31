@@ -277,7 +277,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - A button explains itself in a tooltip when the pointer rests on it, with its key at the end in the accent color, and
   a name cut short shows in full. A click, a key or the wheel closes it. Terminals and the narrow view have none.
   `tooltips: false` turns them off, also under `Appearance` in the settings.
-- Dragging over text [selects it](#copying). It never presses what it starts or ends on.
+- Dragging over text [selects it](#copying). It never presses what it starts or ends on. Only in the list of `Files` a
+  drag that starts on a file or folder takes that along, see [Files](#files).
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
 - `Qatlas Crew` at the left of the menu row opens the menu: the settings, the keys, reading the settings again,
   [checking the setup](#if-something-is-wrong) and detaching. In little width the names in that row give way to their
@@ -1123,6 +1124,14 @@ or of the worktree.
 - `Cut` (`ctrl+x`) takes entries as `Copy` does, and `Paste here` then moves them, to any folder of the same machine. The
   same question comes first if a name is taken, and `Undo` brings them back. Pasted on another machine, or on another
   drive of Windows, they are only copied and the originals stay.
+- Drag a file or folder of the list onto a folder in it, or onto `..`, to move it there, and one of several selected
+  entries to take all of them along. What letting go does stands next to the pointer, such as `Move notes.txt to docs`,
+  or why it does nothing, as for a folder over itself or something in it. The folder that takes them is highlighted.
+  `esc`, or letting go anywhere else, leaves everything as it is. The wheel scrolls the list meanwhile. If a name is
+  taken, `qcrew` asks first, and `Undo` brings them back. The [narrow view](#narrow-view) has no dragging.
+- A drag takes an entry along only if it starts on the row of one, and a click that slips to the next cell is none. The
+  text of an open file and of the matches of `Find text` is [selected by dragging](#copying) as before. To get the name
+  of an entry as text use `Copy path`, or select it with your terminal, most of which do that while `shift` is held.
 - In a space on another machine, `Upload` brings files from the machine `qcrew` runs on into the marked folder, or beside
   the marked file. `Download` puts the selected entries, or else the marked one, there. See
   [Upload and download](#upload-and-download). `Download as ZIP`, in the menu, packs them into one zip file on the way
@@ -1183,7 +1192,9 @@ space changes with it, and other clients do not see it.
   pane with the keyboard shows, and `Other pane` or `f6` goes to the other one. Closing the last tab of a pane closes it.
   With an older server, a search or a count of `Disk usage` in one pane ends that of the other one on the same machine.
 - `Cut` or `Copy` in one pane and `Paste here` in the other [move or copy](#files) files between them, also between
-  [machines](#copying-files-between-machines), which only copies.
+  [machines](#copying-files-between-machines), which only copies. Or [drag them](#files) into the other pane, onto a folder
+  there or anywhere else for the folder it shows: that moves within a machine, and copies to another machine or drive of
+  Windows.
 - A double-click or `Enter` on a file opens it in a tab beside its folder, or goes to the tab where it is open. It reads,
   edits and saves as in a space, with `Generate`, `Fill values`, `Blame`, the preview and `sudo`. `esc` goes back to the
   folder and leaves the file open. A place chosen in the sidebar shows in the tab of the folder, not over the file.
@@ -1696,8 +1707,9 @@ last picture stays and takes no input.
 ### Copying files between machines
 
 Copy entries in `Files` on one machine, go to a space on another one and paste them there, or use the two panes of the
-[Files window](#the-files-window). What you cut is copied too, and the originals stay. Both have to be connected, but
-neither has to be the one you sit at. On your own machine, `Send to` picks another machine and a folder there instead.
+[Files window](#the-files-window), where you can also drag them from one to the other. What you cut or drag is copied too,
+and the originals stay. Both have to be connected, but neither has to be the one you sit at. On your own machine, `Send to`
+picks another machine and a folder there instead.
 
 - If names are taken, `qcrew` asks once for all of them: `Keep both` gives the new ones another name, `Replace` takes the
   place of files and joins folders, `Skip` leaves them out. `Cancel` copies nothing.

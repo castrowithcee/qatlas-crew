@@ -1,0 +1,30 @@
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                                              ↯ Actions   ⤢
+ ‹ Back to demo          │ ▱ srv ×   +                                                                │ ▱ docs ×   +                                                     □ One pane
+                         │‹ › ↑  /srv ✎                                                               │‹ › ↑  /srv/docs ✎
+ Machines                │                                         + New   ⌕ Find   ☐ Select   ⋯ More │                                          + New   ⌕ Find   ☐ Select   ⋯ More
+▎● this machine          │────────────────────────────────────────────────────────────────────────────│─────────────────────────────────────────────────────────────────────────────
+ ● one                   │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦       │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+                         │    NAME ▲     SIZE  MODIFIED  OWNER                                        │    NAME ▲       SIZE  MODIFIED  OWNER
+ Places                  │    ────────────────────────────────                                        │    ──────────────────────────────────
+ ⌂ Home                  │>     ..                                                                    │>     ..
+ ▥ Whole disk            │  ▸ ▱ docs/                                                                 │    ▯ old.txt     3 B
+ ⌫ Trash                 │  ▸ ▱ sub/                                                                  │
+                         │    ▯ a.txt     1 B                                                         │
+ Recent                  │    ▯ b.txt     1 B                                                         │
+ ◷ docs                  │                                                                            │         Move a.txt to docs
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+                         │                                                                            │
+        « Collapse                                                                                    │
+ this machine  /srv

@@ -265,10 +265,8 @@ func (m *Model) copyFiles(v *machineView, on caller, at []api.FilesAt, said stri
 	if len(at) == 0 {
 		return
 	}
-	c := &copiedFiles{machine: v.ID, root: at[0].Root, cut: cut}
-	for _, one := range at {
-		c.paths = append(c.paths, one.Path)
-	}
+	c := filesOf(v.ID, at)
+	c.cut = cut
 	m.transfers.copied = c
 	hint := strconv.Itoa(len(at)) + " " + said + ", paste in any folder"
 	if m.grouped() && !cut {
@@ -307,13 +305,9 @@ func (m *Model) transfer(from, to transfer.Place, paths []string) bool {
 }
 
 func (m *Model) order(o transfer.Order) bool {
-	if !m.staysWithin(&o) {
-		for _, p := range []*transfer.Place{&o.From, &o.To} {
-			if why := m.reach(p); why != "" {
-				m.cannotReach(m.pop, notDone(o), *p, why)
-				return false
-			}
-		}
+	if p, why := m.unreachable(&o); why != "" {
+		m.cannotReach(m.pop, notDone(o), p, why)
+		return false
 	}
 	for _, j := range m.transfers.jobs {
 		if j.State == transfer.Done && j.Trouble == 0 { // there is nothing more to see
@@ -323,6 +317,19 @@ func (m *Model) order(o transfer.Order) bool {
 	m.transfers.all.Start(o)
 	m.followTransfers()
 	return true
+}
+
+// unreachable fills in the ways of o, or says which of its machines has none and why.
+func (m *Model) unreachable(o *transfer.Order) (at transfer.Place, why string) {
+	if m.staysWithin(o) {
+		return at, ""
+	}
+	for _, p := range []*transfer.Place{&o.From, &o.To} {
+		if why := m.reach(p); why != "" {
+			return *p, why
+		}
+	}
+	return at, ""
 }
 
 // reach fills in the way to the machine of p, or says why there is none.

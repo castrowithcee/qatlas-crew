@@ -2,7 +2,6 @@ package files
 
 import (
 	"fmt"
-	"path"
 	"slices"
 	"strings"
 
@@ -306,8 +305,7 @@ func (a *Area) newEntry(t target, what string) {
 	if a.refusedInto(t) {
 		return
 	}
-	in, marked := t.into()
-	t.dir, t.name = partsOf(path.Join(in.Path, marked)), ""
+	t.dir, t.name = partsOf(t.folder()), ""
 	title := map[string]string{opNewFile: "New file", opNewFolder: "New folder"}[what]
 	a.askName(opMsg{t, what}, title, "Create", "In "+whichFolder(keyOf(t.dir))+".")
 }
