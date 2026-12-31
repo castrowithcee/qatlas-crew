@@ -8,18 +8,18 @@
 |   │  Appearance       │ Theme                                                          auto       ▾ ▐│   |
 |   │  Sidebar          │ auto follows light and dark of the terminal                                 ▐│   |
 |   │  Tabs             │                                                                             ▐│   |
-|   │  Panes            │ Status line                                                            ● on ▐│   |
-|   │  Mouse            │ Branch, changes and push state of the folder you work in                    ▐│   |
-|   │  Terminal         │                                                                             ▐│   |
-|   │  Machines         │ Widest narrow view                                             50           ▐│   |
-|   │  Integrations     │ Columns. This terminal is 106 columns wide                                  ▐│   |
-|   │  Sentinel         │                                                                             ▐│   |
-|   │  Prompt editor    │ Tooltips                                                               ● on ▐│   |
-|   │  Keys             │ What a button does, when the pointer rests on it                            ▕│   |
-|   │  Snippets         │                                                                             ▕│   |
-|   │  Files            │ Redraw on focus                                                        ● on ▕│   |
-|   │  Notifications    │ When the terminal gets the focus back                                       ▕│   |
-|   │  Updates          │                                                                             ▕│   |
+|   │  Panes            │ Terminal colors                                            like the theme ▾ ▐│   |
+|   │  Mouse            │ Colors a program sets itself stay as they are. A                            ▐│   |
+|   │  Terminal         │ background picture or transparency of your terminal                         ▐│   |
+|   │  Machines         │ shows only with the second                                                  ▐│   |
+|   │  Integrations     │                                                                             ▐│   |
+|   │  Sentinel         │ Status line                                                            ● on ▕│   |
+|   │  Prompt editor    │ Branch, changes and push state of the folder you work in                    ▕│   |
+|   │  Keys             │                                                                             ▕│   |
+|   │  Snippets         │ Widest narrow view                                             50           ▕│   |
+|   │  Files            │ Columns. This terminal is 106 columns wide                                  ▕│   |
+|   │  Notifications    │                                                                             ▕│   |
+|   │  Updates          │ Tooltips                                                               ● on ▕│   |
 |   │                   │                                                                              │   |
 | ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯ § |
 
@@ -33,18 +33,18 @@
 |eeebehhhhhhhhhhhhhhhhhhgefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkgbeee|
 |eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
 |eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllllgbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccccccccccccccccccgbeee|
+|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
 |eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccccccccccccccgbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllllgbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeegefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllllibeee|
+|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeibeee|
 |eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllllibeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeegeffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccccccccccccccibeee|
+|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
 |eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeegeffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllllibeee|
 |cccbeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc|
 

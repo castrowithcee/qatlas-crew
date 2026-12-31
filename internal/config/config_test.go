@@ -201,14 +201,15 @@ func TestTerminalImages(t *testing.T) {
 
 func TestSaveContents(t *testing.T) {
 	for content, want := range map[string]struct{ on, unknown bool }{
-		"":                                  {false, true},
-		"format: 1\n":                       {false, false},
-		"format: 1\nsave_contents: true\n":  {true, false},
-		"format: 1\nsave_contents: false\n": {false, false},
-		"format: 1\nsave_contents: maybe\n": {false, true},
-		"format: 1\ntheme: maybe\n":         {false, false},
-		"format: 9\nsave_contents: true\n":  {false, true},
-		"format: 1\nsave_contents: [\n":     {false, true},
+		"":                                   {false, true},
+		"format: 1\n":                        {false, false},
+		"format: 1\nsave_contents: true\n":   {true, false},
+		"format: 1\nsave_contents: false\n":  {false, false},
+		"format: 1\nsave_contents: maybe\n":  {false, true},
+		"format: 1\ntheme: maybe\n":          {false, false},
+		"format: 1\nterminal_colors: mine\n": {false, false},
+		"format: 9\nsave_contents: true\n":   {false, true},
+		"format: 1\nsave_contents: [\n":      {false, true},
 	} {
 		f := ReadFile(writeSettings(t, content))
 		if on, unknown := f.Config.SaveContents, f.Unknown("save_contents"); on != want.on || unknown != want.unknown {

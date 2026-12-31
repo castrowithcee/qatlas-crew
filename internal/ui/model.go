@@ -433,6 +433,7 @@ func (m *Model) View() tea.View {
 	c := newCanvas(m.width, m.height, m.method)
 	c.profile = m.colors.profile
 	c.paint(look.Current().Ground)
+	c.usePrograms(m.colors.programs)
 	cursor, at := m.placeCursor(c, m.draw(c))
 	icons := m.placeIcons(c)
 	v := tea.NewView(m.drawTip(c.render()))
