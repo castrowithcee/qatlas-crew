@@ -11,7 +11,8 @@
 |  + new agent                          ▐|
 | menu ─────────────────────────────────▐|
 |  Files                                ▐|
-|  Actions                              ▐|
+|  All files                            ▕|
+|  Actions                              ▕|
 |  Settings                             ▕|
 |  + new space                          ▕|
 |  Pane…                                ▕|
@@ -19,7 +20,6 @@
 |  Tab…                                 ▕|
 |  Space…                               ▕|
 |  Go to                                ▕|
-|  Snippets                             ▕|
 | × Close   home · ❯ 1                   |
 | 0 waiting · 0 working                  |
 
@@ -36,7 +36,7 @@
 |dddddddddddddddddddddddddddddddddddddddc|
 |fffffccccccccccccccccccccccccccccccccccc|
 |dddddddddddddddddddddddddddddddddddddddc|
-|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddj|
 |dddddddddddddddddddddddddddddddddddddddj|
 |dddddddddddddddddddddddddddddddddddddddj|
 |dddddddddddddddddddddddddddddddddddddddj|

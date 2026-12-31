@@ -8,7 +8,7 @@ import (
 
 // offline are the actions that need no connection.
 var offline = map[string]bool{actDetach: true, "settings": true, "help": true, "toggle_sidebar": true,
-	"fullscreen": true, actAllFiles: true, "update": true, "open_notification_target": true, "transfers": true, "doctor": true, actSession: true}
+	"fullscreen": true, actAllFiles: true, "update": true, "open_notification_target": true, "transfers": true, "doctor": true, actSession: true, actTour: true}
 
 // awayKey takes every key while the machine is away: what needs no
 // connection works, and nothing is kept for later.
@@ -41,7 +41,7 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 			}
 		case onPinned, onHost, onFull, onUnfull, onPrompt, onNotice, onToast, onUndo, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
 			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar,
-			onFiles, onFilesTab, onFilesClose, onFilesNew, onFilesStep, onPlace, onPlaces, onPlacesBar:
+			onFiles, onFilesTab, onFilesClose, onFilesNew, onFilesPlaces, onFilesStep, onPlace, onPlaces, onPlacesBar:
 			add(s, t)
 		case onAreaBody:
 			if t.area != nil {

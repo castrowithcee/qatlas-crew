@@ -15,7 +15,8 @@ import (
 
 // buttonTips say what the buttons of windows and of the prompt editor do, by their labels.
 var buttonTips = map[string]string{
-	"Add machine": "Save another machine to work on", "Cancel": "Close without doing it",
+	"Show me around": "A short tour of the places on the screen",
+	"Add machine":    "Save another machine to work on", "Cancel": "Close without doing it",
 	"Close": "Close this window", "Connect": "Save the machine and connect to it",
 	"Copy": "Copy the files here", "Copy address": "Copy the address of the preview",
 	"Copy all": "Copy the whole text", "Copy line": "Copy the line that leads to the preview",
@@ -186,7 +187,8 @@ var menuNames = map[targetKind]string{onMenu: "Menu", onNewSpace: newSpaceLabel,
 var frameTips = map[targetKind]struct{ sentence, action string }{
 	onFiles: {"All files on all machines, apart from any space", actAllFiles}, onFilesClose: {"Close this tab", actCloseTab},
 	onFilesNew: {"Another tab with this folder", actNewTab}, onFilesStep: {"Go to the tab beside this one", ""},
-	onRetry: {"Start the program again", ""}, onClose: {"Close this tab", "close_tab"},
+	onFilesPlaces: {"Machines, places and recent folders", ""},
+	onRetry:       {"Start the program again", ""}, onClose: {"Close this tab", "close_tab"},
 	onNewTab: {"New tab, a terminal. A right-click has agents too", actNewTab}, onPrev: {"Show the tabs before", ""},
 	onNext:        {"Show the tabs after", ""},
 	onSplitButton: {"A new terminal left, right, above or below", ""},

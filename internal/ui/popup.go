@@ -60,6 +60,8 @@ func (m *Model) overlayGesture(t target, g Gesture) {
 		return
 	}
 	switch {
+	case t.kind == onTour:
+		m.tourGesture(t, g)
 	case t.kind == onSwitch || t.kind == onBack || t.kind == onModeKey:
 		m.footGesture(t, g)
 	case t.kind == onPick || t.kind == onPicker || t.kind == onAway:
@@ -79,8 +81,9 @@ func (m *Model) overlayGesture(t target, g Gesture) {
 type entry struct {
 	label string
 	run   func(*Model)
-	key   string // shown at its right, as bound when the menu opened
-	as    string // the label of its action in the table of icons, if not label
+	key   string       // shown at its right, as bound when the menu opened
+	as    string       // the label of its action in the table of icons, if not label
+	icon  tui.IconName // in place of the one from there
 }
 
 // sep is a line between two groups of a menu.
@@ -107,7 +110,7 @@ func (m *Model) openMenuOver(under overlay, x, y int, lost func(*Model) bool, en
 			cut = len(c.entries) > 0
 			continue
 		}
-		name := look.ActionIcon(cmp.Or(e.as, e.label))
+		name := cmp.Or(e.icon, look.ActionIcon(cmp.Or(e.as, e.label)))
 		c.entries, c.icons = append(c.entries, e), append(c.icons, name)
 		c.menu.Labels = append(c.menu.Labels, e.label)
 		c.menu.Icons = append(c.menu.Icons, styles.Icon(name))

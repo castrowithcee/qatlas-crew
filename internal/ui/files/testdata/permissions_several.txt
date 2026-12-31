@@ -3,7 +3,7 @@
  · demo                  │4 selected
                          │ ➜ Move   ✐ Rename   ▤ Pack   ❐ Copy paths   ⌫ Delete   ✓ Done
                     ╭──────────────────────────────────────────────────────────╮────────────────────
-                    │ Permissions 3 entries                                  × │
+                    │ Permissions 3 entries                                  × │en   ⎇ .git   ▦
                     │ ──────────────────────────────────────────────────────── │
                     │ Owner    different, stays as it is                       │
                     │         ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  │
@@ -26,5 +26,5 @@
                          │
                          │
                          │
-        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+        « Collapse
 

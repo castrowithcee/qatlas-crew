@@ -26,6 +26,7 @@ type layout struct {
 	// covered says that a view shows in place of the groups, of which only one row with all tabs is left.
 	covered bool
 	files   Rect // the row of tabs of the Files window, which then shows in place of all that is of a space
+	ways    Rect // the row above it in the narrow view, with the places and the way back
 }
 
 // fullArrange splits a terminal for full screen. The status line stays, with the way back, even in a single row.
@@ -78,7 +79,7 @@ func (m *Model) layout() layout {
 	l.clearFoot()
 	m.placeDock(&l)
 	if m.inFiles() {
-		l.giveFiles()
+		l.giveFiles(m.narrow())
 	}
 	return l
 }
@@ -112,6 +113,7 @@ func roomOf(r Rect) api.Size {
 // relayout follows a change of what shows where.
 func (m *Model) relayout() {
 	m.dirty = true
+	m.followTour()
 	m.checkRename()
 	m.followNarrow()
 	m.checkViews()

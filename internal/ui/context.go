@@ -297,6 +297,7 @@ func (m *Model) globalMenu(x, y int) {
 		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(m.terminal()) }, key: m.boundKey("snippets", 0)},
 		entry{label: "Reload config", run: (*Model).reloadConfig, key: m.boundKey("reload_config", 0),
 			as: "Read the settings file again"},
+		entry{label: tourName, run: (*Model).startTour, key: m.boundKey(actTour, 0)},
 		sep,
 		entry{label: doctorTitle, run: (*Model).showDoctor, key: m.boundKey("doctor", 0)},
 		entry{label: leftoversTitle, run: (*Model).showLeftovers, key: m.boundKey("leftovers", 0)},

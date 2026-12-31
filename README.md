@@ -111,6 +111,12 @@ its first letters `sr`. `enter` or a click does it, `esc` closes the list. A spl
 its own, with its own row of tabs. `Files`, `Git` and `Overview` open in a [second sidebar](#second-sidebar). Then
 pick `Detach`: the programs keep running, and `qcrew` shows them and your tabs again as you left them.
 
+At the first start, `Show me around` in the welcome window points at the places of the screen one after the other:
+the menu, spaces and agents, the tabs, `Overview`, `Files` and `Git`, all files and `Actions`, in the [narrow
+view](#narrow-view) the switcher. `Take the tour` in the menu and in the list of actions starts it again. `Next` or
+`enter` and `right` go on, `Back` or `left` go back, `Skip` or `esc` end it. While it runs, full screen is off and the
+sidebar is open.
+
 - Before you type, the list is short. `Here` holds what can be done with the active pane or tab, `Edit prompt` first
   in a pane with an agent, and `Always` holds `Go to`, `Snippets`, `All files`, `Settings`, `Keys` and `Detach`.
 - Once you type, it finds every action, single settings, spaces, tabs, agents, [snippets](#snippets) and your own
@@ -232,7 +238,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
-on), `toggle_sidebar`, `fullscreen`, `full_width`, `cycle_area` (Overview, Files, Git), `toggle_second_sidebar`,
+on), `toggle_sidebar`, `tour`, `fullscreen`, `full_width`, `cycle_area` (Overview, Files, Git), `toggle_second_sidebar`,
 `transfers`, `doctor`, `leftovers`, `trash`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
@@ -485,10 +491,12 @@ first row, and a large button fills the two rows at the bottom, so that it stays
 - `Edit prompt` opens a line above that button. Its `Large` button gives the editor the whole screen, and `Line` there
   brings the line back.
 - Only the active tab shows. The switcher has the tabs `Spaces` and `Agents`, and below the list the tabs of all groups,
-  `Overview`, `Files`, `Git`, `Edit prompt`, `Settings`, `+ new space` and menus with every other action. Swipe to
-  scroll, tap to go there, long-press a space, an agent or a tab for its menu.
+  `Overview`, `Files`, `Git`, `All files`, `Edit prompt`, `Settings`, `+ new space` and menus with every other action.
+  Swipe to scroll, tap to go there, long-press a space, an agent or a tab for its menu.
 - `Overview`, `Files`, `Git` and an open file fill the screen. `‹ Terminal`, above the button, leads back, from a file
   `‹ Files` to the list.
+- `All files` opens [the Files window](#the-files-window) with the machines, places, favorites and recent folders behind
+  `Places ▾` and `Back to the space` at the top. Its tabs and folders stay when the terminal gets wider or narrower.
 - In copy and resize mode the two bottom rows hold the buttons to move, select, copy and leave instead. Long-press a
   pane for its menu.
 - On very narrow terminals long names are cut with `…`.
@@ -1035,11 +1043,12 @@ or of the worktree.
   press `Enter` on it. The folder you come from stays open. `Parent folder` (`u`) does the same, and `Back to space`
   (`b`) returns. The path at the top left leads back up too.
 - The actions stand at the top right. Click a row to mark it, double-click a file or press `Enter` to open it in a tab
-  of its own. Below the list you switch hidden entries, `.git`, sorting and columns. `.git`, the folder of a repository
-  or the file of a worktree, is off at first and shows only while hidden entries do. Both switches are also on the
-  settings page under `Files`, hold in every space and stay after a restart. At the right of a name stands its state
-  in git, which colors the name too, also among the matches of `Find`: `M` changed, `?` new, `S` staged, `!` conflict. A
-  folder with changes in it has a dot, `•`, in the color of the most urgent one. What git ignores is only dimmed.
+  of its own. The row above the list switches sorting, folders first, hidden entries, `.git` and columns. `.git`, the
+  folder of a repository or the file of a worktree, is off at first and shows only while hidden entries do. Both
+  switches are also on the settings page under `Files`, hold in every space and stay after a restart. At the right of a
+  name stands its state in git, which colors the name too, also among the matches of `Find`: `M` changed, `?` new, `S`
+  staged, `!` conflict. A folder with changes in it has a dot, `•`, in the color of the most urgent one. What git
+  ignores is only dimmed.
 - `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A
   match opens the file at its line, also where it is open already. `Filter` (`/`) looks only through the folders you
   have opened.
@@ -1196,10 +1205,16 @@ space changes with it, and other clients do not see it.
   It suggests what the machine of the tab has there, and `Tab` completes, `Enter` goes there and `Esc` cancels. The path
   of a file opens its folder with the file marked. A path that is not there is named up to the first part that is
   missing.
-- The sidebar shows `Machines`, `Places` and `Recent` in place of spaces and agents. A machine opens with your home
+- The sidebar shows `Machines`, `Places`, `Favorites` and `Recent` in place of spaces and agents. A machine opens with your home
   folder there, and one that is not connected says why: a click signs in or connects it. `Places` are those of the
   machine of the tab: `Home`, `Downloads` if there is such a folder, `Whole disk` and `Trash`. `Recent` holds the last 8
   folders of all machines, without the places.
+- `Favorites` are folders and files of all machines, the same list as in Qatlas Files. `Add to favorites` and
+  `Remove from favorites` in the context menu of an entry change it, also in the view `Files` of a space. A favorite
+  of another machine names it. Its host counts as a machine of `qcrew` if the name is the target of that machine or
+  `ssh -G` gives both the same user, host and port. A dimmed one is on a machine `qcrew` does not know, and a click
+  opens `Add machine` with it. A file favorite opens its folder with the file marked. Changes by other programs show
+  within a few seconds. A file that cannot be read stays as it is, and the list says so.
 - `Back to` with the name of the space, `Files` again, or going to a space or an agent, as with `Go to`, leads back. A
   line below it says how many agents wait for you, and a click on it shows their list. The window keeps its tabs
   meanwhile, also after you detach and start `qcrew` again.
@@ -1210,7 +1225,7 @@ space changes with it, and other clients do not see it.
 - `Preview in browser` serves the folder of the file and nothing above it, also within a git repository. A file at the
   top of a disk has no preview, as its page could read the whole disk.
 - If the connection to a machine breaks off, its tabs say so and go on in the same folder or file once it is back.
-- The narrow view has no Files window.
+- In the [narrow view](#narrow-view) `All files` in the switcher opens the window.
 
 #### Preview in the browser
 
@@ -1803,6 +1818,10 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 [Sentinel](#sentinel), and `tools/`, which holds programs downloaded with your consent, such as Node.js. To remove
 that Node.js, switch Sentinel off or install Node 22 or newer, then delete `tools/node/`. `qcrew` creates the folders
 itself, readable only by you (`0700`, files `0600`) on Linux and macOS.
+
+The [favorites](#the-files-window) are in `~/.qatlas/files/favorites.yaml` on the machine `qcrew` runs on, not below
+`QCREW_HOME`, also if Qatlas Files is not installed. You may edit the file: a change from `qcrew` keeps comments, tags
+and unknown fields.
 
 Every new pane gets a folder of its own for temporary files in `tmp/`, named to its programs with `TMPDIR` on Linux and
 macOS, `TEMP` and `TMP` on Windows, and `CLAUDE_CODE_TMPDIR`. A value you set for a pane yourself wins. The folder goes

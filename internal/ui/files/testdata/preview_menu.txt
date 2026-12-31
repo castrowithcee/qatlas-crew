@@ -3,14 +3,14 @@
  · demo                  │ │ ↗ Open                     enter ▐
                          │ │ ☻ Blame                          ▐
                          │─│ ◍ Preview in browser             ▐───────────────────────────
-                         │ │ ⛨ Safe preview                   ▐ED  OWNER
-                         │ │ + New file                     n ▐─────────
-                         │ │ + New folder                   N ▐
+                         │ │ ⛨ Safe preview                   ▐rs first   ◉   ⎇   ▦
+                         │ │ + New file                     n ▐ED  OWNER
+                         │ │ + New folder                   N ▐─────────
                          │ │ ⧉ Clone repository               ▐
                          │ │ ▽ Filter                       / ▐
                          │ │ ⌕ Find text                    f ▐
-                         │>│ ◔ Disk usage                     ▐
-                         │ │ ⇡ Parent folder                u ▐
+                         │ │ ◔ Disk usage                     ▐
+                         │>│ ⇡ Parent folder                u ▐
                          │ ├──────────────────────────────────▐
                          │ │ ➜ Move                           ▐
                          │ │ ✐ Rename                      f2 ▐
@@ -20,5 +20,5 @@
                          │ │ ± Compare with...                ▐
                          │ ├──────────────────────────────────▕
                          │ │ ❐ Copy path                      ▕
-        « Collapse         │ ↦ Insert path into shell         ▕rs first   ◉   ⎇   ▦
+        « Collapse         │ ↦ Insert path into shell         ▕
                            ╰──────────────────────────────────╯

@@ -59,14 +59,14 @@ func TestWelcomeWithoutAgents(t *testing.T) {
 }
 
 func TestWelcomeLeadsToTheSettings(t *testing.T) {
-	for button, section := range map[int]string{1: sectionIntegrations, 2: "Appearance"} {
+	for button, section := range map[int]string{2: sectionIntegrations, 3: "Appearance"} {
 		for _, way := range []string{"key", "click"} {
 			f, _ := greeted(t, wide, 24, true, answer(integrationList()))
 			if way == "click" {
 				f.on("choice:" + string(rune('0'+button)))
 				f.settle()
 			} else {
-				for range 3 - button { // from the right around to the left
+				for range 4 - button { // from the right around to the left
 					f.press("tab")
 				}
 				f.press("enter")

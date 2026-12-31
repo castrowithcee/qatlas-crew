@@ -32,7 +32,8 @@ func (m *Model) welcome() {
 
 func (m *Model) showWelcome(found []api.Integration) {
 	d := &dialog{title: welcomeTitle, width: welcomeWidth, lines: welcomeLines(m.narrow(), m.actionsKeys()),
-		buttons: []string{"Start"}, picks: []func(*Model){func(*Model) {}}, under: m.pop}
+		buttons: []string{"Start", "Show me around"}, picks: []func(*Model){func(*Model) {}, (*Model).startTour},
+		under: m.pop}
 	var names []string
 	for _, a := range found {
 		if a.Found() && a.State != api.IntegrationInstalled {

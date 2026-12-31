@@ -45,7 +45,7 @@ func TestNewVersionShowsInTheMenuRow(t *testing.T) {
 	updating(f, "v1.1.0")
 	f.snapshot("update_hint")
 	f.on("menu")
-	f.wantEntries("Update to 1.1.0...", "Settings", "Actions", "Keys", "Go to", "Snippets", "Reload config", "Doctor", "Leftover processes", "Detach")
+	f.wantEntries("Update to 1.1.0...", "Settings", "Actions", "Keys", "Go to", "Snippets", "Reload config", "Take the tour", "Doctor", "Leftover processes", "Detach")
 }
 
 func TestNewVersionShowsInTheNarrowView(t *testing.T) {
@@ -73,7 +73,7 @@ func TestNoHintWithoutANewVersion(t *testing.T) {
 			continue
 		}
 		f.on("menu")
-		f.wantEntries("Settings", "Actions", "Keys", "Go to", "Snippets", "Reload config", "Doctor", "Leftover processes", "Check for updates...", "What's new", "Detach")
+		f.wantEntries("Settings", "Actions", "Keys", "Go to", "Snippets", "Reload config", "Take the tour", "Doctor", "Leftover processes", "Check for updates...", "What's new", "Detach")
 	}
 }
 
