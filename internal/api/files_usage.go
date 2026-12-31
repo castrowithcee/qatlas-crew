@@ -2,9 +2,9 @@ package api
 
 import "maps"
 
-// The methods that count what takes the room below a folder of the server's machine. A connection has at most one
-// count: files.usage.start gives up the one before, and it ends with the connection. A server without
-// proto.CapFilesUsage lacks them.
+// The methods that count what takes the room below a folder of the server's machine. A connection has few counts
+// at a time, one in an older server: files.usage.start gives up the oldest one beyond that, first one that is over. They
+// end with the connection. A server without proto.CapFilesUsage lacks them.
 const (
 	MethodFilesUsageStart = "files.usage.start" // FilesAt, FileUsageStarted
 	MethodFilesUsageRead  = "files.usage.read"  // FileUsageRead, FileUsage

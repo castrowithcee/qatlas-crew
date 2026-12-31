@@ -121,10 +121,13 @@ type FileContent struct {
 }
 
 // FilesSearch searches below the folder Path, for names or contents. A new search of a connection ends the one
-// before it, and an empty Query does nothing else.
+// before it with the same Search, and an empty Query does nothing else.
 type FilesSearch struct {
 	FilesAt
 	Query string `json:"query"`
+	// Search is any name for what searches, so that others can at the same time. A server without
+	// proto.CapFilesSearches has one search for the connection.
+	Search string `json:"search,omitempty"`
 	// Ignored also searches what git ignores.
 	Ignored bool `json:"ignored,omitempty"`
 }

@@ -175,6 +175,38 @@ func TestFileSearchEndsTheOneBefore(t *testing.T) {
 	}
 }
 
+// Searches with a name go on beside each other, and only one with the same name ends one.
+func TestFileSearchesWithNames(t *testing.T) {
+	dir := t.TempDir()
+	put(t, filepath.Join(dir, "a"), "a")
+	c := &client{done: make(chan struct{})}
+	search := func(name, query string) deferred {
+		t.Helper()
+		out, err := c.filesFind(api.FilesSearch{FilesAt: api.FilesAt{Root: dir}, Query: query, Ignored: true, Search: name})
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, _ := out.(deferred)
+		return d
+	}
+	ends := func(d deferred, want string) {
+		t.Helper()
+		if res, err := d(); err != nil || res.(api.FileMatches).End != want {
+			t.Errorf("%+v, %v, want %q", res, err, want)
+		}
+	}
+	left, right, older := search("left", "a"), search("right", "a"), search("", "a")
+	again := search("left", "a")
+	ends(left, api.SearchCanceled)
+	ends(older, "")
+	search("left", "")
+	ends(again, api.SearchCanceled)
+	ends(right, "")
+	if len(c.files.searches.runs) != 0 {
+		t.Errorf("%d searches are left", len(c.files.searches.runs))
+	}
+}
+
 func listInParts(t *testing.T, c *testClient, at api.FilesAt, count int, root string) {
 	t.Helper()
 	var first, part api.FileList

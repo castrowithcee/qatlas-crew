@@ -145,8 +145,7 @@ func TestUsageStops(t *testing.T) {
 		"end": func(c *testClient, job, _ string) {
 			c.must(api.MethodFilesUsageEnd, api.FileUsageRef{Job: job}, nil)
 		},
-		"another one": func(c *testClient, _, dir string) { startCount(c, dir, "other") },
-		"connection":  func(c *testClient, _, _ string) { _ = c.conn.Close() },
+		"connection": func(c *testClient, _, _ string) { _ = c.conn.Close() },
 	} {
 		t.Run(name, func(t *testing.T) {
 			holdCounts(t)
@@ -164,6 +163,32 @@ func TestUsageStops(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Two panes count at the same time. A count that is over makes room before one that runs.
+func TestTwoCountsAtATime(t *testing.T) {
+	open := holdCounts(t)
+	dir := t.TempDir()
+	put(t, filepath.Join(dir, "slow", "b"), "b")
+	put(t, filepath.Join(dir, "other", "c"), "c")
+	c := startServer(t, newFake()).connect(proto.CapFilesUsage)
+	slow := startCount(c, dir, "")
+	other := startCount(c, dir, "other")
+	counted(c, other, "")
+	again := startCount(c, dir, "other")
+	counted(c, again, "")
+	c.wantCode(api.CodeNotFound, api.MethodFilesUsageRead, api.FileUsageRead{FileUsageRef: api.FileUsageRef{Job: other}})
+	if readCount(c, slow, "").Done {
+		t.Error("the count that runs has ended")
+	}
+	last := startCount(c, dir, "")
+	startCount(c, dir, "other") // for which the oldest of two that run goes
+	c.wantCode(api.CodeNotFound, api.MethodFilesUsageRead, api.FileUsageRead{FileUsageRef: api.FileUsageRef{Job: slow}})
+	close(open)
+	if got := counted(c, last, ""); got.Failed || len(got.Entries) != 2 {
+		t.Errorf("%+v", got)
+	}
+	noCount(t)
 }
 
 func TestUsageMarksWhatCannotBeRead(t *testing.T) {

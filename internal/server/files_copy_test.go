@@ -83,6 +83,26 @@ func TestFilesCopyMoves(t *testing.T) {
 	wantText(t, dir, "d/b", "b")
 }
 
+// Folders apart have the top of the disk in common, which is how the user interface names both then.
+func TestFilesCopyMovesBelowTheTopOfTheDisk(t *testing.T) {
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	put(t, filepath.Join(dir, "from", "a"), "a")
+	put(t, filepath.Join(dir, "to", "x"), "x")
+	top := filepath.VolumeName(dir) + string(filepath.Separator)
+	below := func(name string) string { return filepath.ToSlash(filepath.Join(dir, name)[len(top):]) }
+	c := startServer(t, newFake()).connect(proto.CapFilesUndo)
+	got := c.finished(c.copies(api.FilesCopy{FilesAt: api.FilesAt{Root: top, Path: below("to")}, From: api.FilesAt{Root: top},
+		Paths: []string{below("from/a")}, Move: true}).Job)
+	wantCopied(t, got, api.EntryCopied{Status: api.FileMoved, Name: "a"})
+	wantText(t, dir, "to/a", "a")
+	wantUndone(t, askUndo(c, api.FilesUndo{Undo: got.Undo}),
+		api.EntryUndone{Path: below("to/a"), Status: api.FileUndone, To: below("from/a")})
+	wantText(t, dir, "from/a", "a")
+}
+
 func TestFilesCopyRefuses(t *testing.T) {
 	dir := t.TempDir()
 	put(t, filepath.Join(dir, "a"), "a")

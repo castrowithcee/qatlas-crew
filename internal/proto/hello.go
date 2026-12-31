@@ -93,6 +93,9 @@ const (
 	// CapFilesUsage means that the server counts what takes the room in a folder,
 	// see the methods "files.usage" of package api.
 	CapFilesUsage = "files.usage"
+	// CapFilesSearches means that a connection can have several searches of files at a
+	// time, each with a name, see "files.find" of package api.
+	CapFilesSearches = "files.searches"
 	// CapFilesRenameMany means that the server knows the method "files.rename.many".
 	CapFilesRenameMany = "files.rename.many"
 	// CapFilesCopy means that the server copies and moves files within its machine
