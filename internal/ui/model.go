@@ -4,7 +4,6 @@ import (
 	"errors"
 	"os"
 	"time"
-	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
@@ -17,9 +16,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
-
-// pasteChunk keeps a paste below the size of a request however it is encoded.
-const pasteChunk = 256 << 10
 
 // ErrNoSpace ends a client when the last space has closed.
 var ErrNoSpace = errors.New("the last space was closed")
@@ -401,30 +397,6 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 	m.swallowed[k.Code] = true
 	m.perform(t)
 	return true
-}
-
-func (m *Model) paste(text string) {
-	m.dropTip()
-	m.texts.program.outdatedBy(text)
-	if m.pop == nil { // else it goes there
-		m.clearSelection()
-	}
-	if !m.touring() && !m.askForeign(text) {
-		m.pasteHere(text)
-	}
-}
-
-// pasteText sends a paste in pieces.
-func (m *Model) pasteText(id state.ID, text string) {
-	m.noteTyped(id)
-	for len(text) > 0 {
-		n := min(len(text), pasteChunk)
-		for n < len(text) && !utf8.RuneStart(text[n]) {
-			n--
-		}
-		m.client.Send(api.MethodPanePaste, api.PanePaste{Pane: id, Text: text[:n]})
-		text = text[n:]
-	}
 }
 
 // View implements tea.Model.
