@@ -122,6 +122,8 @@ type Sidebar struct {
 	Collapsed []state.ID `json:"collapsed,omitempty"`
 	// Cards shows the repositories of a space as cards, not as a table.
 	Cards bool `json:"cards,omitempty"`
+	// MarkdownRaw shows Markdown files as their source, not formatted.
+	MarkdownRaw bool `json:"markdown_raw,omitempty"`
 	// SnippetSource is the source the list of snippets shows alone, "" for all.
 	SnippetSource string `json:"snippet_source,omitempty"`
 	// LastAgent is the id of the agent that "New agent" started last.
@@ -157,6 +159,15 @@ func (s *Sidebar) CardsView() bool { return s.Cards }
 // SetCardsView chooses between cards and table and remembers it.
 func (s *Sidebar) SetCardsView(cards bool) {
 	s.Cards = cards
+	s.save()
+}
+
+// MarkdownSource reports that Markdown files show as their source.
+func (s *Sidebar) MarkdownSource() bool { return s.MarkdownRaw }
+
+// SetMarkdownSource chooses between source and formatted and remembers it.
+func (s *Sidebar) SetMarkdownSource(source bool) {
+	s.MarkdownRaw = source
 	s.save()
 }
 

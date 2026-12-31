@@ -16,16 +16,16 @@ type absPath struct {
 }
 
 // windows reports that the machine of the area is one.
-func (a *Area) windows() bool { return a.client.ServerOS() == "windows" }
+func (a *base) windows() bool { return a.client.ServerOS() == "windows" }
 
-func (a *Area) separator() string {
+func (a *base) separator() string {
 	if a.windows() {
 		return `\`
 	}
 	return "/"
 }
 
-func (a *Area) separators() string {
+func (a *base) separators() string {
 	if a.windows() {
 		return `/\`
 	}
@@ -33,7 +33,7 @@ func (a *Area) separators() string {
 }
 
 // parsePath takes an absolute path, or one that starts with ~ if home is known. It reports false for any other.
-func (a *Area) parsePath(text, home string) (absPath, bool) {
+func (a *base) parsePath(text, home string) (absPath, bool) {
 	seps := a.separators()
 	if rest, ok := strings.CutPrefix(text, "~"); ok && (rest == "" || strings.IndexByte(seps, rest[0]) >= 0) {
 		if home == "" {
@@ -59,7 +59,7 @@ func (a *Area) parsePath(text, home string) (absPath, bool) {
 }
 
 // topOf splits off the root: "/", on Windows a drive or a share. "/" alone stands there for the list of drives.
-func (a *Area) topOf(text string) (top, rest string) {
+func (a *base) topOf(text string) (top, rest string) {
 	if !a.windows() {
 		if rest, ok := strings.CutPrefix(text, "/"); ok {
 			return "/", rest
@@ -81,7 +81,7 @@ func (a *Area) topOf(text string) (top, rest string) {
 }
 
 // upTo is the path with its first n names.
-func (a *Area) upTo(p absPath, n int) string {
+func (a *base) upTo(p absPath, n int) string {
 	if n == 0 {
 		return p.top
 	}

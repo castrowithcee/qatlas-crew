@@ -228,9 +228,12 @@ func surface(c *client.Client, f *far, side *ui.Sidebar, o manager.Options) (m *
 		case state.KindFiles:
 			list := files.New(c)
 			list.Switches = side.FileSwitches
+			list.Markdown = side
 			return list
 		case state.KindFile:
-			return files.NewFile(c, t.Dir, t.Path)
+			file := files.NewFile(c, t.Dir, t.Path)
+			file.Markdown = side
+			return file
 		case state.KindGit:
 			return git.New(c)
 		case state.KindDiff:

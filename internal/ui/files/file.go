@@ -30,13 +30,18 @@ type File struct {
 	blame *blaming  // nil while only the text shows
 	rows  blameRows // of the last drawing
 
+	// Markdown remembers how the user last looked at Markdown.
+	Markdown MarkdownChoice
+
+	textWidth, textHeight int // of the text in the last drawing
+
 	opening bool // the editor is on the way
 	mayAsk  bool // the user has just opened it, so sudo may be asked for
 }
 
 // NewFile returns the area of the file path below root.
 func NewFile(c *client.Client, root, path string) *File {
-	f := &File{base: newBase(c), syntax: code.New(), root: root, path: path, doc: &document{}}
+	f := &File{base: newBase(c), syntax: code.New(), root: root, path: path, doc: &document{}, Markdown: &ownChoice{}}
 	f.base.area = f
 	return f
 }
@@ -73,6 +78,7 @@ func (f *File) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	default:
 		f.answered(msg)
 	}
+	f.syncMarkdown()
 	if f.Editing() {
 		if recolor := f.buf.editor.Recolor(); recolor != nil {
 			f.cmds = append(f.cmds, recolor)
@@ -109,6 +115,9 @@ func (f *File) answered(msg tea.Msg) {
 	case editCopyMsg:
 		f.copyEdited(msg.b)
 	default:
+		if md := f.doc.md; md != nil && md.Handle(msg) {
+			return
+		}
 		if f.buf != nil {
 			f.buf.editor.Handle(msg)
 		}
@@ -175,12 +184,13 @@ func (f *File) key(msg tea.KeyPressMsg) (done bool) {
 
 // searching reports that the text to search for in the shown file is typed.
 func (f *File) searching() bool {
-	d := f.shownDoc()
-	return !f.Editing() && d.view != nil && d.view.Input() == tui.InputText
+	v := f.reader()
+	return !f.Editing() && v != nil && v.Input() == tui.InputText
 }
 
 func (f *File) viewKey(msg tea.KeyPressMsg) (done bool) {
-	v := f.shownDoc().view
+	v := f.reader()
+	defer f.tookLink(false) // Enter does not follow a link
 	switch {
 	case v != nil && msg.Keystroke() == "ctrl+f" && !f.searching():
 		v.Act(tui.ActionSearch)
@@ -206,7 +216,7 @@ func (f *File) paste(text string) {
 	case f.Editing():
 		f.editPaste(f.buf, text)
 	case f.searching():
-		f.shownDoc().view.Paste(text)
+		f.reader().Paste(text)
 	}
 }
 
@@ -223,10 +233,11 @@ func (f *File) gesture(g ui.Gesture) {
 	case f.selects(g):
 	case f.Editing():
 		f.editGesture(f.buf, g)
-	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left && f.shownDoc().view != nil:
+	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left && f.reader() != nil:
 		r := f.mouseMap().Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: g.LX, Y: g.LY})
 		r.Double = g.Kind == ui.DoubleClick // the map is new for each click and knows none
-		f.shownDoc().view.Click(r)
+		f.reader().Click(r)
+		f.tookLink(g.Mods&api.ModCtrl != 0)
 	}
 }
 
@@ -236,8 +247,8 @@ func (f *File) wheel(steps int) {
 		f.buf.compare.scroll(steps)
 	case f.Editing():
 		f.buf.editor.Wheel(steps)
-	case f.shownDoc().view != nil:
-		f.shownDoc().view.Wheel(steps)
+	case f.reader() != nil:
+		f.reader().Wheel(steps)
 	}
 }
 
@@ -287,10 +298,11 @@ func (f *File) viewText(g *page, d *document) {
 	case f.blame != nil:
 		f.viewBlame(g, d, f.iconStyles())
 	default:
-		styles := f.iconStyles()
-		out, targets := d.view.View(styles, g.width, g.room())
-		if d.jump() {
-			out, targets = d.view.View(styles, g.width, g.room())
+		f.textWidth, f.textHeight = g.width, g.room()
+		styles, v := f.iconStyles(), f.reader()
+		out, targets := v.View(styles, g.width, g.room())
+		if d.md != nil && f.jumpMarkdown(d) || d.md == nil && d.jump() {
+			out, targets = v.View(styles, g.width, g.room())
 		}
 		g.body(look.Restyle(out, targets), targets)
 	}

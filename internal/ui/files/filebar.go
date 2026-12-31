@@ -32,6 +32,7 @@ func (f *File) headButtons() (out []look.Action) {
 	if f.editable() {
 		out = append(out, look.Action{Key: "e", Label: "Edit"})
 	}
+	out = append(out, f.viewButtons()...)
 	if f.needsSudo() {
 		out = append(out, look.Action{Key: barUseSudo, Label: "Use sudo"})
 	}
@@ -45,6 +46,17 @@ func (f *File) headButtons() (out []look.Action) {
 		out = append(out, look.Action{Key: barInsertPath, Label: "Insert path"})
 	}
 	return f.sudoButtons(out)
+}
+
+// viewButtons switch between the formatted text and its source.
+func (f *File) viewButtons() []look.Action {
+	switch {
+	case !f.formattable():
+		return nil
+	case f.Markdown.MarkdownSource():
+		return []look.Action{{ID: doFormatted, Label: viewLabels[doFormatted]}}
+	}
+	return []look.Action{{ID: doSource, Label: viewLabels[doSource]}}
 }
 
 // footButtons confirm and cancel, at the bottom right. The main one is Active.
@@ -128,6 +140,9 @@ func (f *File) do(id string) bool {
 		return true
 	}
 	switch id {
+	case doSource, doFormatted:
+		f.Markdown.SetMarkdownSource(id == doSource)
+		return true
 	case doBlame:
 		if !f.client.Blames() {
 			f.host.Outdated("Blame")
@@ -197,5 +212,5 @@ func (f *File) scrollRow(step int) {
 	if step < 0 {
 		key = keyUp
 	}
-	f.shownDoc().view.Act(key)
+	f.reader().Act(key)
 }

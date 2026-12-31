@@ -61,6 +61,13 @@ func (m *Model) follow(url string) {
 	}
 }
 
+// OpenAddress implements Host.
+func (h areaHost) OpenAddress(url string) {
+	if !h.gone() {
+		h.m.follow(url)
+	}
+}
+
 // linkHover is the pointer while Ctrl is held, and what the server said about
 // an address written in the text there.
 type linkHover struct {

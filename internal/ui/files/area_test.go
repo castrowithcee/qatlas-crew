@@ -53,8 +53,8 @@ func TestOnlyADoubleClickOpens(t *testing.T) {
 		opened []string
 	}{
 		"list":      {"", []string{"docs/", "main.go"}, []string{"guide.md", "println"}},
-		"find name": {"Find", []string{"docs/guide.md", "main.go"}, []string{"# Guide", "println"}},
-		"find text": {"Find text", []string{"docs/guide.md", "main.go"}, []string{"# Guide", "println"}},
+		"find name": {"Find", []string{"docs/guide.md", "main.go"}, []string{"⟨ Source", "println"}},
+		"find text": {"Find text", []string{"docs/guide.md", "main.go"}, []string{"⟨ Source", "println"}},
 	} {
 		for i, row := range tt.rows { // the first one is marked from the start
 			t.Run(name+" "+row, func(t *testing.T) {
