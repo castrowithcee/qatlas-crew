@@ -1,0 +1,59 @@
+| ≡ Qatlas Crew ▾   + New space   ▱ Files                                                    ↯ Actions   ⤢ |
+| ❖ Spaces 1  ⚇ Agents 0  │ ❯ 1  ×   +   ◫ Split                                                         ▱ |
+| · one                   │● Read(src/a.go:12) and /etc/hosts in src                                       |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|        « Collapse                                                                                        |
+| ◖                                                                                                        |
+
+|aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
+|ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc|
+|fffgggfffffffffffffffffffe.......hhhhhhhhhhh......hhhhhhhhhh....hhh......................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbe...............................................................................b|
+|cccccccccccccccccccccccccc...............................................................................b|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+
+a "\x1b[1;2;7;97;40m"
+b "\x1b[97;40m"
+c "\x1b[2;7;97;40m"
+d "\x1b[1;7;96;40m"
+e "\x1b[90;40m"
+f "\x1b[7;97;40m"
+g "\x1b[1;7;97;40m"
+h "\x1b[96m"
+cursor none

@@ -5,6 +5,7 @@
 package ui
 
 import (
+	"cmp"
 	"encoding/json"
 	"slices"
 
@@ -19,10 +20,13 @@ import (
 
 // linkPress is a Ctrl+click that waits to learn whether there is a link. What
 // the button does meanwhile is kept.
-type linkPress struct{ events []Event }
+type linkPress struct {
+	pane   state.ID
+	events []Event
+}
 
-// askLink takes a Ctrl+press on a pane. A link there is opened, and the press
-// reaches neither the program nor a selection.
+// askLink takes a Ctrl+press on a pane. A link or path there is opened, and the
+// press reaches neither the program nor a selection.
 func (m *Model) askLink(ev Event) bool {
 	if ev.Kind != Press || ev.Button != Left || ev.Mods&api.ModCtrl == 0 || !m.mouseSettings().Capture {
 		return false
@@ -32,24 +36,41 @@ func (m *Model) askLink(ev Event) bool {
 	if !ok || t.kind != onScreen || t.tile.screen == nil {
 		return false
 	}
-	p := &linkPress{events: []Event{ev}}
+	p := &linkPress{t.tile.id, []Event{ev}}
 	m.link = p
-	at := cell(t.tile, ev.X-t.tile.inner.X, ev.Y-t.tile.inner.Y)
+	at, was := cell(t.tile, ev.X-t.tile.inner.X, ev.Y-t.tile.inner.Y), still(t.tile.screen)
+	if path := m.pathsOf(t.tile.id).at(was, at); path != nil && m.findsPaths() {
+		m.clickedLink(p, "", path)
+		return true
+	}
 	m.client.Call(api.MethodPaneLink, at, func(res json.RawMessage, err error) {
-		if m.link != p {
-			return
-		}
-		m.link = nil
 		var out api.Link
 		if err == nil && json.Unmarshal(res, &out) == nil && browser.Check(out.URL) == nil {
-			m.follow(out.URL)
+			m.clickedLink(p, out.URL, nil)
 			return
 		}
+		m.findPath(was, at, func(path *api.PanePath) { m.clickedLink(p, "", path) })
+	})
+	return true
+}
+
+// clickedLink ends the wait of p with an address, a path or neither.
+func (m *Model) clickedLink(p *linkPress, url string, path *api.PanePath) {
+	if m.link != p {
+		return
+	}
+	m.link = nil
+	switch {
+	case url == "" && path == nil:
 		for _, held := range p.events {
 			m.route(held)
 		}
-	})
-	return true
+	case m.paths.left: // and no program gets the click, or the link would open twice
+	case path != nil:
+		m.openPath(p.pane, *path)
+	default:
+		m.follow(url)
+	}
 }
 
 func openAddress(url string) error { return browser.Open(url, browser.Options{}) }
@@ -155,7 +176,7 @@ func (m *Model) askHover() {
 	}
 	s := t.screen
 	c := &s.Cells[at.Row*int(s.Cols)+at.Col]
-	if c.Link != "" || c.Text == "" || c.Text == " " || m.hover.found.covers(at, s.Revision) {
+	if c.Link != "" || c.Text == "" || c.Text == " " || m.hover.found.covers(at, s.Revision) || m.pathsOf(t.id).at(s, at) != nil {
 		return
 	}
 	m.hover.asking = true
@@ -212,22 +233,10 @@ func (m *Model) underlineLink(c *canvas, t tile) {
 	s := under.screen
 	index := at.Row*int(s.Cols) + at.Col
 	spans := hyperlinkSpans(s, index)
-	if spans == nil && s.Cells[index].Link == "" && m.hover.found.covers(at, s.Revision) {
+	if path := m.pathsOf(t.id).at(s, at); spans == nil && path != nil {
+		spans = path.Spans
+	} else if spans == nil && s.Cells[index].Link == "" && m.hover.found.covers(at, s.Revision) {
 		spans = m.hover.found.spans
 	}
-	for _, span := range spans {
-		row := span.Row - t.skip
-		if row < 0 || row >= rows(t) {
-			continue
-		}
-		for x := max(span.Start, 0); x <= min(span.End, int(s.Cols)-1, t.inner.Width-1); x++ {
-			drawn := c.CellAt(t.inner.X+x, t.inner.Y+row)
-			if drawn == nil || drawn.Width == 0 || drawn.Style.Underline != uv.UnderlineNone {
-				continue
-			}
-			marked := *drawn
-			marked.Style.Underline = uv.UnderlineSingle
-			c.Buffer.SetCell(t.inner.X+x, t.inner.Y+row, &marked)
-		}
-	}
+	restyle(c, t, spans, func(style *uv.Style, _ *proto.Cell) { style.Underline = cmp.Or(style.Underline, uv.UnderlineSingle) })
 }

@@ -16,6 +16,3 @@ func (a *Area) favoriteChoices(t target) []ui.Choice {
 	}
 	return a.host.FavoriteChoices(t.at(), e.Kind == api.FileKindDir || e.OpenDir)
 }
-
-// MarkEntry implements ui.EntryMarker.
-func (a *Area) MarkEntry(path string) { a.at.markName, a.at.openMarked = path, false }

@@ -213,11 +213,11 @@ func TestCtrlClickOpensLinks(t *testing.T) {
 				f.send(ctrl(5, 1)...)
 				got := f.requests()
 				// Without a link the click is one like any other.
-				want := 1
+				want := 2
 				if mouse != proto.MouseOff {
-					want = 3
+					want = 4
 				}
-				if len(got) != want || got[0] != link {
+				if len(got) != want || got[0] != link || !strings.HasPrefix(got[1], "pane.paths ") {
 					t.Errorf("%q: got %v", bad, got)
 				}
 			}

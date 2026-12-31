@@ -21,6 +21,7 @@ func TestSplitFromMenuAndList(t *testing.T) {
 			f := startGroups(t, 200, 40, "2")
 			ids := f.stacks()
 			f.rightClick("pane:" + string(f.tabPane(ids[1])))
+			f.requests()
 			f.choose(way.label)
 			f.want(fmt.Sprintf(`stack.split {"stack":%q,"direction":%q,"focus":true}`, ids[1], way.direction))
 			made := f.client.Stack()
@@ -140,6 +141,7 @@ func TestZoomIsOfAGroup(t *testing.T) {
 		other = f.stacks()[1]
 	}
 	f.rightClick("pane:" + string(f.tabPane(other)))
+	f.requests()
 	f.choose("Zoom")
 	f.settle()
 	f.want(focus(other), zoom)

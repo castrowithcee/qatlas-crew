@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"runtime"
+
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
@@ -41,6 +43,9 @@ func (m *Model) applyTheme() {
 // palette concern nobody else, and drawing after each would hold up the keys.
 func (m *Model) noteTerminal(msg tea.Msg) (done bool) {
 	m.noteIcons(msg)
+	if v, ok := msg.(tea.TerminalVersionMsg); ok && leavesLinks(runtime.GOOS, "", v.Name) {
+		m.paths.left = true
+	}
 	if gathered, ok := msg.(paletteMsg); ok {
 		for _, answer := range gathered.from.take() {
 			if i, c, ok := appearance.PaletteColor(answer); ok {

@@ -5,6 +5,9 @@
 package files
 
 import (
+	"path"
+	"strings"
+
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
@@ -53,6 +56,7 @@ type place struct {
 	markName   string     // the path of the entry to mark once it is listed
 	openMarked bool       // it is a match, to open then
 	wanted     *[]string  // the folder ShowDir asked for
+	entry      string     // to mark in it
 	note       string     // above the list
 	selecting  bool       // the boxes show also while nothing is selected
 	git        bool       // the browser was given .git
@@ -155,7 +159,21 @@ func (a *Area) show(msg ui.AreaShown) {
 }
 
 // ShowDir implements ui.DirShower.
-func (a *Area) ShowDir(dir []string) { a.at.wanted = &dir }
+func (a *Area) ShowDir(dir []string) { a.at.wanted, a.at.entry = &dir, "" }
+
+// MarkEntry implements ui.EntryMarker.
+func (a *Area) MarkEntry(path string) {
+	if a.at.wanted != nil {
+		a.at.entry = path
+	} else {
+		a.at.markOnce(path)
+	}
+}
+
+// markOnce marks an entry once its folder is listed. A hidden one shows then.
+func (p *place) markOnce(entry string) {
+	p.markName, p.openMarked, p.peek = entry, false, strings.HasPrefix(path.Base(entry), ".")
+}
 
 // takeWanted starts over in the folder ShowDir asked for.
 func (a *Area) takeWanted(p *place) {
@@ -166,6 +184,9 @@ func (a *Area) takeWanted(p *place) {
 		p.open = nil
 		p.forget()
 		p.list = listing{seq: p.list.seq, want: *p.wanted}
+		if p.entry != "" {
+			p.markOnce(p.entry)
+		}
 	}
 	p.wanted = nil
 }
