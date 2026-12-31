@@ -86,6 +86,7 @@ var Actions = []Action{
 	{Name: "next_agent", Group: SpacesAndTabs, Help: "Next agent", Desc: "In the list of agents"},
 	{Name: "focus_agent", Group: SpacesAndTabs, Help: "Agent by number", Desc: "Show that agent", Indexed: true},
 	{Name: "help", Group: Everywhere, Help: "All keys", Desc: "And how to work with the mouse"},
+	{Name: "tour", Group: Everywhere, Help: "Take the tour", Desc: "What stands where, in a minute"},
 	{Name: "settings", Group: Everywhere, Help: "Settings", Desc: "Looks, keys and behavior"},
 	{Name: "goto", Group: Everywhere, Help: "Go to a space or pane", Desc: "All spaces, tabs and agents"},
 	{Name: "snippets", Group: Everywhere, Help: "Snippets", Desc: "Insert, run and manage"},

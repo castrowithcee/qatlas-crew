@@ -27,12 +27,12 @@
 |  Clones                                |
 |  Full screen                           |
 |  Keys                                  |
+|  Take the tour                         |
 |  Reload config                         |
 |  Doctor                                |
 |  Leftover processes                    |
 |  Trash                                 |
 |  Detach                                |
-|                                        |
 |                                        |
 |                                        |
 |                                        |

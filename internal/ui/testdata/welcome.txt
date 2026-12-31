@@ -15,7 +15,7 @@
 |               │ Found on this machine: Claude Code, Codex. Connected to Crew, they       │               |
 |               │ continue their conversations after a restart.                            │               |
 |               │                                                                          │               |
-|               │                                       Settings   Connect agents   Start  │               |
+|               │                      Settings   Connect agents   Show me around   Start  │               |
 |               ╰──────────────────────────────────────────────────────────────────────────╯               |
 |                         │                                                                                |
 |                         │                                                                                |
@@ -40,7 +40,7 @@
 |bbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkbbkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccbccccccccccccccccbdddddddbhbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbccccccccccbccccccccccccccccbccccccccccccccccbdddddddbhbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
