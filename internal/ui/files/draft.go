@@ -146,6 +146,15 @@ func (f *File) Unsaved() ui.Work {
 	return ui.WorkNone
 }
 
+// UnsavedText implements ui.TextKeeper.
+func (f *File) UnsavedText() string {
+	if !f.Editing() {
+		return ""
+	}
+	text, _ := f.buf.editor.Snapshot()
+	return text
+}
+
 // Store implements ui.Keeper.
 func (f *File) Store() tea.Cmd {
 	f.storeDraft()

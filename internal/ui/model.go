@@ -278,7 +278,7 @@ func (m *Model) sync() {
 	err := m.syncMachines()
 	m.syncing = false
 	if err != nil {
-		m.quit(err)
+		m.endFor(err)
 		return
 	}
 	m.bell = m.client.Rang() || m.bell

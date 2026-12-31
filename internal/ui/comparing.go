@@ -45,7 +45,7 @@ func (m *Model) endArea(a *areaTab) {
 
 // endAreas ends what all areas do, at once, as the user interface ends.
 func (m *Model) endAreas() {
-	all := slices.Concat(m.areas.tabs, m.areas.left, m.files.tabs)
+	all := slices.Concat(m.areas.tabs, m.areas.left, m.files.tabs, m.files.left)
 	for _, p := range m.areas.parked {
 		all = append(all, p.views...)
 	}

@@ -361,7 +361,7 @@ func (a *areaTab) within(id state.ID) bool {
 
 // store asks every area to keep its work.
 func (m *Model) store() {
-	for _, a := range slices.Concat(m.areas.tabs, m.areas.left) {
+	for _, a := range slices.Concat(m.areas.tabs, m.areas.left, m.files.tabs, m.files.left) {
 		m.storeArea(a)
 	}
 }
@@ -414,6 +414,9 @@ func (m *Model) tryLeave() {
 	if m.away() {
 		m.client.GiveUp()
 	}
+	if !d.keeps {
+		m.settleFiles()
+	}
 	switch work := m.workLostBy(d); {
 	case work == WorkPending && !d.sure:
 	case (work == WorkAtRisk || m.stopsCopying(d)) && !m.signaled && !d.sure:
@@ -427,7 +430,7 @@ func (m *Model) tryLeave() {
 // workLostBy is the worst work that ends with d.
 func (m *Model) workLostBy(d *departure) Work {
 	if !d.keeps {
-		return max(m.unsaved(""), m.parkedWork(""))
+		return max(m.unsaved(""), m.parkedWork(""), m.filesWork(""))
 	}
 	tabs := slices.DeleteFunc(slices.Clone(m.areas.tabs), (*areaTab).docked)
 	return worstWork(append(tabs, m.areas.left...))

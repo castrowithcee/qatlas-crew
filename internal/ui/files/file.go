@@ -19,7 +19,7 @@ type File struct {
 	base
 	syntax     *code.Highlighter
 	root, path string
-	space      state.ID // of the tab, or its worktree group
+	space      state.ID // of the tab, or its worktree group, "" in the Files window
 
 	doc    *document
 	buf    *buffer      // of the editor, also after it has closed until its draft is dropped
