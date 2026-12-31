@@ -1,13 +1,13 @@
 package files
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -16,58 +16,58 @@ const (
 	boxStart, boxWidth = 2, 4
 	// boxTarget starts the item of the target of a box.
 	boxTarget = "\x00t"
+	// optionTarget is the item of the buttons of the options, whose Action is that of the kit.
+	optionTarget = "option"
+	// leastEntries are the rows the entries keep before their options give way: titles, rule and three entries.
+	leastEntries = 5
 )
 
-// entries draws the browser. The kit puts a box before every entry and controls for a selection below, which Files
-// shows in its head instead: the boxes only while selecting, the controls never. The options are a bar of Files.
+// entries draws the browser with the bar of its options below the path line. The kit puts a box before every entry,
+// which shows only while selecting.
 func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
-	boxes := p.selecting || p.count() > 0
-	drawn := width
-	if !boxes {
-		drawn += boxWidth
+	bar, buttons := a.optionBar(p, width, height)
+	inner := height - len(bar)
+	var view string
+	var targets []tui.Target
+	if p.selecting || p.count() > 0 {
+		view, targets = p.browser.View(a.host.WithIcons(a.styles), width, inner)
+	} else {
+		view, targets = a.unboxed(p, width, inner)
 	}
-	// The status line of the kit takes more lines than the bar, which the list is given back.
-	bar, buttons := look.Toolbar(width, a.options(p))
-	spare := max(statusLines(p, drawn)-len(bar), 0)
-	// The frame of the search field ends where the area does, so it comes from a drawing of that width. That one goes
-	// first, so that the list keeps the place of the other.
-	var narrow string
-	var narrowTargets []tui.Target
-	if !boxes {
-		narrow, narrowTargets = p.browser.View(a.host.WithIcons(a.styles), width, height+spare)
-	}
-	view, targets := p.browser.View(a.host.WithIcons(a.styles), drawn, height+spare)
 	lines := strings.Split(view, "\n")
-	first := controlsFrom(targets)
-	if first < 0 {
-		first = len(lines)
-	}
-	var controls []tui.Target
-	targets = slices.DeleteFunc(targets, func(t tui.Target) bool {
-		if t.Rect.Y >= first {
-			controls = append(controls, t)
-		}
-		return t.Rect.Y >= first
-	})
-	if !boxes {
-		targets = unboxed(lines, targets, width, first)
-		targets = fitSearch(lines, targets, strings.Split(narrow, "\n"), narrowTargets)
-	}
-	if len(controls) > 0 {
-		controls = append(controls, tui.Target{Zone: controls[0].Zone, Action: keyGit, Tip: "Show or hide .git"})
-		from := max(min(len(lines), height)-len(bar), first) // the bar stays at the bottom
-		lines = slices.Concat(lines[:first], make([]string, from-first), bar)
-		controls = tui.OffsetTargets(placed(controls, buttons), 0, from)
-	}
-	if len(lines) > height {
-		lines = lines[:height]
-	}
-	targets = slices.DeleteFunc(append(targets, controls...), func(t tui.Target) bool { return t.Rect.Y >= height })
 	dressArchives(p, lines, targets, a.styles.Glyph(tui.GlyphExpanded))
 	if p == a.at {
 		a.sayOnlyGit(p, lines, targets, width)
 	}
-	return strings.Join(lines, "\n"), targets
+	for i := range targets {
+		if targets[i].Rect.Y > 0 {
+			targets[i].Rect.Y += len(bar)
+		}
+	}
+	return strings.Join(slices.Insert(lines, 1, bar...), "\n"), append(targets, tui.OffsetTargets(buttons, 0, 1)...)
+}
+
+// optionBar draws the options of the browser as buttons. In little height it gives way to the entries.
+func (a *Area) optionBar(p *place, width, height int) ([]string, []tui.Target) {
+	options := a.options(p)
+	lines, targets := look.Toolbar(width, options)
+	lines = lines[:max(min(len(lines), height-1-leastEntries), 0)]
+	for i := range targets { // one for each option, in their order
+		t, o := &targets[i], options[i]
+		t.Item, t.Action = optionTarget, tui.ActionID(o.ID)
+		t.Tip, t.TipKey = ui.Tip(o.Label, o.Desc, o.Key, t.Rect.Width)
+	}
+	return lines, slices.DeleteFunc(targets, func(t tui.Target) bool { return t.Rect.Y >= len(lines) })
+}
+
+// clickBrowser is Click of the browser that also takes the buttons of its options.
+func clickBrowser(b *tui.FileBrowser, r tui.MouseResult) tui.FileResult {
+	if r.Item == optionTarget {
+		res, _ := b.ActOption(r.Action)
+		return res
+	}
+	res, _ := b.Click(r)
+	return res
 }
 
 // fitSearch puts the rows of the search field of the narrow drawing, and the targets on them, in place of those of
@@ -91,66 +91,42 @@ func fitSearch(lines []string, targets []tui.Target, narrow []string, narrowTarg
 	return targets
 }
 
-// options are the switches of the browser with their state. The ID of each is its action of the kit, but for .git.
+// options are the switches of the browser with their state, none while the columns are chosen. The ID of each is its
+// action of the kit, but for .git.
 func (a *Area) options(p *place) []look.Action {
+	if p.choosing() {
+		return nil
+	}
 	b := p.browser
+	by := map[tui.FileSortBy]string{tui.FileSortName: "name", tui.FileSortSize: "size",
+		tui.FileSortModified: "date", tui.FileSortType: "type"}
 	var out []look.Action
-	add := func(id tui.ActionID, label string, on bool) {
-		out = append(out, look.Action{ID: string(id), Label: label, Active: on})
+	add := func(id tui.ActionID, label, desc string, on bool) {
+		out = append(out, look.Action{ID: string(id), Key: a.keys.Label(id), Label: label, Desc: desc, Active: on})
 	}
-	if sort := b.Sort(); sort.By != tui.FileSortNone && !b.Searching() {
-		by := map[tui.FileSortBy]string{tui.FileSortName: "name", tui.FileSortSize: "size",
-			tui.FileSortModified: "date", tui.FileSortType: "type"}
-		add(keySort, "Sort: "+by[sort.By], false)
-		way := "Ascending"
-		if sort.Descending {
-			way = "Descending"
+	for _, o := range b.Options() {
+		switch o.Action {
+		case keySort:
+			add(o.Action, "Sort: "+by[b.Sort().By], "By the next of name, size, date and type", false)
+		case keyReverse:
+			way := "Ascending"
+			if b.Sort().Descending {
+				way = "Descending"
+			}
+			add(o.Action, way, "Turn the order around", false)
+		case keyDirsFirst:
+			add(o.Action, "Folders first", "Before the files, or among them", o.On)
+		case keyHidden:
+			add(o.Action, "Hidden", "Entries whose name starts with a dot", o.On)
+			if p == a.at { // choosing a folder to move to keeps to the setting
+				out = append(out, look.Action{ID: string(keyGit), Label: ".git",
+					Desc: "The data of a repository, while hidden entries show", Active: p.git})
+			}
+		case keyColumns:
+			add(o.Action, "Columns", "Choose what shows beside the name", false)
 		}
-		add(keyReverse, way, false)
-		add(keyDirsFirst, "Folders first", sort.DirsFirst)
 	}
-	add(keyHidden, "Hidden", b.ShowsHidden())
-	if p == a.at { // choosing a folder to move to keeps to the setting
-		add(keyGit, ".git", p.git)
-	}
-	add(keyColumns, "Columns", false)
 	return look.Iconed(a.iconStyles(), out)
-}
-
-// statusLines is how many lines the status line of the kit fills.
-func statusLines(p *place, width int) int {
-	chips := []string{fmt.Sprintf("%d selected", p.count()), "range", "clear selection"}
-	if sort := p.browser.Sort(); sort.By != tui.FileSortNone && !p.browser.Searching() {
-		way := "ascending"
-		if sort.Descending {
-			way = "descending"
-		}
-		chips = append(chips, "sort: name", "^ "+way, "[x] folders first") // the other orders are as long
-	}
-	lines, x := 1, 2
-	for _, chip := range append(chips, "[x] hidden entries", "columns") {
-		if x > 2 && x+3+len(chip) > width {
-			lines, x = lines+1, 2
-		}
-		if x > 2 {
-			x += 3
-		}
-		x += len(chip)
-	}
-	return lines
-}
-
-// placed gives the controls of the kit the places of the buttons that stand for them.
-func placed(controls, buttons []tui.Target) (out []tui.Target) {
-	for _, b := range buttons {
-		id, _ := look.ActionClicked(tui.MouseResult{Item: b.Item})
-		if i := slices.IndexFunc(controls, func(c tui.Target) bool { return string(c.Action) == id }); i >= 0 {
-			c := controls[i]
-			c.Rect = b.Rect
-			out = append(out, c)
-		}
-	}
-	return out
 }
 
 // pathLine draws the path of the folder for the head from a browser of its own, so that the one on the screen is
@@ -163,29 +139,28 @@ func (a *Area) pathLine(p *place, width int) (string, []tui.Target) {
 	return line, slices.DeleteFunc(targets, func(t tui.Target) bool { return t.Rect.Y != 0 })
 }
 
-// controlsFrom is the first line of the status line, -1 if there is none.
-func controlsFrom(targets []tui.Target) int {
-	first := -1
-	for _, t := range targets {
-		if t.Action != keyRange {
-			continue
-		}
-		if first = t.Rect.Y; t.Rect.X == 2 {
-			first-- // the count before it has its own line
-		}
-	}
-	return first
+// unboxed draws the browser without the boxes: wider than the area, with their cells cut out.
+func (a *Area) unboxed(p *place, width, height int) (string, []tui.Target) {
+	styles := a.host.WithIcons(a.styles)
+	// The frame of the search field ends where the area does, so it comes from a drawing of that width. That one goes
+	// first, so that the list keeps the place of the other.
+	narrow, narrowTargets := p.browser.View(styles, width, height)
+	view, targets := p.browser.View(styles, width+boxWidth, height)
+	lines := strings.Split(view, "\n")
+	targets = cutBoxes(lines, targets, width)
+	targets = fitSearch(lines, targets, strings.Split(narrow, "\n"), narrowTargets)
+	return strings.Join(lines, "\n"), targets
 }
 
-// unboxed cuts the cells of the boxes out of lines drawn boxWidth wider than the area.
-func unboxed(lines []string, targets []tui.Target, width, controls int) []tui.Target {
+// cutBoxes cuts the cells of the boxes out of lines drawn boxWidth wider than the area.
+func cutBoxes(lines []string, targets []tui.Target, width int) []tui.Target {
 	typed := map[int]bool{} // the line of the filter
 	for _, t := range targets {
 		typed[t.Rect.Y] = typed[t.Rect.Y] || t.Action == tui.ActionSearch && t.Item == ""
 	}
 	for y, line := range lines {
 		switch cell := ansi.Strip(ansi.Cut(line, boxStart, boxStart+boxWidth)); {
-		case typed[y] || y >= controls:
+		case typed[y]:
 		case strings.TrimSpace(cell) == "" || cell == "[ ] " || cell == "[x] ":
 			line = ansi.Cut(line, 0, boxStart) + ansi.Cut(line, boxStart+boxWidth, width+boxWidth)
 		}

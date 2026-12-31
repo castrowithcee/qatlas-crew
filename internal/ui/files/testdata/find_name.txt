@@ -2,6 +2,7 @@
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                             ▱
  · demo                  │‹ Files    demo
                          │────────────────────────────────────────────────────────────────
+                         │ ◉ Hidden   ⎇ .git   ▦ Columns
                          │╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮
                          │┃ ⌕ *gui                                                       ┃
                          │╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯
@@ -15,6 +16,5 @@
                          │
                          │
                          │  Only the first 1 matches are shown.
-                         │ ◉ Hidden   ⎇ .git   ▦ Columns
         « Collapse                                                         Cancel   Apply
 

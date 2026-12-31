@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/x/ansi"
 
@@ -82,4 +83,90 @@ func TestOptionsShowTheirState(t *testing.T) {
 	if !on("Hidden") || on("Folders first") {
 		t.Error("the options do not show that they were switched")
 	}
+}
+
+// barRow is the row of the options, which has to stand right above the titles of the list.
+func barRow(t *testing.T, f *fixture) int {
+	t.Helper()
+	_, titles := f.at("NAME")
+	if row := f.screen()[titles-1]; !strings.Contains(row, "Sort: ") || !strings.Contains(row, "Columns") {
+		t.Fatalf("no options above the list\n%s", strings.Join(f.screen(), "\n"))
+	}
+	return titles - 1
+}
+
+func TestOptionsStandAboveTheList(t *testing.T) {
+	d := demo()
+	for i := range 60 {
+		d.folders[key(d.root, "")] = append(d.folders[key(d.root, "")], file(fmt.Sprintf("part%02d.txt", i)))
+	}
+	f := opened(t, 130, 30, d)
+	row := barRow(t, f)
+	if _, y := f.at("Select"); y >= row {
+		t.Errorf("the actions are in row %d, the options in row %d", y, row)
+	}
+	f.press(tea.Key{Code: tea.KeyEnd})
+	f.see("part59.txt")
+	if got := barRow(t, f); got != row {
+		t.Errorf("the options went from row %d to %d with the list", row, got)
+	}
+}
+
+func TestOptionsOfAnEmptyFolder(t *testing.T) {
+	d := demo()
+	d.folders[key(d.root, "")] = nil
+	f := opened(t, 130, 30, d)
+	if _, y := f.at("This folder is empty."); !strings.Contains(f.screen()[y-1], "Sort: name") {
+		t.Errorf("no options above the empty list\n%s", strings.Join(f.screen(), "\n"))
+	}
+	f.click("Ascending")
+	f.see("Descending")
+}
+
+func TestOptionsOfTheFolderToMoveTo(t *testing.T) {
+	f := opened(t, 130, 30, deep())
+	f.rightClick(mainGo)
+	f.choose("Move")
+	f.see("Move here")
+	barRow(t, f)
+	f.click("Sort: name")
+	f.see("Sort: size")
+	f.click("Ascending")
+	f.see("Descending")
+	f.click("Folders first")
+	f.click("Hidden")
+	if b := f.area.at.pick.browser; b.Sort().DirsFirst || !b.ShowsHidden() || b.Sort().By != tui.FileSortSize {
+		t.Errorf("the options did not switch: %+v", b.Sort())
+	}
+	for _, done := range []func(){func() { f.click("Done") }, func() { f.press(tea.Key{Code: tea.KeyEscape}) }} {
+		f.click("Columns")
+		f.gone("Sort: ", "Move here")
+		done()
+		f.see("Sort: size", "Move here")
+	}
+}
+
+func TestOptionsGiveWayToTheEntries(t *testing.T) {
+	f := opened(t, 130, 30, demo())
+	for height := 1; height < 14; height++ {
+		if got := optionTargets(f.area, 100, height); height < 6 && len(got) > 0 || height > 10 && len(got) == 0 {
+			t.Errorf("in %d rows the options are %q", height, got)
+		}
+	}
+}
+
+func TestOptionsExplainThemselves(t *testing.T) {
+	f := opened(t, 130, 30, demo())
+	f.area.View(40, 24, true)
+	for _, target := range f.area.targets {
+		if target.Action != keyHidden {
+			continue
+		}
+		got, ok := f.area.TipAt(target.Rect.X, target.Rect.Y)
+		if !ok || !strings.HasPrefix(got.Tip, "Hidden. ") || got.TipKey != "." {
+			t.Errorf("the tooltip is %q with %q", got.Tip, got.TipKey)
+		}
+		return
+	}
+	t.Error("no button for hidden entries")
 }

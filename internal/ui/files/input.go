@@ -285,7 +285,7 @@ func (a *Area) click(p *place, g ui.Gesture) {
 			p.markRow(r.Item) // so that it is the match opened
 		}
 		match := p.match()
-		res, _ := p.browser.Click(r)
+		res := clickBrowser(p.browser, r)
 		a.result(p, res, was, dir, match)
 		if res.Load == nil && (r.Double || strings.HasPrefix(r.Item, foldTarget)) {
 			a.mayFold(p)

@@ -1020,11 +1020,12 @@ or of the worktree.
   press `Enter` on it. The folder you come from stays open. `Parent folder` (`u`) does the same, and `Back to space`
   (`b`) returns. The path at the top left leads back up too.
 - The actions stand at the top right. Click a row to mark it, double-click a file or press `Enter` to open it in a tab
-  of its own. Below the list you switch hidden entries, `.git`, sorting and columns. `.git`, the folder of a repository
-  or the file of a worktree, is off at first and shows only while hidden entries do. Both switches are also on the
-  settings page under `Files`, hold in every space and stay after a restart. At the right of a name stands its state
-  in git, which colors the name too, also among the matches of `Find`: `M` changed, `?` new, `S` staged, `!` conflict. A
-  folder with changes in it has a dot, `•`, in the color of the most urgent one. What git ignores is only dimmed.
+  of its own. The row above the list switches sorting, folders first, hidden entries, `.git` and columns. `.git`, the
+  folder of a repository or the file of a worktree, is off at first and shows only while hidden entries do. Both
+  switches are also on the settings page under `Files`, hold in every space and stay after a restart. At the right of a
+  name stands its state in git, which colors the name too, also among the matches of `Find`: `M` changed, `?` new, `S`
+  staged, `!` conflict. A folder with changes in it has a dot, `•`, in the color of the most urgent one. What git
+  ignores is only dimmed.
 - `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A
   match opens the file at its line, also where it is open already. `Filter` (`/`) looks only through the folders you
   have opened.

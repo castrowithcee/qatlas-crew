@@ -4,6 +4,7 @@
                          │  demo
                          │ + New   ⌕ Find   ☐ Select   ⋯ More
                          │──────────────────────────────────────────────────────
+                         │ ⇅ Sort: name   ⇡ Ascending   ▱   ◉   ⎇   ▦
                          │    NAME ▲                                 SIZE
                          │    ───────────────────────────────────────────
                          │>     ..
@@ -15,6 +16,5 @@
                          │    ▯ notes.txt                            12 B
                          │
                          │
-                         │
-        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱   ◉   ⎇   ▦
+        « Collapse
 
