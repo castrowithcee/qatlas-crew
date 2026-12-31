@@ -3,6 +3,7 @@ package ui
 import (
 	"encoding/json"
 	"fmt"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -433,6 +434,10 @@ func TestRightClickForTheProgramStaysOne(t *testing.T) {
 func TestATerminalThatOpensLinksItself(t *testing.T) {
 	f, id := naming(t, usesMouse)
 	f.send(tea.TerminalVersionMsg{Name: "xterm.js(6.0.0)"})
+	if left := runtime.GOOS != "darwin"; f.model.paths.left != left {
+		t.Errorf("left to the terminal: %t, want %t", !left, left)
+	}
+	f.model.paths.left = true
 	f.model.open = func(url string) error { t.Errorf("opened %q", url); return nil }
 	f.ctrlClick(9, 0)
 	f.wantAsked()
