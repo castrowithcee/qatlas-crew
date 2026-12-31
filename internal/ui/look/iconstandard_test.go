@@ -46,7 +46,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningFetch:      {"Fetch"},
 	tui.MeaningFilter:     {"Filter"},
 	tui.MeaningFullScreen: {"Full screen", "Exit full screen", "Zoom the group", "Zoom", "Unzoom"},
-	tui.MeaningHelp:       {"All keys"},
+	tui.MeaningHelp:       {"All keys", "Take the tour"},
 	tui.MeaningHistory:    {"History", "History of this file", "Show history", "History of this branch"},
 	tui.MeaningInsert:     {"Insert path", "Paste here"},
 	tui.MeaningInstall:    {"Install", "Install agent"},

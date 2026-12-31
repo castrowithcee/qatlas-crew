@@ -15,7 +15,8 @@ import (
 
 // buttonTips say what the buttons of windows and of the prompt editor do, by their labels.
 var buttonTips = map[string]string{
-	"Add machine": "Save another machine to work on", "Cancel": "Close without doing it",
+	"Show me around": "A short tour of the places on the screen",
+	"Add machine":    "Save another machine to work on", "Cancel": "Close without doing it",
 	"Close": "Close this window", "Connect": "Save the machine and connect to it",
 	"Copy": "Copy the files here", "Copy address": "Copy the address of the preview",
 	"Copy all": "Copy the whole text", "Copy line": "Copy the line that leads to the preview",

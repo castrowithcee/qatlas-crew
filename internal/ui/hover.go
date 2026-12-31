@@ -85,6 +85,8 @@ func (m *Model) hotNow() hot {
 // only dragged are not.
 func (m *Model) clickable(id string, t target) bool {
 	switch t.kind {
+	case onTour:
+		return t.action != ""
 	case onRow, onFrame, onScreen, onBorder, onDockEdge, onDockCut, onSpaces, onAgents, onPlaces, onFilesPane, onFilesLine, onListHead, onFloat, onFloatAway:
 		return false
 	case onPopup:

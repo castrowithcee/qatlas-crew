@@ -20,6 +20,5 @@
                          │ │ ▤ Pack                           ▕
                          │ │ ± Compare with...                ▕
                          │ ├──────────────────────────────────▕
-                         │ │ ❐ Copy path                      ▕
-        « Collapse         │ ↦ Insert path into shell         ▕
+        « Collapse         │ ❐ Copy path                      ▕
                            ╰──────────────────────────────────╯

@@ -4,7 +4,6 @@ import (
 	"errors"
 	"os"
 	"time"
-	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
@@ -17,9 +16,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
-
-// pasteChunk keeps a paste below the size of a request however it is encoded.
-const pasteChunk = 256 << 10
 
 // ErrNoSpace ends a client when the last space has closed.
 var ErrNoSpace = errors.New("the last space was closed")
@@ -68,6 +64,7 @@ type Model struct {
 	aim        *tabAim                // the dragged tab, nil while none is
 	rows       map[state.ID]rowScroll // by group
 	full       bool                   // only the terminals show
+	tour       tour
 	drag       drag
 	pop        overlay    // the open menu or dialog, nil if none
 	secret     *secretAsk // the question of askSecret on the screen
@@ -336,7 +333,7 @@ func (m *Model) keyPress(k hostKey) {
 	}
 	m.clearTexts()
 	switch {
-	case m.recordKey(k), m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name), m.modalKey(k.Key, name):
+	case m.recordKey(k), m.tourKey(k.Key), m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name), m.modalKey(k.Key, name):
 	case k.IsRepeat && m.imageKey(k): // which reads already
 	default:
 		repeats := k.IsRepeat && m.swallowed[k.Code]
@@ -400,30 +397,6 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 	m.swallowed[k.Code] = true
 	m.perform(t)
 	return true
-}
-
-func (m *Model) paste(text string) {
-	m.dropTip()
-	m.texts.program.outdatedBy(text)
-	if m.pop == nil { // else it goes there
-		m.clearSelection()
-	}
-	if !m.askForeign(text) {
-		m.pasteHere(text)
-	}
-}
-
-// pasteText sends a paste in pieces.
-func (m *Model) pasteText(id state.ID, text string) {
-	m.noteTyped(id)
-	for len(text) > 0 {
-		n := min(len(text), pasteChunk)
-		for n < len(text) && !utf8.RuneStart(text[n]) {
-			n--
-		}
-		m.client.Send(api.MethodPanePaste, api.PanePaste{Pane: id, Text: text[:n]})
-		text = text[n:]
-	}
 }
 
 // View implements tea.Model.
@@ -497,5 +470,5 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	}
 	m.drawScrollbars(c)
 	m.drawHover(c)
-	return m.drawTabZones(c, cursor)
+	return m.drawTabZones(c, m.drawTour(c, cursor))
 }

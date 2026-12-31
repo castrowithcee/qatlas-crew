@@ -111,6 +111,12 @@ its first letters `sr`. `enter` or a click does it, `esc` closes the list. A spl
 its own, with its own row of tabs. `Files`, `Git` and `Overview` open in a [second sidebar](#second-sidebar). Then
 pick `Detach`: the programs keep running, and `qcrew` shows them and your tabs again as you left them.
 
+At the first start, `Show me around` in the welcome window points at the places of the screen one after the other:
+the menu, spaces and agents, the tabs, `Overview`, `Files` and `Git`, all files and `Actions`, in the [narrow
+view](#narrow-view) the switcher. `Take the tour` in the menu and in the list of actions starts it again. `Next` or
+`enter` and `right` go on, `Back` or `left` go back, `Skip` or `esc` end it. While it runs, full screen is off and the
+sidebar is open.
+
 - Before you type, the list is short. `Here` holds what can be done with the active pane or tab, `Edit prompt` first
   in a pane with an agent, and `Always` holds `Go to`, `Snippets`, `All files`, `Settings`, `Keys` and `Detach`.
 - Once you type, it finds every action, single settings, spaces, tabs, agents, [snippets](#snippets) and your own
@@ -232,7 +238,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
-on), `toggle_sidebar`, `fullscreen`, `full_width`, `cycle_area` (Overview, Files, Git), `toggle_second_sidebar`,
+on), `toggle_sidebar`, `tour`, `fullscreen`, `full_width`, `cycle_area` (Overview, Files, Git), `toggle_second_sidebar`,
 `transfers`, `doctor`, `leftovers`, `trash`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
