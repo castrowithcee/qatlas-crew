@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/extprogram"
+	"github.com/castrowithcee/qatlas-kit/fileretry"
 
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
@@ -113,7 +114,11 @@ func DownloadNode(ctx context.Context, l store.Layout, progress func(done, total
 	n := probe(ctx, path)
 	if n.Err != nil {
 		s, _ := source()
-		_ = os.RemoveAll(filepath.Join(dir, NodeRelease.Name, currentDir(s)))
+		broken := filepath.Join(dir, NodeRelease.Name, currentDir(s))
+		removed := "was removed"
+		if err := discard(broken); err != nil {
+			removed = "could not be removed from " + broken
+		}
 		if ctx.Err() != nil {
 			return Node{}, downloadError(dir, ctx.Err())
 		}
@@ -121,13 +126,18 @@ func DownloadNode(ctx context.Context, l store.Layout, progress func(done, total
 		if runtime.GOOS == "linux" {
 			hint = " It needs glibc, and a recent one, which for instance Alpine does not have."
 		}
-		return Node{}, fmt.Errorf("the downloaded Node.js does not run on this machine and was removed.%s "+
-			"Install Node.js %d or newer yourself: %w", hint, minNodeMajor, n.Err)
+		return Node{}, fmt.Errorf("the downloaded Node.js does not run on this machine and %s.%s "+
+			"Install Node.js %d or newer yourself: %w", removed, hint, minNodeMajor, n.Err)
 	}
 	// An old version that is still running may stay; the next download removes it.
 	_ = extprogram.RemoveOthers(ctx, dir, NodeRelease.Program)
 	n.Own = true
 	return n, nil
+}
+
+// discard removes dir. Windows may hold a program for a moment after it has ended.
+func discard(dir string) error {
+	return fileretry.Do(func() error { return os.RemoveAll(dir) }, fileretry.Options{Transient: fileretry.Transient})
 }
 
 // downloadError says in words what the kit reports.
