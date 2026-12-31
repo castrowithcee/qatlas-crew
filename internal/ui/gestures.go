@@ -95,6 +95,7 @@ const (
 	onModeKey
 	onSwitchItem // a line of the switcher
 	onStatus     // a part of the status line
+	onTour       // the tour and, with action "", what it keeps the mouse off
 )
 
 // target is what a surface of the router stands for.
@@ -146,6 +147,8 @@ func (m *Model) placeSurfaces() {
 	case m.picker != nil:
 		m.placePicker(add)
 		m.placeBars(add)
+	case m.tour.on:
+		m.placeTour(add)
 	default:
 		m.placeAll(l, add)
 	}
@@ -159,6 +162,11 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	if !m.mouseSettings().Capture {
 		add = withoutControls(add)
 	}
+	m.placeParts(l, add)
+}
+
+// placeParts places the parts of the screen, whatever works with the mouse.
+func (m *Model) placeParts(l layout, add func(Surface, target)) {
 	m.placePanes(l, add)
 	m.placeAreas(l, add)
 	m.placeFiles(l, add)
@@ -350,7 +358,7 @@ func (m *Model) gesture(g Gesture) {
 		m.borderGesture(t, g)
 	case onBar, onScreen:
 		m.paneGesture(t, g)
-	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside, onSwitchItem, onSwitch, onBack, onModeKey:
+	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside, onSwitchItem, onSwitch, onBack, onModeKey, onTour:
 		m.overlayGesture(t, g)
 	case onPrompt:
 		m.promptGesture(t.prompt, g)

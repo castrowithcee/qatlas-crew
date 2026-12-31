@@ -33,7 +33,7 @@
 |  Go to notification                   ▐|
 |  Transfers                            ▐|
 |  Clone repository…                    ▐|
-|  Clones                               ▐|
+|  Clones                               ▕|
 |  Full screen                          ▕|
 |  Keys                                 ▕|
 | × Close   home · ❯ 1                   |
@@ -74,7 +74,7 @@
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
-|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddi|
 |dddddddddddddddddddddddddddddddddddddddi|
 |dddddddddddddddddddddddddddddddddddddddi|
 |kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk|
