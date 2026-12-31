@@ -12,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -105,10 +106,10 @@ func (m *Model) filesPlaceRows() []filesRow {
 	if a == nil {
 		return nil
 	}
-	machine, home, now := a.files.home.id, m.files.homes[a.files.client], folderOf(a.Area.(FolderShower).Folder())
+	machine, home, now := a.files.home.id, m.files.homes[a.files.client], a.shownFolder()
 	place := func(id, label string, icon tui.IconName, root, path string) filesRow {
 		return filesRow{id: id, label: label, icon: icon, tip: strings.TrimSpace(label + " " + clean(path, false)), on: path != "" && path == now,
-			open: func(m *Model) { m.openFilesPlace(filesPlace{machine, api.FilesAt{Root: root}}) }}
+			open: func(m *Model) { m.openFilesPlace(filesPlace{Machine: machine, FilesAt: api.FilesAt{Root: root}}) }}
 	}
 	rows := []filesRow{place("home", "Home", icons.Home, "", home.path)}
 	if home.downloads != "" {
@@ -123,7 +124,7 @@ func (m *Model) recentRows() (rows []filesRow) {
 	if a == nil {
 		return nil
 	}
-	now := folderOf(a.Area.(FolderShower).Folder())
+	now := a.shownFolder()
 	for i, at := range m.side.Files.Recent {
 		v, ok := m.viewOf(at.Machine)
 		if !ok {
@@ -141,20 +142,22 @@ func (m *Model) recentRows() (rows []filesRow) {
 	return rows
 }
 
-// openFilesPlace shows a folder in the tab in front. A tab stays with its machine, so another machine gets a new one in
-// its place.
+// openFilesPlace shows a folder in the tab in front, or in that of the folder of the file in front, which stays. A tab
+// stays with its machine, so another machine gets a new one in place of the folder in front.
 func (m *Model) openFilesPlace(at filesPlace) {
 	a := m.files.front()
 	if a == nil {
 		return
 	}
+	folder := m.filesFolderTab(a)
 	v, ok := m.viewOf(at.Machine)
 	switch {
 	case !ok || v.State != machines.Connected:
 		m.hintRefused("Not connected to that machine")
-	case a.files.home.id == at.Machine:
+	case a.files.home.id == at.Machine && folder >= 0:
+		m.files.at = folder
 		m.showFilesFolder(at.FilesAt)
-	case m.openFilesTab(at):
+	case m.openFilesTab(at) && a.Kind == state.KindFiles:
 		m.closeFilesTab(m.files.at - 1)
 	}
 }
@@ -326,6 +329,9 @@ func (m *Model) restoreFiles() {
 
 // noteFiles remembers what the window shows.
 func (m *Model) noteFiles() {
+	if m.files.ending != nil {
+		return // its tabs are there again the next time
+	}
 	saved := &m.side.Files
 	tabs, at := m.filesPlaces()
 	changed := saved.Open != m.files.open || saved.At != at || !slices.Equal(saved.Tabs, tabs)
@@ -338,11 +344,11 @@ func (m *Model) noteFiles() {
 // noteRecent puts the folder of a tab first, and reports whether it was not there. It leaves out the places. On the way
 // down only the last folder stays.
 func (m *Model) noteRecent(a *areaTab) bool {
-	home, path := m.files.homes[a.files.client], folderOf(a.Area.(FolderShower).Folder())
+	home, path := m.files.homes[a.files.client], a.shownFolder()
 	if home.path == "" || path == "" || path == "/" || path == home.path || path == home.downloads {
 		return false
 	}
-	one, all := filesPlace{a.files.home.id, api.FilesAt{Root: path}}, m.side.Files.Recent
+	one, all := filesPlace{Machine: a.files.home.id, FilesAt: api.FilesAt{Root: path}}, m.side.Files.Recent
 	if len(all) > 0 && all[0] == one {
 		return false
 	}

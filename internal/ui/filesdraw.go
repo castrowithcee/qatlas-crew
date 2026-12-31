@@ -31,9 +31,19 @@ func (l *layout) giveFiles() {
 		files: Rect{at.X, at.Y, at.Width, row}, panes: Rect{at.X, at.Y + row, at.Width, at.Height - row}}
 }
 
-// filesWhere is the whole path of the folder of a tab, "" while it is not known, and what the row calls it, both cleaned.
+// filesWhere is the whole path of what a tab shows, "" while it is not known, and what the row calls it, both cleaned.
 func (m *Model) filesWhere(a *areaTab) (path, name string) {
-	switch path = clean(folderOf(a.Area.(FolderShower).Folder()), false); {
+	switch a.Kind {
+	case state.KindFile:
+		return clean(a.File(), false), m.filesFileName(a)
+	case state.KindDiff:
+		name = kindTitle(a.Kind)
+		if n, ok := a.Area.(Titled); ok && n.Title() != "" {
+			name = clean(n.Title(), false)
+		}
+		return name, name
+	}
+	switch path = clean(a.shownFolder(), false); {
 	case path == "":
 		return "", kindTitle(state.KindFiles)
 	case path == api.DirDrives && a.files.client.ServerOS() == "windows":
@@ -103,15 +113,23 @@ func (m *Model) filesCloses(i int) bool {
 	return sign == config.CloseSignEvery || i == m.files.at && sign == config.CloseSignActive
 }
 
-func (m *Model) filesIcon() string {
-	if icon := m.iconStyles().Icon(look.ActionIcon(kindTitle(state.KindFiles))); icon != "" {
-		return icon + " "
+// filesIcon is tabIcon for a tab of the window.
+func (m *Model) filesIcon(a *areaTab) (out string) {
+	name := look.ActionIcon(kindTitle(a.Kind))
+	if a.Kind == state.KindFile {
+		name = look.FileIcon(baseOf(a.Path))
 	}
-	return ""
+	if icon := m.iconStyles().Icon(name); icon != "" {
+		out = icon + " "
+	}
+	if a.Kind == state.KindFile && a.unsaved() != WorkNone {
+		out += unsavedSign
+	}
+	return out
 }
 
 func (m *Model) filesTabWidth(a *areaTab, closes bool) int {
-	w := m.method.StringWidth(m.filesIcon()+m.filesName(a)) + tabExtra
+	w := m.method.StringWidth(m.filesIcon(a)+m.filesName(a)) + tabExtra
 	if closes {
 		w += closeWidth
 	}
@@ -128,7 +146,7 @@ func (m *Model) addFilesTab(row *rowItems, i, w int) {
 		w -= closeWidth
 	}
 	at := target{kind: onFilesTab, row: i, tip: m.filesTip(a)}
-	name := m.method.Truncate(m.filesIcon()+m.filesName(a), w-tabExtra, "…")
+	name := m.method.Truncate(m.filesIcon(a)+m.filesName(a), w-tabExtra, "…")
 	before := (w - m.method.StringWidth(name)) / 2
 	id := strconv.Itoa(i)
 	row.add("filestab:"+id, m.pad(strings.Repeat(" ", before)+name, w), w, at, style)
@@ -139,7 +157,7 @@ func (m *Model) addFilesTab(row *rowItems, i, w int) {
 	row.x += row.gap
 }
 
-// filesTip says which folder of which machine a tab shows.
+// filesTip says what of which machine a tab shows.
 func (m *Model) filesTip(a *areaTab) string {
 	where, _ := m.filesWhere(a)
 	if v, ok := m.filesView(a); ok {
@@ -202,7 +220,7 @@ func (m *Model) filesGesture(t target, g Gesture) bool {
 	return true
 }
 
-// filesStatus is what the status line says about the tab in front: its machine and its folder.
+// filesStatus is what the status line says about the tab in front: its machine and its folder or file.
 func (m *Model) filesStatus() statusText {
 	out := statusText{branch: -1}
 	if a := m.files.front(); a != nil {

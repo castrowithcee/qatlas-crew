@@ -163,6 +163,10 @@ func (m *Model) lostWith(id string) (out []string) {
 	if id == m.machine.now.ID && m.unsaved("") > WorkStored || m.parkedWork(id) > WorkStored {
 		out = append(out, "Unsaved changes there are lost.")
 	}
+	if m.filesWork(id) == WorkAtRisk {
+		out = append(out, "Unsaved text of the Files window there can then only be copied.")
+	}
+	m.storeFilesOf(id)
 	if m.transfers.uses(id) {
 		out = append(out, transfersStop)
 	}

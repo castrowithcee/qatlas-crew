@@ -145,7 +145,7 @@ func (a *Area) begin(p *place, dir []string) {
 		p.browser.ClearSelection()
 	}
 	p.list = listing{want: p.list.want, dir: dir, load: p.list.load, seq: p.list.seq}
-	p.below = nil
+	p.below, p.path = nil, nil
 	p.reopenLater("")
 	a.start(p, &p.list)
 }
@@ -333,7 +333,7 @@ func (a *Area) leave(p *place, root string) { a.goTo(p, root, nil) }
 func (a *Area) goTo(p *place, root string, dir []string) {
 	a.closeUsage(p)
 	p.outside, p.root, p.browser, p.list, p.grep, p.note = root, "", nil, listing{seq: p.list.seq}, nil, ""
-	p.selecting, p.pick, p.open, p.drives = false, nil, nil, nil
+	p.selecting, p.pick, p.open, p.drives, p.path, p.peek = false, nil, nil, nil, nil, false
 	p.forget()
 	a.open(p, dir)
 }

@@ -40,8 +40,11 @@ func (f *File) headButtons() (out []look.Action) {
 	}
 	out = f.blameButtons(out)
 	out = append(out, f.previewButtons()...)
-	return f.sudoButtons(append(out, look.Action{Key: barCopyPath, Label: "Copy path"},
-		look.Action{Key: barInsertPath, Label: "Insert path"}))
+	out = append(out, look.Action{Key: barCopyPath, Label: "Copy path"})
+	if f.space != "" {
+		out = append(out, look.Action{Key: barInsertPath, Label: "Insert path"})
+	}
+	return f.sudoButtons(out)
 }
 
 // footButtons confirm and cancel, at the bottom right. The main one is Active.
@@ -120,6 +123,10 @@ func (f *File) Typing() bool { return f.Editing() || f.searching() }
 
 // do runs an action that has no key.
 func (f *File) do(id string) bool {
+	if id == doEndSudo {
+		f.stopSudo()
+		return true
+	}
 	switch id {
 	case doBlame:
 		if !f.client.Blames() {

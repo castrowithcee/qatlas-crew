@@ -115,6 +115,10 @@ func (f *File) blameGesture(g ui.Gesture) bool {
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		f.lineMenu(g.LX, g.LY, line)
 	case g.Kind == ui.Click && g.Button == ui.Left && g.LX < blameID && f.commitOfLine(line) != nil:
+		if f.space == "" { // git shows a commit for the folder of a space only
+			f.lineMenu(g.LX, g.LY, line)
+			return true
+		}
 		f.showCommit(line)
 	default:
 		return false
@@ -129,8 +133,11 @@ func (f *File) lineMenu(x, y, line int) {
 	choice := func(label, what string) ui.Choice {
 		return ui.Choice{Label: label, Msg: blameMsg{f.version(), line, what}}
 	}
-	f.host.OpenMenu(x, y, []ui.Choice{choice("Show commit", lineShow), choice("Before this commit", lineBefore),
-		choice("Copy hash", lineHash)})
+	choices := []ui.Choice{choice("Before this commit", lineBefore), choice("Copy hash", lineHash)}
+	if f.space != "" {
+		choices = append([]ui.Choice{choice("Show commit", lineShow)}, choices...)
+	}
+	f.host.OpenMenu(x, y, choices)
 }
 
 func (f *File) chosen(msg blameMsg) {

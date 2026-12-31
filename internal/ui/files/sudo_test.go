@@ -243,7 +243,9 @@ func TestSudoEndsInTimeAndOnDemand(t *testing.T) {
 	f.see("Use sudo", "listen 8080")
 	f.click("Use sudo")
 	f.enterSecret(typed)
-	f.press(ctrl('l'))
+	f.press(ctrl('l')) // no key ends sudo
+	f.see("Sudo is open")
+	f.click("End sudo")
 	f.gone("Sudo is open")
 	f.press(tea.Key{Code: 'u', Text: "u"})
 	f.enterSecret(typed)

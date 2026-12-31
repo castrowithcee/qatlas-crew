@@ -102,6 +102,9 @@ func (f *File) startEdit() {
 		// No external editor is started with sudo, and no draft is read or kept.
 		f.offer(d, d.content, api.Draft{Available: true}, nil)
 		return
+	case f.space == "":
+		f.load(d) // an external editor needs a space for its terminal
+		return
 	}
 	f.opening = true
 	at := f.at()

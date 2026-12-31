@@ -46,6 +46,10 @@ var about = map[string]look.Action{
 	"Newer version":    {Desc: "Back to where you came from"},
 	"Clone repository": {Desc: "Opened as a space"},
 	"Add to favorites": {Desc: "In the list of the Files window"}, "Remove from favorites": {Desc: "The entry itself stays"},
+	"Previous folder": {Key: "alt+left", Desc: "Back to the folder before"},
+	"Next folder":     {Key: "alt+right", Desc: "Forward again"},
+	"Folder above":    {Key: "alt+up", Desc: "One folder up"},
+	"Type a path":     {Key: "ctrl+l", Desc: "Go to any folder or file"},
 }
 
 // uncounted is label without what it counts.
@@ -80,7 +84,7 @@ func (a *Area) buttons() (out []look.Action) {
 	if p := a.at; p.cmp != nil || p.pick == nil && (p.grep != nil || p.searching()) {
 		out = append(out, look.Action{Key: "esc", Label: "Back"})
 	}
-	return append(append(out, a.headButtons()...), a.footButtons()...)
+	return append(append(append(out, a.navActions()...), a.headButtons()...), a.footButtons()...)
 }
 
 // Actions implements ui.ActionLister.
@@ -120,6 +124,8 @@ func (a *Area) openMenu(x, y int, choices []ui.Choice) {
 func (a *Area) Typing() bool {
 	p := a.at
 	switch {
+	case p.path != nil:
+		return true
 	case p.pick != nil:
 		return p.pick.browser.Input() == tui.InputText
 	case p.grep != nil:

@@ -184,6 +184,13 @@ func (a *Area) copyOp(msg opMsg) {
 // do runs an action that has no key.
 func (a *Area) do(id string) bool {
 	p := a.at
+	if id == doEndSudo {
+		a.stopSudo()
+		return true
+	}
+	if a.navigates(p, id) {
+		return true
+	}
 	if id == doUseSudo {
 		a.listWithSudo(p)
 		return true

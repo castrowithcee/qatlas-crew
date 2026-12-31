@@ -145,10 +145,10 @@ func (a *Area) entryChoices(t target) (choices []ui.Choice) {
 	if !p.browsing() {
 		return nil
 	}
-	if _, ok := p.editableEntry(); ok && !p.roams && t.name != "" && p.markedPath() == t.path(t.name) {
+	if _, ok := p.editableEntry(); ok && t.name != "" && p.markedPath() == t.path(t.name) {
 		choices = append(choices, ui.Choice{Label: "Edit", Msg: opMsg{t, opEdit}})
 	}
-	if t.name != "" && (!p.roams || p.isFolder(t)) {
+	if t.name != "" {
 		choices = append(choices, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}, As: "Open entry"})
 	}
 	if a.blamable(t) {
@@ -254,7 +254,7 @@ func (a *Area) keyed(t target, what string) {
 		return
 	}
 	_, editable := p.editableEntry()
-	if what == opEdit && editable && !p.roams || what != opEdit && t.name != "" || what == opNewFile || what == opNewFolder {
+	if what == opEdit && editable || what != opEdit && t.name != "" || what == opNewFile || what == opNewFolder {
 		a.operate(opMsg{t, what})
 	}
 }
@@ -427,6 +427,6 @@ func (a *Area) isOp(msg tea.KeyPressMsg, id tui.ActionID) bool {
 
 // blamable reports that the marked entry is a file whose lines the server can tell about.
 func (a *Area) blamable(t target) bool {
-	return t.place.browsing() && !t.place.roams && t.name != "" && t.kind == api.FileKindFile && a.client.Blames() &&
+	return t.place.browsing() && t.name != "" && t.kind == api.FileKindFile && a.client.Blames() &&
 		!t.place.inArchive(t.dir)
 }

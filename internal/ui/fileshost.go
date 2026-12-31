@@ -2,6 +2,7 @@ package ui
 
 import (
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -41,14 +42,46 @@ func (h filesHost) PathChoices(at api.FilesAt) []Choice {
 	return []Choice{{Label: "Copy path", Msg: frameChoice(run)}}
 }
 
-// OpenFile implements Host.
-func (h filesHost) OpenFile(api.FilesAt, FileSpot) {
-	h.m.hintSay("So far a file opens only in the view Files of a space")
+// OpenFile implements Host. A file that is open in the window already keeps its tab.
+func (h filesHost) OpenFile(at api.FilesAt, spot FileSpot) {
+	shows := state.Content{Kind: state.KindFile, Dir: at.Root, Path: at.Path}
+	a := h.beside(shows, func(b *areaTab) bool { return b.File() == shows.File() })
+	if a == nil {
+		return
+	}
+	if f, ok := a.Area.(FileShower); ok {
+		f.ShowFile(spot)
+	}
+	a.told = false // so that AreaShown comes again
+	h.m.selectFilesTab(slices.Index(h.m.files.tabs, a))
 }
 
-// ShowDiff implements Host.
-func (h filesHost) ShowDiff(any, bool) {
-	h.m.hintSay("So far a diff opens only in the view Files of a space")
+// ShowDiff implements Host. The window has one tab for diffs of each machine.
+func (h filesHost) ShowDiff(what any, _ bool) {
+	a := h.beside(state.Content{Kind: state.KindDiff, Dir: folderOf(h.of.folder())}, func(b *areaTab) bool { return b.Kind == state.KindDiff })
+	if a != nil {
+		h.m.giveDiff(a, what)
+		h.m.selectFilesTab(slices.Index(h.m.files.tabs, a))
+	}
+}
+
+// beside is the tab of the machine of the area that is as wanted, or a new one for what shows names, nil for none.
+func (h filesHost) beside(shows state.Content, wanted func(*areaTab) bool) *areaTab {
+	if h.gone() {
+		return nil
+	}
+	of := func(b *areaTab) bool { return b.files.home == h.of.files.home && wanted(b) }
+	var a *areaTab
+	if i := slices.IndexFunc(h.m.files.tabs, of); i >= 0 {
+		a = h.m.files.tabs[i]
+	} else if i := slices.IndexFunc(h.m.files.left, of); i >= 0 {
+		a = h.m.files.left[i]
+		h.m.reopenFilesTab(a) // with the work that is left
+	} else if a = h.m.insertFilesArea(h.of.files.home.id, shows); a == nil {
+		return nil
+	}
+	a.files.from = h.of
+	return a
 }
 
 // Preview implements Host. The page gets the folder of the file alone, which must not be a whole disk.
@@ -76,9 +109,6 @@ func topOfDisk(folder string) bool {
 // ToTerminal implements Host.
 func (h filesHost) ToTerminal() {}
 
-// EditedElsewhere implements Host.
-func (h filesHost) EditedElsewhere() bool { return false }
-
 // OpenRepo implements Host.
 func (h filesHost) OpenRepo(string) {}
 
@@ -94,7 +124,7 @@ func (h filesHost) OpenSpace(string) {}
 // CloneRepository implements Host.
 func (h filesHost) CloneRepository() {
 	if !h.gone() {
-		h.m.openClone(h.view().ID, folderOf(h.of.Area.(FolderShower).Folder()))
+		h.m.openClone(h.view().ID, folderOf(h.of.folder()))
 	}
 }
 

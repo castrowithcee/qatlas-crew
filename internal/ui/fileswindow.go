@@ -12,8 +12,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-// The Files window shows folders of all machines over the whole workspace. It belongs to this client: no server knows of
-// it, and no space changes with it.
+// The Files window shows folders and files of all machines over the whole workspace. It belongs to this client: no server
+// knows of it, and no space changes with it.
 
 // filesWindow keeps its tabs and their folders while it is closed. Open, it has at least one tab.
 type filesWindow struct {
@@ -21,6 +21,9 @@ type filesWindow struct {
 	tabs  []*areaTab
 	at    int // the tab in front
 	first int // the first one that the row shows
+
+	left   []*areaTab // closed, but with unsaved work, see settleLeft
+	ending error      // the user interface ends for it once left is empty
 
 	homes  map[*client.Client]filesHome
 	scroll int // the first line of the sidebar that shows
@@ -31,12 +34,14 @@ type filesTab struct {
 	home    home
 	client  *client.Client // the connection the area has
 	waiting []tea.Msg      // came while the machine was away
+	from    *areaTab       // the tab with the folder that a file or diff was opened from, nil if not known
 }
 
 // filesPlace is what a tab shows, as it can be stored.
 type filesPlace struct {
 	Machine string `json:"machine,omitempty"` // "" for this one
 	api.FilesAt
+	File bool `json:"file,omitempty"` // it is one, else a folder
 }
 
 // FolderShower is an area that goes through the folders of a machine without a space, in a tab of the Files window.
@@ -96,28 +101,40 @@ func (m *Model) openFilesTab(at filesPlace) bool {
 }
 
 func (m *Model) insertFilesTab(at filesPlace) bool {
-	v, ok := m.viewOf(at.Machine)
+	if at.File {
+		return m.insertFilesArea(at.Machine, state.Content{Kind: state.KindFile, Dir: at.Root, Path: at.Path}) != nil
+	}
+	a := m.insertFilesArea(at.Machine, state.Content{Kind: state.KindFiles})
+	if a == nil {
+		return false
+	}
+	a.Area.(FolderShower).ShowFolder(at.FilesAt)
+	return true
+}
+
+// insertFilesArea adds a tab with a new area for what shows names, nil if there is none for that.
+func (m *Model) insertFilesArea(machine string, shows state.Content) *areaTab {
+	v, ok := m.viewOf(machine)
 	if !ok || m.areas.make == nil {
-		return false
+		return nil
 	}
-	shower, ok := m.areas.make(v.c, &state.Tab{Kind: state.KindFiles, Dir: at.Root, Away: true}).(FolderShower)
-	if !ok {
-		return false
+	made := m.areas.make(v.c, &state.Tab{Kind: shows.Kind, Dir: shows.Dir, Path: shows.Path})
+	if _, ok := made.(FolderShower); made == nil || shows.Kind == state.KindFiles && !ok {
+		return nil
 	}
-	a := &areaTab{Area: shower, Content: state.Content{Kind: state.KindFiles}, files: &filesTab{home: homeOf(v.Machine), client: v.c}}
+	a := &areaTab{Area: made, Content: shows, files: &filesTab{home: homeOf(v.Machine), client: v.c}}
 	if h, ok := a.Area.(Hosted); ok {
 		h.Attach(filesHost{areaHost{m, a}})
 	}
-	shower.ShowFolder(at.FilesAt)
 	w := &m.files
 	if len(w.tabs) > 0 {
 		w.at++
 	}
 	w.tabs = slices.Insert(w.tabs, w.at, a)
-	return true
+	return a
 }
 
-// showFilesFolder has the tab in front go to another folder of its machine.
+// showFilesFolder has the tab in front, which is one with a folder, go to another one of its machine.
 func (m *Model) showFilesFolder(at api.FilesAt) {
 	if a := m.files.front(); a != nil {
 		a.Area.(FolderShower).ShowFolder(at)
@@ -125,12 +142,22 @@ func (m *Model) showFilesFolder(at api.FilesAt) {
 	}
 }
 
-// filesPlaces are what the tabs show, and which one is in front.
+// filesPlaces are what the tabs show, and which one is in front. A diff is no place, the tab before it stands for it.
 func (m *Model) filesPlaces() (out []filesPlace, at int) {
-	for _, a := range m.files.tabs {
-		out = append(out, filesPlace{a.files.home.id, a.Area.(FolderShower).Folder()})
+	for i, a := range m.files.tabs {
+		one := filesPlace{Machine: a.files.home.id, FilesAt: api.FilesAt{Root: a.Dir, Path: a.Path}, File: true}
+		switch a.Kind {
+		case state.KindDiff:
+			continue
+		case state.KindFiles:
+			one.FilesAt, one.File = a.folder(), false
+		}
+		if i <= m.files.at {
+			at = len(out)
+		}
+		out = append(out, one)
 	}
-	return out, m.files.at
+	return out, at
 }
 
 func (m *Model) selectFilesTab(i int) {
@@ -142,26 +169,9 @@ func (m *Model) selectFilesTab(i int) {
 
 // anotherFilesTab opens the folder of the tab in front once more.
 func (m *Model) anotherFilesTab() {
-	if all, at := m.filesPlaces(); at < len(all) {
-		m.openFilesTab(all[at])
+	if a := m.files.front(); a != nil {
+		m.openFilesTab(filesPlace{Machine: a.files.home.id, FilesAt: a.folder()})
 	}
-}
-
-// closeFilesTab ends a tab, and with the last one closes the window.
-func (m *Model) closeFilesTab(i int) {
-	w := &m.files
-	if i >= len(w.tabs) {
-		return
-	}
-	a := w.tabs[i]
-	m.hideArea(a)
-	w.tabs = slices.Delete(w.tabs, i, i+1)
-	if w.at > i || w.at == len(w.tabs) {
-		w.at = max(w.at-1, 0)
-	}
-	w.open = w.open && len(w.tabs) > 0
-	m.endArea(a)
-	m.relayout()
 }
 
 // filesView is the machine of a tab with the connection its area has, false once the tab or the machine is gone. The
@@ -219,12 +229,14 @@ func (m *Model) followFiles() {
 		v, ok := m.viewAt(a.files.home)
 		switch {
 		case !ok:
-			m.closeFilesTab(slices.Index(m.files.tabs, a))
+			m.settledWork(a)
+			m.leaveFilesTab(a)
 			m.hintSay("A machine is gone, and its tabs in the Files window with it")
 		case v.State == machines.Connected && v.c != a.files.client:
 			m.rebindFiles(a, v.c)
 		}
 	}
+	m.followLeftFiles()
 	m.tellFilesShown()
 	m.noteFiles()
 }
@@ -266,6 +278,7 @@ func (m *Model) rebindFiles(a *areaTab, c *client.Client) {
 	for _, msg := range waiting {
 		m.deliver(a, msg)
 	}
+	m.storeArea(a) // what the connection before may not have taken
 }
 
 // filesMsg hands a tab what a command of it brought.
@@ -290,7 +303,7 @@ func (m *Model) tellFiles(which func(*filesTab) bool, msg tea.Msg) {
 }
 
 // filesActions say what the actions on tabs do in the window.
-var filesActions = map[string]string{actNewTab: "Another tab with this folder", actCloseTab: "The folder stays as it is",
+var filesActions = map[string]string{actNewTab: "Another tab with this folder", actCloseTab: "The folder or file stays as it is",
 	actNextTab: "Of the Files window", actPrevTab: "Of the Files window"}
 
 // outsideFiles are the actions about spaces that the window leaves open or that lead out of it.

@@ -10,8 +10,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// keyEndSudo ends sudo at once, wherever the area is.
-const keyEndSudo = "ctrl+l"
+// doEndSudo is the ID of the button that ends sudo at once.
+const doEndSudo = "endsudo"
 
 // sudoOpen reports that requests can use sudo without a question.
 func (a *base) sudoOpen() bool { return a.client.Sudo.Usable() }
@@ -59,7 +59,7 @@ func (a *base) sudoLine() string {
 // sudoButtons offer to end an open sudo.
 func (a *base) sudoButtons(out []look.Action) []look.Action {
 	if a.sudoOpen() {
-		out = append(out, look.Action{Key: keyEndSudo, Label: "End sudo"})
+		out = append(out, look.Action{ID: doEndSudo, Label: "End sudo"})
 	}
 	return out
 }

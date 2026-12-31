@@ -258,7 +258,7 @@ func (m *Model) favoriteRow(a *areaTab, i int, e favorites.Entry) filesRow {
 	if e.Machine != a.files.home.id {
 		row.tail, row.tip = span{m.placeName(v), look.Current().Quiet}, where+" on "+m.placeName(v)
 	} else if e.Kind == kit.Folder {
-		now := favorites.Slashed(folderOf(a.Area.(FolderShower).Folder()))
+		now := favorites.Slashed(a.shownFolder())
 		row.on = now != "" && e.Full(m.favorite.homes[a.files.client]) == now
 	}
 	return row

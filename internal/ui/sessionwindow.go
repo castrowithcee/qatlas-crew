@@ -68,7 +68,7 @@ func (m *Model) sessionButtons() []listButton {
 		with: func(string) bool { return m.sessions.ended && m.sessions.busy == "" },
 		run: func(m *Model, _ *searchList, _ string) {
 			if m.sessions.ended {
-				m.quit(nil)
+				m.leaveStopped(func(m *Model) { m.quit(nil) })
 			} else {
 				m.closePopup()
 			}

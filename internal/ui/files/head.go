@@ -1,6 +1,7 @@
 package files
 
 import (
+	"cmp"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -77,7 +78,7 @@ func (a *base) foot(width int, actions []look.Action) (lines []string, targets [
 			if b.Active {
 				style = theme.ButtonAccent
 			}
-			targets = append(targets, look.TitleTarget(b.Key, tui.Rect{X: x, Y: len(lines), Width: lipgloss.Width(text), Height: 1}))
+			targets = append(targets, look.TitleTarget(cmp.Or(b.ID, b.Key), tui.Rect{X: x, Y: len(lines), Width: lipgloss.Width(text), Height: 1}))
 			line.WriteString(style.Styled(text))
 			x += lipgloss.Width(text)
 		}

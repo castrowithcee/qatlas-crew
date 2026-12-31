@@ -198,11 +198,17 @@ func start(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 // startOn is start with a server that names its operating system.
 func startOn(t *testing.T, os string, width, height int, d *disk, lacks ...string) *fixture {
 	t.Helper()
+	return startWith(t, &ui.Sidebar{}, os, width, height, d, lacks...)
+}
+
+// startWith is startOn with what the client remembers from the last time.
+func startWith(t *testing.T, side *ui.Sidebar, os string, width, height int, d *disk, lacks ...string) *fixture {
+	t.Helper()
 	server, conn := clienttest.StartOn(t, os, func(s *state.Session) { s.NewSpace("demo", "") }, lacks...)
 	d.serve(server)
 	quiet := config.Default().Notify
 	quiet.Copied = false // a test would wait for the end of its hint
-	side := &ui.Sidebar{Alerts: &ui.Alerts{Settings: func() config.Notify { return quiet }}}
+	side.Alerts = &ui.Alerts{Settings: func() config.Notify { return quiet }}
 	room := ui.PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
 	if err != nil {
@@ -255,11 +261,11 @@ func (f *fixture) newFile(c *client.Client, tab *state.Tab) ui.Area {
 	return pacedFile{file, f}
 }
 
-// file is what the active tab shows, nil if that is no file.
+// file is what the active tab or the Files window over it shows, nil if that is no file.
 func (f *fixture) file() *File {
 	_, tab := f.client.Tab()
 	for _, one := range f.opened {
-		if one.shown && tab.Kind == state.KindFile && one.root == tab.Dir && one.path == tab.Path {
+		if one.shown && one.space == "" || one.shown && tab.Kind == state.KindFile && one.root == tab.Dir && one.path == tab.Path {
 			return one
 		}
 	}

@@ -65,3 +65,18 @@ func TestDamagedFavoritesSayIt(t *testing.T) {
 		}
 	})
 }
+
+func TestFavoritesBesideAnOpenFile(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f := withRealFiles(t)
+		f.model.side.Favorites.File = favoritesFile(t, "favorites:\n  - {host: one, path: /srv/own}\n")
+		f.opens("a.txt")
+		f.send(favoritesDue{})
+		f.settle()
+		f.sees("own", true)
+
+		f.clickOn("place:favorite:0")
+		f.shown("one", "/srv/own")
+		f.wantKinds("own", "a.txt")
+	})
+}
