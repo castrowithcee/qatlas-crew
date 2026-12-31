@@ -3,11 +3,12 @@
                          │‹ › ↑  /work/demo ✎
  Machines                │                                       + New   ⌕ Find   ☐ Select   ⋯ More
 ▎● this machine          │──────────────────────────────────────────────────────────────────────────
-                         │    NAME ▲               SIZE  MODIFIED  OWNER
- Places                  │    ──────────────────────────────────────────
- ⌂ Home                  │>     ..
- ▥ Whole disk            │  ▸ ▱ current -> docs
- ⌫ Trash                 │  ▸ ▱ docs/           •
+                         │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+ Places                  │    NAME ▲               SIZE  MODIFIED  OWNER
+ ⌂ Home                  │    ──────────────────────────────────────────
+ ▥ Whole disk            │>     ..
+ ⌫ Trash                 │  ▸ ▱ current -> docs
+                         │  ▸ ▱ docs/           •
                          │    ▯ logo.png           12 B
                          │    ▯ main.go         M  12 B
                          │    ▯ notes.txt          12 B
@@ -19,6 +20,5 @@
                          │
                          │
                          │
-                         │
-        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+        « Collapse
  this machine  /work/demo

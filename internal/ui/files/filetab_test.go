@@ -2,6 +2,7 @@ package files
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -321,4 +322,33 @@ func TestAFileInTheNarrowView(t *testing.T) {
 	f.see("xpackage main")
 	f.press(undo, esc, esc) // closes the editor, then goes back
 	f.see("notes.txt")
+}
+
+// Everything goes by tapping.
+func TestTheNarrowFilesWindow(t *testing.T) {
+	for _, width := range []int{39, 64} {
+		f := roaming(t, "", demo(), api.Dirs{Path: "/work/demo"})
+		f.send(tea.WindowSizeMsg{Width: width, Height: 24})
+		f.settle()
+		f.see("Places ▾", "Back to the space")
+		f.snapshot("window_narrow_" + strconv.Itoa(width))
+
+		x, y := f.find("notes.txt")
+		f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+		f.see("Rename") // the menu of a right-click, after a long press
+		f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
+		f.press(esc)
+
+		f.open("docs")
+		f.see("guide.md")
+		f.click("↑")
+		f.see("notes.txt")
+		f.open(mainGo)
+		f.see("package main", "‹ Files", "Edit", "Back to the space")
+		f.click("‹ Files")
+		f.see("notes.txt")
+		f.gone("‹ Files")
+		f.click("Back to the space")
+		f.gone("Places ▾")
+	}
 }

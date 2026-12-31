@@ -82,7 +82,7 @@ func TestFolderWithOnlyGitSaysSo(t *testing.T) {
 	}
 	f := switched(t, path, gitDisk())
 	f.open("bare/")
-	f.see("Only .git here. Turn on .git below.")
+	f.see("Only .git here. Turn on .git above.")
 	f.click("⎇ .git")
 	f.gone("Only .git here")
 }

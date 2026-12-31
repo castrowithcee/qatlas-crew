@@ -62,11 +62,19 @@ func (m *Model) switchItems() []switchItem {
 	if sp, _ := m.client.Tab(); sp != nil {
 		out = append(out, heading("tabs in "+clean(sp.Name, false)))
 		out = append(out, m.tabEntries()...)
-		out = append(out, action("newtab", "+ new tab", func(m *Model) { m.do(actNewTab) }),
-			action("newagent", "+ new agent", func(m *Model) { m.do(actNewAgent) }))
+		out = append(out, action("newtab", "+ new tab", inSpace(actNewTab)),
+			action("newagent", "+ new agent", inSpace(actNewAgent)))
 	}
 	out = append(out, heading("menu"))
 	return append(out, m.menuItems()...)
+}
+
+// inSpace does an action about the space that shows, to which it goes back from the Files window.
+func inSpace(action string) func(*Model) {
+	return func(m *Model) {
+		m.closeFiles()
+		m.do(action)
+	}
 }
 
 func (m *Model) spaceItems() []switchItem {
@@ -192,20 +200,26 @@ func (m *Model) menuItems() []switchItem {
 	for _, t := range m.areaTools() {
 		out = append(out, action(t.ID, t.Label, func(m *Model) { m.openArea(state.Kind(t.target.action)) }))
 	}
-	if entries := m.promptEntries(m.client.Focused()); len(entries) > 0 {
+	files := action("do:"+actAllFiles, allFilesTitle, (*Model).openFiles)
+	files.on = m.inFiles()
+	out = append(out, files)
+	if entries := m.promptEntries(m.client.Focused()); len(entries) > 0 && !m.inFiles() {
 		out = append(out, action("prompt", entries[0].label, entries[0].run))
 	}
 	out = append(out, action("actions", "Actions", (*Model).showActions))
 	out = append(out, action("do:settings", "Settings", func(m *Model) { m.do("settings") }),
 		action("newspace", "+ new space", func(m *Model) { m.do(actNewSpace) }))
 	for _, menu := range narrowMenus {
+		if !slices.ContainsFunc(menu.actions, func(a narrowAction) bool { return a != narrowLine && m.offersNamed(a.action) }) {
+			continue // all of it is about what the Files window hides
+		}
 		out = append(out, action("menu:"+menu.name, menu.name+"…", func(m *Model) { m.openSubmenu(menu) }))
 	}
 	if len(m.keymap().Commands) > 0 {
 		out = append(out, action("menu:Commands", "Commands…", (*Model).openCommands))
 	}
 	for _, a := range narrowDirect {
-		if a.action == actSession && m.side.Sessions == nil {
+		if a.action == actSession && m.side.Sessions == nil || !m.offersNamed(a.action) {
 			continue
 		}
 		if a.action == "update" {

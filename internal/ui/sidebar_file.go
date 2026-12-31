@@ -54,6 +54,8 @@ type Sidebar struct {
 	// SnippetsDir is the folder of the sources of snippets, "" if there is
 	// none. The single file beside it is taken over into the own source.
 	SnippetsDir string `json:"-"`
+	// Favorites is the list of the Files window that other programs share.
+	Favorites Favorites `json:"-"`
 	// SnippetSync says that the sources of snippets are transferred in the background.
 	SnippetSync bool `json:"-"`
 	// SnippetRun says whether a snippet may be run at once, nil for yes.
@@ -75,6 +77,8 @@ type Sidebar struct {
 	Mouse func() config.Mouse `json:"-"`
 	// Theme returns the theme setting, nil for the default.
 	Theme func() string `json:"-"`
+	// TerminalColors returns the terminal_colors setting, nil for the default.
+	TerminalColors func() string `json:"-"`
 	// Icons returns the icons setting, nil for the default.
 	Icons func() string `json:"-"`
 	// Cursor returns how the cursor shows, nil for the defaults.

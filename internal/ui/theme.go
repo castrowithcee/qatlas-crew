@@ -14,16 +14,24 @@ type colorState struct {
 	profile  tui.ColorProfile
 	terminal appearance.State
 	report   colorReport
+	// programs is nil where programs get the colors of the terminal.
+	programs *programColors
 }
 
-// restyle puts the theme of the settings in use.
+// restyle puts the theme of the settings in use and tells the server.
 func (m *Model) restyle() {
+	m.applyTheme()
+	m.reportColors()
+}
+
+func (m *Model) applyTheme() {
 	name := config.ThemeAuto
 	if m.side.Theme != nil {
 		name = m.side.Theme()
 	}
 	indicators = m.side.settings().Indicators
 	look.Use(look.Resolve(name, m.colors.profile, m.colors.terminal))
+	m.colors.programs = m.themedPrograms(look.Current())
 	m.chooseIcons()
 	m.dirty = true
 }
@@ -52,7 +60,7 @@ func (m *Model) noteTerminal(msg tea.Msg) (done bool) {
 		m.later = append(m.later, ask)
 	}
 	if changed {
-		m.restyle()
+		m.applyTheme()
 		m.followScheme()
 		m.reportColors()
 	}

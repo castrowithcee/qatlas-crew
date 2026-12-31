@@ -108,6 +108,7 @@ type Model struct {
 	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState
 	files     filesWindow
+	favorite  favoritesState
 	sessions  sessionsState
 	installs  map[installKey]bool // the installations of agents that are followed
 
@@ -236,6 +237,7 @@ func (m *Model) finish() tea.Cmd {
 	m.followSetup()
 	m.followSources()
 	m.followSnippetList()
+	m.followFavorites()
 	m.followSessions()
 	m.followKeyboard()
 	m.switchPixels()
@@ -433,6 +435,7 @@ func (m *Model) View() tea.View {
 	c := newCanvas(m.width, m.height, m.method)
 	c.profile = m.colors.profile
 	c.paint(look.Current().Ground)
+	c.usePrograms(m.colors.programs)
 	cursor, at := m.placeCursor(c, m.draw(c))
 	icons := m.placeIcons(c)
 	v := tea.NewView(m.drawTip(c.render()))

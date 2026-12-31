@@ -470,10 +470,12 @@ first row, and a large button fills the two rows at the bottom, so that it stays
 - `Edit prompt` opens a line above that button. Its `Large` button gives the editor the whole screen, and `Line` there
   brings the line back.
 - Only the active tab shows. The switcher has the tabs `Spaces` and `Agents`, and below the list the tabs of all groups,
-  `Overview`, `Files`, `Git`, `Edit prompt`, `Settings`, `+ new space` and menus with every other action. Swipe to
-  scroll, tap to go there, long-press a space, an agent or a tab for its menu.
+  `Overview`, `Files`, `Git`, `All files`, `Edit prompt`, `Settings`, `+ new space` and menus with every other action.
+  Swipe to scroll, tap to go there, long-press a space, an agent or a tab for its menu.
 - `Overview`, `Files`, `Git` and an open file fill the screen. `‹ Terminal`, above the button, leads back, from a file
   `‹ Files` to the list.
+- `All files` opens [the Files window](#the-files-window) with the machines, places, favorites and recent folders behind
+  `Places ▾` and `Back to the space` at the top. Its tabs and folders stay when the terminal gets wider or narrower.
 - In copy and resize mode the two bottom rows hold the buttons to move, select, copy and leave instead. Long-press a
   pane for its menu.
 - On very narrow terminals long names are cut with `…`.
@@ -1020,11 +1022,12 @@ or of the worktree.
   press `Enter` on it. The folder you come from stays open. `Parent folder` (`u`) does the same, and `Back to space`
   (`b`) returns. The path at the top left leads back up too.
 - The actions stand at the top right. Click a row to mark it, double-click a file or press `Enter` to open it in a tab
-  of its own. Below the list you switch hidden entries, `.git`, sorting and columns. `.git`, the folder of a repository
-  or the file of a worktree, is off at first and shows only while hidden entries do. Both switches are also on the
-  settings page under `Files`, hold in every space and stay after a restart. At the right of a name stands its state
-  in git, which colors the name too, also among the matches of `Find`: `M` changed, `?` new, `S` staged, `!` conflict. A
-  folder with changes in it has a dot, `•`, in the color of the most urgent one. What git ignores is only dimmed.
+  of its own. The row above the list switches sorting, folders first, hidden entries, `.git` and columns. `.git`, the
+  folder of a repository or the file of a worktree, is off at first and shows only while hidden entries do. Both
+  switches are also on the settings page under `Files`, hold in every space and stay after a restart. At the right of a
+  name stands its state in git, which colors the name too, also among the matches of `Find`: `M` changed, `?` new, `S`
+  staged, `!` conflict. A folder with changes in it has a dot, `•`, in the color of the most urgent one. What git
+  ignores is only dimmed.
 - `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A
   match opens the file at its line, also where it is open already. `Filter` (`/`) looks only through the folders you
   have opened.
@@ -1193,10 +1196,16 @@ space changes with it, and other clients do not see it.
   It suggests what the machine of the tab has there, and `Tab` completes, `Enter` goes there and `Esc` cancels. The path
   of a file opens its folder with the file marked. A path that is not there is named up to the first part that is
   missing.
-- The sidebar shows `Machines`, `Places` and `Recent` in place of spaces and agents. A machine opens with your home
+- The sidebar shows `Machines`, `Places`, `Favorites` and `Recent` in place of spaces and agents. A machine opens with your home
   folder there, and one that is not connected says why: a click signs in or connects it. `Places` are those of the
   machine of the tab: `Home`, `Downloads` if there is such a folder, `Whole disk` and `Trash`. `Recent` holds the last 8
   folders of all machines, without the places.
+- `Favorites` are folders and files of all machines, the same list as in Qatlas Files. `Add to favorites` and
+  `Remove from favorites` in the context menu of an entry change it, also in the view `Files` of a space. A favorite
+  of another machine names it. Its host counts as a machine of `qcrew` if the name is the target of that machine or
+  `ssh -G` gives both the same user, host and port. A dimmed one is on a machine `qcrew` does not know, and a click
+  opens `Add machine` with it. A file favorite opens its folder with the file marked. Changes by other programs show
+  within a few seconds. A file that cannot be read stays as it is, and the list says so.
 - `Back to` with the name of the space, `Files` again, or going to a space or an agent, as with `Go to`, leads back. A
   line below it says how many agents wait for you, and a click on it shows their list. The window keeps its tabs and panes
   meanwhile, also after you detach and start `qcrew` again.
@@ -1207,7 +1216,8 @@ space changes with it, and other clients do not see it.
 - `Preview in browser` serves the folder of the file and nothing above it, also within a git repository. A file at the
   top of a disk has no preview, as its page could read the whole disk.
 - If the connection to a machine breaks off, its tabs say so and go on in the same folder or file once it is back.
-- The narrow view has no Files window.
+- In the [narrow view](#narrow-view) `All files` in the switcher opens the window. It shows one pane at a time
+  there.
 
 #### Preview in the browser
 
@@ -1802,6 +1812,10 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 that Node.js, switch Sentinel off or install Node 22 or newer, then delete `tools/node/`. `qcrew` creates the folders
 itself, readable only by you (`0700`, files `0600`) on Linux and macOS.
 
+The [favorites](#the-files-window) are in `~/.qatlas/files/favorites.yaml` on the machine `qcrew` runs on, not below
+`QCREW_HOME`, also if Qatlas Files is not installed. You may edit the file: a change from `qcrew` keeps comments, tags
+and unknown fields.
+
 Every new pane gets a folder of its own for temporary files in `tmp/`, named to its programs with `TMPDIR` on Linux and
 macOS, `TEMP` and `TMP` on Windows, and `CLAUDE_CODE_TMPDIR`. A value you set for a pane yourself wins. The folder goes
 when the pane is closed, read-only files and folders in it included. It stays while processes of the pane still run,
@@ -1881,13 +1895,21 @@ beside the file. The page never writes a file with broken syntax or an unknown f
 file changed in the meantime is read again, not overwritten. Keys are set under [`Keys`](#your-own-keys); `commands`, the
 sound files and `agent_rules_url` are edited in the file.
 
-`theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
-the terminal with `qatlas light` or `qatlas dark` and changes with it; until a terminal says which it is, `qatlas dark`
-shows. `qatlas pastel` is a softer dark theme. `terminal` takes the colors of your terminal. The other values are
+`theme` colors the whole user interface and, with `terminal_colors: theme`, what programs in the panes leave to the
+terminal. The default `auto` follows light and dark of the terminal with `qatlas light` or `qatlas dark` and changes
+with it; until a terminal says which it is, `qatlas dark` shows. `qatlas pastel` is a softer dark theme. `terminal` takes
+the colors of your terminal. The other values are
 `catppuccin mocha`, `catppuccin latte`, `nord`, `atom one dark`, `atom one light`, `rose pine`,
 `rose pine dawn`, `selenized dark`, `selenized light`, `tomorrow night`, `tokyo night`, `tokyo night day`, `dracula`,
 `gruvbox`, `gruvbox light`, `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the
 settings page shows at once, one made in the file after `Reload config`.
+
+`terminal_colors` is `Terminal colors` under `Appearance`. With `theme`, `like the theme` on the page and the default,
+the foreground, the background and the 16 basic colors of every terminal come from the theme, and programs that ask for
+colors or for light or dark are answered with them. Colors a program sets itself stay, as do those of the 256-color
+palette from 16 on. With `terminal`, `like your terminal`, the terminals keep the colors of your terminal; only then a
+background picture or transparency of your terminal shows in them. The theme `terminal`, terminals with 16 colors and
+`NO_COLOR` keep the colors of your terminal either way.
 
 The cursor of your terminal stands where the program of the focused pane has it, also while the program hides it, so that
 input methods for Chinese, Japanese or Korean open their window there. It has the shape of your terminal until a program
@@ -1912,8 +1934,8 @@ detaching, terminals that can remember a title show the earlier one again.
 with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and the
 next step. The server reads the file when it starts, after a change on the settings page and with `Reload config` in the
 menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once,
-`mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the `notify_`,
-`tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
+`mouse_scroll_lines` and the `pane_` settings too. `theme`, `terminal_colors`, `window_title`, the other mouse
+settings, the `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
 `confirm_close`, `close_ends_leftovers`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
 `sudo_ask_shared`, `preview_port`, `show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`,
 `prompt_key`, `prompt_layout`, `prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `ssh_program`, `host_cursor`,
@@ -1932,6 +1954,7 @@ qcrew config defaults     # print a file with all defaults, as qcrew --default-c
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
+terminal_colors: theme    # theme, or terminal to keep the colors of your terminal in the panes
 window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" for none
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a tab of its own

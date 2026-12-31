@@ -3,6 +3,7 @@
  · demo                  │                                                                                                                   │  demo
                          │                                                                                                                   │ + New   ⌕ Find   ☐ Select   ⋯ More
                          │                                                                                                                   │──────────────────────────────────────────────────────────
+                         │                                                                                                                   │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉   ⎇   ▦
                          │                                                                                                                   │    NAME ▲                                 SIZE  MODIFIED
                          │                                                                                                                   │    ─────────────────────────────────────────────────────
                          │                                                                                                                   │>     ..
@@ -15,6 +16,5 @@
                          │                                                                                                                   │
                          │                                                                                                                   │
                          │                                                                                                                   │
-                         │                                                                                                                   │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉   ⎇   ▦
         « Collapse                                                                                                                           │                        Collapse »
  ◖

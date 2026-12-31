@@ -269,6 +269,13 @@ var ways = map[string]way{
 		f.line("do:help")
 		f.asks("Keys")
 	},
+	"all_files": func(f *fixture, _ state.ID) {
+		f.offer(&testKeeper{testArea: testArea{title: "Files"}})
+		f.line("do:all_files")
+		if !f.model.inFiles() {
+			f.t.Error("no window")
+		}
+	},
 	"goto": func(f *fixture, agent state.ID) {
 		f.line("do:goto")
 		f.asks("Go to")
@@ -338,7 +345,6 @@ var senseless = map[string]string{
 	"toggle_second_sidebar": "views show one at a time, in place of the terminal",
 	"cycle_area":            "the switcher lists the areas by name",
 	"full_width":            "a view fills the screen",
-	"all_files":             "there is no Files window",
 	"resize_mode":           oneGroup, "resize_pane_left": oneGroup, "resize_pane_down": oneGroup,
 	"resize_pane_up": oneGroup, "resize_pane_right": oneGroup,
 }

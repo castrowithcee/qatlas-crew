@@ -168,9 +168,13 @@ func TestPanesWithoutRoom(t *testing.T) {
 		f.types("f6")
 		f.shown("one", "/srv/b")
 		f.sized(50)
-		if f.model.inFiles() {
-			t.Error("the narrow view has the window")
+		if n := len(f.model.layout().files); n != 1 {
+			t.Errorf("the narrow view has %d panes", n)
 		}
+		f.clickOn("filesother")
+		f.shown("one", "/srv/a")
+		f.clickOn("filesother")
+		f.shown("one", "/srv/b")
 		f.sized(wide)
 		f.wantPanes(1, "a", "b")
 		if !file.told {

@@ -176,6 +176,7 @@ func (m *Model) filesTip(a *areaTab) string {
 
 // drawFiles draws the window and returns the cursor of the tab with the keyboard.
 func (m *Model) drawFiles(c *canvas, l layout) (at *tea.Cursor) {
+	m.drawFilesWays(c, l.ways)
 	for _, b := range l.files {
 		a := m.files.panes[b.pane].front()
 		if b.row.Height <= 0 || a == nil {
@@ -202,6 +203,9 @@ func (m *Model) drawFiles(c *canvas, l layout) (at *tea.Cursor) {
 
 // placeFiles makes the window react to the mouse. Of a tab without its machine nothing does.
 func (m *Model) placeFiles(l layout, add func(Surface, target)) {
+	for _, it := range m.filesWays(l.ways) {
+		add(Surface{ID: it.id, Rect: Rect{l.ways.X + it.x, l.ways.Y, it.w, 1}}, it.target)
+	}
 	if l.filesLine.Height > 0 {
 		add(Surface{ID: "filesline", Rect: l.filesLine}, target{kind: onFilesLine})
 	}
@@ -256,6 +260,8 @@ func (m *Model) filesRowClick(t target) {
 		m.closeFilesTab(t.row)
 	case t.kind == onFilesNew:
 		m.anotherFilesTab()
+	case t.kind == onFilesPlaces:
+		m.openPlaces()
 	case t.kind == onFilesStep:
 		m.selectFilesTab(m.files.pane().at + t.row)
 	}

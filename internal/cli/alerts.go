@@ -50,6 +50,7 @@ func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func()
 	side.PreviewPort = func() int { return settings.Config().Preview.Port }
 	side.FileSwitches = func() config.FileSwitches { return settings.Config().Files }
 	side.Theme = func() string { return settings.Config().Theme }
+	side.TerminalColors = func() string { return settings.Config().TerminalColors }
 	side.Icons = func() string { return settings.Config().Icons }
 	side.WindowTitle = func() string { return settings.Config().WindowTitle }
 	return settings.Config

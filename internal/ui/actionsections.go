@@ -47,7 +47,7 @@ var hereActions = []sectionEntry{
 var alwaysActions = []sectionEntry{
 	{id: "do:goto", label: "Go to"},
 	{id: "do:snippets", label: "Snippets"},
-	{id: "do:" + actAllFiles, label: "All files"},
+	{id: "do:" + actAllFiles, label: allFilesTitle},
 	{id: "do:settings", label: "Settings"},
 	{id: "do:help", label: "Keys"},
 	{id: "do:" + actDetach, label: "Detach"},

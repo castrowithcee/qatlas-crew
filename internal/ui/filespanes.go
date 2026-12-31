@@ -137,7 +137,7 @@ func (m *Model) toggleFilesPanes() {
 		w.drop(1)
 		m.showFilesTab(a)
 		return
-	case !twoFit(m.layout().panes.Width):
+	case !m.twoFit(m.layout().panes.Width):
 		m.hintRefused("Not enough room for two panes, widen the terminal or collapse the sidebar")
 		return
 	}
@@ -148,22 +148,31 @@ func (m *Model) toggleFilesPanes() {
 	m.relayout()
 }
 
-func twoFit(width int) bool { return width > 2*minFilesPane }
+// twoFit reports that two panes can show in width columns. The narrow view shows one.
+func (m *Model) twoFit(width int) bool { return !m.narrow() && width > 2*minFilesPane }
 
-// giveFiles gives the Files window the room of the workspace, in full screen all above the status line. The room of the
-// groups stays as it is for the server.
+// giveFiles gives the Files window the room of the workspace, in full screen and the narrow view all above the lines at
+// the bottom. The room of the groups stays as it is for the server.
 func (m *Model) giveFiles(l *layout) {
 	at := l.main
 	if at.Width <= 0 {
 		at = l.panes
 	}
+	var ways Rect
+	if m.narrow() {
+		if l.foot.Height > 0 {
+			at.Height = l.foot.Y - at.Y // it may have a row that leads back
+		}
+		ways = Rect{at.X, at.Y, at.Width, min(at.Height, 1)}
+		at.Y, at.Height = at.Y+ways.Height, at.Height-ways.Height
+	}
 	row := min(at.Height, 1)
-	*l = layout{menu: l.menu, main: l.main, side: l.side, status: l.status, room: l.room, covered: true,
+	*l = layout{menu: l.menu, main: l.main, foot: l.foot, side: l.side, status: l.status, room: l.room, covered: true, ways: ways,
 		panes: Rect{at.X, at.Y + row, at.Width, at.Height - row}}
 	box := func(pane, x, width int) filesBox {
 		return filesBox{pane: pane, row: Rect{x, at.Y, width, row}, at: Rect{x, at.Y + row, width, at.Height - row}}
 	}
-	if len(m.files.panes) < 2 || !twoFit(at.Width) {
+	if len(m.files.panes) < 2 || !m.twoFit(at.Width) {
 		l.files = []filesBox{box(m.files.cur, at.X, at.Width)}
 	} else {
 		left := filesLeft(m.side.Files.Share, at.Width)
@@ -188,7 +197,7 @@ func (m *Model) dragFilesLine(g Gesture) {
 	switch {
 	case g.Kind == DoubleClick:
 		m.side.Files.Share = 0
-	case moves(g) && twoFit(room.Width):
+	case moves(g) && m.twoFit(room.Width):
 		share := float64(max(g.X-room.X, 1)) / float64(room.Width-1)
 		m.side.Files.Share = float64(filesLeft(share, room.Width)) / float64(room.Width-1)
 	default:
@@ -200,7 +209,7 @@ func (m *Model) dragFilesLine(g Gesture) {
 // filesTools are the buttons for the panes at the end of the row of the last one. room is what the tabs leave free: in
 // less only the icons show.
 func (m *Model) filesTools(b filesBox, gap, room int) (out []barItem, width int) {
-	if !b.last || !m.mouseSettings().Capture {
+	if !b.last || !m.mouseSettings().Capture || m.narrow() && len(m.files.panes) < 2 {
 		return nil, 0
 	}
 	type button struct{ id, label, tip, key string }
@@ -247,6 +256,9 @@ func (m *Model) filesCommands() []command {
 		return command{id: "files:" + name, name: name, desc: desc, key: key, icon: look.ActionIcon(name), here: true, run: run}
 	}
 	if len(m.files.panes) < 2 {
+		if m.narrow() {
+			return nil
+		}
 		return []command{one(twoPanesLabel, "Another folder beside this one", "", (*Model).toggleFilesPanes)}
 	}
 	return []command{one(otherPaneLabel, "Give it the keyboard", otherPaneKey, (*Model).otherFilesPane),

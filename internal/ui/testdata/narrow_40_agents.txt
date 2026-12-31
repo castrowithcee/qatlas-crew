@@ -10,8 +10,8 @@
 |  + new agent                          ▕|
 | menu ─────────────────────────────────▕|
 |  Files                                ▕|
+|  All files                            ▕|
 |  Edit prompt                          ▕|
-|  Actions                              ▕|
 | × Close   one · ⚇ 1                    |
 | 1 waiting · 0 working                  |
 

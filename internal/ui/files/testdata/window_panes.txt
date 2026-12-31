@@ -4,10 +4,11 @@
  Machines                │                                         │
 ▎● this machine          │ + New   ⌕ Find   ☐ Select   ⋯ More      │ + New   ⌕ Find   ☐ Select   ⋯ More
                          │─────────────────────────────────────────│──────────────────────────────────────────
- Places                  │    NAME ▲               SIZE  MODIFIED  │    NAME ▲               SIZE  MODIFIED
- ⌂ Home                  │    ───────────────────────────────────  │    ───────────────────────────────────
- ▥ Whole disk            │>     ..                                 │>     ..
- ⌫ Trash                 │  ▸ ▱ current -> docs                    │  ▸ ▱ current -> docs
+ Places                  │ ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦        │ ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦
+ ⌂ Home                  │    NAME ▲               SIZE  MODIFIED  │    NAME ▲               SIZE  MODIFIED
+ ▥ Whole disk            │    ───────────────────────────────────  │    ───────────────────────────────────
+ ⌫ Trash                 │>     ..                                 │>     ..
+                         │  ▸ ▱ current -> docs                    │  ▸ ▱ current -> docs
                          │  ▸ ▱ docs/           •                  │  ▸ ▱ docs/           •
                          │    ▯ logo.png           12 B            │    ▯ logo.png           12 B
                          │    ▯ main.go         M  12 B            │    ▯ main.go         M  12 B
@@ -19,6 +20,5 @@
                          │                                         │
                          │                                         │
                          │                                         │
-                         │                                         │
-        « Collapse         ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦        │ ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦
+        « Collapse                                                 │
  this machine  /work/demo

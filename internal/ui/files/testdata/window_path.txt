@@ -5,9 +5,10 @@
 ▎● this machine          │Tab completes, Enter goes there, Esc cancels.
                          │                                       + New   ⌕ Find   ☐ Select   ⋯ More
  Places                  │──────────────────────────────────────────────────────────────────────────
- ⌂ Home                  │    NAME ▲               SIZE  MODIFIED  OWNER
- ▥ Whole disk            │    ──────────────────────────────────────────
- ⌫ Trash                 │>     ..
+ ⌂ Home                  │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+ ▥ Whole disk            │    NAME ▲               SIZE  MODIFIED  OWNER
+ ⌫ Trash                 │    ──────────────────────────────────────────
+                         │>     ..
                          │  ▸ ▱ current -> docs
                          │  ▸ ▱ docs/           •
                          │    ▯ logo.png           12 B
@@ -19,6 +20,5 @@
                          │
                          │
                          │
-                         │
-        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+        « Collapse
  this machine  /work/demo

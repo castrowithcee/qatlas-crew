@@ -25,10 +25,10 @@ type layout struct {
 	fold   Rect       // the button at its bottom that collapses it
 	// covered says that a view shows in place of the groups, of which only one row with all tabs is left.
 	covered bool
-	// files are the panes of the Files window, which then shows in place of all that is of a space, and filesLine is the
-	// line between two of them.
-	files     []filesBox
-	filesLine Rect
+	// files are the panes of the Files window, which then shows in place of all that is of a space, filesLine is the line
+	// between two of them, and ways the row above in the narrow view, with the places and the way back.
+	files           []filesBox
+	filesLine, ways Rect
 }
 
 // fullArrange splits a terminal for full screen. The status line stays, with the way back, even in a single row.

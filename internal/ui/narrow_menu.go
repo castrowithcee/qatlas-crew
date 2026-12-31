@@ -53,9 +53,12 @@ var narrowDirect = []narrowAction{
 	{"help", "Keys"}, {"reload_config", "Reload config"}, {"doctor", doctorTitle}, {"leftovers", leftoversTitle}, {trashAct, trashTitle}, {"update", ""}, {actSession, sessionTitle}, {actDetach, "Detach"},
 }
 
+// offersNamed is offers for the name of an action.
+func (m *Model) offersNamed(action string) bool { return m.offers(&config.Action{Name: action}) }
+
 func (m *Model) openSubmenu(menu narrowMenu) {
 	var entries []entry
-	if menu.name == "Pane" {
+	if menu.name == "Pane" && !m.inFiles() {
 		entries = m.promptEntries(m.client.Focused())
 	}
 	for _, a := range menu.actions {
@@ -63,7 +66,7 @@ func (m *Model) openSubmenu(menu narrowMenu) {
 			entries = append(entries, sep)
 			continue
 		}
-		if a.action == actPutTerminal && !m.canPut(m.client.Focused()) {
+		if a.action == actPutTerminal && !m.canPut(m.client.Focused()) || !m.offersNamed(a.action) {
 			continue
 		}
 		entries = append(entries, entry{label: a.label, run: func(m *Model) { m.do(a.action) },
