@@ -337,7 +337,7 @@ func (m *Model) deliver(a *areaTab, msg tea.Msg) {
 
 // syncedAreas tells the areas on the screen that the clients took in what the servers sent.
 func (m *Model) syncedAreas() {
-	for _, a := range slices.Concat(m.areas.tabs, m.files.tabs) {
+	for _, a := range slices.Concat(m.areas.tabs, m.files.all()) {
 		if a.told {
 			m.deliver(a, AreaSynced{})
 		}
@@ -372,6 +372,9 @@ func (m *Model) areaGesture(t target, g Gesture) {
 		return
 	}
 	if a := m.areaAt(t); a != nil {
+		if t.area != nil && (g.Kind == Click || g.Kind == LongPress) { // also of the right button
+			m.focusFilesPane(t.pane)
+		}
 		m.deliver(a, g)
 		m.copyOnRelease(a.Area, g)
 	} else if clicked(g) {

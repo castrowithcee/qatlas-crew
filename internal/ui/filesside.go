@@ -155,10 +155,10 @@ func (m *Model) openFilesPlace(at filesPlace) {
 	case !ok || v.State != machines.Connected:
 		m.hintRefused("Not connected to that machine")
 	case a.files.home.id == at.Machine && folder >= 0:
-		m.files.at = folder
+		m.files.pane().at = folder
 		m.showFilesFolder(at.FilesAt)
 	case m.openFilesTab(at) && a.Kind == state.KindFiles:
-		m.closeFilesTab(m.files.at - 1)
+		m.closeFilesTab(m.files.pane().at - 1)
 	}
 }
 
@@ -312,19 +312,52 @@ type filesSaved struct {
 	Open   bool         `json:"open,omitempty"`
 	Tabs   []filesPlace `json:"tabs,omitempty"`
 	At     int          `json:"at,omitempty"`
+	Right  *filesRight  `json:"right,omitempty"`  // the second pane, nil for none
+	Share  float64      `json:"share,omitempty"`  // of the first one, 0 for half
 	Recent []filesPlace `json:"recent,omitempty"` // the last one first, with Root alone
+}
+
+// filesRight is the second pane of the window as it is remembered.
+type filesRight struct {
+	Tabs []filesPlace `json:"tabs"`
+	At   int          `json:"at,omitempty"`
+	Keys bool         `json:"keys,omitempty"` // it has the keyboard
+}
+
+func (r *filesRight) same(o *filesRight) bool {
+	if r == nil || o == nil {
+		return r == o
+	}
+	return r.At == o.At && r.Keys == o.Keys && slices.Equal(r.Tabs, o.Tabs)
 }
 
 // restoreFiles brings the window back as it was when the client ended. A machine that is not connected yet is waited for.
 func (m *Model) restoreFiles() {
-	was := m.side.Files
-	for _, at := range was.Tabs {
-		if !m.insertFilesTab(at) && len(m.files.tabs) < was.At {
-			was.At-- // its machine is gone
+	was, w := m.side.Files, &m.files
+	m.restoreFilesPane(was.Tabs, was.At)
+	if r := was.Right; r != nil {
+		m.restoreFilesPane(r.Tabs, r.At)
+		if !r.Keys {
+			w.cur = 0
 		}
 	}
-	m.files.at = min(max(was.At, 0), max(len(m.files.tabs)-1, 0))
-	m.files.open = was.Open && len(m.files.tabs) > 0
+	w.open = was.Open && len(w.panes) > 0
+}
+
+// restoreFilesPane adds a pane with these tabs, as far as their machines are still there, unless none is left.
+func (m *Model) restoreFilesPane(tabs []filesPlace, at int) {
+	w, p := &m.files, &filesPane{}
+	w.panes, w.cur = append(w.panes, p), len(w.panes)
+	for _, one := range tabs {
+		if !m.insertFilesTab(one) && len(p.tabs) < at {
+			at-- // its machine is gone
+		}
+	}
+	if len(p.tabs) == 0 {
+		w.drop(w.cur)
+		return
+	}
+	p.at = min(max(at, 0), len(p.tabs)-1)
 }
 
 // noteFiles remembers what the window shows.
@@ -333,9 +366,20 @@ func (m *Model) noteFiles() {
 		return // its tabs are there again the next time
 	}
 	saved := &m.side.Files
-	tabs, at := m.filesPlaces()
-	changed := saved.Open != m.files.open || saved.At != at || !slices.Equal(saved.Tabs, tabs)
-	saved.Open, saved.Tabs, saved.At = m.files.open, tabs, at
+	var tabs []filesPlace
+	var at int
+	var right *filesRight
+	for i, p := range m.files.panes {
+		switch one, front := p.places(); {
+		case len(one) == 0:
+		case tabs == nil:
+			tabs, at = one, front
+		default:
+			right = &filesRight{one, front, i == m.files.cur}
+		}
+	}
+	changed := saved.Open != m.files.open || saved.At != at || !slices.Equal(saved.Tabs, tabs) || !saved.Right.same(right)
+	saved.Open, saved.Tabs, saved.At, saved.Right = m.files.open, tabs, at, right
 	if m.inFiles() && m.noteRecent(m.files.front()) || changed {
 		m.side.save()
 	}

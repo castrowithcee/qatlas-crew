@@ -54,7 +54,7 @@ func sudoActions() map[string]sudoAction {
 		}, "Rename /work/demo/main.go", gone(mainGo)},
 		"delete, key":  {func(s *strict) { s.click("▯ " + mainGo); s.press(delKey) }, "Delete /work/demo/main.go", gone(mainGo)},
 		"delete, menu": {func(s *strict) { s.rightClick("▯ " + mainGo); s.choose("Delete") }, "Delete /work/demo/main.go", gone(mainGo)},
-		"move, key":    {func(s *strict) { s.ctrlClick("▯ " + mainGo); s.press(ctrl('x')); moves(s) }, "Move /work/demo/main.go", gone(mainGo)},
+		"move, button": {func(s *strict) { s.ctrlClick("▯ " + mainGo); s.click("Move"); moves(s) }, "Move /work/demo/main.go", gone(mainGo)},
 		"move, menu":   {func(s *strict) { s.rightClick("▯ " + mainGo); s.choose("Move"); moves(s) }, "Move /work/demo/main.go", gone(mainGo)},
 	}
 }
@@ -116,7 +116,7 @@ func TestSeveralEntriesAskOnceForSudo(t *testing.T) {
 		root   bool // still in the folder of the list
 	}{
 		"delete": {func(s *strict) { s.press(delKey) }, api.MethodFilesTrash, false},
-		"move":   {func(s *strict) { s.press(ctrl('x')); s.open("docs/"); s.click("Move here") }, api.MethodFilesMove, false},
+		"move":   {func(s *strict) { s.click("Move"); s.open("docs/"); s.click("Move here") }, api.MethodFilesMove, false},
 		"rename": {func(s *strict) {
 			s.press(tea.Key{Code: tea.KeyF2}, tea.Key{Code: tea.KeyEnd, Mod: tea.ModCtrl})
 			s.type_("x")

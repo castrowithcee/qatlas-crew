@@ -2,7 +2,6 @@ package files
 
 import (
 	"fmt"
-	"path"
 	"slices"
 	"strings"
 
@@ -31,6 +30,7 @@ const (
 	opParent    = "parent"
 	opTop       = "top"
 	opMove      = "move"
+	opCut       = "cut"
 	opCopy      = "copy"
 	opPaste     = "paste"
 	opSend      = "send"
@@ -293,7 +293,7 @@ func (a *Area) operate(msg opMsg) {
 	case opMove, opPermit:
 		b := batch{place: p, root: t.root, dir: t.dir, entries: []batched{{t.name, t.kind}}}
 		map[string]func(batch){opMove: a.startPick, opPermit: a.askPermissions}[msg.what](b)
-	case opCopy, opCopyPath, opPaste, opSend, opUpload, opUploadFolder, opDownload:
+	case opCut, opCopy, opCopyPath, opPaste, opSend, opUpload, opUploadFolder, opDownload:
 		a.copyOp(msg)
 	case opDelete:
 		a.deleteEntry(t)
@@ -307,8 +307,7 @@ func (a *Area) newEntry(t target, what string) {
 	if a.refusedInto(t) {
 		return
 	}
-	in, marked := t.into()
-	t.dir, t.name = partsOf(path.Join(in.Path, marked)), ""
+	t.dir, t.name = partsOf(t.folder()), ""
 	title := map[string]string{opNewFile: "New file", opNewFolder: "New folder"}[what]
 	a.askName(opMsg{t, what}, title, "Create", "In "+whichFolder(keyOf(t.dir))+".")
 }

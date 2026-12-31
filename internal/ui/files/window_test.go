@@ -125,7 +125,7 @@ func TestEachActionReachesTheMachineOfItsTab(t *testing.T) {
 	f.see("main.go")
 
 	f.ctrlClick("main.go")
-	f.press(ctrl('x'))
+	f.click("Move")
 	f.open("docs/")
 	f.press(tea.Key{Code: 'h', Text: "h"})
 	f.onlyOne(api.MethodFilesMove)

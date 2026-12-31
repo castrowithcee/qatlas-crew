@@ -8,14 +8,13 @@
 |     │ ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮ │     |
 |     │ ┃ ⌕ Search key or action                                                                   ┃ │     |
 |     │ ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯ │     |
-|     │  Files                                          Leave                             esc enter ▕│     |
 |     │  ───────────────────────────────────────────                                                ▕│     |
 |     │  New file, new folder                    n N    Navigate mode                               ▕│     |
 |     │  Edit                                      e    ─────────────────────────────────────────── ▕│     |
 |     │  Rename                                 f2 r    Mark the space above                     up ▕│     |
 |     │  Delete                             delete d    Mark the space below                   down ▕│     |
 |     │  Select several, start or end it     space x    Group on the left                      a, ← ▕│     |
-|     │  Move the selected entries            ctrl+x    Group below                               j ▕│     |
+|     │  Cut, to move within the machine      ctrl+x    Group below                               j ▕│     |
 |     │  Copy, paste on any machine    ctrl+c ctrl+v    Group above                               k ▕│     |
 |     │  Undo the last change                 ctrl+z    Group on the right                     l, → ▕│     |
 |     │  Move to the shown folder                  h    Open the marked space                 enter ▕│     |
@@ -27,10 +26,11 @@
 |     │                                        u t b                                                ▕│     |
 |     │  Sort, reverse, folders first          s S o                                                ▕│     |
 |     │  Hidden entries, columns                 . v                                                ▕│     |
-|     │  Switch a column                       space                                                ▐│     |
+|     │  Switch a column                       space                                                ▕│     |
 |     │  Stop a search                             x                                                ▐│     |
 |     │  Type a path, in the Files window     ctrl+l                                                ▐│     |
 |     │  Complete a typed path                   tab                                                ▐│     |
+|     │  Other pane of the Files window           f6                                                ▐│     |
 |     │  Back, forward, up         alt+← alt+→ alt+↑                                                ▐│     |
 |     │                                                                                             ▐│     |
 |     ╰──────────────────────────────────────────────────────────────────────────────────────────────╯     |
@@ -49,7 +49,6 @@
 |bbbbbhbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbhbbbbb|
 |bbbbbhbkbbbllllllllllllllllllllbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkbhbbbbb|
 |bbbbbhbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbhbbbbb|
-|bbbbbhbbiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkbehbbbbb|
 |bbbbbhbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkbbbbiiiiiiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebehbbbbb|
@@ -68,10 +67,11 @@
 |bbbbbhbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
-|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
+|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbehbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
+|bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkkkkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
 |bbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjhbbbbb|
 |bbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhbbbbb|

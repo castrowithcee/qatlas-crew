@@ -205,7 +205,6 @@ func TestDeletingSeveral(t *testing.T) {
 func TestMovingByEveryWay(t *testing.T) {
 	for name, start := range map[string]func(f *fixture){
 		"button": func(f *fixture) { f.click("Move") },
-		"key":    func(f *fixture) { f.press(ctrl('x')) },
 		"menu":   func(f *fixture) { f.press(keyM); f.choose("Move") },
 	} {
 		t.Run(name, func(t *testing.T) {

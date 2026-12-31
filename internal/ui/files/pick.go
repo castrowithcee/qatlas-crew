@@ -107,7 +107,7 @@ func (a *Area) pickFind(pk *picker, s tui.FileSearch) {
 	pk.finding = true
 	p := pk.batch.place
 	at := api.FilesAt{Space: p.space, Root: pk.batch.root, Path: keyOf(s.Dir)}
-	ask(a, api.MethodFilesFind, api.FilesSearch{FilesAt: at, Query: s.Query}, func(res api.FileMatches, err error) {
+	ask(a, api.MethodFilesFind, a.search(at, s.Query), func(res api.FileMatches, err error) {
 		if p.pick != pk {
 			return
 		}

@@ -1,5 +1,5 @@
  ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
- ‹ Back to demo          │ ▱ demo ×   +
+ ‹ Back to demo          │ ▱ demo ×   +                                                 ◫ Two panes
                          │‹ › ↑  /e
  Machines                │  etc/
 ▎● this machine          │Tab completes, Enter goes there, Esc cancels.

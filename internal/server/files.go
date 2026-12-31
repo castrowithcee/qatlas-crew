@@ -25,13 +25,46 @@ const (
 
 // fileWork is what a connection does with files.
 type fileWork struct {
-	running atomic.Int32
-	mu      sync.Mutex
-	stop    context.CancelFunc // ends the latest search
-	// count and counts belong to the goroutine that serves the connection.
-	count  *usageCount
-	counts uint64
-	blames map[string]*context.CancelFunc // the readings that run
+	running  atomic.Int32
+	searches latest
+	blames   latest
+	// counts and lastCount belong to the goroutine that serves the connection.
+	counts    []*usageCount // the oldest first
+	lastCount uint64
+}
+
+// latest keeps one run for each name. The zero value is ready.
+type latest struct {
+	mu   sync.Mutex
+	runs map[string]*context.CancelFunc
+}
+
+// end stops the run of that name, if there is one.
+func (l *latest) end(name string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if stop := l.runs[name]; stop != nil {
+		(*stop)()
+		delete(l.runs, name)
+	}
+}
+
+// begin has the run that cancel ends take the place of the one of that name. ended is to be called after it.
+func (l *latest) begin(name string, cancel context.CancelFunc) (ended func()) {
+	l.end(name)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.runs == nil {
+		l.runs = map[string]*context.CancelFunc{}
+	}
+	l.runs[name] = &cancel
+	return func() {
+		l.mu.Lock()
+		defer l.mu.Unlock()
+		if l.runs[name] == &cancel {
+			delete(l.runs, name)
+		}
+	}
 }
 
 func init() {

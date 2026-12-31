@@ -69,7 +69,7 @@ func withRealFiles(t *testing.T, targets ...string) *fleet {
 
 func (f *fleet) opens(path string) *testFile {
 	f.t.Helper()
-	folder := slices.IndexFunc(f.model.files.tabs, func(a *areaTab) bool { return a.Kind == state.KindFiles })
+	folder := slices.IndexFunc(f.model.files.all(), func(a *areaTab) bool { return a.Kind == state.KindFiles })
 	f.send(does(func(m *Model) {
 		m.selectFilesTab(folder)
 		filesHost{areaHost{m, m.files.front()}}.OpenFile(api.FilesAt{Root: "/srv", Path: path}, FileSpot{})
@@ -83,7 +83,7 @@ func (f *fleet) opens(path string) *testFile {
 }
 
 func (f *fleet) kinds() (out []string) {
-	for _, a := range f.model.files.tabs {
+	for _, a := range f.model.files.all() {
 		_, name := f.model.filesWhere(a)
 		out = append(out, name)
 	}
@@ -125,7 +125,7 @@ func TestTabsWithFilesOfTheWindow(t *testing.T) {
 		f.clickOn("filestab:0")
 		f.clickOn("place:machine:")
 		f.shown("", "/home/me")
-		if n := len(f.model.files.tabs); n != 4 {
+		if n := len(f.model.files.all()); n != 4 {
 			t.Errorf("%d tabs", n)
 		}
 	})
@@ -143,7 +143,7 @@ func TestADiffOfTheWindow(t *testing.T) {
 		f.shown("one", "/srv")
 		f.inTab(func(h Host) { h.ShowDiff(diffview.Compared{Name: "y.txt"}, true) })
 		f.wantKinds("srv", "y.txt")
-		if places, at := f.model.filesPlaces(); len(places) != 1 || at != 0 {
+		if places, at := f.model.files.pane().places(); len(places) != 1 || at != 0 {
 			t.Errorf("remembers %+v at %d", places, at)
 		}
 		if sp, _ = f.model.client.Tab(); len(sp.Tabs) != tabs {

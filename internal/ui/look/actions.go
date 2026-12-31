@@ -15,6 +15,7 @@ import (
 var actionIcons = map[string]tui.IconName{
 	// the tab row
 	"Overview": IconOverview, "Files": IconFiles, "Git": IconGit, "Edit prompt": IconPrompt, "Prompt": IconPrompt, "Split": IconSplit,
+	"Two panes": IconSplit, "One pane": IconLarge, "Other pane": icons.Location,
 	"Terminal": IconTerminal, "Full screen": IconZoom, "Exit full screen": IconZoom, "Actions": IconActions,
 	"Split right": IconSplit, "Split left": IconSplit, "Split up": IconStack, "Split down": IconStack,
 	// the sidebar
@@ -29,7 +30,7 @@ var actionIcons = map[string]tui.IconName{
 	"Stop": icons.Stop, "Select": IconSelect, "Done": icons.Check, "Move": IconMove,
 	"Upload": icons.FileUpload, "Upload folder": icons.FileUpload, "Download": icons.Download,
 	"Pack": icons.Archive, "Unpack": icons.Package, "Download as ZIP": icons.Download, "Send to": icons.Send,
-	"Copy": icons.Copy, "Copy path": icons.Copy, "Copy paths": icons.Copy, "Insert path": IconInsert,
+	"Copy": icons.Copy, "Cut": IconMove, "Copy path": icons.Copy, "Copy paths": icons.Copy, "Insert path": IconInsert,
 	"Paste here": IconInsert, "Delete": icons.Trash,
 	"Add to favorites": icons.Star, "Remove from favorites": icons.Star, "Trash": icons.Trash, "Restore": IconUndo, "Delete for good": icons.Trash,
 	"Empty": icons.CircleCross, "More": IconMore, "Back to space": icons.Stack,

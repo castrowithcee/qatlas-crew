@@ -68,7 +68,7 @@ func (h areaHost) EditedElsewhere() bool {
 	if h.gone() {
 		return false
 	}
-	for _, a := range slices.Concat(h.m.areas.tabs, h.m.files.tabs) {
+	for _, a := range slices.Concat(h.m.areas.tabs, h.m.files.all()) {
 		f, ok := a.Area.(FileShower)
 		if ok && a != h.of && a.File() == h.of.File() && h.m.areaHome(a) == h.m.areaHome(h.of) && f.Editing() {
 			h.m.goToEdited(a)
@@ -96,7 +96,7 @@ func (m *Model) goToEdited(a *areaTab) {
 		if !m.files.open {
 			m.openFiles()
 		}
-		m.selectFilesTab(slices.Index(m.files.tabs, a))
+		m.showFilesTab(a)
 	}
 	m.hintSay("This file is being edited in this tab")
 }

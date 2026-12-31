@@ -154,7 +154,7 @@ func (m *Model) showPath(id state.ID, p api.PanePath) {
 // showInWindow shows a folder of the machine that shows in the Files window, with an entry marked unless that is "".
 func (m *Model) showInWindow(folder, entry string) {
 	at := filesPlace{Machine: m.machine.now.ID, FilesAt: api.FilesAt{Root: folder}}
-	if len(m.files.tabs) > 0 {
+	if len(m.files.panes) > 0 {
 		m.openFiles()
 		m.openFilesPlace(at)
 	} else if m.insertFilesTab(at) {

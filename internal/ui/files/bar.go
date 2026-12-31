@@ -23,7 +23,6 @@ const (
 
 	barSelect     = "x" // starts or ends selecting
 	barDone       = "esc"
-	barMove       = "ctrl+x"
 	barDeleteMany = "delete"
 	barRename     = "f2"
 )
@@ -93,7 +92,7 @@ func (p *place) headButtons(exchanges []look.Action) []look.Action {
 	}
 	var out []look.Action
 	if p.browsing() && p.count() > 0 {
-		out = append(out, look.Action{Key: barMove, Label: "Move"}, look.Action{Key: barRename, Label: "Rename"},
+		out = append(out, look.Action{ID: doMove, Label: "Move"}, look.Action{Key: barRename, Label: "Rename"},
 			look.Action{ID: doPack, Label: "Pack"})
 		out = append(out, exchanges...)
 		if p.count() == 2 {

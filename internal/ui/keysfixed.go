@@ -119,7 +119,7 @@ var fixedHelps = []keyHelp{
 	{inFiles, "Rename", "f2 r"},
 	{inFiles, "Delete", "delete d"},
 	{inFiles, "Select several, start or end it", "space x"},
-	{inFiles, "Move the selected entries", "ctrl+x"},
+	{inFiles, "Cut, to move within the machine", "ctrl+x"},
 	{inFiles, "Copy, paste on any machine", "ctrl+c ctrl+v"},
 	{inFiles, "Undo the last change", "ctrl+z"},
 	{inFiles, "Move to the shown folder", "h"},
@@ -134,6 +134,7 @@ var fixedHelps = []keyHelp{
 	{inFiles, "Stop a search", "x"},
 	{inFiles, "Type a path, in the Files window", "ctrl+l"},
 	{inFiles, "Complete a typed path", "tab"},
+	{inFiles, "Other pane of the Files window", otherPaneKey},
 	{inFiles, "Back, forward, up", "alt+← alt+→ alt+↑"},
 
 	{inGit, "Stage or unstage a file or line", "space"},

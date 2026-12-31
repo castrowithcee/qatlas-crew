@@ -34,7 +34,7 @@ func (a *areaTab) shownFolder() string {
 // filesFileName is the name of the file of a tab, with what tells it from others of the machine with the same name.
 func (m *Model) filesFileName(a *areaTab) string {
 	own, all := &state.Tab{Kind: a.Kind, Dir: a.Dir, Path: a.Path}, &state.Space{}
-	for i, b := range m.files.tabs {
+	for i, b := range m.files.all() {
 		if b != a && b.Kind == state.KindFile && b.files.home == a.files.home {
 			all.Tabs = append(all.Tabs, &state.Tab{ID: state.ID(strconv.Itoa(i)), Kind: b.Kind, Dir: b.Dir, Path: b.Path})
 		}
@@ -43,10 +43,14 @@ func (m *Model) filesFileName(a *areaTab) string {
 	return name + where
 }
 
-// filesFolderTab is the tab with the folder that goes with a: a itself, the one it was opened from, or the nearest one
-// of its machine, before it if there is one. It is -1 for none.
+// filesFolderTab is the tab of the same pane with the folder that goes with a: a itself, the one it was opened from, or
+// the nearest one of its machine, before it if there is one. It is -1 for none.
 func (m *Model) filesFolderTab(a *areaTab) int {
-	tabs, at := m.files.tabs, slices.Index(m.files.tabs, a)
+	pane, at := m.files.find(a)
+	if pane < 0 {
+		return -1
+	}
+	tabs := m.files.panes[pane].tabs
 	if a.Kind == state.KindFiles {
 		return at
 	}

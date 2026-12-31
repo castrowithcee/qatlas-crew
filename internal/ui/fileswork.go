@@ -15,7 +15,7 @@ type TextKeeper interface{ UnsavedText() string }
 
 // filesWork is the worst work in the tabs of the window, of one machine unless id is "".
 func (m *Model) filesWork(id string) (worst Work) {
-	for _, a := range slices.Concat(m.files.tabs, m.files.left) {
+	for _, a := range slices.Concat(m.files.all(), m.files.left) {
 		if id == "" || a.files.home.id == id {
 			worst = max(worst, a.unsaved())
 		}
@@ -25,7 +25,7 @@ func (m *Model) filesWork(id string) (worst Work) {
 
 // storeFilesOf asks the files of a machine to keep their work.
 func (m *Model) storeFilesOf(id string) {
-	for _, a := range m.files.tabs {
+	for _, a := range m.files.all() {
 		if a.files.home.id == id {
 			m.storeArea(a)
 		}
@@ -42,17 +42,19 @@ func (m *Model) settledWork(a *areaTab) Work {
 }
 
 func (m *Model) settleFiles() {
-	for _, a := range slices.Concat(m.files.tabs, m.files.left) {
+	for _, a := range slices.Concat(m.files.all(), m.files.left) {
 		m.settledWork(a)
 	}
 }
 
-// closeFilesTab closes a tab, and with the last one the window. It asks about unsaved work as closeArea does.
+// closeFilesTab closes a tab of the pane with the keyboard, with its last one the pane and with the last pane the window.
+// It asks about unsaved work as closeArea does.
 func (m *Model) closeFilesTab(i int) {
-	if i >= len(m.files.tabs) {
+	p := m.files.pane()
+	if p == nil || i >= len(p.tabs) {
 		return
 	}
-	a := m.files.tabs[i]
+	a := p.tabs[i]
 	work := m.settledWork(a)
 	if work == WorkNone || work != WorkAtRisk && m.tabSettings().ConfirmClose == config.ConfirmNever {
 		m.leaveFilesTab(a)
@@ -64,7 +66,7 @@ func (m *Model) closeFilesTab(i int) {
 	}
 	m.show(&dialog{
 		title: "Close tab?", lines: []string{line}, buttons: []string{"Close", "Cancel"},
-		lost: func(m *Model) bool { return !slices.Contains(m.files.tabs, a) },
+		lost: func(m *Model) bool { return !slices.Contains(m.files.all(), a) },
 		accept: func(m *Model) {
 			a.forgone = work == WorkAtRisk
 			m.leaveFilesTab(a)
@@ -75,23 +77,27 @@ func (m *Model) closeFilesTab(i int) {
 // leaveFilesTab is leaveArea for a tab of the window.
 func (m *Model) leaveFilesTab(a *areaTab) {
 	w := &m.files
-	i := slices.Index(w.tabs, a)
-	if i < 0 {
+	pane, i := w.find(a)
+	if pane < 0 {
 		return
 	}
 	m.hideArea(a)
 	folder := m.filesFolderTab(a)
-	w.tabs = slices.Delete(w.tabs, i, i+1)
+	p := w.panes[pane]
+	p.tabs = slices.Delete(p.tabs, i, i+1)
 	switch {
-	case w.at == i && folder >= 0 && folder != i:
-		w.at = folder
+	case p.at == i && folder >= 0 && folder != i:
+		p.at = folder
 		if folder > i {
-			w.at--
+			p.at--
 		}
-	case w.at > i || w.at == len(w.tabs):
-		w.at = max(w.at-1, 0)
+	case p.at > i || p.at == len(p.tabs):
+		p.at = max(p.at-1, 0)
 	}
-	w.open = w.open && len(w.tabs) > 0
+	if len(p.tabs) == 0 {
+		w.drop(pane)
+	}
+	w.open = w.open && len(w.panes) > 0
 	if a.unsaved() != WorkNone && !a.forgone {
 		w.left = append(w.left, a)
 		m.storeArea(a)
@@ -134,11 +140,12 @@ func (m *Model) askLeftFile(a *areaTab) {
 }
 
 func (m *Model) reopenFilesTab(a *areaTab) {
-	w := &m.files
 	m.dropLeft(a)
 	a.told, a.asked, a.forgone = false, false, false
-	w.tabs = append(w.tabs, a)
-	w.at = len(w.tabs) - 1
+	if p := m.files.pane(); p != nil {
+		p.at = len(p.tabs) - 1
+	}
+	m.files.insert(a)
 	m.openFiles()
 }
 
@@ -154,7 +161,7 @@ func (m *Model) leaveStopped(leave func(*Model)) {
 
 // endFor ends the user interface because its session has. Text of the window that no draft holds is asked about first.
 func (m *Model) endFor(err error) {
-	for _, a := range slices.Clone(m.files.tabs) {
+	for _, a := range m.files.all() {
 		if m.settledWork(a) > WorkStored {
 			m.files.ending = err // before the tab goes, for noteFiles
 			m.leaveFilesTab(a)

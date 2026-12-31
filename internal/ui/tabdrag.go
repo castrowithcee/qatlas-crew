@@ -146,9 +146,9 @@ func (m *Model) dragTab(id state.ID, x, y int) {
 
 func (m *Model) endTabDrag() { m.aim, m.tabDrop, m.dirty = nil, nil, true }
 
-// escapeDrag has esc abandon a dragged tab.
+// escapeDrag has esc abandon a dragged tab or dragged files.
 func (m *Model) escapeDrag(k tea.Key) bool {
-	if m.aim == nil || k.Code != tea.KeyEscape {
+	if m.aim == nil && m.filesDrag == nil || k.Code != tea.KeyEscape {
 		return false
 	}
 	for _, g := range m.router.Cancel() {

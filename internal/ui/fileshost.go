@@ -53,7 +53,7 @@ func (h filesHost) OpenFile(at api.FilesAt, spot FileSpot) {
 		f.ShowFile(spot)
 	}
 	a.told = false // so that AreaShown comes again
-	h.m.selectFilesTab(slices.Index(h.m.files.tabs, a))
+	h.m.showFilesTab(a)
 }
 
 // ShowDiff implements Host. The window has one tab for diffs of each machine.
@@ -61,19 +61,22 @@ func (h filesHost) ShowDiff(what any, _ bool) {
 	a := h.beside(state.Content{Kind: state.KindDiff, Dir: folderOf(h.of.folder())}, func(b *areaTab) bool { return b.Kind == state.KindDiff })
 	if a != nil {
 		h.m.giveDiff(a, what)
-		h.m.selectFilesTab(slices.Index(h.m.files.tabs, a))
+		h.m.showFilesTab(a)
 	}
 }
 
-// beside is the tab of the machine of the area that is as wanted, or a new one for what shows names, nil for none.
+// beside is the tab of the machine of the area that is as wanted, in either pane, or a new one in the pane of the area for
+// what shows names, nil for none.
 func (h filesHost) beside(shows state.Content, wanted func(*areaTab) bool) *areaTab {
 	if h.gone() {
 		return nil
 	}
 	of := func(b *areaTab) bool { return b.files.home == h.of.files.home && wanted(b) }
+	pane, _ := h.m.files.find(h.of)
+	h.m.focusFilesPane(pane)
 	var a *areaTab
-	if i := slices.IndexFunc(h.m.files.tabs, of); i >= 0 {
-		a = h.m.files.tabs[i]
+	if i := slices.IndexFunc(h.m.files.all(), of); i >= 0 {
+		a = h.m.files.all()[i]
 	} else if i := slices.IndexFunc(h.m.files.left, of); i >= 0 {
 		a = h.m.files.left[i]
 		h.m.reopenFilesTab(a) // with the work that is left
