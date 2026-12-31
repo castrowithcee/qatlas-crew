@@ -13,7 +13,7 @@
 |  ✎ Open the output in your editor     ▐|
 |      All output as a text file        ▐|
 |  ⌦ Clear the screen                   ▐|
-|      Removes what the pane shows      ▐|
+|      Removes what the pane shows      ▕|
 |  + New tab                            ▕|
 |      In this space                    ▕|
 |  + New agent                          ▕|
@@ -38,7 +38,7 @@
 |aeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeac|
 |accccccccccccccccccccccccccccccaaaaaaaac|
 |aeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeac|
-|accccccccccccccccccccccccccccccccaaaaaac|
+|accccccccccccccccccccccccccccccccaaaaaad|
 |aeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbead|
 |accccccccccccccccccaaaaaaaaaaaaaaaaaaaad|
 |aeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbead|

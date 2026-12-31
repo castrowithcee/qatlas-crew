@@ -15,6 +15,7 @@
 |  + new agent                          ▐|
 | menu ─────────────────────────────────▐|
 |  Files                                ▐|
+|  All files                            ▐|
 |  Actions                              ▐|
 |  Settings                             ▐|
 |  + new space                          ▐|
@@ -33,9 +34,8 @@
 |  Full screen                          ▐|
 |  Keys                                 ▐|
 |  Reload config                        ▐|
-|  Doctor                               ▐|
-|  Leftover processes                   ▐|
-|  Trash                                ▕|
+|  Doctor                               ▕|
+|  Leftover processes                   ▕|
 | × Close   home · ❯ 1                   |
 | 0 waiting · 1 working                  |
 
@@ -75,7 +75,7 @@
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
-|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddj|
 |dddddddddddddddddddddddddddddddddddddddj|
 |llllllllllllllllllllllllllllllllllllllll|
 |llllllllllllllllllllllllllllllllllllllll|

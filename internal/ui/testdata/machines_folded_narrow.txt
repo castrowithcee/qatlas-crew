@@ -10,6 +10,7 @@
 |  + new agent                           |
 | menu ──────────────────────────────────|
 |  Files                                 |
+|  All files                             |
 |  Actions                               |
 |  Settings                              |
 |  + new space                           |
@@ -32,7 +33,6 @@
 |  Leftover processes                    |
 |  Trash                                 |
 |  Detach                                |
-|                                        |
 |                                        |
 |                                        |
 |                                        |

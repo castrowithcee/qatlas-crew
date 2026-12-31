@@ -7,10 +7,10 @@
 |      Snippet · df -h                   |
 |  ✎ Open the output in your … ctrl+b e  |
 |      Action · All output as a text fi… |
+|  ⧉ All files                           |
+|      Action · Every folder on every m… |
 |  ▯ disk of staging                     |
 |      Snippet · Look at the disk of st… |
-|                                        |
-|                                        |
 |                                        |
 |                                        |
 |                                        |
@@ -32,10 +32,10 @@
 |aiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiia|
 |aeeebbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeaa|
 |acccccccccccccccccccccccccccccccccccccca|
+|aeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeaa|
+|acccccccccccccccccccccccccccccccccccccca|
 |ajjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeaa|
 |acccccccccccccccccccccccccccccccccccccca|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|

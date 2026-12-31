@@ -1,0 +1,24 @@
+ Places ▾            Back to the space
+ ▱ demo ×  +
+‹ › ↑  /work/demo ✎
+
+ + New   ⌕ Find   ☐ Select   ⋯ More
+───────────────────────────────────────
+    NAME ▲               SIZE
+    ─────────────────────────
+>     ..
+  ▸ ▱ current -> docs
+  ▸ ▱ docs/           •
+    ▯ logo.png           12 B
+    ▯ main.go         M  12 B
+    ▯ notes.txt          12 B
+
+
+
+
+
+
+
+ ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦
+ ≡ Switch   ⧉ All files · demo
+ 0 waiting · 0 working

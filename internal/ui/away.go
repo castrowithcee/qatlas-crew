@@ -41,7 +41,7 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 			}
 		case onPinned, onHost, onFull, onUnfull, onPrompt, onNotice, onToast, onUndo, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
 			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar,
-			onFiles, onFilesTab, onFilesClose, onFilesNew, onFilesStep, onPlace, onPlaces, onPlacesBar:
+			onFiles, onFilesTab, onFilesClose, onFilesNew, onFilesPlaces, onFilesStep, onPlace, onPlaces, onPlacesBar:
 			add(s, t)
 		case onAreaBody:
 			if t.area != nil {

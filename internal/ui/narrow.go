@@ -65,7 +65,7 @@ func (l *layout) clearFoot() {
 
 // leadsBack reports that the narrow view has a way back from what shows, see leaveTab.
 func (m *Model) leadsBack() bool {
-	return m.areaHasKeys() && (m.terminal() != "" || m.backToFiles())
+	return m.areaHasKeys() && (!m.inFiles() && m.terminal() != "" || m.backToFiles())
 }
 
 // buttonRect is where the large button is, the lowest rows of foot.
@@ -298,8 +298,11 @@ func (m *Model) drawButton(c *canvas, r Rect, label string) {
 	m.markIcons(c, r, look.IconNames()...)
 }
 
-// whereText names the space, its worktree and the tab or view.
+// whereText names the space, its worktree and the tab or view, or the tab of the Files window.
 func (m *Model) whereText() string {
+	if a := m.files.front(); m.inFiles() && a != nil {
+		return look.Labeled(m.iconStyles(), allFilesTitle) + " · " + m.filesName(a)
+	}
 	sp, tab := m.client.Tab()
 	if tab == nil {
 		return ""
@@ -345,8 +348,11 @@ func (m *Model) standText(width int) string {
 }
 
 // gitHead is the branch of the folder in view, or the number of repositories in it,
-// and the number of changed files.
+// and the number of changed files. The Files window is about no folder of a space.
 func (m *Model) gitHead() (head string, files int) {
+	if m.inFiles() {
+		return "", 0
+	}
 	git, sum := m.stand()
 	switch {
 	case git != nil:

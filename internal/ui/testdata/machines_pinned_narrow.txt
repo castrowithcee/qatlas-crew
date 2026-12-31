@@ -19,6 +19,7 @@
 |  + new agent                          ▐|
 | menu ─────────────────────────────────▐|
 |  Files                                ▐|
+|  All files                            ▐|
 |  Actions                              ▐|
 |  Settings                             ▐|
 |  + new space                          ▐|
@@ -32,10 +33,9 @@
 |  Next agent                           ▐|
 |  Go to notification                   ▐|
 |  Transfers                            ▐|
-|  Clone repository…                    ▐|
-|  Clones                               ▐|
+|  Clone repository…                    ▕|
+|  Clones                               ▕|
 |  Full screen                          ▕|
-|  Keys                                 ▕|
 | × Close   home · ❯ 1                   |
 | 0 waiting · 0 working                  |
 
@@ -74,7 +74,7 @@
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
 |dddddddddddddddddddddddddddddddddddddddc|
-|dddddddddddddddddddddddddddddddddddddddc|
+|dddddddddddddddddddddddddddddddddddddddi|
 |dddddddddddddddddddddddddddddddddddddddi|
 |dddddddddddddddddddddddddddddddddddddddi|
 |kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk|
