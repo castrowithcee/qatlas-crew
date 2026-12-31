@@ -2,13 +2,13 @@
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                       ▱
  · demo                  │  demo                                 + New   ⌕ Find   ☐ Select   ⋯ More
                          │──────────────────────────────────────────────────────────────────────────
+                         │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
                          │    NAME ▲               SIZE  MODIFIED  OWNER
                          │    ──────────────────────────────────────────
                          │      ..
                          │  ▸ ▱ current -> docs
                          │> ▸ ▱ docs/           •
                          │    ▯ logo.png           12 B
-                         │    ▯ main.go         M  12 B
                       ╭──────────────────────────────────────────────────────╮
                       │ Changing permissions                               × │
                       │ ──────────────────────────────────────────────────── │
@@ -26,5 +26,5 @@
                          │
                          │
                          │
-        « Collapse         ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+        « Collapse
 

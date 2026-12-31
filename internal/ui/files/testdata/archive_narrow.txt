@@ -1,6 +1,7 @@
   demo
  + New   ⌕ Find   ☐ Select   ⋯ More
 ────────────────────────────────────────────────
+ ⇅ Sort: name   ⇡ Ascending   ▱   ◉   ⎇   ▦
     NAME ▲            SIZE  MODIFIED  OWNER
     ───────────────────────────────────────
       ..
@@ -18,7 +19,6 @@
 
 
 
- ⇅ Sort: name   ⇡ Ascending   ▱   ◉   ⎇   ▦
  ‹ Terminal
  ≡ Switch   demo · ▱ Files
  0 waiting · 0 working
