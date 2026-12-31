@@ -141,6 +141,7 @@ func TestZoomIsOfAGroup(t *testing.T) {
 		other = f.stacks()[1]
 	}
 	f.rightClick("pane:" + string(f.tabPane(other)))
+	f.requests()
 	f.choose("Zoom")
 	f.settle()
 	f.want(focus(other), zoom)
