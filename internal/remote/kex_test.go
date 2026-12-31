@@ -2,12 +2,15 @@ package remote
 
 import (
 	"context"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil/sshserver"
@@ -42,6 +45,9 @@ func TestParseKeyExchange(t *testing.T) {
 	}
 }
 
+// busyTimeout ends an ssh that hangs. On a busy Windows, one that works has taken almost 7 seconds to answer.
+const busyTimeout = time.Minute
+
 // kexSSH asks the server with an installed ssh and the configuration text. On Windows it is that of Git: the built-in
 // one knows no post-quantum method.
 func kexSSH(t *testing.T, config string) SSH {
@@ -52,7 +58,7 @@ func kexSSH(t *testing.T, config string) SSH {
 	}
 	programs := installed(t)
 	return SSH{Target: sshserver.Target, Config: path, Layout: store.Layout{Root: t.TempDir()},
-		Program: programs[len(programs)-1], ReadOnly: true}
+		Program: programs[len(programs)-1], ReadOnly: true, Timeout: busyTimeout}
 }
 
 const (
@@ -144,6 +150,21 @@ func TestKeyExchangeWithConfigOthersMayWrite(t *testing.T) {
 func TestKeyExchangeUnreachable(t *testing.T) {
 	s := kexSSH(t, "Host "+sshserver.Target+"\n  HostName 127.0.0.1\n  Port 1\n")
 	if got, err := ask(t, s); err == nil || !strings.Contains(err.Error(), "before the key exchange") {
+		t.Errorf("%+v, %v", got, err)
+	}
+}
+
+// A server that takes the connection and says nothing.
+func TestKeyExchangeWithoutAnswer(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	port := strconv.Itoa(listener.Addr().(*net.TCPAddr).Port)
+	s := kexSSH(t, "Host "+sshserver.Target+"\n  HostName 127.0.0.1\n  Port "+port+"\n")
+	s.Timeout = time.Second
+	if got, err := ask(t, s); err == nil || !strings.Contains(err.Error(), "no answer in time") {
 		t.Errorf("%+v, %v", got, err)
 	}
 }

@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"os"
@@ -44,7 +45,7 @@ func (s SSH) KeyExchange(ctx context.Context) (KeyExchange, error) {
 		return KeyExchange{}, errors.New("qcrew cannot write a temporary file")
 	}
 	defer os.Remove(config)
-	ctx, cancel := context.WithTimeout(ctx, kexTimeout)
+	ctx, cancel := context.WithTimeout(ctx, cmp.Or(s.Timeout, kexTimeout))
 	defer cancel()
 	said := s.probe(ctx, program, config, true)
 	// ssh before 8.5 does not know the option and has no such command to turn off.
