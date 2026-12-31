@@ -123,6 +123,12 @@ func TestOptionsOfAnEmptyFolder(t *testing.T) {
 	f.see("Descending")
 }
 
+func TestTheChoiceOfColumnsShowsItsBoxes(t *testing.T) {
+	f := opened(t, 130, 30, demo())
+	f.click("Columns")
+	f.see("[x] Size", "[ ] Rights")
+}
+
 func TestOptionsOfTheFolderToMoveTo(t *testing.T) {
 	f := opened(t, 130, 30, deep())
 	f.rightClick(mainGo)

@@ -29,7 +29,7 @@ func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
 	inner := height - len(bar)
 	var view string
 	var targets []tui.Target
-	if p.selecting || p.count() > 0 {
+	if p.selecting || p.count() > 0 || p.choosing() { // the columns have boxes of their own
 		view, targets = p.browser.View(a.host.WithIcons(a.styles), width, inner)
 	} else {
 		view, targets = a.unboxed(p, width, inner)
