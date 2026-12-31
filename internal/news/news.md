@@ -14,7 +14,7 @@ as one paragraph. Write for users, without internal numbers or names.
 `Two panes` in that window shows a second folder beside the first, on the same machine or another one, to move and copy files between them.
 
 ### Drag, cut and paste files
-Drag files onto a folder or into the other pane, where the text at the pointer says what letting go does, or cut them with `ctrl+x` and paste them elsewhere.
+Drag files onto a folder or into the other pane, or cut and paste them; `ctrl+x` cuts in `Files` now, and `Move`, which had that key, is in the menu and above a selection.
 
 ### Deleted files go to the trash
 `Delete` in `Files` uses the trash of the machine the file is on, and `Trash` lists what is in there and puts it back.
