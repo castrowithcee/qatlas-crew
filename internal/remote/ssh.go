@@ -51,7 +51,7 @@ type SSH struct {
 	Program string // "" for the ssh in PATH
 	// Renewed, if set, hears from Connect what became of an older server on the target.
 	Renewed func(session.Renewal)
-	// Timeout replaces queryTimeout and connectTimeout, for tests.
+	// Timeout replaces queryTimeout, connectTimeout and kexTimeout, for tests.
 	Timeout time.Duration
 }
 
