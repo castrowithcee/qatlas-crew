@@ -202,10 +202,12 @@ func TestASaveThatHasArrived(t *testing.T) {
 	})
 	f.send(tea.KeyPressMsg(save))
 	f.until("the save", arrived.Load)
+	f.abroad.mu.Lock()
+	f.abroad.again = f.disk.serve // without its files the new server would say that the text is another one
+	f.abroad.mu.Unlock()
 	f.servers["one"].Close()
 	f.until("the new connection", func() bool { return file.client != f.client })
 	f.client = file.client
-	f.disk.serve(f.abroad.servers["one"])
 	f.settle()
 	f.refresh()
 	f.see("Saved.")

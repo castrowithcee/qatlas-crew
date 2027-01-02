@@ -35,6 +35,7 @@ type abroad struct {
 	ids     map[string]string
 	mu      sync.Mutex // for connections that are made at the same time
 	servers map[string]*clienttest.Server
+	again   func(*clienttest.Server) // sets up a server that takes the place of another, before it answers
 }
 
 func amongMachines(t *testing.T, targets ...string) *abroad {
@@ -64,11 +65,14 @@ func amongLater(t *testing.T, before func(f *abroad), targets ...string) *abroad
 	}
 	serve := func(target string) *proto.Conn {
 		s, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo "+target, "") })
-		f.mu.Lock()
-		f.servers[target] = s
-		f.mu.Unlock()
 		f.disks[target].Serve(s)
 		s.Answer(api.MethodFilesMarks, func(json.RawMessage) (any, string) { return api.FileMarks{Root: "/srv"}, "" })
+		f.mu.Lock()
+		if f.again != nil {
+			f.again(s)
+		}
+		f.servers[target] = s
+		f.mu.Unlock()
 		return conn
 	}
 	quiet := config.Default().Notify
