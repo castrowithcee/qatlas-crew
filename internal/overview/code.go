@@ -18,8 +18,8 @@ import (
 )
 
 const (
-	// counterVersion says how lines are counted. Raise it with every change to the languages or the scanner.
-	counterVersion = 1
+	// counterVersion says how lines are counted. Raise it with every version of the kit that counts otherwise.
+	counterVersion = 2
 	cacheFormat    = 1
 	// maxBlob is the size above which a file does not count: hardly anybody writes it by hand.
 	maxBlob = 4 << 20
@@ -119,28 +119,36 @@ func (c Counter) count(ctx context.Context, root string) (Code, error) {
 type wanted struct {
 	uses      map[string]int      // how often each key is in the commit
 	languages map[string]string   // of each key
-	need      map[string][]string // the languages each content is still to be counted in
+	need      map[string][]string // the keys of each content that is still to be counted
+	paths     map[string]string   // one of each key of need
 	ids       []string            // of need, in the order of the files
 }
 
 func (k *cache) want(files []commitFile) wanted {
-	w := wanted{uses: map[string]int{}, languages: map[string]string{}, need: map[string][]string{}}
+	w := wanted{uses: map[string]int{}, languages: map[string]string{}, need: map[string][]string{}, paths: map[string]string{}}
+	known := map[string]string{} // the kit takes too long to be asked about each file
 	for _, f := range files {
-		syn := syntaxFor(f.Path)
-		if syn == nil {
+		kind := kindOf(f.Path)
+		language, ok := known[kind]
+		if !ok {
+			language = languageOf(kind)
+			known[kind] = language
+		}
+		if language == "" {
 			continue
 		}
 		// One content has a count of its own for each language its names give it.
-		key := f.ID + " " + syn.name
+		key := f.ID + " " + language
 		w.uses[key]++
-		w.languages[key] = syn.name
+		w.languages[key] = language
 		if _, ok := k.Blobs[key]; ok || w.uses[key] > 1 {
 			continue
 		}
 		if w.need[f.ID] == nil {
 			w.ids = append(w.ids, f.ID)
 		}
-		w.need[f.ID] = append(w.need[f.ID], syn.name)
+		w.need[f.ID] = append(w.need[f.ID], key)
+		w.paths[key] = f.Path
 	}
 	return w
 }
@@ -149,8 +157,8 @@ func (k *cache) want(files []commitFile) wanted {
 func (k *cache) fill(ctx context.Context, root string, w wanted) error {
 	n := 0
 	return blobs(ctx, githost.Background, root, w.ids, maxBlob, func(id string, data []byte) {
-		for _, name := range w.need[id] {
-			k.Blobs[id+" "+name] = countCode(data, byLanguage[name])
+		for _, key := range w.need[id] {
+			k.Blobs[key] = countCode(w.paths[key], data)
 		}
 		if n++; n%saveEvery == 0 {
 			k.save()
