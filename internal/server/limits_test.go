@@ -196,3 +196,20 @@ func TestLimitsOfAWorktree(t *testing.T) {
 		t.Errorf("project %q", got.Project)
 	}
 }
+
+func TestLimitsOfAnotherMachineStay(t *testing.T) {
+	c, at, _, limits, _ := largeRepo(t)
+	_, _, _, other, _ := largeRepo(t)
+	before, err := os.ReadFile(other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := 100
+	change(c, at, api.OverviewLimitsChange{Change: api.LimitsSet, Rules: []string{"lines-code"}, Value: &value})
+	if data, err := os.ReadFile(limits); err != nil || !strings.Contains(string(data), "lines-code: 100") {
+		t.Errorf("%v\n%s", err, data)
+	}
+	if after, err := os.ReadFile(other); err != nil || string(after) != string(before) {
+		t.Errorf("%v\n%s", err, after)
+	}
+}

@@ -31,16 +31,16 @@
 |                         │    │  Sentinel         │                                                                             ▐│                              |
 |                         │    │  Prompt editor    │ Limits                                                                      ▐│                              |
 |                         │    │  Keys             │                                                                             ▐│                              |
-|                         │    │  Snippets         │ Source files                       600 lines      none characters   ↶ Reset ▐│                              |
+|                         │    │  Snippets         │ Source files                        600  lines    none  characters  ↶ Reset ▐│                              |
 |                         │    │  Files            │ Without tests                                                               ▐│                              |
 |                         │    │  Large files      │                                                                             ▕│                              |
-|                         │    │  Notifications    │ Tests                                        1000 lines     none characters ▕│                              |
+|                         │    │  Notifications    │ Tests                                        1000  lines    none  characters▕│                              |
 |                         │    │  Updates          │                                                                             ▕│                              |
-|                         │    │  Input methods    │ Markdown                                    300 lines      20000 characters ▕│                              |
+|                         │    │  Input methods    │ Markdown                                      300  lines   20000  characters▕│                              |
 |                         │    │                   │ Its lines are often long, so characters                                     ▕│                              |
 |                         │    │                   │ count too                                                                   ▕│                              |
 |                         │    │                   │                                                                             ▕│                              |
-|                         │    │                   │ Other files                                  none lines     none characters ▕│                              |
+|                         │    │                   │ Other files                                  none  lines    none  characters▕│                              |
 |                         │    │                   │                                                                              │                              |
 |                         │    ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯                              |
 |                         │                                                                                                                                      |

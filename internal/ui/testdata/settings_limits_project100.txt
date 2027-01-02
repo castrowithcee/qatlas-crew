@@ -32,12 +32,12 @@
 |│  Prompt editor    │                                                                             ▐│|
 |│  Keys             │ Limits                                                                      ▐│|
 |│  Snippets         │                                                                             ▕│|
-|│  Files            │ Source files                       700 lines      none characters   ↶ Reset ▕│|
+|│  Files            │ Source files                        700  lines    none  characters  ↶ Reset ▕│|
 |│  Large files      │ Without tests                                                               ▕│|
 |│  Notifications    │                                                                             ▕│|
-|│  Updates          │ Tests                                        1000 lines     none characters ▕│|
+|│  Updates          │ Tests                                        1000  lines    none  characters▕│|
 |│  Input methods    │                                                                             ▕│|
-|│                   │ Markdown                                    300 lines      20000 characters ▕│|
+|│                   │ Markdown                                      300  lines   20000  characters▕│|
 |│                   │ Its lines are often long, so characters                                     ▕│|
 |│                   │ count too                                                                   ▕│|
 |│                   │                                                                             ▕│|
@@ -93,12 +93,12 @@
 |hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjh|
 |hbbbbbbbbbbbbbbbbbbbjbmmmmmmbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjh|
 |hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
-|hbbbbbbbbbbbbbbbbbbbjbiiiiiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjjjjbccccccccceh|
+|hbbbbbbbbbbbbbbbbbbbjbiiiiiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjbbbbbbbbbbbbccccccccceh|
 |hbffffffffffffffffffjbjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
 |hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
-|hbbbbbbbbbbbbbbbbbbbjbiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjbjjjjjjjjjjjjjjjjjeh|
+|hbbbbbbbbbbbbbbbbbbbjbiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjbbbbbbbjjjjjjjjbbbbbbbbbbbeh|
 |hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
-|hbbbbbbbbbbbbbbbbbbbjbiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjbjjjjjjjjjjjjjjjjjjeh|
+|hbbbbbbbbbbbbbbbbbbbjbiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjbbbbbbbjjjjjjjjbbbbbbbbbbbeh|
 |hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
 |hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
 |hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|

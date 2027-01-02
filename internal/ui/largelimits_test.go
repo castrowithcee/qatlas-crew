@@ -2,6 +2,7 @@ package ui
 
 import (
 	"encoding/json"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -78,8 +79,9 @@ func (f *fixture) pressControl(label string, nth int) {
 	p := f.model.pop.(*settingsPage)
 	var labels []string
 	for i, c := range p.layout(f.model).controls {
-		labels = append(labels, c.label)
-		if c.label == label {
+		shown := strings.TrimSpace(c.label + " " + c.unit)
+		labels = append(labels, shown)
+		if shown == label {
 			if nth == 0 {
 				p.run(f.model, i)
 				f.send(wakeMsg{})
@@ -165,4 +167,116 @@ func TestLargeLimitsOfAnOlderServer(t *testing.T) {
 	f.model.openSettingsAt(limitsSection)
 	f.send(wakeMsg{})
 	f.wantScreen("Limits need a newer version of qcrew.", "Update")
+}
+
+func (s *limitsServer) set(change func(*api.OverviewLimits)) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	change(&s.answer)
+}
+
+// readAgain lets the time pass after which the open section reads the limits again.
+func (f *fixture) readAgain() {
+	f.t.Helper()
+	f.send(limitsDue{})
+	f.settle()
+}
+
+func TestLargeLimitsReadAgain(t *testing.T) {
+	for _, project := range []string{"/work/shop-api", ""} {
+		s := someLimits()
+		s.answer.Project = project
+		f := showLimits(t, 100, 60, s)
+		s.set(func(a *api.OverviewLimits) { a.Rules[0].All = new(123) })
+		f.readAgain()
+		f.wantScreen("123")
+		was := s.answer
+		s.set(func(a *api.OverviewLimits) {
+			*a = api.OverviewLimits{Project: project, Problem: "limits.yaml: damaged"}
+		})
+		f.readAgain()
+		f.wantScreen("cannot be changed", "limits.yaml: damaged")
+		s.set(func(a *api.OverviewLimits) { *a = was })
+		f.readAgain()
+		f.wantScreen("123")
+
+		f.server.Answer(api.MethodOverviewLimits, func(json.RawMessage) (any, string) { return "gone away", "internal" })
+		f.readAgain()
+		f.wantScreen("could not be read again", "gone away", "123")
+		f.server.Answer(api.MethodOverviewLimits, s.read)
+		f.readAgain()
+		if strings.Contains(f.screen(), "could not be read again") {
+			t.Errorf("the error stays:\n%s", f.screen())
+		}
+	}
+}
+
+func TestLargeLimitsReadLeavesTheInput(t *testing.T) {
+	s := someLimits()
+	f := showLimits(t, 100, 60, s)
+	s.set(func(a *api.OverviewLimits) { a.Problem, a.Rules = "limits.yaml: damaged", nil })
+	f.send(limitsDue{}) // its answer arrives while the value is typed
+	f.pressControl("600 lines", 0)
+	f.press("7")
+	f.settle()
+	f.readAgain()
+	p := f.model.pop.(*settingsPage)
+	if p.input.String() != "6007" || p.editing == "" || strings.Contains(f.screen(), "damaged") {
+		t.Fatalf("%q %q:\n%s", p.input.String(), p.editing, f.screen())
+	}
+	f.press("esc")
+	f.readAgain()
+	f.wantScreen("damaged")
+}
+
+func TestLargeLimitsTypedNumbers(t *testing.T) {
+	s := someLimits()
+	f := showLimits(t, 100, 60, s)
+	changes := 0
+	for typed, want := range map[string]int{
+		"15": 15, "20,000": 20000, "1,234,567": 1234567, "0": api.LimitOff, "2147483647": 2147483647,
+		"1.5": -2, "1,5": -2, "2,00": -2, "20000,000": -2, ",5": -2, "1 000": -2, "-1": -2, "+1": -2, "x": -2,
+		"2147483648": -2, "99999999999999999999": -2,
+	} {
+		p := f.model.pop.(*settingsPage)
+		p.editing, p.note, p.large.start = largeLimitsKey+"lines-code", "", "600"
+		p.input = newRenaming(typed)
+		p.commit(f.model)
+		f.send(wakeMsg{})
+		f.settle()
+		if want == -2 {
+			if p.note != "Only a whole number" {
+				t.Errorf("%q is accepted", typed)
+			}
+		} else {
+			changes++
+		}
+		s.mu.Lock()
+		got := slices.Clone(s.changes)
+		s.mu.Unlock()
+		if len(got) != changes || want != -2 && *got[changes-1].Value != want {
+			t.Errorf("%q: %d changes, want %d with %d", typed, len(got), changes, want)
+			changes = len(got)
+		}
+	}
+}
+
+func TestLargeLimitsOfAnotherMachine(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f := newFleet(t, "one")
+		here, there := someLimits(), someLimits()
+		for target, s := range map[string]*limitsServer{"": here, "one": there} {
+			f.servers[target].Answer(api.MethodOverviewLimits, s.read)
+			f.servers[target].Answer(api.MethodOverviewSetLimits, s.write)
+		}
+		f.model.side.ConfigFile = filepath.Join(t.TempDir(), "config.yaml")
+		f.goTo("one")
+		f.send(does(func(m *Model) { m.openSettingsAt(limitsSection) }))
+		f.settle()
+		f.pressControl("● on", 0)
+		f.settle()
+		if len(there.changes) != 1 || len(here.changes) != 0 {
+			t.Errorf("changes there %d, here %d", len(there.changes), len(here.changes))
+		}
+	})
 }

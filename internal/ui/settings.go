@@ -44,6 +44,7 @@ type settingsControl struct {
 	run     func(m *Model, p *settingsPage)
 	tip     string // instead of the usual tooltip
 	muted   bool   // a value that is taken from the level above
+	unit    string // of a number, shown behind its field as wide as it is
 }
 
 type controlKind int

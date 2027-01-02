@@ -3,8 +3,12 @@ package ui
 import (
 	"cmp"
 	"path"
+	"regexp"
 	"strconv"
 	"strings"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -18,7 +22,14 @@ import (
 const (
 	largeLimitsKey = "large:"
 	limitsFolder   = "folder"
+	// limitsEvery is how often the open section reads the limits again, which other programs change too.
+	limitsEvery = 2 * time.Second
 )
+
+// wholeNumber is digits, possibly with their thousands apart.
+var wholeNumber = regexp.MustCompile(`^(\d+|\d{1,3}(,\d{3})+)$`)
+
+type limitsDue struct{}
 
 // LargeSubject is an area that shows the large files of a repository, which the settings are about then.
 type LargeSubject interface {
@@ -33,8 +44,9 @@ type largeLimits struct {
 	asked  bool
 	data   *api.OverviewLimits
 	err    string
-	seen   string // revision of the large files when data was read
 	start  string // of the value that is typed
+	// Only the answer to the latest request counts, so that a late one cannot bring back an older state.
+	sent, changed, reading, changing int
 }
 
 var limitsSection int
@@ -82,9 +94,13 @@ func (m *Model) loadLimits(p *settingsPage) {
 func (m *Model) readLimits(p *settingsPage) {
 	at := p.large.at
 	p.large.asked = true
-	p.large.seen = m.largeRevision(at)
+	p.large.sent++
+	p.large.reading++
+	n := p.large.sent
 	request(m, api.MethodOverviewLimits, at, func(res api.OverviewLimits, err error) {
-		if at != p.large.at {
+		p.large.reading--
+		// While a value is typed nothing changes below it, a later read brings the new state.
+		if at != p.large.at || n != p.large.sent || strings.HasPrefix(p.editing, largeLimitsKey) {
 			return
 		}
 		p.large.err = ""
@@ -97,22 +113,42 @@ func (m *Model) readLimits(p *settingsPage) {
 	})
 }
 
-func (m *Model) largeRevision(at api.GitAt) string {
-	news, _ := m.client.Large(at.Space, at.Repo)
-	return news.Revision
+// followLimits loads the open section however it was opened, and from then on reads it again while it is open.
+func (m *Model) followLimits() {
+	p := m.limitsPage()
+	if p == nil {
+		return
+	}
+	if !p.large.asked {
+		m.loadLimits(p)
+	}
+	if p.large.asked && !m.limitsWatching {
+		m.limitsWatching = true
+		m.awaitLimits()
+	}
 }
 
-// followLimits loads the open section however it was opened, and reads it again when the server has told of another
-// answer, as after a change of the file by another program.
-func (m *Model) followLimits() {
-	p, ok := m.pop.(*settingsPage)
-	switch {
-	case !ok || p.section != limitsSection:
-	case !p.large.asked:
-		m.loadLimits(p)
-	case p.large.data != nil && m.largeRevision(p.large.at) != p.large.seen:
+func (m *Model) limitsPage() *settingsPage {
+	if p, ok := m.pop.(*settingsPage); ok && p.section == limitsSection {
+		return p
+	}
+	return nil
+}
+
+func (m *Model) awaitLimits() {
+	m.later = append(m.later, m.after(limitsEvery, func(time.Time) tea.Msg { return limitsDue{} }))
+}
+
+func (limitsDue) fire(m *Model) {
+	p := m.limitsPage()
+	if p == nil {
+		m.limitsWatching = false
+		return
+	}
+	if p.large.reading == 0 && p.large.changing == 0 && !strings.HasPrefix(p.editing, largeLimitsKey) {
 		m.readLimits(p)
 	}
+	m.awaitLimits()
 }
 
 // onlyProject reports that the values of the project show.
@@ -124,14 +160,19 @@ func (m *Model) changeLimits(p *settingsPage, change api.OverviewLimitsChange) {
 	change.GitAt = at
 	change.Project = p.large.onlyProject()
 	p.note = ""
+	p.large.sent++
+	p.large.changed = p.large.sent
+	p.large.changing++
+	n := p.large.changed
 	request(m, api.MethodOverviewSetLimits, change, func(res api.OverviewLimits, err error) {
+		p.large.changing--
 		switch {
 		case err != nil:
 			p.say(look.LevelWarning, "", clean(why(err), false))
-		case at == p.large.at:
-			p.large.data = &res
+		case at == p.large.at && n == p.large.changed:
+			p.large.sent++ // what was asked for before this answer is older
+			p.large.data, p.large.err = &res, ""
 			m.client.RetryLarge()
-			p.large.seen = m.largeRevision(at)
 		}
 		m.relayout()
 	})
@@ -151,20 +192,20 @@ func (m *Model) commitLimit(p *settingsPage, what string) {
 		}
 		return
 	}
-	typed = strings.NewReplacer(",", "", ".", "", " ", "").Replace(typed)
 	change := api.OverviewLimitsChange{Change: api.LimitsSet, Rules: []string{what}}
-	n, err := strconv.Atoi(typed)
+	// The server keeps a limit in 32 bits.
+	n, err := strconv.ParseInt(strings.ReplaceAll(typed, ",", ""), 10, 32)
 	switch {
 	case typed == "" && p.large.onlyProject():
 		change = api.OverviewLimitsChange{Change: api.LimitsReset, Rules: []string{what}}
 	case typed == "" || err == nil && n == 0:
 		change.Value = new(api.LimitOff)
-	case err != nil || n < 0:
+	case err != nil || !wholeNumber.MatchString(typed):
 		p.say(look.LevelWarning, p.editing, "Only a whole number")
 		p.showNote(m)
 		return
 	default:
-		change.Value = &n
+		change.Value = new(int(n))
 	}
 	p.editing = ""
 	m.changeLimits(p, change)
@@ -182,12 +223,15 @@ func limitItems(m *Model, p *settingsPage) []settingsItem {
 	}
 	only := l.onlyProject()
 	out := limitLevels(d, only)
+	if l.err != "" {
+		out = append(out, settingsItem{label: "The limits could not be read again", hint: l.err})
+	}
 	if d.Problem != "" {
 		return append(out, settingsItem{label: "The limits cannot be changed", hint: clean(d.Problem, false)})
 	}
 	out = append(out, showItem(d, only), settingsItem{label: "Limits", head: true})
 	for _, row := range limitRows {
-		out = append(out, row.item(p, d, only))
+		out = append(out, row.item(m, p, d, only))
 	}
 	out = append(out, settingsItem{label: "Left out", head: true}, folderItem(p, d, only))
 	if only {
@@ -239,6 +283,9 @@ func showItem(d *api.OverviewLimits, only bool) settingsItem {
 	return it
 }
 
+// unitWidths are the longest units of the two limits, so that the fields stand in columns.
+var unitWidths = [2]int{len("lines"), len("characters")}
+
 // limitRow is a line of the section with the two limits of one kind of file, or of functions.
 type limitRow struct {
 	label, hint  string
@@ -273,7 +320,7 @@ func limitValue(d *api.OverviewLimits, rule string, only bool) (value int, own b
 	return api.LimitOff, false
 }
 
-func (row limitRow) item(p *settingsPage, d *api.OverviewLimits, only bool) settingsItem {
+func (row limitRow) item(m *Model, p *settingsPage, d *api.OverviewLimits, only bool) settingsItem {
 	it := settingsItem{label: row.label, hint: row.hint}
 	var reset []string
 	for i, rule := range row.rules {
@@ -298,7 +345,7 @@ func (row limitRow) item(p *settingsPage, d *api.OverviewLimits, only bool) sett
 		if p.editing == key {
 			it.key, it.state = key, row.units[i]
 		}
-		it.controls = append(it.controls, settingsControl{label: text + " " + row.units[i], kind: valueControl,
+		it.controls = append(it.controls, settingsControl{label: text, unit: m.pad(row.units[i], unitWidths[i]), kind: valueControl,
 			muted: only && !own, run: editLimit(key, start)})
 	}
 	if reset != nil {

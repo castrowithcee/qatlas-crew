@@ -23,25 +23,25 @@
 |                                        |
 | Source files                           |
 | Without tests                          |
-|  700 lines      none characters        |
+|     700  lines    none  characters     |
 |  ↶ Reset                               |
 |                                        |
 | Tests                                  |
-|  1000 lines     none characters        |
+|    1000  lines    none  characters     |
 |                                        |
 | Markdown                               |
 | Its lines are often long, so           |
 | characters count too                   |
-|  300 lines      20000 characters       |
+|     300  lines   20000  characters     |
 |                                        |
 | Other files                            |
 | Such as text and JSON                  |
-|  none lines     none characters        |
+|    none  lines    none  characters     |
 |                                        |
 | Functions                              |
 | Each one by itself. Branches say how   |
 | hard it is to follow                   |
-|  60 lines       15 branches            |
+|      60  lines      15  branches       |
 |                                        |
 | Left out                               |
 |                                        |
@@ -84,25 +84,25 @@
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |abbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |acccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaacccccccccccccccccaaaaaaa|
+|aaaaaaaaaaaaaaaaccccccccaaaaaaaaaaaaaaaa|
 |agggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |abbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|accccccccccccccacccccccccccccccccaaaaaaa|
+|accccccccaaaaaaaccccccccaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |abbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |accccccccccccccccccccccccccccaaaaaaaaaaa|
 |accccccccccccccccccccaaaaaaaaaaaaaaaaaaa|
-|accccccccccccccaccccccccccccccccccaaaaaa|
+|accccccccaaaaaaaccccccccaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |abbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |acccccccccccccccccccccaaaaaaaaaaaaaaaaaa|
-|accccccccccccccacccccccccccccccccaaaaaaa|
+|accccccccaaaaaaaccccccccaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |abbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |accccccccccccccccccccccccccccccccccccaaa|
 |accccccccccccccccccccaaaaaaaaaaaaaaaaaaa|
-|accccccccccccccaccccccccccccccaaaaaaaaaa|
+|accccccccaaaaaaaccccccccaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |ajjjjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
