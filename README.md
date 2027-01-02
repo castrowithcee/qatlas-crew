@@ -477,7 +477,7 @@ the top row of tabs, no full width, and follows the active agent instead of a fo
   group goes into a sidebar at the right, and the other `focus_pane` keys into one on their side. In the sidebar they go
   from group to group, and from the last one back to the terminal, as does `esc`, unless the view uses that itself.
   `full_width` shows a view in full width, and back. `close_tab` closes the view that has the keyboard. The `Here` part
-  of the list of actions is about that view.
+  of the list of actions is about that view, and has `Edit prompt` for an agent in the active tab.
 - A file opened from a view shows in a tab of the space, and so do [diffs and commits](#git) from `Git`. Unsaved work,
   such as a commit message you have begun, stays when its view closes.
 - In little width the actions of a view lose their names and keep their signs.
@@ -630,7 +630,8 @@ in its room. The editor stays with its agent while you go to other tabs, spaces,
 can have one of its own. A click into the agent gives it the keyboard, and a click into the editor takes it back. `✎` in
 the sidebar marks an agent and its space or worktree while a prompt there has changes. `Cancel` or `esc` drops the text
 and asks first if you have changed it. `Copy all` copies it. The editor has the [keys of desktop apps](#text-fields) and
-starts at the end of the text. `ctrl+space` and `ctrl+b` open the list of actions over it, for a snippet.
+starts at the end of the text. `ctrl+space` and `ctrl+b` open the list of actions over it, for a snippet. `Edit prompt`
+gives the keyboard to an editor that is already open.
 
 Behind an item of a Markdown list, `enter` starts the next one and goes on counting in a numbered list. On an empty item
 it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back.
