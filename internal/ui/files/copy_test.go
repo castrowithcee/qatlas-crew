@@ -50,13 +50,13 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 func amongLater(t *testing.T, before func(f *abroad), targets ...string) *abroad {
 	t.Helper()
 	const width, height = 180, 30
-	f := &abroad{fixture: &fixture{t: t}, disks: map[string]*clienttest.Files{}, ids: map[string]string{}, servers: map[string]*clienttest.Server{}}
-	layout := store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
-	f.layout = layout
+	f := &abroad{fixture: &fixture{t: t}, disks: map[string]*clienttest.Files{}, ids: map[string]string{}, servers: map[string]*clienttest.Server{},
+		again: func(*clienttest.Server) {}}
+	f.layout = store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
 	for _, target := range append([]string{""}, targets...) {
 		f.disks[target] = clienttest.NewFiles("/srv", map[string]string{"/srv/docs/old.txt": "old"})
 		if target != "" {
-			one, err := remote.Add(layout, target, target, "")
+			one, err := remote.Add(f.layout, target, target, "")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -68,9 +68,7 @@ func amongLater(t *testing.T, before func(f *abroad), targets ...string) *abroad
 		f.disks[target].Serve(s)
 		s.Answer(api.MethodFilesMarks, func(json.RawMessage) (any, string) { return api.FileMarks{Root: "/srv"}, "" })
 		f.mu.Lock()
-		if f.again != nil {
-			f.again(s)
-		}
+		f.again(s)
 		f.servers[target] = s
 		f.mu.Unlock()
 		return conn
@@ -93,7 +91,7 @@ func amongLater(t *testing.T, before func(f *abroad), targets ...string) *abroad
 	if before != nil {
 		before(f)
 	}
-	f.all = machines.New(machines.Options{Layout: layout, Own: own, Size: room, Dial: dial, DialExtra: dial})
+	f.all = machines.New(machines.Options{Layout: f.layout, Own: own, Size: room, Dial: dial, DialExtra: dial})
 	t.Cleanup(f.all.Close)
 	f.model = ui.NewMachines(f.all, room, side, func(c *client.Client, tab *state.Tab) ui.Area {
 		if tab.Kind == state.KindFile {
