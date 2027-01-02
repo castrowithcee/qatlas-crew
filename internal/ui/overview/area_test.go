@@ -111,9 +111,9 @@ type fixture struct {
 	area   *Area
 }
 
-func start(t testing.TB, width, height int, d *fake) *fixture {
+func start(t testing.TB, width, height int, d *fake, lacks ...string) *fixture {
 	t.Helper()
-	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") })
+	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") }, lacks...)
 	server.Answer(api.MethodGitRepos, d.list)
 	server.Answer(api.MethodOverviewRepo, d.repo)
 	server.Answer(api.MethodOverviewCode, d.lines)

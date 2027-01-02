@@ -38,8 +38,9 @@ func TestMessagesAboutVersionsOfferTheUpdate(t *testing.T) {
 		"sudo.go":      1,                  // handed to tellOutdated
 		"transfers.go": 2, "preview.go": 1, // in the list, with tellOutdated by cannotReach and tellCopyOutdated
 		"setup.go": 1, "update.go": 1, // about the program, with their own buttons or nothing to update
-		"snippetstatus.go":                1, // about a file of a source
-		filepath.Join("files", "many.go"): 1, // with Host.Outdated
+		"snippetstatus.go":                        1, // about a file of a source
+		filepath.Join("files", "many.go"):         1, // with Host.Outdated
+		filepath.Join("overview", "largedraw.go"): 1, // with its own button
 		// The label of an action about the versions of a file.
 		filepath.Join("files", "filebar.go"): 1, filepath.Join("files", "popup.go"): 1, filepath.Join("look", "actions.go"): 1,
 	}

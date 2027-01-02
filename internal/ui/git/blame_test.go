@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 func TestRepoFolder(t *testing.T) {
@@ -15,7 +16,7 @@ func TestRepoFolder(t *testing.T) {
 		{`C:\demo`, "sub", `C:\demo\sub`},
 		{`C:\demo`, "..", `C:\`},
 	} {
-		if got := repoFolder(tt.root, tt.repo); got != tt.want {
+		if got := look.RepoFolder(tt.root, tt.repo); got != tt.want {
 			t.Errorf("repoFolder(%q, %q) = %q, want %q", tt.root, tt.repo, got, tt.want)
 		}
 	}

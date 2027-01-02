@@ -308,6 +308,7 @@ var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, pro
 	proto.CapGitClone,
 	proto.CapGitClones,
 	proto.CapGitCompare,
+	proto.CapLargeFiles,
 	proto.CapPanePaths}
 
 // open connects to the server of the session, here or with f elsewhere.

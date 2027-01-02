@@ -25,6 +25,8 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 	case p.typing && !a.paged:
 		a.typed(msg)
 	case a.move(key):
+	case a.large:
+		a.largeKey(key)
 	case a.paged:
 		return a.pageKey(key)
 	default:
@@ -166,6 +168,9 @@ func (a *Area) refiltered(before string) {
 
 // top is the scroll position of what is drawn.
 func (a *Area) top() *int {
+	if a.large {
+		return &a.at.large.top
+	}
 	if a.paged {
 		return &a.rowOf(a.at, a.drawn).top
 	}
@@ -174,6 +179,9 @@ func (a *Area) top() *int {
 
 // sel is the selected item of what is drawn.
 func (a *Area) sel() *int {
+	if a.large {
+		return &a.at.large.cur
+	}
 	if a.paged {
 		return &a.rowOf(a.at, a.drawn).sel
 	}
@@ -188,6 +196,9 @@ func (a *Area) choose(i, scroll int) {
 		return
 	}
 	*a.sel(), a.at.reveal = i, true
+	if a.large {
+		a.at.large.curID = "" // the row counts now, not the entry
+	}
 }
 
 func (a *Area) gesture(g ui.Gesture) {
@@ -264,6 +275,10 @@ func (a *Area) click(x, y int) {
 	}
 	if i := a.itemAt(x, y); i >= 0 {
 		*a.sel() = i
+		if a.large {
+			a.clickRow(x, i)
+			return
+		}
 		a.open(i)
 	}
 }
@@ -273,6 +288,8 @@ func (a *Area) click(x, y int) {
 func (a *Area) open(i int) {
 	switch {
 	case i < 0 || i >= len(a.items):
+	case a.large:
+		a.openLarge(i)
 	case a.items[i].pane != "":
 		a.host.FocusPane(a.items[i].pane)
 	case a.paged:
@@ -280,6 +297,17 @@ func (a *Area) open(i int) {
 	default:
 		a.details(a.at, a.items[i].repo)
 	}
+}
+
+// clickRow checks the row of large files at its box and opens it elsewhere.
+func (a *Area) clickRow(x, i int) {
+	v := a.at.large
+	v.curID = ""
+	if x < largeMark {
+		v.toggle(i)
+		return
+	}
+	a.openLarge(i)
 }
 
 // details opens the page of a repository of the list.
@@ -291,6 +319,10 @@ func (a *Area) details(p *place, repo string) {
 func (a *Area) context(x, y int) {
 	i := a.itemAt(x, y)
 	switch {
+	case a.large && i >= 0:
+		a.at.large.cur, a.at.large.curID = i, ""
+		a.host.OpenMenu(x, y, a.largeChoices(i))
+	case a.large:
 	case a.paged && i >= 0 && a.items[i].tree != "":
 		a.host.OpenMenu(x, y, a.pathChoices(a.items[i]))
 	case a.paged:

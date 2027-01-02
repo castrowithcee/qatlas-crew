@@ -52,3 +52,26 @@ func Reason(err error) string {
 	}
 	return err.Error()
 }
+
+// RepoFolder is the folder of repo, named from root as git.repos does: below it, or with ".." around it. The machine
+// of root may be one with Windows.
+func RepoFolder(root, repo string) string {
+	sep := "/"
+	if !strings.HasPrefix(root, "/") {
+		sep = `\`
+	}
+	out := strings.TrimRight(root, sep)
+	for _, part := range strings.Split(repo, "/") {
+		switch part {
+		case "":
+		case "..":
+			out = out[:max(strings.LastIndex(out, sep), 0)]
+		default:
+			out += sep + part
+		}
+	}
+	if !strings.Contains(out, sep) {
+		out += sep // the top, such as "/" or "C:\"
+	}
+	return out
+}

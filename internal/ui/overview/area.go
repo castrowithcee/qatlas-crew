@@ -53,6 +53,7 @@ type Area struct {
 	paged  bool         // the page of one repository is drawn
 	drawn  string       // which
 	backed bool         // and it was opened from the list
+	large  bool         // the page of large files is drawn
 	bodyY  int          // the line the scrolled part starts at
 	bar    look.Scrollbar
 }
@@ -105,6 +106,8 @@ type place struct {
 	order  int  // of sortNames
 	detail bool // the page of one of them is open
 	opened string
+
+	large *largeView // the page of large files, nil while it does not show
 }
 
 type row struct {
@@ -143,6 +146,7 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		a.at.typing = false
 	case tickMsg:
 		if a.shown && msg.beat == a.beat {
+			a.retryLarge()
 			a.schedule()
 			a.load(a.at)
 		}
@@ -155,9 +159,12 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		a.press(msg.ID)
 	case actionMsg:
 		a.act(msg.repo, msg.do)
+	case largeMsg:
+		a.largeDo(msg)
 	case ui.Gesture:
 		a.gesture(msg)
 	}
+	a.fetchLarge()
 	if len(a.cmds) > 0 {
 		cmd, a.cmds = tea.Batch(a.cmds...), nil
 	}
@@ -178,8 +185,16 @@ func (a *Area) show(msg ui.AreaShown) {
 	a.beat++
 	a.schedule()
 	a.retry(p)
+	a.retryLarge()
 	a.load(p)
 	a.count()
+}
+
+// retryLarge lets the large files be asked for again where that has failed.
+func (a *Area) retryLarge() {
+	if v := a.at.large; v != nil {
+		v.err = ""
+	}
 }
 
 // retry lets what could not be counted in full be counted once more.
@@ -224,6 +239,9 @@ func (a *Area) load(p *place) {
 		}
 		added := slices.DeleteFunc(slices.Clone(res.Repos), func(r string) bool { return slices.Contains(p.repos, r) })
 		if res.Root != p.root {
+			if p.known {
+				p.large, a.large = nil, false
+			}
 			p.rows, p.queue, added = map[string]*row{}, nil, res.Repos
 			p.detail = false
 		}

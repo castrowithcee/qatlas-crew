@@ -33,7 +33,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningCollapse:   {"Collapse"},
 	tui.MeaningColumns:    {"Columns"},
 	tui.MeaningCommit:     {"Commit", "Amend last commit"},
-	tui.MeaningCopy:       {"Copy", "Copy path", "Copy paths", "Copy hash", "Copy all", "Copy report", "Copy mode", "Copy name"},
+	tui.MeaningCopy:       {"Copy", "Copy path", "Copy paths", "Copy hash", "Copy all", "Copy report", "Copy mode", "Copy name", "Copy list", "Copy this line"},
 	tui.MeaningDelete:     {"Delete", "Drop", "Remove", "Delete the worktree checkout", "Delete for good"},
 	tui.MeaningDetails:    {"Details", "Show commit"},
 	tui.MeaningDiff:       {"Diff", "Show diff"},
@@ -104,7 +104,7 @@ var meanings = map[tui.Meaning][]string{
 // ownLabels are the labels of actionIcons that mean nothing the table of the kit has, though the words of some are
 // close to one of it.
 var ownLabels = []string{
-	"Cut", "Two panes", "One pane", "Other pane",
+	"Large files", "Cut", "Two panes", "One pane", "Other pane",
 	"Generate", "Generate a password or key", "Fill values", "Disk usage", "Permissions", "Trash", "Restore", "Empty",
 	"Source", "Formatted", "Blame", "Hide blame", "Newer version", "Add to favorites", "Remove from favorites",
 	"Previous folder", "Next folder",

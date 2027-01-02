@@ -57,6 +57,7 @@ var actionIcons = map[string]tui.IconName{
 	// overview
 	"Cards": IconOverview, "Table": icons.Table, "Refresh": IconRefresh, "Clear filter": IconClear,
 	"Open as space": icons.Stack,
+	"Large files":   icons.Warning, "Copy list": icons.Copy, "Copy this line": icons.Copy,
 	// settings
 	"Add machine": icons.Plus, "Sign in": icons.Key, "Install": icons.Download, "Update": icons.Sparkles,
 	"Install agent":   icons.Download,

@@ -1,0 +1,20 @@
+  ‹ demo  Large files  ● files 3
+  ○ functions 2  ○ all 40
+ ❐ Copy list   ↻ Refresh
+────────────────────────────────────────
+ □ File                   Lines   Chars▾
+ □ ▲ api.go  internal/…   1,240   48,213
+ □ ▲ architecture.md  …     286   38,910
+ □ ▲ model_with_a_very…     912   30,100
+
+
+
+
+
+
+
+  3 files  2,438 lines  117.2k chars
+  ~29.3k tokens
+ ‹ Terminal
+ ≡ Switch   demo · ⊞ Overview
+ 0 waiting · 0 working · main

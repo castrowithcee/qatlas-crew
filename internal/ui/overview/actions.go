@@ -75,6 +75,9 @@ func (a *Area) repoChoices(t target) []ui.Choice {
 // press does what a button or title names.
 func (a *Area) press(id string) {
 	p := a.at
+	if a.large && p.large != nil && a.pressLarge(id) {
+		return
+	}
 	if n, ok := strings.CutPrefix(id, spotBy); ok {
 		p.order, _ = strconv.Atoi(n)
 		p.sel, p.top = 0, 0

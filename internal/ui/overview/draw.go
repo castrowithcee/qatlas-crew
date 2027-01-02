@@ -17,9 +17,14 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	a.styles = look.Styles() // the theme may have changed
 	a.width, a.height, a.paged, a.backed, a.bodyY = width, height, false, false, 0
 	a.items, a.hits, a.spots, a.keys, a.bar = nil, a.hits[:0], a.spots[:0], a.keys[:0], look.Scrollbar{}
+	a.large = false
 	p := a.at
 	if p == nil {
 		return "", nil
+	}
+	if p.large != nil {
+		a.large = true
+		return a.largePage(p, width, height, focused), nil
 	}
 	if repo, ok := p.single(); ok {
 		return a.page(p, repo, width, height, focused), nil

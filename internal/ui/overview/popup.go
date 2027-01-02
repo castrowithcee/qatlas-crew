@@ -18,7 +18,9 @@ var about = map[string]string{
 	"Filter": "By name", "Clear filter": "Show all again", "Sort": "Take the next order",
 	"Refresh": "Ask the server again", "Back": "To the list",
 	"Git": "Show this repository there", "Files": "Show this repository there",
-	"Copy path": "The full path of the repository",
+	"Copy path":      "The full path of the repository",
+	"Copy list":      "As text for a chat, with sizes and limits, only the checked ones if any",
+	"Copy this line": "The size and limit of this one", "Open": "This file", "Update": "Update qcrew",
 }
 
 func describe(a look.Action) look.Action {
@@ -34,7 +36,9 @@ func (a *Area) Actions() []look.Action {
 		return nil
 	}
 	var out []look.Action
-	if a.paged {
+	if a.large {
+		out = append(a.largeActions(), look.Action{ID: spotBack, Key: "esc", Label: "Back"})
+	} else if a.paged {
 		out = pageActions()
 		if a.backed {
 			out = append(out, look.Action{ID: spotBack, Key: "esc", Label: "Back"})
@@ -53,6 +57,8 @@ func (a *Area) MenuEntries() []ui.MenuEntry {
 	switch p := a.at; {
 	case p == nil:
 		return nil
+	case a.large && p.large != nil:
+		return ui.MenuEntries(a.largeChoices(p.large.cur), describe)
 	case a.paged:
 		return ui.MenuEntries(a.pageChoices(), describe)
 	case p.typing || p.sel < 0 || p.sel >= len(a.items) || a.items[p.sel].pane != "":

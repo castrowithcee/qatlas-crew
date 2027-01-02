@@ -1,0 +1,20 @@
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ⊞ Overview ×   +   ◫ Split                            ⊞   ▱   ⎇
+ · demo                  │  ‹ demo  Large files  ● files 3  ○ functions 2   ❐ Copy list   ↻ Refresh
+   main                  │  ○ all 40
+                         │──────────────────────────────────────────────────────────────────────────
+                         │ □ File                                 Lines     Chars▾   Tokens  30 days
+                         │ □ ▲ api.go  internal/server/           1,240     48,213   ~12.1k      31×
+                         │ □ ▲ architecture.md  docs/               286     38,910    ~9.7k       2×
+                         │ □ ▲ model_with_a_very_long_file_nam…     912     30,100    ~7.5k      12×
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse          3 files  2,438 lines  117.2k chars  ~29.3k tokens
+
