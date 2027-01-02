@@ -28,6 +28,9 @@ type fileWork struct {
 	running  atomic.Int32
 	searches latest
 	blames   latest
+	// finds and lastFind belong to the goroutine that serves the connection.
+	finds    []*searchJob // the oldest first
+	lastFind uint64
 	// counts and lastCount belong to the goroutine that serves the connection.
 	counts    []*usageCount // the oldest first
 	lastCount uint64

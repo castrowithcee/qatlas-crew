@@ -147,6 +147,7 @@ func (c *client) handshake() error {
 			proto.CapTransfer, proto.CapFileSums, proto.CapFilesReadable, proto.CapPaneInset,
 			proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors,
 			proto.CapTabDiffs, proto.CapFilesUndo, proto.CapFilesTrash, proto.CapFilesUsage, proto.CapFilesSearches, proto.CapFilesRenameMany,
+			proto.CapFilesSearch,
 			proto.CapGitBlame,
 			proto.CapGitClone,
 			proto.CapGitClones,
@@ -166,6 +167,7 @@ func (c *client) leave() {
 	c.texts.close()
 	c.s.dropJobs(c)
 	c.endUsage()
+	c.endSearchJobs()
 	c.takeSudo()()
 	c.endCopying()
 	c.endDrag("")

@@ -96,6 +96,9 @@ const (
 	// CapFilesSearches means that a connection can have several searches of files at a
 	// time, each with a name, see "files.find" of package api.
 	CapFilesSearches = "files.searches"
+	// CapFilesSearch means that the server searches a folder or its whole machine and
+	// gives the hits meanwhile, see the methods "files.search" of package api.
+	CapFilesSearch = "files.search"
 	// CapFilesRenameMany means that the server knows the method "files.rename.many".
 	CapFilesRenameMany = "files.rename.many"
 	// CapFilesCopy means that the server copies and moves files within its machine

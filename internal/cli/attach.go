@@ -304,6 +304,7 @@ var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, pro
 	proto.CapPasteGuard, proto.CapPasteAtPrompt, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapFileSums, proto.CapFilesReadable,
 	proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors, proto.CapTabDiffs,
 	proto.CapFilesUndo, proto.CapFilesTrash, proto.CapFilesUsage, proto.CapFilesSearches, proto.CapFilesRenameMany,
+	proto.CapFilesSearch,
 	proto.CapGitBlame,
 	proto.CapGitClone,
 	proto.CapGitClones,
