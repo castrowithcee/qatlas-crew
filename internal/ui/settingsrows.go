@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	fieldLeast   = 14 // columns of a field with a list or a typed value
-	textLeast    = 24 // columns beside the value, else it goes below
-	settingsGapX = 2  // between the text and the value
+	fieldLeast      = 14 // columns of a field with a list or a typed value
+	unitNumberWidth = 6  // of the number in a field with a unit
+	textLeast       = 24 // columns beside the value, else it goes below
+	settingsGapX    = 2  // between the text and the value
 )
 
 // content makes the lines of the items. The last column of the body is left to the scrollbar.
@@ -69,7 +70,7 @@ func (p *settingsPage) row(m *Model, l *settingsLayout, it settingsItem, first, 
 	editing := it.key != "" && it.key == p.editing
 	natural := -1
 	for _, c := range it.controls {
-		natural += m.method.StringWidth(p.controlLabel(m, c, width)) + 1
+		natural += m.method.StringWidth(p.controlLabel(m, c, width)+unitLabel(c)) + 1
 	}
 	beside := it.label != "" && !editing && len(it.controls) > 0 && !m.narrow() && width-natural-settingsGapX >= textLeast
 	textWidth := width
@@ -140,10 +141,22 @@ func (p *settingsPage) controlLabel(m *Model, c settingsControl, width int) stri
 		text := m.method.Truncate(c.label, max(room-2, 1), "…")
 		return " " + m.pad(text, max(min(fieldLeast, width)-4, m.method.StringWidth(text))) + " ▾ "
 	case valueControl:
+		if c.unit != "" {
+			pad := max(unitNumberWidth-m.method.StringWidth(c.label), 0)
+			return " " + strings.Repeat(" ", pad) + c.label + " "
+		}
 		text := m.method.Truncate(c.label, room, "…")
 		return " " + m.pad(text, max(min(fieldLeast, width)-2, m.method.StringWidth(text))) + " "
 	}
 	return " " + m.method.Truncate(look.Labeled(m.iconStyles(), c.label), room, "…") + " "
+}
+
+// unitLabel is what stands behind the field of a control, outside it.
+func unitLabel(c settingsControl) string {
+	if c.unit == "" {
+		return ""
+	}
+	return " " + c.unit
 }
 
 func (p *settingsPage) controlStyle(c settingsControl) uv.Style {
@@ -155,6 +168,8 @@ func (p *settingsPage) controlStyle(c settingsControl) uv.Style {
 		return t.Quiet
 	case c.kind == listControl && c.key == p.list:
 		return t.Selected
+	case c.muted:
+		return uv.Style{Fg: t.Quiet.Fg, Bg: t.Field.Bg}
 	case c.kind == listControl || c.kind == valueControl:
 		return t.Field
 	case c.on:
@@ -168,8 +183,9 @@ func (p *settingsPage) controlLines(m *Model, controls []settingsControl, first,
 	var lines []settingsLine
 	line, x := settingsLine{}, 0
 	for i, c := range controls {
-		label := p.controlLabel(m, c, width)
-		w := m.method.StringWidth(label)
+		label, unit := p.controlLabel(m, c, width), unitLabel(c)
+		field := m.method.StringWidth(label)
+		w := field + m.method.StringWidth(unit)
 		if x > 0 && x+w > width {
 			lines, line, x = append(lines, line), settingsLine{}, 0
 		}
@@ -177,8 +193,8 @@ func (p *settingsPage) controlLines(m *Model, controls []settingsControl, first,
 		if first+i == p.at && !p.inSources && !p.inSearch {
 			style.Underline = uv.UnderlineSingle
 		}
-		line.spans = append(line.spans, span{label, style}, span{text: " "})
-		line.hits = append(line.hits, settingsHit{x, w, first + i})
+		line.spans = append(line.spans, span{label, style}, span{text: unit}, span{text: " "})
+		line.hits = append(line.hits, settingsHit{x, field, first + i})
 		x += w + 1
 	}
 	return append(lines, line)

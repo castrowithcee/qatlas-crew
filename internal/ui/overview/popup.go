@@ -19,6 +19,7 @@ var about = map[string]string{
 	"Refresh": "Ask the server again", "Back": "To the list",
 	"Git": "Show this repository there", "Files": "Show this repository there",
 	"Copy path":      "The full path of the repository",
+	"Limits":         "For all projects or only this one",
 	"Copy list":      "As text for a chat, with sizes and limits, only the checked ones if any",
 	"Copy this line": "The size and limit of this one", "Open": "This file", "Update": "Update qcrew",
 }

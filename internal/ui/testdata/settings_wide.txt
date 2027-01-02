@@ -5,21 +5,21 @@
 |   │ │ ⌕ Search all settings                                                                        │ │   |
 |   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
 |   │                                                                                                  │   |
-|   │  Appearance       │ Tell about waiting agents                                      in crew    ▾ ▐│   |
-|   │  Sidebar          │ When an agent waits for an answer or is done                                ▐│   |
-|   │  Tabs             │                                                                             ▐│   |
-|   │  Panes            │ Wait before telling                                            1            ▐│   |
-|   │  Mouse            │ Seconds an agent has to keep its status                                     ▐│   |
-|   │  Terminal         │                                                                             ▐│   |
-|   │  Machines         │ Where crew shows it                                          bottom-right ▾ ▐│   |
-|   │  Integrations     │ The corner of the note. For the choice "in crew"                            ▐│   |
-|   │  Sentinel         │                                                                             ▐│   |
-|   │  Prompt editor    │ Sound                                                                 ○ off ▐│   |
-|   │  Keys             │ Play a short sound when an agent waits or is done                           ▐│   |
-|   │  Snippets         │                                                                             ▐│   |
-|   │  Files            │ Say that text was copied                                               ● on ▕│   |
-|   │  Notifications    │ A short note that goes away by itself                                       ▕│   |
-|   │  Updates          │                                                                             ▕│   |
+|   │  Tabs            ▕│ Tell about waiting agents                                      in crew    ▾ ▐│   |
+|   │  Panes           ▕│ When an agent waits for an answer or is done                                ▐│   |
+|   │  Mouse           ▐│                                                                             ▐│   |
+|   │  Terminal        ▐│ Wait before telling                                            1            ▐│   |
+|   │  Machines        ▐│ Seconds an agent has to keep its status                                     ▐│   |
+|   │  Integrations    ▐│                                                                             ▐│   |
+|   │  Sentinel        ▐│ Where crew shows it                                          bottom-right ▾ ▐│   |
+|   │  Prompt editor   ▐│ The corner of the note. For the choice "in crew"                            ▐│   |
+|   │  Keys            ▐│                                                                             ▐│   |
+|   │  Snippets        ▐│ Sound                                                                 ○ off ▐│   |
+|   │  Files           ▐│ Play a short sound when an agent waits or is done                           ▐│   |
+|   │  Large files     ▐│                                                                             ▐│   |
+|   │  Notifications   ▐│ Say that text was copied                                               ● on ▕│   |
+|   │  Updates         ▐│ A short note that goes away by itself                                       ▕│   |
+|   │  Input methods   ▐│                                                                             ▕│   |
 |   │                   │                                                                              │   |
 | 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -30,21 +30,21 @@
 |eeebebeeejjjjjjjjjjjjjjjjjjjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebebeee|
 |eeebebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebeee|
 |eeebeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkgbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllllllllllllgbeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeggggggggbeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeemmmmmmibeee|
-|eeebehhhhhhhhhhhhhhhhhhgegggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeigefffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkgbeee|
+|eeebeeeeeeeeeeeeeeeeeeigeggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggefffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllllllllllllgbeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggefffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeggggggggbeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebehhhhhhhhhhhhhhhhhggeffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeemmmmmmibeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
 |cccbeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeee|
 

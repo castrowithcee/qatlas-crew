@@ -18,8 +18,8 @@
 |   │  Keys             │                                                      │   atom one dark    ▕│ │   |
 |   │  Snippets         │ Widest narrow view                                   │   atom one light   ▕│ │   |
 |   │  Files            │ Columns. This terminal is 106 columns wide           │   rose pine        ▕│ │   |
-|   │  Notifications    │                                                      │   rose pine dawn   ▕│ │   |
-|   │  Updates          │ Tooltips                                             │   selenized dark   ▕│ │   |
+|   │  Large files      │                                                      │   rose pine dawn   ▕│ │   |
+|   │  Notifications    │ Tooltips                                             │   selenized dark   ▕│ │   |
 |   │                   │                                                      ╰─────────────────────╯ │   |
 | 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -30,7 +30,7 @@
 |eeebebeeejjjjjjjjjjjjjjjjjjjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebebeee|
 |eeebebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebeee|
 |eeebeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebehhhhhhhhhhhhhhhhhhgefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkkkkebeee|
+|eeebehhhhhhhhhhhhhhhhhegefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkkkkebeee|
 |eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbebeee|
 |eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeegbebeee|
 |eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeeeeeeeeeeeegbebeee|

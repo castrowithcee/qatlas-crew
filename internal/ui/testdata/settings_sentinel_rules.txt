@@ -31,10 +31,10 @@
 |   │  Keys             │ Refuses test commands such as go test or npm test and gives the             ▐│   |
 |   │  Snippets         │ agent the hint below. It does not see tests that a recipe or                ▐│   |
 |   │  Files            │ program starts, like just test-fast.                                        ▐│   |
-|   │  Notifications    │                                                                             ▐│   |
-|   │  Updates          │ Hint                                                       Run tests in CI. ▐│   |
-|   │  Input methods    │ What the agent reads. Empty brings back the default.                        ▐│   |
-|   │                   │                                                                             ▐│   |
+|   │  Large files      │                                                                             ▐│   |
+|   │  Notifications    │ Hint                                                       Run tests in CI. ▐│   |
+|   │  Updates          │ What the agent reads. Empty brings back the default.                        ▐│   |
+|   │  Input methods    │                                                                             ▐│   |
 |   │                   │ Your own version                                                     ❐ Copy ▐│   |
 |   │                   │ Copies the rulebook for tests, so you can add or remove commands.           ▕│   |
 |   │                   │                                                                             ▕│   |

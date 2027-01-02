@@ -23,10 +23,10 @@
 |   │  Keys             │                                                                             ▐│   |
 |   │  Snippets         │ Cursor  found, connected                                       ✕ Disconnect ▐│   |
 |   │  Files            │ Connected, it continues after a restart.                                    ▐│   |
-|   │  Notifications    │                                                                             ▐│   |
-|   │  Updates          │ Amp  found                                                                  ▐│   |
-|   │  Input methods    │ Crew has no integration for it.                                             ▐│   |
-|   │                   │                                                                             ▐│   |
+|   │  Large files      │                                                                             ▐│   |
+|   │  Notifications    │ Amp  found                                                                  ▐│   |
+|   │  Updates          │ Crew has no integration for it.                                             ▐│   |
+|   │  Input methods    │                                                                             ▐│   |
 |   │                   │ Not installed                                                               ▕│   |
 |   │                   │                                                                             ▕│   |
 |   │                   │ OpenCode  not installed                                     ⇩ Install agent ▕│   |

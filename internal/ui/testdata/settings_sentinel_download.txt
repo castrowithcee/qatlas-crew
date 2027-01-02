@@ -18,10 +18,10 @@
 |   │  Keys             │ The check needs Node 22 or newer. Crew can download it, or                  ▐│   |
 |   │  Snippets         │ you install it yourself.                                                    ▐│   |
 |   │  Files            │                                                                             ▐│   |
-|   │  Notifications    │ Claude Code  not protected                                                  ▐│   |
-|   │  Updates          │ Sentinel is off                                                             ▐│   |
-|   │  Input methods    │                                                                             ▐│   |
-|   │                   │ Codex  not protected                                                        ▐│   |
+|   │  Large files      │ Claude Code  not protected                                                  ▐│   |
+|   │  Notifications    │ Sentinel is off                                                             ▐│   |
+|   │  Updates          │                                                                             ▐│   |
+|   │  Input methods    │ Codex  not protected                                                        ▐│   |
 |   │                   │ Sentinel cannot protect this agent yet.                                     ▐│   |
 |   │                   │                                                                             ▐│   |
 |   │                   │ Cursor  not protected                                                       ▐│   |
