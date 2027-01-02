@@ -33,6 +33,14 @@ type claim struct {
 	// opened is the prompt last handed out for editing, and the run of its agent, passed on too.
 	opened openedPrompt
 	over   bool
+
+	// own is set for a message that Crew sends by itself, see ownClaim.
+	own    bool
+	placed bool          // something of it has been sent
+	clear  bool          // and nothing of that is in the field any more
+	held   [][]byte      // input that waits for the end of the claim
+	size   int           // of held
+	done   chan struct{} // closed with the claim
 }
 
 type openedPrompt struct {
@@ -62,6 +70,10 @@ func (p *pane) openPrompt(gone <-chan struct{}) (*promptPane, error) {
 	if err != nil {
 		return nil, err
 	}
+	return p.withClaim(c, gone), nil
+}
+
+func (p *pane) withClaim(c *claim, gone <-chan struct{}) *promptPane {
 	t := &promptPane{p: p, gone: gone, wake: make(chan struct{}, 1), claim: c}
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -69,19 +81,26 @@ func (p *pane) openPrompt(gone <-chan struct{}) (*promptPane, error) {
 		p.auto.waiters = map[chan struct{}]struct{}{}
 	}
 	p.auto.waiters[t.wake] = struct{}{}
-	return t, nil
+	return t
 }
 
 func (p *pane) takeClaim() (*claim, error) {
 	p.inMu.Lock()
 	defer p.inMu.Unlock()
+	p.typed = time.Now()
+	p.makeWay(maxHeld + 1)
+	return p.newClaim(promptTime)
+}
+
+// newClaim is called with p.inMu held.
+func (p *pane) newClaim(most time.Duration) (*claim, error) {
 	switch {
 	case p.claim.valid():
 		return nil, errPaneBusy
 	case p.term == nil:
 		return nil, errNotRunning
 	}
-	c := &claim{until: time.Now().Add(promptTime)}
+	c := &claim{until: time.Now().Add(most), done: make(chan struct{})}
 	if p.claim != nil {
 		c.last, c.opened = p.claim.last, p.claim.opened
 	}
@@ -91,8 +110,11 @@ func (p *pane) takeClaim() (*claim, error) {
 
 func (t *promptPane) close() {
 	t.p.inMu.Lock()
-	t.claim.over = true
+	held := t.p.endClaim(t.claim)
 	t.p.inMu.Unlock()
+	for _, b := range held {
+		t.p.notePasted(b)
+	}
 	t.p.mu.Lock()
 	defer t.p.mu.Unlock()
 	delete(t.p.auto.waiters, t.wake)
@@ -311,6 +333,7 @@ func (t *promptPane) write(b []byte) error {
 	if !t.claim.valid() {
 		return errPromptTime
 	}
+	t.claim.placed = true
 	return t.p.write(b)
 }
 

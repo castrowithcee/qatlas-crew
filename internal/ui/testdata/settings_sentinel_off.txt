@@ -18,10 +18,10 @@
 |   │  Keys             │ The check runs with it.                                                      │   |
 |   │  Snippets         │                                                                              │   |
 |   │  Files            │ Claude Code  not protected                                                   │   |
-|   │  Notifications    │ Sentinel is off                                                              │   |
-|   │  Updates          │                                                                              │   |
-|   │  Input methods    │ Codex  not protected                                                         │   |
-|   │                   │ Sentinel cannot protect this agent yet.                                      │   |
+|   │  Large files      │ Sentinel is off                                                              │   |
+|   │  Notifications    │                                                                              │   |
+|   │  Updates          │ Codex  not protected                                                         │   |
+|   │  Input methods    │ Sentinel cannot protect this agent yet.                                      │   |
 |   │                   │                                                                              │   |
 |   │                   │ Cursor  not protected                                                        │   |
 |   │                   │ Sentinel cannot protect this agent yet.                                      │   |

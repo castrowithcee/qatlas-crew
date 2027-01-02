@@ -1,0 +1,30 @@
+    Qatlas Crew ▾      New space      Files                                            Actions
+   Spaces 1     Agents 0 │     1       Files      broken.webp ×   +      Split
+ · demo                  │pics/broken.webp
+                         │    Preview in browser      Copy path      Insert path
+                         │──────────────────────────────────────────────────────────────────────────
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │                       │    This picture is damaged
+                         │       It cannot be drawn. The browser may still show a part of it.
+                         │                             Preview in browser
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │──────────────────────────────────────────────────────────────────────────
+        « Collapse         20 B
+

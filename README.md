@@ -1041,10 +1041,16 @@ where `too large` keeps only those. Files puts it behind each such file, and the
 largest. A click on the sign or `Show all`, or `Large files` among the actions, opens the list.
 
 `Copy list` copies the shown entries, or only the checked ones, as text with sizes and limits, to paste into a chat.
-`qcrew` never sends it to an agent.
+By itself `qcrew` sends it to an agent only with the [setting](#settings-and-data) `Tell the agent by itself`, which is
+off at first. Then an agent that is done gets the files and functions in its folder that went over a limit, or grew
+further beyond it, while it worked, each once until it grows again. Nothing is sent while several agents work in that
+folder, while the agent asks something, while there is text in its input field or in a prompt editor, or to agents other
+than Claude Code and Codex.
 
-Measuring runs in the background on the machine of the project, and only changed files are read again. The limits are
-in `~/.qatlas/limits.yaml`, which other Qatlas tools share.
+`Allow this size…` in the menu of an entry asks why and lets the file or function stay as large as it is now; it shows up
+again when it grows. `Limits` opens the [settings](#settings-and-data) of the limits for the project.
+
+Measuring runs in the background on the machine of the project, and only changed files are read again.
 
 ### Files
 
@@ -1088,6 +1094,12 @@ or of the worktree.
   it searches the text and switches wrapping and line numbers. `Copy path` (`c`) and `Insert path` (`i`, into the
   terminal used last in the space) are at the top, the first also in the menu of the tab. [Drag to copy](#copying) from
   it or from the matches of `Find text`.
+- PNG, JPEG, GIF and WebP pictures show in the tab, also those of another machine, told by their content and not by
+  their name. The picture shows whole and never larger than it is, with format, size in pixels and size below, and it
+  shows again when the file changes. It loads over a connection of its own with progress, so everything else goes on,
+  and `Cancel` or `esc` ends it: `Load again` (`r`) starts it again. Pictures of up to 32 MiB and 40 million pixels
+  show. A terminal that draws no images says what the file is, and `Preview in browser` shows it there. Pictures in an
+  archive, and files that only sudo can read, do not show.
 - Text files of up to 20 MiB open and can be edited, also on another machine, but have syntax colors only up to 5 MiB.
   Over 20 MiB only the size shows. A large file shows its progress while it loads or saves, and the rest of
   `qcrew` goes on meanwhile. `Stop` or `esc` ends it: loading can be started again with `Try again` (`r`), and when
@@ -1910,6 +1922,13 @@ page under `Terminal`, turns the folders off for new panes. `qcrew doctor` warns
 The field on top of the settings page searches all sections by name, explanation and value. A match is changed right
 there; a section with its own content, such as `Machines`, has a button that opens it. `ctrl+f` jumps into the field,
 and `esc` clears it before it closes the page.
+
+`Large files` holds the limits of [long files and functions](#large-files): for all projects, or only for the one you
+work in. There you set lines, characters and branches, the folders to leave out, whether anything is shown at all,
+whether `Tell the agent by itself` is on (off at first), and remove allowed sizes. An empty field means no limit for all
+projects and the value for all projects in a project, where `0` means no limit. `Reset` goes back one level. The values
+are not in `config.yaml` but in `~/.qatlas/limits.yaml` on the machine of the project, which other Qatlas tools share.
+Nothing is written into the project, and a file that is damaged or newer is left as it is.
 
 `files_show_hidden` and `files_show_git` say whether `Files` shows hidden entries and `.git`, both `false` at first.
 

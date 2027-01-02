@@ -145,6 +145,9 @@ func (p *pane) withAgent(fn func(*agent.Tracker)) {
 		if s.Agent != "" {
 			i.AgentStatus = string(s.State)
 		}
+		p.s.telling.noteAgent(p, agentStand{
+			run: p.agentRuns, agent: i.Agent, status: i.AgentStatus, resting: p.tracker.Resting(),
+		})
 	})
 }
 

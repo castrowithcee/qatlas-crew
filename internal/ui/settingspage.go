@@ -3,6 +3,7 @@ package ui
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -34,11 +35,15 @@ type settingsPage struct {
 	pressed  Rect // where the last control that ran shows
 	first    int  // the first line that shows
 	picking  bool
-	editing  string // the key whose value is typed
-	input    renaming
-	note     string // why the last change was not made
-	level    look.Level
-	noteKey  string // the setting the note is about, "" for none
+	// nav are the sections that show, which navFirst scrolls. navReveal brings the open one into view.
+	nav       Rect
+	navFirst  int
+	navReveal bool
+	editing   string // the key whose value is typed
+	input     renaming
+	note      string // why the last change was not made
+	level     look.Level
+	noteKey   string // the setting the note is about, "" for none
 
 	list      string // the key whose list is open
 	listFirst int    // the first choice that shows
@@ -50,6 +55,7 @@ type settingsPage struct {
 	install installView       // of the section Integrations
 	// of the section Sentinel: nil until the server has answered, noSentinel if it does not know it.
 	sentinel   *api.Sentinel
+	large      largeLimits // of the section Large files
 	noSentinel bool
 	// following says that the download of Node is asked for, thenProtect that switching on comes after it.
 	following, thenProtect bool
@@ -116,29 +122,6 @@ func (p *settingsPage) layout(m *Model) settingsLayout {
 	return l
 }
 
-func (p *settingsPage) layoutWide(in Rect, l *settingsLayout) {
-	nav := min(settingsNav, in.Width)
-	for i := range min(len(settingsSections), in.Height) {
-		l.sections = append(l.sections, Rect{in.X, in.Y + i, nav, 1})
-	}
-	l.divider = Rect{in.X + nav, in.Y, min(1, in.Width-nav), in.Height + l.note.Height} // down to the frame
-	// The scrollbar is beside the content.
-	l.body = Rect{in.X + nav + 2, in.Y, max(in.Width-nav-1, 0), in.Height}
-}
-
-func (p *settingsPage) layoutNarrow(in Rect, l *settingsLayout) {
-	l.selector = Rect{in.X, in.Y, in.Width, min(1, in.Height)}
-	y := 1
-	if p.picking {
-		for range min(len(settingsSections), max(in.Height-1, 0)) {
-			l.sections = append(l.sections, Rect{in.X, in.Y + y, in.Width, 1})
-			y++
-		}
-	}
-	l.divider = Rect{in.X, in.Y + y, in.Width, min(1, max(in.Height-y, 0))}
-	l.body = Rect{in.X, in.Y + y + 1, in.Width + 1, max(in.Height-y-1, 0)}
-}
-
 func (p *settingsPage) gone(*Model) bool { return false }
 
 func (p *settingsPage) scroll(m *Model, by int) {
@@ -152,6 +135,7 @@ func (p *settingsPage) show(m *Model, section int) {
 	p.at, p.first, p.editing, p.note, p.list, p.inSources = 0, 0, "", "", "", false
 	p.query, p.inSearch, p.hits, p.keys, p.thenProtect = renaming{}, false, nil, keysSection{}, false
 	p.install.then = ""
+	p.navReveal = true
 	if load := settingsSections[p.section].load; load != nil {
 		load(m, p)
 	}
@@ -257,6 +241,10 @@ func (p *settingsPage) commit(m *Model) {
 		m.changeRules(p, api.MethodSentinelHint, api.SentinelHint{Hint: p.input.String()})
 		return
 	}
+	if what, ok := strings.CutPrefix(p.editing, largeLimitsKey); ok {
+		m.commitLimit(p, what)
+		return
+	}
 	now := p.file.Value(p.editing)
 	value := settingValue(now, p.input.String())
 	if value == now || m.saveSetting(p, p.editing, value) {
@@ -359,10 +347,11 @@ func (p *settingsPage) bars(m *Model) []Bar {
 	if l.list.open() {
 		return p.listBar(m, l.list)
 	}
-	return rowBar(l.body, len(l.lines), p.first, func(top int) {
+	bars := rowBar(l.body, len(l.lines), p.first, func(top int) {
 		p.first = top
 		m.relayout()
 	})
+	return append(bars, p.navBar(m)...)
 }
 
 func (p *settingsPage) place(m *Model, add func(Surface, target)) {
@@ -378,6 +367,9 @@ func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 		add(Surface{ID: "settingspick", Rect: l.selector}, target{kind: onItem, action: "pick", tip: "Choose a section of the settings"})
 	}
 	for i, r := range l.sections {
+		if r.Height == 0 {
+			continue
+		}
 		add(Surface{ID: "section:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "section", row: i})
 	}
 	for y := range max(min(len(l.lines)-p.first, l.body.Height), 0) {
@@ -410,7 +402,7 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 	case t.action == "sources":
 		p.sourcesGesture(m, g)
 	case g.Kind == WheelStep && !g.Sideways:
-		p.scroll(m, g.Steps*wheelRows)
+		p.wheel(m, t, g.Steps)
 	case t.action == actField && m.fieldGesture(&p.input, g):
 		m.relayout()
 	case t.action == "search":
@@ -448,7 +440,10 @@ func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 		if i == p.section && !p.searching() {
 			style = look.Current().Selected
 		}
-		c.line(r.X, r.Y, r.Width, span{m.pad(" "+settingsSections[i].name, r.Width), style})
+		width := beside(p.nav, len(settingsSections)).Width
+		if r.Height > 0 {
+			c.line(r.X, r.Y, width, span{m.pad(" "+settingsSections[i].name, width), style})
+		}
 	}
 	for i := range min(len(l.notes), l.note.Height) {
 		m.drawMessageRow(c, l.note.X, l.note.Y+i, l.note.Width, l.notes[i])
@@ -461,18 +456,6 @@ func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 		p.drawList(m, c, l.list)
 	}
 	return cursor
-}
-
-func (p *settingsPage) drawSelector(m *Model, c *canvas, l settingsLayout) {
-	arrow := " ▾"
-	if p.picking {
-		arrow = " ▴"
-	}
-	if l.selector.Height > 0 {
-		c.line(l.selector.X, l.selector.Y, l.selector.Width,
-			span{m.pad(" "+settingsSections[p.section].name+arrow, l.selector.Width), look.Current().Button})
-	}
-	c.rule(l.divider, look.Current().Quiet)
 }
 
 func (p *settingsPage) drawBody(m *Model, c *canvas, l settingsLayout) *tea.Cursor {

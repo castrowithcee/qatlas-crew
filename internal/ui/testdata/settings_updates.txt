@@ -5,21 +5,21 @@
 |   │ │ ⌕ Search all settings                                                                        │ │   |
 |   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
 |   │                                                                                                  │   |
-|   │  Appearance       │ Look for new versions                                                  ● on  │   |
-|   │  Sidebar          │ qcrew tells you in the menu                                                  │   |
-|   │  Tabs             │                                                                              │   |
-|   │  Panes            │ Versions                                                       stable     ▾  │   |
-|   │  Mouse            │ preview also finds release candidates                                        │   |
-|   │  Terminal         │                                                                              │   |
-|   │  Machines         │ Install new versions                                                   ● on  │   |
-|   │  Integrations     │ When qcrew starts. Your programs keep running, also on your other            │   |
-|   │  Sentinel         │ machines                                                                     │   |
-|   │  Prompt editor    │                                                                              │   |
-|   │  Keys             │ Fetch newer agent detection rules                                      ● on  │   |
-|   │  Snippets         │ So that new versions of agents are recognized without an update of           │   |
-|   │  Files            │ qcrew                                                                        │   |
-|   │  Notifications    │                                                                              │   |
-|   │  Updates          │                                                                              │   |
+|   │  Tabs            ▕│ Look for new versions                                                  ● on  │   |
+|   │  Panes           ▕│ qcrew tells you in the menu                                                  │   |
+|   │  Mouse           ▐│                                                                              │   |
+|   │  Terminal        ▐│ Versions                                                       stable     ▾  │   |
+|   │  Machines        ▐│ preview also finds release candidates                                        │   |
+|   │  Integrations    ▐│                                                                              │   |
+|   │  Sentinel        ▐│ Install new versions                                                   ● on  │   |
+|   │  Prompt editor   ▐│ When qcrew starts. Your programs keep running, also on your other            │   |
+|   │  Keys            ▐│ machines                                                                     │   |
+|   │  Snippets        ▐│                                                                              │   |
+|   │  Files           ▐│ Fetch newer agent detection rules                                      ● on  │   |
+|   │  Large files     ▐│ So that new versions of agents are recognized without an update of           │   |
+|   │  Notifications   ▐│ qcrew                                                                        │   |
+|   │  Updates         ▐│                                                                              │   |
+|   │  Input methods   ▐│                                                                              │   |
 |   │                   │                                                                              │   |
 | 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -30,21 +30,21 @@
 |eeebebeeejjjjjjjjjjjjjjjjjjjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebebeee|
 |eeebebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebeee|
 |eeebeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllllebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebehhhhhhhhhhhhhhhhhhgeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeigefffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkebeee|
+|eeebeeeeeeeeeeeeeeeeeeigegggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllllebeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggefffffffffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebehhhhhhhhhhhhhhhhhggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |cccbeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeee|
 

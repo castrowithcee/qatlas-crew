@@ -69,6 +69,8 @@ type client struct {
 	// large is what the client has asked about with overview.large, largeNews what has changed and is not yet sent.
 	large     map[largeKey]largeWatch
 	largeNews []api.Event
+	told      []api.Event // what agents were told, not yet sent
+	drafts    drafts
 	asked     *asked // a notification without an answer
 	warned    bool   // knows of the handover
 
@@ -153,7 +155,7 @@ func (c *client) handshake() error {
 			proto.CapGitClones,
 			proto.CapGitCompare,
 			proto.CapPanePaths,
-			proto.CapLargeFiles},
+			proto.CapLargeFiles, proto.CapLargeLimits, proto.CapLargeTell},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn
@@ -171,6 +173,7 @@ func (c *client) leave() {
 	c.takeSudo()()
 	c.endCopying()
 	c.endDrag("")
+	c.loseDrafts()
 	c.s.ssh.leave(c.id)
 	_ = c.s.update(launch{}, func() error {
 		if !c.attached {
@@ -297,6 +300,7 @@ func (s *Server) fetch(c *client, b *book) news {
 	}
 	c.commands = nil
 	n.events = append(n.events, c.takeLargeNews()...)
+	n.events = append(n.events, c.takeTold()...)
 	if m := c.notification(); m != nil {
 		n.events = append(n.events, m)
 	}

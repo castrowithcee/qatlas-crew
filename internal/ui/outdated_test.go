@@ -41,6 +41,7 @@ func TestMessagesAboutVersionsOfferTheUpdate(t *testing.T) {
 		"snippetstatus.go":                        1, // about a file of a source
 		filepath.Join("files", "many.go"):         1, // with Host.Outdated
 		filepath.Join("overview", "largedraw.go"): 1, // with its own button
+		"largelimits.go":                          2, // with their own button
 		// The label of an action about the versions of a file.
 		filepath.Join("files", "filebar.go"): 1, filepath.Join("files", "popup.go"): 1, filepath.Join("look", "actions.go"): 1,
 	}

@@ -272,7 +272,7 @@ func (a *Area) noteLimits(cols []largeColumn, e api.OverviewLargeEntry, width, y
 		if known && x+1+c.width <= width {
 			text := "No limit"
 			if limit > 0 {
-				text = "Limit " + grouped(limit)
+				text = "Limit " + look.Grouped(limit)
 			}
 			a.limits = append(a.limits, spot{tui.Rect{X: x + 1, Y: y, Width: c.width, Height: 1}, text})
 		}
@@ -302,7 +302,7 @@ func (a *Area) largeValue(e api.OverviewLargeEntry, c largeColumn) string {
 	if limit > 0 && value > limit {
 		style = tui.StyleWarn
 	}
-	return a.styles.Render(style, grouped(value))
+	return a.styles.Render(style, look.Grouped(value))
 }
 
 // largeFoot sums up the checked entries, or else all that show, on as many lines as that takes.
@@ -322,7 +322,7 @@ func (a *Area) largeFoot(v *largeView, list []api.OverviewLargeEntry, width int)
 	for _, e := range list {
 		lines, chars, tokens = lines+e.Lines, chars+e.Chars, tokens+e.Tokens
 	}
-	text := what + "  " + grouped(lines) + " lines"
+	text := what + "  " + look.Grouped(lines) + " lines"
 	if !v.fn {
 		text += "  " + short(chars) + " chars  ~" + short(tokens) + " tokens"
 	}
@@ -334,15 +334,6 @@ func (a *Area) largeFoot(v *largeView, list []api.OverviewLargeEntry, width int)
 		out = append(out, ansi.Truncate("  "+a.styles.Render(tui.StyleHint, strings.TrimSpace(line)), width, "…"))
 	}
 	return out
-}
-
-// grouped is n with its thousands apart.
-func grouped(n int) string {
-	s := strconv.Itoa(n)
-	for i := len(s) - 3; i > 0; i -= 3 {
-		s = s[:i] + "," + s[i:]
-	}
-	return s
 }
 
 // menuOfRow opens the menu of the selected row at its line.

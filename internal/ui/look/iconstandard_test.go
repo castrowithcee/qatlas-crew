@@ -55,7 +55,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningMove: {"Move", "Move to", "Move right", "Move left", "Move up", "Move down", "Move to front", "Move to back",
 		"Move the tab to the front", "Move the tab to the back"},
 	tui.MeaningNew: {"New", "New file", "New folder", "New space", "New space here", "New tab", "New agent", "New branch",
-		"New worktree", "Add machine", "Connect to Crew", "Connect repository", "Add repository"},
+		"New worktree", "Add folder", "Add machine", "Connect to Crew", "Connect repository", "Add repository"},
 	tui.MeaningNext:         {"Next change"},
 	tui.MeaningOpenExternal: {"Open entry"},
 	tui.MeaningPack:         {"Pack"},
@@ -65,7 +65,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningPull:         {"Pull"},
 	tui.MeaningPush:         {"Push"},
 	tui.MeaningRedo:         {"Redo"},
-	tui.MeaningRefresh:      {"Refresh", "Sync now", "Reconnect", "Read the settings file again", "Another", "Try again"},
+	tui.MeaningRefresh:      {"Refresh", "Sync now", "Reconnect", "Read the settings file again", "Another", "Try again", "Load again"},
 	tui.MeaningRename: {"Rename", "Rename the pane", "Rename the tab", "Rename the space", "Rename pane", "Rename tab",
 		"Rename space"},
 	tui.MeaningResize: {"Resize the group", "Resize the group to the left", "Resize the group downwards", "Resize the group upwards",
@@ -104,7 +104,8 @@ var meanings = map[tui.Meaning][]string{
 // ownLabels are the labels of actionIcons that mean nothing the table of the kit has, though the words of some are
 // close to one of it.
 var ownLabels = []string{
-	"Large files", "Cut", "Two panes", "One pane", "Other pane", "Show in its folder",
+	"Large files", "Limits", "Reset", "Allow this size", "Cut", "Two panes", "One pane", "Other pane",
+	"Show in its folder",
 	"Generate", "Generate a password or key", "Fill values", "Disk usage", "Permissions", "Trash", "Restore", "Empty",
 	"Source", "Formatted", "Blame", "Hide blame", "Newer version", "Add to favorites", "Remove from favorites",
 	"Previous folder", "Next folder",

@@ -41,7 +41,7 @@ var actionIcons = map[string]tui.IconName{
 	// the options below the list of files
 	"Ascending": IconUp, "Descending": IconDown, "Folders first": IconFiles, "Hidden": icons.Eye,
 	"git":     IconGit, // of ".git", as ActionIcon drops the dot
-	"Columns": icons.Table, "Try again": IconRefresh,
+	"Columns": icons.Table, "Try again": IconRefresh, "Load again": IconRefresh,
 	// git
 	"Stage": icons.Plus, "Stage file": icons.Plus, "Unstage": IconUndo, "Unstage file": IconUndo,
 	"Stage line": icons.CirclePlus, "Stage lines": icons.CirclePlus, "Stage marked lines": icons.CirclePlus,
@@ -57,7 +57,8 @@ var actionIcons = map[string]tui.IconName{
 	// overview
 	"Cards": IconOverview, "Table": icons.Table, "Refresh": IconRefresh, "Clear filter": IconClear,
 	"Open as space": icons.Stack,
-	"Large files":   icons.Warning, "Copy list": icons.Copy, "Copy this line": icons.Copy,
+	"Limits":        icons.Settings, "Reset": IconUndo, "Add folder": icons.Plus, "Allow this size": icons.Check,
+	"Large files": icons.Warning, "Copy list": icons.Copy, "Copy this line": icons.Copy,
 	// settings
 	"Add machine": icons.Plus, "Sign in": icons.Key, "Install": icons.Download, "Update": icons.Sparkles,
 	"Install agent":   icons.Download,

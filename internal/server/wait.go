@@ -4,6 +4,7 @@ import (
 	"errors"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -292,4 +293,15 @@ func (c *client) answerLater(reply *proto.Message, fn deferred) {
 			c.close()
 		}
 	}()
+}
+
+func waitTimeout(wg *sync.WaitGroup, d time.Duration) bool {
+	done := make(chan struct{})
+	go func() { wg.Wait(); close(done) }()
+	select {
+	case <-done:
+		return true
+	case <-time.After(d):
+		return false
+	}
 }

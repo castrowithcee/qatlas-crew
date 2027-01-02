@@ -5,21 +5,21 @@
 |   │ │ ⌕ Search all settings                                                                        │ │   |
 |   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
 |   │                                                                                                  │   |
-|   │  Appearance       │ Connected to Crew, an agent reports which conversation runs in which pane.  ▐│   |
-|   │  Sidebar          │ Some agents also report when they wait for you.                             ▐│   |
-|   │  Tabs             │                                                                             ▐│   |
-|   │  Panes            │ Claude Code                              ✦ Update connection   ✕ Disconnect ▐│   |
-|   │  Mouse            │ found, connection out of date                                               ▐│   |
-|   │  Terminal         │ Connected, it continues after a                                             ▐│   |
-|   │  Machines         │ restart.                                                                    ▐│   |
-|   │  Integrations     │                                                                             ▐│   |
-|   │  Sentinel         │ Codex  found, not connected                               + Connect to Crew ▐│   |
-|   │  Prompt editor    │ Connected, it continues after a restart.                                    ▐│   |
-|   │  Keys             │                                                                             ▐│   |
-|   │  Snippets         │ Cursor  found, connected                                       ✕ Disconnect ▐│   |
-|   │  Files            │ Connected, it continues after a restart.                                    ▐│   |
-|   │  Notifications    │                                                                             ▐│   |
-|   │  Updates          │ OpenCode  not found                                                         ▕│   |
+|   │  Tabs            ▕│ Connected to Crew, an agent reports which conversation runs in which pane.  ▐│   |
+|   │  Panes           ▕│ Some agents also report when they wait for you.                             ▐│   |
+|   │  Mouse           ▐│                                                                             ▐│   |
+|   │  Terminal        ▐│ Claude Code                              ✦ Update connection   ✕ Disconnect ▐│   |
+|   │  Machines        ▐│ found, connection out of date                                               ▐│   |
+|   │  Integrations    ▐│ Connected, it continues after a                                             ▐│   |
+|   │  Sentinel        ▐│ restart.                                                                    ▐│   |
+|   │  Prompt editor   ▐│                                                                             ▐│   |
+|   │  Keys            ▐│ Codex  found, not connected                               + Connect to Crew ▐│   |
+|   │  Snippets        ▐│ Connected, it continues after a restart.                                    ▐│   |
+|   │  Files           ▐│                                                                             ▐│   |
+|   │  Large files     ▐│ Cursor  found, connected                                       ✕ Disconnect ▐│   |
+|   │  Notifications   ▐│ Connected, it continues after a restart.                                    ▐│   |
+|   │  Updates         ▐│                                                                             ▐│   |
+|   │  Input methods   ▐│ OpenCode  not found                                                         ▕│   |
 |   │                   │                                                                              │   |
 | 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -30,21 +30,21 @@
 |eeebebeeejjjjjjjjjjjjjjjjjjjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebebeee|
 |eeebebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebeee|
 |eeebeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkkkkkkkkeccccccccccccccgbeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebellllllllllllllllllgeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccccccccccccccccccgbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeffffffggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccccccccccccccgbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
-|eeebeeeeeeeeeeeeeeeeeeegeffffffffgggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeigeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeigegggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkkkkkkkkeccccccccccccccgbeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebelllllllllllllllllggegggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggefffffggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccccccccccccccccccgbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeffffffggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccccccccccccccgbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegbeee|
+|eeebeeeeeeeeeeeeeeeeeeggeffffffffgggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
 |cccbeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeee|
 

@@ -18,10 +18,10 @@
 |   │  Keys             │ https://github.com/castrowithcee/qatlas-snippets                             │   |
 |   │  Snippets         │ Off.                                                                         │   |
 |   │  Files            │   ○ Off                                                                      │   |
-|   │  Notifications    │                                                                              │   |
-|   │  Updates          │   + Add repository                                                           │   |
+|   │  Large files      │                                                                              │   |
+|   │  Notifications    │   + Add repository                                                           │   |
+|   │  Updates          │                                                                              │   |
 |   │  Input methods    │                                                                              │   |
-|   │                   │                                                                              │   |
 |   │                   │                                                                              │   |
 |   │                   │ Run button                                                             ● on  │   |
 |   │                   │ Off: a snippet is only put in, you send it yourself                          │   |

@@ -72,6 +72,7 @@ type Options struct {
 	RuleClient *http.Client
 	RuleEvery  time.Duration
 	AgentTimes AgentTimes // for tests
+	TellTimes  TellTimes  // for tests
 	// Cleanup removes the caller's runtime files. It runs when all programs
 	// have ended and the listener is closed, before clients are disconnected:
 	// a client that sees its connection end after a stop finds nothing left.
@@ -130,10 +131,11 @@ type Server struct {
 	gitFolders  map[state.ID]api.GitFolder
 	names       map[state.ID]pendingName // see followNames
 
-	gitWake  chan struct{} // capacity 1: look at git now
-	gitSlots chan struct{} // one held for each repository that is watched right now
-	folders  *folderWatch
-	ruleWake chan struct{} // capacity 1: the settings were read again
+	gitWake, largeNow chan struct{} // capacity 1: look at git, or for long files, now
+	gitSlots          chan struct{} // one held for each repository that is watched right now
+	folders           *folderWatch
+	telling           *largeTell
+	ruleWake          chan struct{} // capacity 1: the settings were read again
 
 	settings *config.Manager // nil without a settings file
 
@@ -190,9 +192,10 @@ func New(o Options) *Server {
 		clients:    map[*client]struct{}{},
 		eventWaits: map[chan struct{}]struct{}{},
 		git:        map[state.ID]api.Git{},
-		gitWake:    make(chan struct{}, 1),
+		gitWake:    make(chan struct{}, 1), largeNow: make(chan struct{}, 1),
 		gitSlots:   make(chan struct{}, gitParallel),
 		folders:    newFolderWatch(),
+		telling:    newLargeTell(o),
 		gitFolders: map[state.ID]api.GitFolder{},
 		ruleWake:   make(chan struct{}, 1),
 		resumeGate: make(chan struct{}, 1),
@@ -246,6 +249,7 @@ func (s *Server) Serve(l proto.Listener) error {
 	<-saving
 	<-keeping
 	s.lastSave()
+	s.telling.finish()
 	s.endPanes()
 	var err error
 	if !waitTimeout(&s.paneWork, stopTimeout) {
@@ -290,17 +294,6 @@ func (s *Server) endPanes() {
 		if c.popup != nil {
 			c.popup.close()
 		}
-	}
-}
-
-func waitTimeout(wg *sync.WaitGroup, d time.Duration) bool {
-	done := make(chan struct{})
-	go func() { wg.Wait(); close(done) }()
-	select {
-	case <-done:
-		return true
-	case <-time.After(d):
-		return false
 	}
 }
 

@@ -114,9 +114,14 @@ func Run(m *Model) error {
 func (m *Model) quit(err error) {
 	if !m.done {
 		m.done, m.err = true, err
-		if u := m.side.Updates; u != nil && u.Chosen != "" {
+		u := m.side.Updates
+		updates := u != nil && u.Chosen != ""
+		if updates {
 			m.holdPrompts()
 		}
 		m.keepPrompts(m.prompts)
+		if !updates { // the texts are in files now, and not with the next client
+			m.endDrafts()
+		}
 	}
 }

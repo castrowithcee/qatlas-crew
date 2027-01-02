@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-kit/codelimits"
+	"github.com/castrowithcee/qatlas-kit/codemetrics"
 	"github.com/castrowithcee/qatlas-kit/git"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -133,17 +134,26 @@ func (c *client) takeLargeNews() (out []*proto.Message) {
 	return out
 }
 
+// largeConfig is empty without a file with limits.
+func (s *Server) largeConfig(ctx context.Context) (cfg codelimits.Config, err error) {
+	if s.opts.LimitsFile == "" {
+		return cfg, nil
+	}
+	file, err := codelimits.Open(s.opts.LimitsFile)
+	if err == nil {
+		cfg, err = file.Load(ctx)
+	}
+	if err != nil {
+		return cfg, invalid("%s", cleanText(err.Error(), maxGitLine))
+	}
+	return cfg, nil
+}
+
 // largeLook reads the limits in force and the stamp of the repository. It reads no file of the repository.
 func (s *Server) largeLook(ctx context.Context, root, project string) (largeState, error) {
-	var cfg codelimits.Config
-	if s.opts.LimitsFile != "" {
-		file, err := codelimits.Open(s.opts.LimitsFile)
-		if err == nil {
-			cfg, err = file.Load(ctx)
-		}
-		if err != nil {
-			return largeState{}, invalid("%s", cleanText(err.Error(), maxGitLine))
-		}
+	cfg, err := s.largeConfig(ctx)
+	if err != nil {
+		return largeState{}, err
 	}
 	state := largeState{limits: cfg.For(project)}
 	set, err := json.Marshal(cfg)
@@ -177,21 +187,28 @@ func (s *Server) largeAnswer(ctx context.Context, root string, state largeState,
 	if !state.limits.On(codelimits.Display) {
 		return api.OverviewLarge{Off: true, Revision: "off"}, nil
 	}
-	result, known := s.large().Known(root, state.stamp)
-	if !known {
-		release, err := s.countTurn(ctx)
-		if err != nil {
-			return api.OverviewLarge{}, err
-		}
-		defer release()
-		// Another client may have measured it while this one waited.
-		if result, known = s.large().Known(root, state.stamp); !known {
-			if result, err = s.large().Measure(ctx, root, state.limits.Skip(), state.stamp); err != nil {
-				return api.OverviewLarge{}, err
-			}
-		}
+	result, err := s.largeMeasure(ctx, root, state)
+	if err != nil {
+		return api.OverviewLarge{}, err
 	}
 	return largeList(result, state.limits, all), nil
+}
+
+func (s *Server) largeMeasure(ctx context.Context, root string, state largeState) (codemetrics.Result, error) {
+	result, known := s.large().Known(root, state.stamp)
+	if known {
+		return result, nil
+	}
+	release, err := s.countTurn(ctx)
+	if err != nil {
+		return result, err
+	}
+	defer release()
+	// Another client may have measured it while this one waited.
+	if result, known = s.large().Known(root, state.stamp); known {
+		return result, nil
+	}
+	return s.large().Measure(ctx, root, state.limits.Skip(), state.stamp)
 }
 
 // watchLarge looks at the repositories that attached clients have asked about, one after the other, and tells them when
@@ -215,6 +232,7 @@ func (s *Server) watchLarge() {
 		case <-ctx.Done():
 			return
 		case <-time.After(pause):
+		case <-s.largeNow: // the limits have been changed
 		}
 		start := time.Now()
 		s.lookAtLarge(ctx)

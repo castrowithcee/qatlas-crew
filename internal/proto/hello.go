@@ -135,6 +135,12 @@ const (
 	// CapLargeFiles means that the server knows the method "overview.large" and sends
 	// news about the repositories that a client has asked about.
 	CapLargeFiles = "overview.large"
+	// CapLargeLimits means that the server knows the methods "overview.limits" and
+	// "overview.limits.set".
+	CapLargeLimits = "overview.limits"
+	// CapLargeTell means that the server can tell an agent by itself which files have become too long, and that the
+	// client says with "prompt.drafts" where it holds text for an agent.
+	CapLargeTell = "overview.tell"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

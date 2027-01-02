@@ -3,6 +3,7 @@ package ui
 import (
 	"errors"
 	"os"
+	"slices"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -59,6 +60,7 @@ type Model struct {
 	prompts    []*promptWindow // of all machines, in the order they were opened
 	promptAs   promptChoice
 	standing   standingPrompts
+	drafts     draftReports
 	rename     *renaming              // the tab name being edited, nil if none
 	tabDrop    *tabDrop               // where a dragged tab would go, nil if nowhere
 	aim        *tabAim                // the dragged tab, nil while none is
@@ -109,8 +111,10 @@ type Model struct {
 	hereNow   hereState
 	files     filesWindow
 	favorite  favoritesState
-	sessions  sessionsState
-	installs  map[installKey]bool // the installations of agents that are followed
+	// limitsWatching says that the next read of the open section of the limits is due.
+	limitsWatching bool
+	sessions       sessionsState
+	installs       map[installKey]bool // the installations of agents that are followed
 
 	// snippetList is the list of snippets that was opened last, watched the one that follows the folder.
 	snippetList, watched *snippetWindow
@@ -126,10 +130,12 @@ type Model struct {
 	colors colorState
 	images imageState
 	icons  *tui.Icons
-	host   hostCursor
-	ime    inputSource
-	dirty  bool
-	view   tea.View
+	// pictures are those of files that areas show.
+	pictures pictureState
+	host     hostCursor
+	ime      inputSource
+	dirty    bool
+	view     tea.View
 }
 
 func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, areas AreaMaker) *Model {
@@ -137,7 +143,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 		areas:   areaState{make: areas},
 		side:    sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
 		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
-		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, rows: map[state.ID]rowScroll{}, dirty: true, after: tea.Tick, open: openAddress, copy: clipboard.Write,
+		icons: look.NewIcons(os.Environ()), pictures: pictureState{icons: look.NewIcons(os.Environ())}, swallowed: map[rune]bool{}, rows: map[state.ID]rowScroll{}, dirty: true, after: tea.Tick, open: openAddress, copy: clipboard.Write,
 		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
 		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }}, transfers: newTransferState(),
 		previews: newPreviewState(),
@@ -212,7 +218,7 @@ func (m *Model) other(msg tea.Msg) {
 		m.consoleKey(k)
 	} else if _, ok := msg.(tui.TooltipTick); ok {
 		m.updateTip(m.tipMap(m.pointer.x, m.pointer.y), msg)
-	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) && !m.sourceMessage(msg) {
+	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.pictureMessage(msg) && !m.promptMessage(msg) && !m.sourceMessage(msg) {
 		m.broadcast(msg)
 		m.tellFiles(func(*filesTab) bool { return true }, msg)
 	}
@@ -232,6 +238,8 @@ func (m *Model) finish() tea.Cmd {
 		m.dropModal() // it could not be closed
 	}
 	m.askLarge()
+	m.followLimits()
+	m.tellDrafts()
 	m.askTransfers()
 	m.askClones()
 	m.showAddress()
@@ -245,6 +253,9 @@ func (m *Model) finish() tea.Cmd {
 	m.noteTitle()
 	m.observeCursor()
 	m.reconcileInputSource()
+	if m.dirty && m.pictures.shown() {
+		m.View() // which asks to scale the images of the frame
+	}
 	cmds := m.later
 	m.later = nil
 	cmds = append(cmds, m.recolorPrompts()...)
@@ -300,6 +311,7 @@ func (m *Model) sync() {
 	m.takeBehind()
 	m.takeLeftBehind()
 	m.noteAgents()
+	m.takeTold()
 	m.watchAlerts()
 	m.sayRenewed()
 	m.relayout()
@@ -415,6 +427,7 @@ func (m *Model) View() tea.View {
 	c.usePrograms(m.colors.programs)
 	cursor, at := m.placeCursor(c, m.draw(c))
 	icons := m.placeIcons(c)
+	pictures := m.pictures.place(c, m.iconStyles())
 	m.frame = c.render()
 	v := tea.NewView(m.drawTip(m.frame))
 	if cursor != nil && m.underTip(cursor.X, cursor.Y) {
@@ -427,7 +440,7 @@ func (m *Model) View() tea.View {
 		ReportAllKeysAsEscapeCodes: m.kbd.allKeys, ReportAssociatedText: m.kbd.allKeys,
 	}
 	v.Cursor = cursor
-	v.Images = m.tip.Pictures(append(m.frameImages(c), icons...))
+	v.Images = m.tip.Pictures(slices.Concat(m.frameImages(c), icons, pictures))
 	v.WindowTitle = m.title.set
 	m.view = v
 	if look.Shown != nil {

@@ -18,10 +18,10 @@
 |   │  Keys             │ Prompt editor                                             ctrl+g ×   Change ▕│   |
 |   │  Snippets         │ In a pane with an agent                                                     ▕│   |
 |   │  Files            │                                                                             ▕│   |
-|   │  Notifications    │ All keys  no key                                                    Add key ▕│   |
-|   │  Updates          │ And how to work with the mouse                                              ▕│   |
-|   │  Input methods    │                                                                             ▕│   |
-|   │                   │ Take the tour  no key                                               Add key ▕│   |
+|   │  Large files      │ All keys  no key                                                    Add key ▕│   |
+|   │  Notifications    │ And how to work with the mouse                                              ▕│   |
+|   │  Updates          │                                                                             ▕│   |
+|   │  Input methods    │ Take the tour  no key                                               Add key ▕│   |
 |   │                   │ What stands where, in a minute                                              ▕│   |
 |   │                   │                                                                             ▕│   |
 |   │                   │ Settings  no key                                                    Add key ▕│   |

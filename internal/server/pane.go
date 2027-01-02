@@ -77,6 +77,7 @@ type pane struct {
 	// inMu keeps input in order.
 	inMu  sync.Mutex
 	claim *claim       // see claim
+	typed time.Time    // when somebody last gave it input or used its prompt
 	term  pty.Terminal // nil until the program has started
 	early [][]byte     // input before that
 	ready bool         // no early input any more: started or failed
@@ -439,53 +440,8 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 // holds p.mu.
 func (p *pane) held() bool { return time.Now().Before(p.heldUntil) }
 
-// input queues input for the program. It never waits for the program. While a
-// prompt is edited it drops the input: later it could mean something else.
-func (p *pane) input(b []byte) error {
-	p.touched()
-	// An Enter that only chooses from a list leaves the prompt, so look before it.
-	chooses := submits(b) && p.listOpen()
-	if err := p.unclaimed(b); err != nil {
-		return err
-	}
-	if !chooses {
-		p.notePasted(b)
-	}
-	return nil
-}
-
-func (p *pane) unclaimed(b []byte) error {
-	p.inMu.Lock()
-	defer p.inMu.Unlock()
-	if p.claim.valid() {
-		return errPaneBusy
-	}
-	return p.write(b)
-}
-
-// write is input without regard to a claim. The caller holds p.inMu.
-func (p *pane) write(b []byte) error {
-	switch {
-	case p.term != nil:
-		_, err := p.term.Write(b)
-		return err
-	case p.ready:
-		return errNotRunning
-	}
-	total := len(b)
-	for _, e := range p.early {
-		total += len(e)
-	}
-	if total > maxEarly {
-		return pty.ErrInputFull
-	}
-	if len(b) > 0 {
-		p.early = append(p.early, b)
-	}
-	return nil
-}
-
 func (p *pane) release() {
+	p.withAgent(func(*agent.Tracker) {}) // it does not count any more
 	p.pastes.end()
 	p.mu.Lock()
 	defer p.mu.Unlock()

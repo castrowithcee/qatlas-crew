@@ -1,0 +1,133 @@
+| Settings saved at once               × |
+| ────────────────────────────────────── |
+| ╭────────────────────────────────────╮ |
+| │ ⌕ Search all settings              │ |
+| ╰────────────────────────────────────╯ |
+|                                        |
+|  Large files ▾                         |
+| ────────────────────────────────────── |
+|  All projects   Only shop-api         ▐|
+|                                       ▐|
+| An empty field takes the value for all▐|
+| projects, which stands in it. 0 means ▐|
+| no limit. Shared with Qatlas Files and▐|
+| Argus on the machine of the project,  ▐|
+| nothing is written into the project.  ▐|
+|                                       ▐|
+| Show large files                      ▐|
+| A sign in the status line, in Files   ▐|
+| and in the overview                   ▐|
+|  as all: on   on   off                ▐|
+|                                       ▐|
+| Tell the agent by itself              ▐|
+| When an agent is done and a file in   ▐|
+| its folder went over the limit, Crew  ▐|
+| sends it the list. Not while several  ▐|
+| agents work in that folder. Only with ▐|
+| Claude Code and Codex, whose input    ▐|
+| field Crew can read                   ▐|
+|  as all: off   on   off               ▐|
+|                                       ▐|
+| Limits                                ▐|
+|                                       ▐|
+| Source files                          ▐|
+| Without tests                         ▐|
+|     700  lines    none  characters    ▐|
+|  ↶ Reset                              ▐|
+|                                       ▐|
+| Tests                                 ▐|
+|    1000  lines    none  characters    ▐|
+|                                       ▐|
+| Markdown                              ▐|
+| Its lines are often long, so          ▐|
+| characters count too                  ▐|
+|     300  lines   20000  characters    ▐|
+|                                       ▐|
+| Other files                           ▐|
+| Such as text and JSON                 ▐|
+|    none  lines    none  characters    ▐|
+|                                       ▐|
+| Functions                             ▐|
+| Each one by itself. Branches say how  ▐|
+| hard it is to follow                  ▐|
+|      60  lines      15  branches      ▕|
+|                                       ▕|
+| Left out                              ▕|
+|                                       ▕|
+| Folders                               ▕|
+| In addition to the ones for all       ▕|
+| projects: vendor/                     ▕|
+|                                        |
+
+|abbbbbbbbccccccccccccccaaaaaaaaaaaaaaaaa|
+|adddddddddddddddddddddddddddddddddddddda|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aeaaafffffffffffffffffffaaaaaaaaaaaaaaea|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|agggggggggggggggggggggggggggggggggggggga|
+|acccccccccccccccccccccccccccccccccccccca|
+|aggggggggggggggahhhhhhhhhhhhhhhaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|accccccccccccccccccccccccccccccccccccccc|
+|acccccccccccccccccccccccccccccccccccccac|
+|accccccccccccccccccccccccccccccccccccccc|
+|accccccccccccccccccccccccccccccccccccaac|
+|accccccccccccccccccccccccccccccccccccaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaac|
+|acccccccccccccccccccccccccccccccccccaaac|
+|acccccccccccccccccccaaaaaaaaaaaaaaaaaaac|
+|aiiiiiiiiiiiiaggggagggggaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaac|
+|acccccccccccccccccccccccccccccccccccaaac|
+|accccccccccccccccccccccccccccccccccccaac|
+|accccccccccccccccccccccccccccccccccccaac|
+|acccccccccccccccccccccccccccccccccccccac|
+|accccccccccccccccccccccccccccccccccaaaac|
+|acccccccccccccccccccaaaaaaaaaaaaaaaaaaac|
+|aiiiiiiiiiiiiiaggggagggggaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|ajjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|acccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaccccccccaaaaaaaaaaaaaaac|
+|agggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|accccccccaaaaaaaccccccccaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|accccccccccccccccccccccccccccaaaaaaaaaac|
+|accccccccccccccccccccaaaaaaaaaaaaaaaaaac|
+|accccccccaaaaaaaccccccccaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|acccccccccccccccccccccaaaaaaaaaaaaaaaaac|
+|accccccccaaaaaaaccccccccaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|accccccccccccccccccccccccccccccccccccaac|
+|accccccccccccccccccccaaaaaaaaaaaaaaaaaac|
+|accccccccaaaaaaaccccccccaaaaaaaaaaaaaaad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|ajjjjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|abbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|acccccccccccccccccccccccccccccccaaaaaaad|
+|acccccccccccccccccaaaaaaaaaaaaaaaaaaaaad|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+
+a "\x1b[97;40m"
+b "\x1b[1;97;40m"
+c "\x1b[37;40m"
+d "\x1b[90;40m"
+e "\x1b[96;40m"
+f "\x1b[1;3;96;40m"
+g "\x1b[2;7;97;40m"
+h "\x1b[1;7;4;96;40m"
+i "\x1b[1;7;96;40m"
+j "\x1b[1;96;40m"
+cursor none

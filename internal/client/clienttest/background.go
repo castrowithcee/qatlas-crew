@@ -4,7 +4,9 @@ import (
 	"errors"
 	"slices"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // capabilities are those of both ends, apart from the ones the server lacks.
@@ -26,6 +28,8 @@ func capabilities(lacks []string) []string {
 		proto.CapGitClones,
 		proto.CapGitCompare,
 		proto.CapLargeFiles,
+		proto.CapLargeLimits,
+		proto.CapLargeTell,
 		proto.CapPanePaths}
 	return slices.DeleteFunc(all, func(c string) bool { return slices.Contains(lacks, c) })
 }
@@ -43,4 +47,9 @@ func (s *Server) place(background bool) error {
 		return s.session.Behind(me)
 	}
 	return errors.Join(s.session.Front(me), s.session.Touch(me))
+}
+
+// Told sends that the server has told the agent of a pane about large files.
+func (s *Server) Told(space, pane state.ID, told api.LargeTold) {
+	s.aside(api.EventLargeTold, api.Event{Space: space, Pane: pane, Told: &told})
 }
