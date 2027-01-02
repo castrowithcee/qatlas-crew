@@ -1,0 +1,50 @@
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files   ▯ README.MD ×   +   ◫ Split                         ▱
+ · demo                  │README.MD
+                         │ ✎ Edit   ⟨ Source   ☻ Blame   ❐ Copy path   ↦ Insert path
+                         │──────────────────────────────────────────────────────────────────────────
+                         │  ───────────────────────────────────────────────────────────────────────
+                         │  description  What the guide is for,
+                         │               in two lines.
+                         │  edit         shared
+                         │  tags         - orders
+                         │  ───────────────────────────────────────────────────────────────────────
+                         │
+                         │  Guide
+                         │  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                         │
+                         │  Plain bold, slanted and code.
+                         │
+                         │  Lists
+                         │  ───────────────────────────────────────────────────────────────────────
+                         │
+                         │  • one
+                         │    ◦ inner
+                         │      1. first
+                         │      2. second
+                         │
+                         │  Tasks:
+                         │
+                         │  [ ] open
+                         │  [x] ticked
+                         │
+                         │  ▌ A quote goes on.
+                         │
+                         │    go
+                         │  │ func main() {}
+                         │
+                         │  Name │ Value
+                         │  ━━━━━┿━━━━━━
+                         │  a    │     1
+                         │
+                         │  code (../main.go) and <b>html</b> in text.
+                         │
+                         │  <div>
+                         │  a block
+                         │  </div>
+                         │
+                         │  ───────────────────────────────────────────────────────────────────────
+                         │
+                         │  end
+        « Collapse          Search      Previous link      Next link                lines 1-45 of 45
+
