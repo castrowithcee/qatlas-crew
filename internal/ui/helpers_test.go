@@ -140,7 +140,7 @@ func (f *fixture) run(cmd tea.Cmd) {
 			f.send(m)
 		case "tea.setClipboardMsg":
 			f.copies = append(f.copies, fmt.Sprint(m))
-		case "tui.editorColored":
+		case "tui.colorPart":
 			f.send(m)
 		}
 	}

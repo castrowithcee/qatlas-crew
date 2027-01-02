@@ -71,6 +71,13 @@ func valueProblem(program string, values map[string]string) string {
 			if strings.Contains(v, `\`) {
 				return "fish cannot keep a value with a backslash apart from the command"
 			}
+			if strings.Contains(v, "\n") {
+				return "fish does not read the quotes that a value with a line break needs"
+			}
+		case "dash":
+			if strings.Contains(v, "\n") {
+				return "dash does not read the quotes that a value with a line break needs"
+			}
 		}
 	}
 	return ""
