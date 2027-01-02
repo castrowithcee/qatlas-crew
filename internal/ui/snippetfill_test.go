@@ -153,8 +153,8 @@ func TestSnippetValuesChangeInAnyOrder(t *testing.T) {
 		t.Fatalf("focus %q", got)
 	}
 	f.replace("mine")
-	want := "curl -fsSL https://example.com/'mine'/v'2.0'/install.sh |\n" +
-		"  sh -s -- v'2.0' --dir '~/.local/bin' --channel 'nightly'"
+	want := "curl -fsSL https://example.com/'mine'/v$'2\\0560'/install.sh |\n" +
+		"  sh -s -- v$'2\\0560' --dir $'\\176\\057\\056local\\057bin' --channel 'nightly'"
 	if got := f.shownLine(); got != want {
 		t.Errorf("shown %q", got)
 	}

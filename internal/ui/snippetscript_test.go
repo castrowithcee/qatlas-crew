@@ -123,9 +123,14 @@ func TestScriptPathsForOddShells(t *testing.T) {
 		"/home/a!b/x.sh":      {"nu", "elvish", "xonsh", "csh", "tcsh"},
 	} {
 		for _, shell := range []string{"nu", "elvish", "xonsh", "csh", "tcsh"} {
-			why := valueProblem(shell, map[string]string{scriptWord + "x.sh": file})
+			words := map[string]string{scriptWord + "x.sh": file}
+			why := snippetUse{}.valueProblem(shell, words)
 			if (why != "") != slices.Contains(refused, shell) {
 				t.Errorf("%s in %s: %q", file, shell, why)
+			}
+			lines := snippetUse{sn: snippets.Snippet{Command: "{{script:x.sh}}\nls"}}
+			if lines.valueProblem(shell, words) == "" {
+				t.Errorf("%s in %s goes into a command of several lines", file, shell)
 			}
 		}
 	}

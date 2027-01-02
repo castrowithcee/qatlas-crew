@@ -4,7 +4,7 @@
 |           │ release install                                                                × │           |
 |           │ ──────────────────────────────────────────────────────────────────────────────── │           |
 |           │  curl -fsSL https://example.com/'shop-api'/v{{version}}/install.sh |             │           |
-|           │    sh -s -- v{{version}} --dir '~/.local/bin' --channel 'stable'                 │           |
+|           │    sh -s -- v{{version}} --dir $'\176\057\056local\057bin' --channel 'stable'    │           |
 |           │                                                                                  │           |
 |           │ project  Name of the repository                                                  │           |
 |           │  shop-api                                                                        │           |
@@ -35,7 +35,7 @@
 |bbbbbbbbbbbhbiiiiiiiiiiiiiiijbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbb|
 |bbbbbbbbbbbhbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebhbbbbbbbbbbb|
 |bbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkbblllllllllllbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbb|
-|bbbbbbbbbbbhbbbbbbbbbbbbbblllllllllllbbbbbbbkkkkkkkkkkkkkkbbbbbbbbbbbkkkkkkkkbbbbbbbbbbbbbbbbbhbbbbbbbbbbb|
+|bbbbbbbbbbbhbbbbbbbbbbbbbblllllllllllbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbbbbbbbbkkkkkkkkbbbbhbbbbbbbbbbb|
 |bbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbb|
 |bbbbbbbbbbbhbkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbb|
 |bbbbbbbbbbbhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhbbbbbbbbbbb|

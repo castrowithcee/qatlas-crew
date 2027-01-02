@@ -4,8 +4,7 @@
                          │ ✎ Edit   ⟨ Source   ☻ Blame   ❐ Copy path   ↦ Insert path
                          │──────────────────────────────────────────────────────────────────────────
                          │  ───────────────────────────────────────────────────────────────────────
-                         │  description  What the guide is for,
-                         │               in two lines.
+                         │  description  What the guide is for, in two lines.
                          │  edit         shared
                          │  tags         - orders
                          │  ───────────────────────────────────────────────────────────────────────
@@ -46,5 +45,6 @@
                          │  ───────────────────────────────────────────────────────────────────────
                          │
                          │  end
+                         │
         « Collapse          Search      Previous link      Next link                lines 1-45 of 45
 

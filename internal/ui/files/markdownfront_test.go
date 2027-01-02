@@ -17,7 +17,7 @@ const everyMarkdown = front + "# Guide\n\nPlain **bold**, *slanted* and `code`.\
 func TestFrontmatterShowsEachEntryOnItsOwnRow(t *testing.T) {
 	f := opened(t, 100, 50, mdDisk(everyMarkdown))
 	f.open("README.MD")
-	f.see("description  What the guide is for,", "             in two lines.", "edit         shared", "tags         - orders")
+	f.see("description  What the guide is for, in two lines.", "edit         shared", "tags         - orders")
 	f.gone("description: >", "edit: shared", "---\n")
 	f.snapshot("markdown_elements")
 
@@ -40,7 +40,7 @@ func TestFrontmatterIsEditedFormatted(t *testing.T) {
 		t.Errorf("the cursor went from %d, %d to %d, %d", line, column, l, c)
 	}
 	f.click("Plain")
-	f.see("description  What the guide is for,", "             in two lines.", "edit         shared")
+	f.see("description  What the guide is for, in two lines.", "edit         shared")
 	f.snapshot("markdown_editor_elements")
 
 	f.click("shared") // on the drawn value

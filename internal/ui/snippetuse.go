@@ -54,15 +54,29 @@ func fishProblem(program, command string) string {
 	return ""
 }
 
+// several reports whether sn is a command of several lines, in which the kit quotes values in another way for sh.
+func several(sn snippets.Snippet) bool {
+	return sn.KindOf() == snippets.KindCommand && sn.ShellOf() != snippets.ShellPowerShell &&
+		strings.ContainsAny(sn.Command, "\n\r")
+}
+
+// escapes reports whether the kit quotes v in $' ', which fish and dash do not read.
+func escapes(v string, several bool) bool {
+	return strings.Contains(v, "\n") || several && strings.ContainsFunc(v, func(r rune) bool {
+		return r >= unicode.MaxASCII || !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '-' && r != '_'
+	})
+}
+
 // valueProblem is why the shell in front would not keep a value apart from the
 // command, although it is quoted as the kit does for sh.
-func valueProblem(program string, values map[string]string) string {
+func (u snippetUse) valueProblem(program string, values map[string]string) string {
+	key := programKey(program)
 	for name, v := range values {
-		switch key := programKey(program); key {
+		switch key {
 		case "cmd":
 			return "cmd.exe cannot keep a value apart from the command"
 		case "nu", "elvish", "xonsh", "csh", "tcsh":
-			if strings.HasPrefix(name, scriptWord) && plainPath(key, v) {
+			if strings.HasPrefix(name, scriptWord) && plainPath(key, v) && !escapes(v, several(u.sn)) {
 				continue
 			}
 			return key + " reads quotes in another way than sh and could run a value as a command"
@@ -71,16 +85,34 @@ func valueProblem(program string, values map[string]string) string {
 			if strings.Contains(v, `\`) {
 				return "fish cannot keep a value with a backslash apart from the command"
 			}
-			if strings.Contains(v, "\n") {
-				return "fish does not read the quotes that a value with a line break needs"
-			}
-		case "dash":
-			if strings.Contains(v, "\n") {
-				return "dash does not read the quotes that a value with a line break needs"
-			}
+		}
+		if why := u.unreadQuotes(key, v); why != "" {
+			return why
 		}
 	}
 	return ""
+}
+
+// unreadQuotes is why shell does not read the quotes that v gets, "" if it does or is none of those known for it.
+func (u snippetUse) unreadQuotes(shell, v string) string {
+	if !escapes(v, several(u.sn)) {
+		return ""
+	}
+	switch shell {
+	case "fish", "dash":
+	case "sh":
+		// It is bash on macOS and Windows, but dash on many a Linux.
+		if u.system == snippets.OSMacOS || u.system == snippets.OSWindows {
+			return ""
+		}
+		shell = "sh may be dash here, which"
+	default:
+		return ""
+	}
+	if strings.Contains(v, "\n") {
+		return shell + " does not read the quotes that a value with a line break needs"
+	}
+	return shell + " does not read the quotes that this value needs in a command of several lines"
 }
 
 // plainPath says whether shell, which reads quotes in another way than sh, takes path in single quotes as it is.
@@ -229,7 +261,7 @@ func (m *Model) lineProblem(u snippetUse) string {
 			}
 		}
 	}
-	return valueProblem(program, words)
+	return u.valueProblem(program, words)
 }
 
 const tooOldForLines = "Not inserted: the running session is too old for line breaks"

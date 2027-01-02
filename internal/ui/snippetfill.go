@@ -21,6 +21,8 @@ const (
 	// Stand for a value while the places of the values are looked for. The characters between them show how the
 	// quoting around a value escapes it.
 	markFrom, markTo, markProbe = "\uE000", "\uE001", "'$"
+	// The same for a value that the quotes of a command of several lines leave as it is.
+	plainFrom, plainTo = "qcrew-value-", "-here"
 )
 
 // snippetFill is the window that asks for the values.
@@ -66,7 +68,7 @@ func (s *snippetFill) valueAt(m *Model) string {
 	values := s.values()
 	for _, name := range s.names {
 		one := map[string]string{name: values[name]}
-		if valueProblem(m.client.Pane(s.use.pane).Program, one) != "" && strings.Contains(values[name], `\`) {
+		if s.use.valueProblem(m.client.Pane(s.use.pane).Program, one) != "" && strings.Contains(values[name], `\`) {
 			return name
 		}
 	}
@@ -78,7 +80,7 @@ func (s *snippetFill) problem(m *Model) string {
 	if s.use.sn.KindOf() != snippets.KindCommand {
 		return ""
 	}
-	return valueProblem(m.client.Pane(s.use.pane).Program, s.use.words(s.values()))
+	return s.use.valueProblem(m.client.Pane(s.use.pane).Program, s.use.words(s.values()))
 }
 
 func (s *snippetFill) canRun(m *Model) bool { return s.use.prompt == nil && m.side.snippetRun() }
@@ -118,6 +120,14 @@ func snippetPreview(u snippetUse, names []string, values map[string]string) ([]p
 	marks := map[string]string{}
 	for i, name := range names {
 		marks[name] = markFrom + strconv.Itoa(i) + markProbe + markTo
+		// The mark needs the quotes that sh gives the value.
+		switch escaped := escapes(values[name], several(u.sn)); {
+		case u.sn.KindOf() != snippets.KindCommand || u.sn.ShellOf() == snippets.ShellPowerShell:
+		case escaped:
+			marks[name] += "\n"
+		case several(u.sn):
+			marks[name] = plainFrom + strconv.Itoa(i) + plainTo
+		}
 	}
 	template, err := u.line(marks)
 	if err != nil {
@@ -150,6 +160,9 @@ func valueForms(sn snippets.Snippet) []func(string) (string, error) {
 	form := func(command, before, after string) func(string) (string, error) {
 		one := sn
 		one.Command = command
+		if several(sn) {
+			one.Command, before = "\n"+command, "\n"+before
+		}
 		return func(value string) (string, error) {
 			out, err := snippetText(one, snippets.Values{Named: map[string]string{"value": value}})
 			return strings.TrimSuffix(strings.TrimPrefix(out, before), after), err
