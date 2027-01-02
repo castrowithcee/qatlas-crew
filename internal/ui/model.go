@@ -253,9 +253,7 @@ func (m *Model) finish() tea.Cmd {
 	m.noteTitle()
 	m.observeCursor()
 	m.reconcileInputSource()
-	if m.dirty && m.pictures.shown() {
-		m.View() // which asks to scale the images of the frame
-	}
+	m.scalePictures()
 	cmds := m.later
 	m.later = nil
 	cmds = append(cmds, m.recolorPrompts()...)
