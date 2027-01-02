@@ -438,6 +438,7 @@ var Methods = []Method{
 		Args: PromptWrite{}, Result: PromptWritten{}},
 	{Name: MethodPromptInsert, Summary: "Paste text into the input field of an agent without sending it",
 		Args: PromptInsert{}},
+	{Name: MethodPromptDrafts, Summary: "Say where the client holds text for an agent", Args: PromptDrafts{}, View: OwnView},
 	{Name: MethodPromptSend, Summary: "Put text into the input field of an agent and send it off", Args: PromptSend{}},
 	{Name: MethodCommandRun, Summary: "Run a shell command in the folder of a pane", Args: CommandRun{},
 		Result: CommandStarted{}, View: OwnView},

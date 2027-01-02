@@ -1,6 +1,10 @@
 package clienttest
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+)
 
 // Methods returns the methods of requests.
 func Methods(requests []Request) []string {
@@ -19,6 +23,13 @@ func (s *Server) Requests() []Request {
 	out := s.requests
 	s.requests = nil
 	return out
+}
+
+// Drafts is what the client said last about the text it holds for agents, nil if nothing.
+func (s *Server) Drafts() *api.PromptDrafts {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.drafts
 }
 
 // Received counts what the client asked for since the start, as Requests lists it.

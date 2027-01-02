@@ -103,9 +103,13 @@ func largeEntry(f codemetrics.FileResult, limits codelimits.Limits, e codelimits
 	for _, o := range e.Over {
 		out.Over = append(out.Over, api.OverviewLargeExcess{Rule: string(o.Rule), Value: o.Value, Limit: int(o.Limit)})
 	}
-	// For an entry within its limits the kit names none and leaves the word for them.
-	out.Text = strings.TrimSuffix(strings.TrimSuffix(codelimits.Text([]codelimits.Entry{e}), "\n"), " (limits )")
+	out.Text = largeText(e)
 	return out
+}
+
+// largeText is the line for copying. For an entry within its limits the kit names none and leaves the word for them.
+func largeText(e codelimits.Entry) string {
+	return strings.TrimSuffix(strings.TrimSuffix(codelimits.Text([]codelimits.Entry{e}), "\n"), " (limits )")
 }
 
 // fileLimits are the limits of lines and characters of a file, zero for none. The kit knows which rules apply to which

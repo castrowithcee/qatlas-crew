@@ -236,7 +236,7 @@ func (c *Client) takeAside(m *proto.Message) {
 func (c *Client) takeEvent(m *proto.Message) {
 	c.lastEvent = max(c.lastEvent, m.Seq)
 	switch m.Method {
-	case api.EventClipboard, api.EventCommandEnded, api.EventPaneGit, api.EventLargeFiles, api.EventNotification:
+	case api.EventClipboard, api.EventCommandEnded, api.EventPaneGit, api.EventLargeFiles, api.EventLargeTold, api.EventNotification:
 		c.takeAside(m)
 		return
 	case api.EventBell:

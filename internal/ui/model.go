@@ -59,6 +59,7 @@ type Model struct {
 	prompts    []*promptWindow // of all machines, in the order they were opened
 	promptAs   promptChoice
 	standing   standingPrompts
+	drafts     draftReports
 	rename     *renaming              // the tab name being edited, nil if none
 	tabDrop    *tabDrop               // where a dragged tab would go, nil if nowhere
 	aim        *tabAim                // the dragged tab, nil while none is
@@ -235,6 +236,7 @@ func (m *Model) finish() tea.Cmd {
 	}
 	m.askLarge()
 	m.followLimits()
+	m.tellDrafts()
 	m.askTransfers()
 	m.askClones()
 	m.showAddress()

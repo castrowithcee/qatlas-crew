@@ -458,3 +458,28 @@ func TestAgentWithoutRules(t *testing.T) {
 		t.Errorf("states %s", s.states())
 	}
 }
+
+// That nothing shows the work of an agent does not say that it rests.
+func TestRestingNeedsASign(t *testing.T) {
+	c := bundled(t)
+	k, now := NewTracker(c), time.Now()
+	k.Program(now, 1, claudeFront)
+	for name, tc := range map[string]struct {
+		ex   Explain
+		want bool
+	}{
+		"a sign of rest": {Explain{Agent: "claude", State: Idle, VisibleIdle: true}, true},
+		"no sign":        {Explain{Agent: "claude", State: Idle}, false},
+		"work":           {Explain{Agent: "claude", State: Working, VisibleWorking: true}, false},
+	} {
+		k.screen = Explain{State: Unknown}
+		k.Screen(now, 2, tc.ex)
+		if got := k.Resting(); got != tc.want {
+			t.Errorf("%s: resting %v", name, got)
+		}
+	}
+	k.SetSelf(now, &Report{State: Idle})
+	if !k.Resting() {
+		t.Error("the agent says itself that it rests")
+	}
+}

@@ -400,8 +400,7 @@ func compare(p Pane, f field, text string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	written := all.compare(text, func(text string) bool { return arrived(all.rows, text, all.columns) })
-	if written || all.blank() && strings.TrimSpace(text) == "" {
+	if all.holds(text) || all.blank() && strings.TrimSpace(text) == "" {
 		if moved {
 			err = p.Keys(keyEnd)
 		}
