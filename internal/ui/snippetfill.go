@@ -68,7 +68,7 @@ func (s *snippetFill) valueAt(m *Model) string {
 	values := s.values()
 	for _, name := range s.names {
 		one := map[string]string{name: values[name]}
-		if valueProblem(m.client.Pane(s.use.pane).Program, several(s.use.sn), one) != "" && strings.Contains(values[name], `\`) {
+		if s.use.valueProblem(m.client.Pane(s.use.pane).Program, one) != "" && strings.Contains(values[name], `\`) {
 			return name
 		}
 	}
@@ -80,7 +80,7 @@ func (s *snippetFill) problem(m *Model) string {
 	if s.use.sn.KindOf() != snippets.KindCommand {
 		return ""
 	}
-	return valueProblem(m.client.Pane(s.use.pane).Program, several(s.use.sn), s.use.words(s.values()))
+	return s.use.valueProblem(m.client.Pane(s.use.pane).Program, s.use.words(s.values()))
 }
 
 func (s *snippetFill) canRun(m *Model) bool { return s.use.prompt == nil && m.side.snippetRun() }
