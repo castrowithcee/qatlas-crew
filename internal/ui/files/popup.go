@@ -41,7 +41,7 @@ var about = map[string]look.Action{
 	"Compare": {Desc: "Your text with the file"}, "Overwrite": {Desc: "Replace the file with your text"},
 	"Load file": {Desc: "Replace your text with the file"}, "Find": {Desc: "Go to the first match"},
 	"Search": {Desc: "In all files"}, "Apply": {Desc: "Keep the filter"}, "Stop": {Desc: "End the search"},
-	"Try again": {Desc: "Do it once more"}, "Update": {Desc: "Get the newest version"},
+	"Load again": {Desc: "Load the file"}, "Try again": {Desc: "Do it once more"}, "Update": {Desc: "Get the newest version"},
 	"Done": {Desc: "Back to the list as it was"}, "More": {Desc: "Further actions of this folder"}, "Preview in browser": {Desc: "See this file in your browser"},
 	"Safe preview": {Desc: "Without scripts and Internet"}, "Stop preview": {Desc: "End the preview in the browser"},
 	"Source": {Desc: "The text of the file as it is"}, "Formatted": {Desc: "Headings, lists and tables drawn, still editable"},

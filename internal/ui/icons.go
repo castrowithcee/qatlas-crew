@@ -52,6 +52,9 @@ func (m *Model) glyphStyles() tui.Styles {
 
 // noteIcons takes what the terminal tells about drawing pictures.
 func (m *Model) noteIcons(msg tea.Msg) {
+	if cmd := m.pictures.note(msg); cmd != nil {
+		m.later = append(m.later, cmd)
+	}
 	if cmd := m.icons.Update(msg); cmd != nil {
 		m.later = append(m.later, cmd)
 	}

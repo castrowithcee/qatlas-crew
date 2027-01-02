@@ -1079,6 +1079,12 @@ or of the worktree.
   it searches the text and switches wrapping and line numbers. `Copy path` (`c`) and `Insert path` (`i`, into the
   terminal used last in the space) are at the top, the first also in the menu of the tab. [Drag to copy](#copying) from
   it or from the matches of `Find text`.
+- PNG, JPEG, GIF and WebP pictures show in the tab, also those of another machine, told by their content and not by
+  their name. The picture shows whole and never larger than it is, with format, size in pixels and size below, and it
+  shows again when the file changes. It loads over a connection of its own with progress, so everything else goes on,
+  and `Cancel` or `esc` ends it: `Load again` (`r`) starts it again. Pictures of up to 32 MiB and 40 million pixels
+  show. A terminal that draws no images says what the file is, and `Preview in browser` shows it there. Pictures in an
+  archive, and files that only sudo can read, do not show.
 - Text files of up to 20 MiB open and can be edited, also on another machine, but have syntax colors only up to 5 MiB.
   Over 20 MiB only the size shows. A large file shows its progress while it loads or saves, and the rest of
   `qcrew` goes on meanwhile. `Stop` or `esc` ends it: loading can be started again with `Try again` (`r`), and when

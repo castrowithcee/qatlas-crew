@@ -43,6 +43,9 @@ type document struct {
 	outdated bool               // a newer server could show it
 }
 
+// unseen reports that nothing of the file shows yet, so that the user waits for it.
+func (d *document) unseen() bool { return d.view == nil && d.message == "" }
+
 // drop ends what is still done for a document that does not show again.
 func (d *document) drop() {
 	if d.stop != nil {
@@ -61,7 +64,7 @@ func (f *File) readAgain(have *api.FileContent) {
 	if d.stopped || slices.ContainsFunc(f.moves, func(m *move) bool { return m.of == d }) {
 		return
 	}
-	r := reading{of: d, what: "Loading", revision: d.revision, stamp: d.stamp, large: d.large, waited: d.view == nil, show: d}
+	r := reading{of: d, what: "Loading", revision: d.revision, stamp: d.stamp, large: d.large, waited: d.unseen(), show: d}
 	if have != nil {
 		r.revision, r.stamp, r.have, r.large = have.Revision, "", have, true
 	}
