@@ -88,13 +88,14 @@ type Options struct {
 	// one. What panes showed is removed from all of them, see contents.
 	SessionsDir string
 	// CacheDir holds what can be rebuilt, empty to keep nothing.
-	CacheDir string
+	CacheDir   string
+	LimitsFile string        // the shared limits of long files, empty for the defaults
+	LargeEvery time.Duration // replaces the pause between two looks for long files, for tests
 	// TempDir holds the temporary folders of terminals, empty for none.
 	// TempPathMax replaces store.TempPathMax, for tests.
 	TempDir     string
 	TempPathMax int
-	// Now and SaveEvery replace the clock of older states and the pause
-	// between saves, for tests.
+	// Now and SaveEvery replace the clock of older states and the pause between saves, for tests.
 	Now       func() time.Time
 	SaveEvery time.Duration
 	Sudo      SudoOptions // for tests

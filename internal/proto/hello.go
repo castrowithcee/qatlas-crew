@@ -129,6 +129,9 @@ const (
 	// CapPanePaths means that the server finds the files and folders that the screen
 	// of a pane names, see the method "pane.paths" of package api.
 	CapPanePaths = "pane.paths"
+	// CapLargeFiles means that the server knows the method "overview.large" and sends
+	// news about the repositories that a client has asked about.
+	CapLargeFiles = "overview.large"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

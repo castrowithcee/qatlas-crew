@@ -157,6 +157,10 @@
       {
         "name": "pane.paths",
         "summary": "the server finds the files and folders that the screen of a pane names"
+      },
+      {
+        "name": "overview.large",
+        "summary": "the server says which files and functions of a repository are over their limits"
       }
     ]
   },
@@ -337,6 +341,7 @@
             "pane.bell",
             "command.ended",
             "client.git",
+            "client.large",
             "terminal.closed",
             "client.notification",
             "server.handover"
@@ -436,6 +441,7 @@
             "git.repos",
             "overview.repo",
             "overview.code",
+            "overview.large",
             "git.status",
             "git.diff",
             "git.log",
@@ -3880,6 +3886,152 @@
           "lines": {
             "description": "lines of code, without blank and comment lines",
             "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "overview.large",
+      "summary": "List the files and functions of a repository over their limits",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "all": {
+            "description": "files for every file, functions for every function, empty for what is over its limits",
+            "type": "string"
+          },
+          "repo": {
+            "description": "repository as git.repos lists it, empty for the folder of the space",
+            "type": "string"
+          },
+          "space": {
+            "description": "space of the repository, or a worktree group or a tab without a terminal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "all_files": {
+            "description": "files measured",
+            "type": "integer"
+          },
+          "all_functions": {
+            "description": "functions measured",
+            "type": "integer"
+          },
+          "entries": {
+            "description": "files and functions, the most lines first",
+            "items": {
+              "properties": {
+                "changes": {
+                  "description": "commits of the last 30 days that change the file",
+                  "type": "integer"
+                },
+                "chars": {
+                  "description": "characters of the file",
+                  "type": "integer"
+                },
+                "complexity": {
+                  "description": "complexity of the function",
+                  "type": "integer"
+                },
+                "function": {
+                  "description": "function, empty for the file, untrusted",
+                  "type": "string"
+                },
+                "line": {
+                  "description": "first line of the function",
+                  "type": "integer"
+                },
+                "lines": {
+                  "description": "lines of the file or function",
+                  "type": "integer"
+                },
+                "max_chars": {
+                  "description": "limit of the characters, zero for none",
+                  "type": "integer"
+                },
+                "max_complexity": {
+                  "description": "limit of the complexity, zero for none",
+                  "type": "integer"
+                },
+                "max_lines": {
+                  "description": "limit of the lines, zero for none",
+                  "type": "integer"
+                },
+                "over": {
+                  "description": "limits that are passed",
+                  "items": {
+                    "properties": {
+                      "limit": {
+                        "description": "limit it passes",
+                        "type": "integer"
+                      },
+                      "rule": {
+                        "description": "rule of the shared limits",
+                        "type": "string"
+                      },
+                      "value": {
+                        "description": "value of the file or function",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "rule",
+                      "value",
+                      "limit"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "path": {
+                  "description": "file below the root of the repository, untrusted",
+                  "type": "string"
+                },
+                "text": {
+                  "description": "line for copying",
+                  "type": "string"
+                },
+                "tokens": {
+                  "description": "estimated tokens of the file",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "lines",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "files": {
+            "description": "files over a limit",
+            "type": "integer"
+          },
+          "functions": {
+            "description": "functions over a limit",
+            "type": "integer"
+          },
+          "off": {
+            "description": "showing long files is switched off in the shared limits, nothing is measured",
+            "type": "boolean"
+          },
+          "revision": {
+            "description": "changes whenever what is over its limits does",
+            "type": "string"
+          },
+          "truncated": {
+            "description": "entries were left out",
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -16958,6 +17110,32 @@
                 ],
                 "type": "object"
               },
+              "large": {
+                "description": "the repository client.large is about",
+                "properties": {
+                  "files": {
+                    "description": "files over a limit",
+                    "type": "integer"
+                  },
+                  "functions": {
+                    "description": "functions over a limit",
+                    "type": "integer"
+                  },
+                  "off": {
+                    "description": "showing long files is switched off",
+                    "type": "boolean"
+                  },
+                  "repo": {
+                    "description": "repository as asked for",
+                    "type": "string"
+                  },
+                  "revision": {
+                    "description": "revision of overview.large now",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
               "notification": {
                 "description": "notification to show",
                 "properties": {
@@ -17917,6 +18095,10 @@
       "summary": "the git state of the focused pane changed"
     },
     {
+      "name": "client.large",
+      "summary": "what is over its limits in a repository the client has asked about changed"
+    },
+    {
       "name": "terminal.closed",
       "summary": "the connection to the terminal of a pane ended, text says why"
     },
@@ -18109,6 +18291,32 @@
           "id",
           "status"
         ],
+        "type": "object"
+      },
+      "large": {
+        "description": "the repository client.large is about",
+        "properties": {
+          "files": {
+            "description": "files over a limit",
+            "type": "integer"
+          },
+          "functions": {
+            "description": "functions over a limit",
+            "type": "integer"
+          },
+          "off": {
+            "description": "showing long files is switched off",
+            "type": "boolean"
+          },
+          "repo": {
+            "description": "repository as asked for",
+            "type": "string"
+          },
+          "revision": {
+            "description": "revision of overview.large now",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "notification": {

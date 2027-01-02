@@ -77,6 +77,8 @@ func (s *Server) nextRuleFetch(tick <-chan time.Time, last string) bool {
 func (s *Server) startWatching() {
 	s.paneWork.Add(1)
 	go s.watchGit()
+	s.paneWork.Add(1)
+	go s.watchLarge()
 	if s.opts.RenewNode {
 		s.paneWork.Add(1)
 		go s.renewNodeAtStart()

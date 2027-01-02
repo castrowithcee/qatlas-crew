@@ -303,6 +303,8 @@ type Event struct {
 	// Space and Tab as they are now, empty without any.
 	SpaceAgents string `json:"space_agents,omitempty"`
 	TabAgents   string `json:"tab_agents,omitempty"`
+	// Large says what client.large is about, in Space.
+	Large *OverviewLargeNews `json:"large,omitempty"`
 	// Git is that of Space as it is now for space.git, unset if it has none.
 	Git *Git `json:"git,omitempty"`
 	// Folder is that of Space as it is now for space.git, unset if it has none.

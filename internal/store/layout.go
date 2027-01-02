@@ -47,6 +47,15 @@ func FavoritesFile() (string, error) {
 	return filepath.Join(h, ".qatlas", "files", "favorites.yaml"), nil
 }
 
+// LimitsFile holds the limits of long files and functions, which other Qatlas tools share.
+func LimitsFile() (string, error) {
+	h, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("find home directory: %w", err)
+	}
+	return filepath.Join(h, ".qatlas", "limits.yaml"), nil
+}
+
 // ConfigFile is the settings file.
 func (l Layout) ConfigFile() string { return filepath.Join(l.Root, "config.yaml") }
 

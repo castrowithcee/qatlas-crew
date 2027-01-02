@@ -66,8 +66,11 @@ type client struct {
 	commands   []api.Event         // ends of commands not yet sent
 	paneGit    paneStand           // of the focused pane, zero until looked at
 	paneGitDue bool                // paneGit is not yet sent
-	asked      *asked              // a notification without an answer
-	warned     bool                // knows of the handover
+	// large is what the client has asked about with overview.large, largeNews what has changed and is not yet sent.
+	large     map[largeKey]largeWatch
+	largeNews []api.Event
+	asked     *asked // a notification without an answer
+	warned    bool   // knows of the handover
 
 	insets map[state.ID]paneInset // what is kept free for it in panes
 }
@@ -148,7 +151,8 @@ func (c *client) handshake() error {
 			proto.CapGitClone,
 			proto.CapGitClones,
 			proto.CapGitCompare,
-			proto.CapPanePaths},
+			proto.CapPanePaths,
+			proto.CapLargeFiles},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn
@@ -290,6 +294,7 @@ func (s *Server) fetch(c *client, b *book) news {
 		})
 	}
 	c.commands = nil
+	n.events = append(n.events, c.takeLargeNews()...)
 	if m := c.notification(); m != nil {
 		n.events = append(n.events, m)
 	}

@@ -85,6 +85,8 @@ var Methods = []Method{
 	{Name: MethodGitRepos, Summary: "List the repositories in the folder of a space", Args: GitReposList{}, Result: GitRepos{}},
 	{Name: MethodOverviewRepo, Summary: "Read how a repository stands", Args: GitAt{}, Result: OverviewRepo{}},
 	{Name: MethodOverviewCode, Summary: "Count the code lines of a repository", Args: GitAt{}, Result: OverviewCode{}},
+	{Name: MethodOverviewLarge, Summary: "List the files and functions of a repository over their limits", Args: OverviewLargeRead{},
+		Result: OverviewLarge{}},
 	{Name: MethodGitStatus, Summary: "Read the changes of a repository", Args: GitStatusRead{}, Result: GitStatus{}},
 	{Name: MethodGitDiff, Summary: "Read the diff of a change", Args: GitDiffRead{}, Result: GitDiff{}},
 	{Name: MethodGitLog, Summary: "Read a page of the history", Args: GitLogRead{}, Result: GitHistory{}},
