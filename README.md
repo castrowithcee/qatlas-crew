@@ -564,8 +564,9 @@ you pick.
   agent in front, a snippet offered on Windows alone is quoted for PowerShell and every other for `sh`. `cmd.exe`
   cannot take a value apart from the command, and `nu`, `elvish`, `xonsh`, `csh` and `tcsh` read quotes in another way,
   so such snippets are refused there. `fish` refuses a value with a backslash and a command with `\'`. A value with a
-  line break stands in one line, in the quotes `$'...'` of `bash` and `zsh`, which `fish` and `dash` refuse. Snippets
-  with `{}`, which stands for chosen files, cannot be used here.
+  line break stands in one line, in the quotes `$'...'` of `bash` and `zsh`, such as `$'a\012b'`. In a command of several
+  lines so does every value with anything but letters, digits, `-` and `_`. `fish` and `dash` do not read these quotes,
+  so such values are refused there. Snippets with `{}`, which stands for chosen files, cannot be used here.
 - A `{{name}}` of a command may stand in quotes, as in `"https://example.com/{{version}}/file"`, and the value is quoted
   for them. Where a shell could read a value as code, the snippet is refused and the window of `New` and `Edit` says what
   to change, such as quotes around the whole word, or single quotes around text with `!`, which a shell may take for its

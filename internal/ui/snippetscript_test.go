@@ -123,7 +123,7 @@ func TestScriptPathsForOddShells(t *testing.T) {
 		"/home/a!b/x.sh":      {"nu", "elvish", "xonsh", "csh", "tcsh"},
 	} {
 		for _, shell := range []string{"nu", "elvish", "xonsh", "csh", "tcsh"} {
-			why := valueProblem(shell, map[string]string{scriptWord + "x.sh": file})
+			why := valueProblem(shell, false, map[string]string{scriptWord + "x.sh": file})
 			if (why != "") != slices.Contains(refused, shell) {
 				t.Errorf("%s in %s: %q", file, shell, why)
 			}

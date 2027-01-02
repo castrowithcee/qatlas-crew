@@ -557,7 +557,7 @@ func TestSnippetsOfSeveralLines(t *testing.T) {
 	f.press("ctrl+enter")
 	f.send(tea.PasteMsg{Content: "/tmp"})
 	f.press("enter")
-	f.wantSent(pasted(t, id, "cd '/tmp'\nls"), entered(t, id))
+	f.wantSent(pasted(t, id, "cd $'\\057tmp'\nls"), entered(t, id))
 
 	f.searchSnippets("say")
 	f.press("enter")
@@ -574,6 +574,25 @@ func TestSnippetsOfSeveralLines(t *testing.T) {
 	f.press("ctrl+s")
 	if got := loaded(t, path); got[1].Command != "cd {{dir}}\nls\npwd" {
 		t.Errorf("saved %q", got[1].Command)
+	}
+}
+
+// The kit quotes a value in a command of several lines in a way that fish and dash do not read, unless it is a name.
+func TestSnippetsOfSeveralLinesInOtherShells(t *testing.T) {
+	for _, shell := range []string{"fish", "dash"} {
+		t.Run(shell, func(t *testing.T) {
+			f, path, id := snipping(t, wide, 30, "")
+			writeSnippets(t, snippetFile(path, "two"), "name: two\ntext: |\n  cd {{dir}}\n  ls\n")
+			f.program(id, shell)
+			f.searchSnippets("two")
+			f.press("enter")
+			f.put("a/b")
+			f.says("that this value needs")
+			f.press("enter")
+			f.wantSent()
+			f.press("backspace", "backspace", "enter")
+			f.wantSent(pasted(t, id, "cd 'a'\nls"))
+		})
 	}
 }
 
