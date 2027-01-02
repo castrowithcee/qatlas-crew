@@ -2,13 +2,17 @@ package files
 
 import (
 	"context"
+	"errors"
 	"io"
 	"io/fs"
+	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/castrowithcee/qatlas-kit/fsys"
+	"github.com/castrowithcee/qatlas-kit/fsys/local"
 )
 
 // The calls of fsys.FS that take a path. Each says how it works through the open folder and how outside of it.
@@ -103,17 +107,15 @@ func (a *Access) Create(ctx context.Context, name string, perm fs.FileMode, cont
 
 // Rename implements fsys.FS.
 func (a *Access) Rename(ctx context.Context, from, to string) error {
-	return a.rename(ctx, from, to, a.tree.rename, a.files.Rename)
+	return a.rename(ctx, from, to, a.tree.rename, false)
 }
 
 // RenameOver implements fsys.FS.
 func (a *Access) RenameOver(ctx context.Context, from, to string) error {
-	return a.rename(ctx, from, to, a.tree.root.Rename, a.files.RenameOver)
+	return a.rename(ctx, from, to, a.tree.root.Rename, true)
 }
 
-func (a *Access) rename(ctx context.Context, from, to string, in func(from, to string) error,
-	out func(ctx context.Context, from, to string) error,
-) error {
+func (a *Access) rename(ctx context.Context, from, to string, in func(from, to string) error, over bool) error {
 	if err := fsys.CheckPath(fsys.OpRename, to); err != nil {
 		return err
 	}
@@ -128,16 +130,58 @@ func (a *Access) rename(ctx context.Context, from, to string, in func(from, to s
 	if relFrom != "" && relTo != "" {
 		return a.failed(fsys.OpRename, from, in(relFrom, relTo), relFrom, relTo)
 	}
-	// Into the trash or out of it. Nothing may come between the check and the call.
-	if relFrom != "" {
-		from, err = a.named(relFrom)
-	} else if relTo != "" {
-		to, err = a.named(relTo)
-	}
+	// Into the trash or out of it.
+	source, err := a.above(from, relFrom)
 	if err != nil {
+		return err
+	}
+	defer source.Close()
+	target, err := a.above(to, relTo)
+	if err != nil {
+		return err
+	}
+	defer target.Close()
+	if err := fault("kit move"); err != nil {
 		return refusal(fsys.OpRename, from, err)
 	}
-	return out(ctx, from, to)
+	err = source.Move(path.Base(from), target, path.Base(to), local.MoveOptions{Replace: over})
+	var known *fsys.Error
+	if errors.As(err, &known) {
+		known.Path = from // it has only the last part
+	}
+	return err
+}
+
+// above opens the folder that holds name: through the open folder for its entry rel, and for an empty rel in the
+// trash, where the folder itself must not be a link.
+func (a *Access) above(name, rel string) (*local.Folder, error) {
+	if rel == "" {
+		dir, err := openTrash(fsys.Native("", path.Dir(name)))
+		return dir, refusal(fsys.OpRename, name, err)
+	}
+	// The trash notes the path an entry came from, which is wrong once the folder is another one.
+	if _, err := a.named("."); err != nil {
+		return nil, refusal(fsys.OpRename, name, err)
+	}
+	root, err := a.tree.root.OpenRoot(path.Dir(rel))
+	if err != nil {
+		return nil, a.failed(fsys.OpRename, name, err, path.Dir(rel))
+	}
+	defer root.Close()
+	return local.FolderOf(root)
+}
+
+// openTrash opens the folder at without asking to read it, which macOS may refuse for the trash. A link in its place is
+// ErrLink.
+func openTrash(at string) (*local.Folder, error) {
+	dir, err := local.OpenFolder(at)
+	if err != nil {
+		// A junction of Windows is irregular.
+		if info, statErr := os.Lstat(at); statErr == nil && info.Mode()&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
+			return nil, ErrLink
+		}
+	}
+	return dir, err
 }
 
 // Remove implements fsys.FS.

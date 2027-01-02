@@ -75,13 +75,6 @@ or `qarma`, which are not part of this program.
 - Source: <https://github.com/ncruces/zenity>, <https://cs.opensource.google/go/x/image>
 - License: MIT, Copyright (c) 2019-2026 Nuno Cruces (zenity); BSD-3-Clause, Copyright 2009 The Go Authors (image)
 
-## mvdan.cc/sh/v3
-
-Shell syntax, used by `qatlas-kit`, version v3.15.0.
-
-- Source: <https://github.com/mvdan/sh>
-- License: BSD-3-Clause, Copyright (c) 2016, Daniel Martí
-
 ## golang.org/x/term
 
 Terminal handling, used by `qatlas-kit`, version v0.49.0.
@@ -401,6 +394,13 @@ Parser of Markdown, through `qatlas-kit`, version v1.8.8.
 
 - Source: <https://github.com/yuin/goldmark>
 - License: MIT, Copyright (c) 2019 Yusuke Inuzuka
+
+## mvdan.cc/sh/v3
+
+Parser of sh, bash and zsh, through `qatlas-kit`, version v3.15.0.
+
+- Source: <https://github.com/mvdan/sh>
+- License: BSD-3-Clause, Copyright (c) 2016, Daniel Martí
 
 ## github.com/charmbracelet/ultraviolet
 

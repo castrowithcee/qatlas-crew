@@ -319,16 +319,115 @@ func TestNoLinkComesBetween(t *testing.T) {
 
 func TestNoLinkComesBetweenAndTheTrash(t *testing.T) {
 	bin := ownTrash(t)
-	for _, folder := range []bool{false, true} {
-		swapped(t, func(tr *Tree) func() {
-			if _, err := tr.Create("d/b", folder); err != nil {
+	undo := func(tr *Tree) func() {
+		c := tr.Change()
+		if c == nil {
+			t.Fatal("nothing to undo")
+		}
+		return func() { tr.Undo(context.Background(), c, true) }
+	}
+	for name, prepare := range map[string]func(tr *Tree) func(){
+		"delete": func(tr *Tree) func() { return func() { tr.Trash(context.Background(), []string{"d/a"}) } },
+		"undo a new file": func(tr *Tree) func() {
+			if _, err := tr.Create("d/b", false); err != nil {
 				t.Fatal(err)
 			}
-			c := tr.Change()
-			return func() { tr.Undo(context.Background(), c, true) }
-		})
+			return undo(tr)
+		},
+		"undo a new folder": func(tr *Tree) func() {
+			if _, err := tr.Create("d/b", true); err != nil {
+				t.Fatal(err)
+			}
+			return undo(tr)
+		},
+		"take back": func(tr *Tree) func() {
+			if _, err := tr.Rename("d/a", "c"); err != nil {
+				t.Fatal(err)
+			}
+			if out := tr.Trash(context.Background(), []string{"d/c"}); out[0].Err != nil {
+				t.Fatal(out[0].Err)
+			}
+			return undo(tr)
+		},
+	} {
+		t.Run(name, func(t *testing.T) { swapped(t, prepare) })
 	}
 	if got := content(t, bin); strings.Contains(got, "outside") {
 		t.Error("the trash took from outside:", got)
+	}
+}
+
+func TestTheFolderOfTheTrashIsNoLink(t *testing.T) {
+	bin := ownTrash(t)
+	tr, dir, out := fenced(t)
+	put(t, bin, "files/own", "own")
+	way, err := tr.Access(context.Background(), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	symlink(t, out, filepath.Join(bin, "way"))
+	from, err := way.Path("d/a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, trash := context.Background(), bin
+	for _, move := range []func(ctx context.Context, from, to string) error{way.Rename, way.RenameOver} {
+		if err := move(ctx, from, trash+"/way/a"); !errors.Is(err, ErrLink) {
+			t.Errorf("moved through a link: %v", err)
+		}
+		if err := move(ctx, trash+"/way/kept", from); !errors.Is(err, ErrLink) {
+			t.Errorf("took through a link: %v", err)
+		}
+	}
+	untouched(t, out)
+	if get(t, dir, "d/a") != "a" {
+		t.Error("the entry is gone")
+	}
+}
+
+// macOS may keep a program from reading the trash, while it may still move into it and out of it.
+func TestTheTrashNeedsNoRightToReadIt(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Getuid() == 0 {
+		t.Skip("needs the read permission of Unix, which root does not")
+	}
+	bin := ownTrash(t)
+	tr, dir, _ := fenced(t)
+	// The first move makes the trash.
+	put(t, dir, "d/b", "b")
+	if got := tr.Trash(context.Background(), []string{"d/b"}); got[0].Err != nil {
+		t.Fatal(got[0].Err)
+	}
+	var folders []string
+	if err := filepath.WalkDir(bin, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.IsDir() {
+			folders = append(folders, p)
+		}
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	for _, folder := range folders {
+		if err := os.Chmod(folder, 0o300); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.Chmod(folder, 0o700) })
+	}
+	if got := tr.Trash(context.Background(), []string{"d/a"}); got[0].Err != nil {
+		t.Fatal(got[0].Err)
+	}
+	if _, err := os.Lstat(filepath.Join(dir, "d/a")); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatal("the entry stayed:", err)
+	}
+	change := tr.Change()
+	if change == nil {
+		t.Fatal("nothing to undo")
+	}
+	for _, u := range tr.Undo(context.Background(), change, false) {
+		if u.Err != nil {
+			t.Fatal(u.Err)
+		}
+	}
+	if get(t, dir, "d/a") != "a" {
+		t.Error("the entry did not come back")
 	}
 }
