@@ -5,6 +5,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
@@ -191,18 +192,22 @@ func TestLargeFileAndTheConnection(t *testing.T) {
 func TestASaveThatHasArrived(t *testing.T) {
 	f := windowAbroad(t)
 	file := f.inEditor()
+	var arrived atomic.Bool
 	f.servers["one"].Around(api.MethodFilesWrite, func(was clienttest.Answer) clienttest.Answer {
-		return func(raw json.RawMessage) (any, string) { was(raw); return clienttest.Silent, "" }
+		return func(raw json.RawMessage) (any, string) {
+			was(raw)
+			arrived.Store(true)
+			return clienttest.Silent, ""
+		}
 	})
 	f.send(tea.KeyPressMsg(save))
-	f.until("the save", func() bool { return len(f.disk.change) == 0 && f.shows("Saving…") })
-	f.client.Call(api.MethodStateGet, nil, func(json.RawMessage, error) {})
-	f.servers["one"].Requests()
-	f.until("its text", func() bool { return true })
+	f.until("the save", arrived.Load)
+	f.abroad.mu.Lock()
+	f.abroad.again = f.disk.serve // without its files the new server would say that the text is another one
+	f.abroad.mu.Unlock()
 	f.servers["one"].Close()
 	f.until("the new connection", func() bool { return file.client != f.client })
 	f.client = file.client
-	f.disk.serve(f.abroad.servers["one"])
 	f.settle()
 	f.refresh()
 	f.see("Saved.")
