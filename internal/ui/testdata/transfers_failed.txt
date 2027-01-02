@@ -21,7 +21,7 @@
 |                         │╭───────────────────────────╮          │                                        |
 |                         ││● 2 entries were not copied│          │                                        |
 |        « Collapse        ╰───────────────────────────╯          │                                        |
-| ◖                                                                                                        |
+| 🖰                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbccc|

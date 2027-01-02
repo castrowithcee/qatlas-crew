@@ -21,7 +21,7 @@
 |                         │                  ▌ 2 entries copied to sub  Undo │                             |
 |                         │                        │                         │                             |
 |        « Collapse                                │                         │         Collapse »          |
-| ◖                                                                                                        |
+| 🖰                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceffffffffccccccccccccbbbbeffffffffccccccccccccbbbbbeddddddddddddbbbbbbbbbbcccbggg|

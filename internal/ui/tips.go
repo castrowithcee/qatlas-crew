@@ -264,11 +264,7 @@ func (m *Model) statusTip(action string) (name, text, key string) {
 		}
 		return "Actions", "Find everything you can do", key
 	case statusMouse:
-		name = "Mouse"
-		if m.client.Pane(m.statusTerminal()).PassRight {
-			name = passText
-		}
-		return name, m.mouseTip(), ""
+		return "Mouse", m.mouseTip(), ""
 	case statusRepo:
 		return "", "Open Git for this folder", ""
 	case statusFolder:

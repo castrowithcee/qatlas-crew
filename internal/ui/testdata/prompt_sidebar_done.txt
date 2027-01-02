@@ -37,7 +37,7 @@
 |                         │                                                                                  │                                         |
 |                         │                                                                                  │                                         |
 |        « Collapse                                                                                          │               Collapse »                |
-| ◖                                                                                                                                      ✎ Edit prompt |
+| 🖰                                                                                                                                      ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbefffffffffffffbgggbgggbgggbbbbbbbbbbbbbccc|

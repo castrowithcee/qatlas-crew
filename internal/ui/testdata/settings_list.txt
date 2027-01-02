@@ -21,7 +21,7 @@
 |   │  Notifications    │                                                      │   rose pine dawn   ▕│ │   |
 |   │  Updates          │ Tooltips                                             │   selenized dark   ▕│ │   |
 |   │                   │                                                      ╰─────────────────────╯ │   |
-| ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
+| 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc|
 |dddbeffffffffggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|

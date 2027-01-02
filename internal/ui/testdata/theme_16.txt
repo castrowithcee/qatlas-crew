@@ -13,7 +13,7 @@
 |                         │                                                  │                             |
 |                         │                                                  │                             |
 |        « Collapse                                                          │         Collapse »          |
-| ◖                                                                                                        |
+| 🖰                                                                                                        |
 
 |aaaaaaaaaaaaaaaaa.bbbbbbbbbbbbb.bbbbbbbbb..................................................bbbbbbbbbbb.bbb|
 |ccccccccccccbbbbbbbbbbbbbdeeeeeeee.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbb.bbbbbbbbb.dcccccccccccc.ddd.ddd..bbb.bbb|

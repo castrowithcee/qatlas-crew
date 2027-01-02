@@ -354,10 +354,10 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. At its left end a [mouse](#mouse) tells whether right-clicks in the terminal go to its program, then in
-  violet and with `Right-click to program`. At its right end are the [icons of the snippets](#snippets), `Edit prompt`
+  repositories. At its left end a [mouse](#mouse) tells whether right-clicks in the terminal go to its program: it is
+  violet then. At its right end are the [icons of the snippets](#snippets), `Edit prompt`
   for a pane with an agent and the version, or `Update VERSION → VERSION` to install a newer one. Where the line is
-  narrow, first the words beside the mouse, then the folder and the version give way. `status_line: false` turns it off.
+  narrow, the folder and the version give way first. `status_line: false` turns it off.
   The narrow view has none. Full screen always has the line, in the narrow view too.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
   with more than one group, one to zoom its group.

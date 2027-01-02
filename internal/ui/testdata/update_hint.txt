@@ -9,7 +9,7 @@
 |                         │                                       │                                        |
 |                         │                                       │                                        |
 |        « Collapse                                               │                                        |
-| ◖                                                                                   Update 1.0.0 → 1.1.0 |
+| 🖰                                                                                   Update 1.0.0 → 1.1.0 |
 
 |aaaaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbbbb|

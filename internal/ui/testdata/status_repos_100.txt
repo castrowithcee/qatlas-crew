@@ -5,7 +5,7 @@
 |                         │                                                                          |
 |                         │                                                                          |
 |        « Collapse                                                                                  |
-| ◖  12 repos  4 with changes  2 to push  1 to pull  ~/repos/shop-api                  ✎ Edit prompt |
+| 🖰  12 repos  4 with changes  2 to push  1 to pull  ~/repos/shop-api                  ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbcccbccc|

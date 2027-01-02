@@ -21,7 +21,7 @@
 |                         │─ The agent asks something, ctrl+e to answer ───────────────────────────────────|
 |                         │ begun                                                                    ❏   ➤ |
 |        « Collapse        ────────────────────────────────────────────────────────────────────────────────|
-| ◖                                                                                          ✎ Edit prompt |
+| 🖰                                                                                          ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

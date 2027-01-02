@@ -21,7 +21,7 @@
 |                 │                                                                      │                 |
 |                 │ All changes on GitHub ↗                                              │                 |
 |        « Collaps╰──────────────────────────────────────────────────────────────────────╯                 |
-| ◖                                                                                                  1.1.0 |
+| 🖰                                                                                                  1.1.0 |
 
 |aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccdddddddddddcddd|
 |eeeeeeeeeeeedddddbcffffffffffggggggcccccccccccccccccccccccccccccccccccccccccccccccccccccbccccccccccccccccc|

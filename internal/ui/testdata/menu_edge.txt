@@ -14,7 +14,7 @@
 |                         │                                 │ ➜ Move to…                                  ▕|
 |                         │                                 │ ⌖ Last group                                ▕|
 |        « Collapse                                         ├─────────────────────────────────────────────▕|
-| ◖                                                         ╰─────────────────────────────────────────────╯|
+| 🖰                                                         ╰─────────────────────────────────────────────╯|
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbddddddddddddddddddddddddddddddddddddddddddddddd|
 |eeeeeeeeeeeecccccccccccccfeeeeeeeeccccccccccccbbbbbbbbbbbbbdgggggggggggggggggggggggggggggggggggggggggggggh|
