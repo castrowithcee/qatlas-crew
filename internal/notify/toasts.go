@@ -19,6 +19,8 @@ type Toast struct {
 	Position string
 	// Level says how the toast is meant where Kind does not.
 	Level Level
+	// Stays says that a later toast of the same pane neither replaces nor drops this one.
+	Stays bool
 	// Leftovers says that a click shows the leftover processes of Machine, "" for this one.
 	Leftovers bool
 	Machine   string
@@ -52,7 +54,7 @@ type Toasts struct {
 
 // Add puts t in the queue in place of an older one of its pane.
 func (s *Toasts) Add(now time.Time, t Toast) {
-	if t.Pane != "" {
+	if t.Pane != "" && !t.Stays {
 		s.Drop(now, t.Pane)
 	}
 	if len(s.list) > maxToasts {
@@ -67,7 +69,7 @@ func (s *Toasts) Add(now time.Time, t Toast) {
 // Drop takes out the toast of a pane.
 func (s *Toasts) Drop(now time.Time, pane string) {
 	for i := 0; i < len(s.list); i++ {
-		if s.list[i].Pane != pane {
+		if s.list[i].Pane != pane || s.list[i].Stays {
 			continue
 		}
 		s.list = append(s.list[:i], s.list[i+1:]...)

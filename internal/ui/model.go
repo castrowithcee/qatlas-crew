@@ -305,6 +305,7 @@ func (m *Model) sync() {
 	m.takeBehind()
 	m.takeLeftBehind()
 	m.noteAgents()
+	m.takeTold()
 	m.watchAlerts()
 	m.sayRenewed()
 	m.relayout()

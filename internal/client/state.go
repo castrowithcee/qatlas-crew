@@ -222,6 +222,8 @@ func (c *Client) takeAside(m *proto.Message) {
 		c.paneGit = e.PaneGit
 	case m.Method == api.EventLargeFiles:
 		c.hearLarge(e)
+	case m.Method == api.EventLargeTold:
+		c.hearTold(e)
 	case m.Method == api.EventCommandEnded:
 		c.ended = append(c.ended, e)
 	case m.Method == api.EventNotification:
