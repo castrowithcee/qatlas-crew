@@ -2,7 +2,7 @@
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     +
  · demo                  │ ⊞ Overview  ×   ▱   ⎇                                                                                            ❯ With terminal   ⋯
    main                  │╭──────────────────────────────────────────────╮                                                                  ⊞ Cards   ↻ Refresh
-                         ││ ⌕ filter by name, folder, branch, language   │ ● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
+                         ││ ⌕ filter by name, folder, branch, language   │ ● all 3  ○ changed 1  ○ to push 1  ○ to pull 1  ○ too large 0
                          │╰──────────────────────────────────────────────╯
                          │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last

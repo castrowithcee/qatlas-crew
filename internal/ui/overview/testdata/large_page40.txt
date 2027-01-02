@@ -1,0 +1,40 @@
+  demo
+ ⎇ Git   ▱ Files   ❖ Open as space   ❐
+────────────────────────────────────────
+  State
+  ──────────────────────────────────────
+  Branch       main
+  Changes      none
+  Upstream     no upstream
+
+  Code
+  ──────────────────────────────────────
+  No code yet.
+
+  Large files
+  ──────────────────────────────────────
+  ▲ api.go  1,240 of 500 lines
+  ▲ archite…  38,910 of 20,000 characte…
+  ▲ model_with_a_very…  912 of 500 lines
+  Show all 5
+
+  Activity
+  ──────────────────────────────────────
+  No commits yet.
+
+  Recent commits
+  ──────────────────────────────────────
+  No commits yet.
+
+  Agents here
+  ──────────────────────────────────────
+  No agents running.
+
+
+
+
+
+
+ ‹ Terminal
+ ≡ Switch   demo · ⊞ Overview
+ 0 waiting · 0 working · main

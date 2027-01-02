@@ -74,6 +74,9 @@ func (a *Area) card(p *place, e entry, width, height int, selected, focused bool
 	d := e.data()
 	if d != nil {
 		name += " " + hint(branchText(d.Tree))
+		if sign := a.warning(p, e.repo); sign != "" {
+			name = beside(name, sign, width-4)
+		}
 	}
 	lines := []string{name}
 	switch {

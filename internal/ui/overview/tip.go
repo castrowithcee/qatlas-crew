@@ -20,6 +20,11 @@ func (a *Area) TipAt(x, y int) (t tui.Target, name string, ok bool) {
 		}
 		return t, name, true
 	}
+	for _, s := range a.limits {
+		if s.holds(x, y) {
+			return tui.Target{Rect: s.rect, Zone: tui.ZoneRows, Item: "large:limit", Tip: s.id}, "", true
+		}
+	}
 	for _, s := range a.spots {
 		if y == s.rect.Y && x >= s.rect.X && x < s.rect.X+s.rect.Width {
 			name, text, key := spotTip(s.id)

@@ -12,6 +12,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -23,14 +24,17 @@ const (
 
 var sortNames = []string{"Name", "Changes", "Lines"}
 
-var quickNames = []string{"all", "changed", "to push", "to pull"}
+var quickNames = []string{"all", "changed", "to push", "to pull", "too large"}
+
+// quickLarge is that of quickNames which an older server cannot fill.
+const quickLarge = 4
 
 // quick reports whether a repository belongs to each quick selection.
-func quick(d *api.OverviewRepo) [4]bool {
+func quick(d *api.OverviewRepo, large bool) [5]bool {
 	if d == nil {
-		return [4]bool{true}
+		return [5]bool{true, false, false, false, large}
 	}
-	return [4]bool{true, d.Tree.Changes > 0, d.Tree.Ahead > 0, d.Tree.Behind > 0}
+	return [5]bool{true, d.Tree.Changes > 0, d.Tree.Ahead > 0, d.Tree.Behind > 0, large}
 }
 
 // entry is a repository of the list.
@@ -82,8 +86,8 @@ func (e entry) matches(words []string) bool {
 }
 
 // entries are the repositories the list shows, in its order, and how many each quick selection has in all. Linked
-// working trees inside the space show with their repository and are not counted.
-func (p *place) entries() (shown []entry, counts [4]int) {
+// working trees inside the space show with their repository and are not counted. large says which are over a limit.
+func (p *place) entries(large func(repo string) bool) (shown []entry, counts [5]int) {
 	under, words := p.under(), strings.Fields(strings.ToLower(p.query.String()))
 	for _, repo := range p.repos {
 		if under[repo] {
@@ -93,7 +97,7 @@ func (p *place) entries() (shown []entry, counts [4]int) {
 		if !strings.HasPrefix(repo, "..") && strings.Contains(repo, "/") {
 			e.dir, e.name = path.Dir(repo), path.Base(repo)
 		}
-		in := quick(e.data())
+		in := quick(e.data(), large != nil && large(repo))
 		for i, yes := range in {
 			if yes {
 				counts[i]++
@@ -129,7 +133,7 @@ func plain(text string) listLine { return listLine{draw: func() string { return 
 
 // list draws the filter, the actions and the repositories.
 func (a *Area) list(p *place, width, height int, focused bool) (string, *tea.Cursor) {
-	shown, counts := p.entries()
+	shown, counts := p.entries(func(repo string) bool { return a.overLimit(p, repo) > 0 })
 	head, cursor := a.header(p, width, counts, focused)
 	cards := a.prefs.CardsView()
 	a.bodyY = len(head)
@@ -263,7 +267,7 @@ func (a *Area) heading(name string, n, width int) listLine {
 }
 
 // header is the filter and the quick selections beside the actions, with the cursor of the filter.
-func (a *Area) header(p *place, width int, counts [4]int, focused bool) ([]string, *tea.Cursor) {
+func (a *Area) header(p *place, width int, counts [5]int, focused bool) ([]string, *tea.Cursor) {
 	var cursor *tea.Cursor
 	head, keys := look.Head(a.iconStyles(), width, a.listActions(p), func(room int) (lines []string) {
 		lines, cursor = a.filterRows(p, room, counts, focused)
@@ -274,7 +278,7 @@ func (a *Area) header(p *place, width int, counts [4]int, focused bool) ([]strin
 }
 
 // filterRows are the filter and the quick selections in width cells.
-func (a *Area) filterRows(p *place, width int, counts [4]int, focused bool) ([]string, *tea.Cursor) {
+func (a *Area) filterRows(p *place, width int, counts [5]int, focused bool) ([]string, *tea.Cursor) {
 	const hint = "filter by name, folder, branch, language"
 	// filterFrame are the cells of the box of the filter around its hint.
 	const filterFrame = 8
@@ -298,9 +302,12 @@ func (a *Area) filterRows(p *place, width int, counts [4]int, focused bool) ([]s
 }
 
 // chips is the quick selection, part of the filter: a dot marks the chosen one.
-func (a *Area) chips(p *place, width int, counts [4]int) (lines []string, spots []spot) {
+func (a *Area) chips(p *place, width int, counts [5]int) (lines []string, spots []spot) {
 	line, x := "", 0
 	for i, name := range quickNames {
+		if i == quickLarge && !a.client.Can(proto.CapLargeFiles) {
+			continue
+		}
 		mark, style := "○ ", tui.StyleHint
 		if i == p.only {
 			mark, style = "● ", tui.StyleActive

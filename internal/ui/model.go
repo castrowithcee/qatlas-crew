@@ -231,6 +231,7 @@ func (m *Model) finish() tea.Cmd {
 	if m.away() && m.cutOff() {
 		m.dropModal() // it could not be closed
 	}
+	m.askLarge()
 	m.askTransfers()
 	m.askClones()
 	m.showAddress()

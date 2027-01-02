@@ -1,0 +1,20 @@
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                       ▱
+ · demo                  │  demo                                 + New   ⌕ Find   ☐ Select   ⋯ More
+                         │──────────────────────────────────────────────────────────────────────────
+                         │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉ Hidden   ⎇ .git   ▦
+                         │    NAME ▲
+                         │    ───────────────────────────────────────────────────────────────────
+                         │>     ..
+                         │  ▸ ▱ src/
+                         │    ▯ a_very_long_file_name_that_does_not_fit_into_a_narrow_column.go ▲
+                         │    ▯ docs.md
+                         │    ▯ huge.go ▲                                                       M
+                         │    ▯ small.go
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse
+                                                                                                ▲ 3

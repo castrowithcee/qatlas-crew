@@ -6,6 +6,7 @@
                          │╰─────────────────────────────╯
                          │● all 3  ○ changed 1
                          │○ to push 1  ○ to pull 1
+                         │○ too large 0
                          │──────────────────────────────────────────────────────
                          │  Name▾             Branch           Changes   Remote
                          │  demo 3 ─────────────────────────────────────────────
@@ -14,7 +15,6 @@
                          │  demo              main             3         ↑1 ↓2
                          │  └ worktree tree   feature          clean     none
                          │  └ worktree far    fix              clean     =
-                         │
                          │
                          │
                          │

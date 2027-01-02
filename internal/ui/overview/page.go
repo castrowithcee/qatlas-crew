@@ -149,11 +149,12 @@ func (a *Area) compose(p *place, repo string, width int) []cell {
 	}
 	state, code, activity := a.stateSection(r.data, col), a.codeSection(r, col), a.activitySection(r.data, col)
 	commits := a.commitSection(r.data, col)
+	large := a.largeSection(p, repo, col) // before what follows, as its items are
 	if !wide {
 		trees := a.treeSection(repo, r.data, col)
-		return slices.Concat(head, state, code, activity, commits, trees, a.agentSection(p, col))
+		return slices.Concat(head, state, code, large, activity, commits, trees, a.agentSection(p, col))
 	}
-	left := slices.Concat(state, activity, a.treeSection(repo, r.data, col), a.agentSection(p, col))
+	left := slices.Concat(state, large, activity, a.treeSection(repo, r.data, col), a.agentSection(p, col))
 	right := slices.Concat(code, commits)
 	for i := range max(len(left), len(right)) {
 		c := cell{item: -1}

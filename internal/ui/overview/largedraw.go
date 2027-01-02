@@ -214,6 +214,7 @@ func (a *Area) largeRows(v *largeView, list []api.OverviewLargeEntry, width, roo
 	var out []string
 	for i := v.top; i < min(v.top+room, len(list)); i++ {
 		a.hits = append(a.hits, []hit{{0, body, i}})
+		a.noteLimits(cols, list[i], body, a.bodyY+i-v.top)
 		text := a.largeRow(v, cols, list[i], body)
 		if i == v.cur {
 			text = look.Fill(text, body, focused)
@@ -255,6 +256,33 @@ func (a *Area) largeRow(v *largeView, cols []largeColumn, e api.OverviewLargeEnt
 	return ansi.Truncate(line, width, "…")
 }
 
+// noteLimits keeps the tooltips of the numbers of the row drawn at line y, which have a limit each.
+func (a *Area) noteLimits(cols []largeColumn, e api.OverviewLargeEntry, width, y int) {
+	x := largeMark + largeNameWidth(cols, width)
+	for _, c := range cols {
+		limit, known := e.MaxLines, true
+		switch c.title {
+		case "Chars":
+			limit = e.MaxChars
+		case "Branches":
+			limit = e.MaxComplexity
+		case "Tokens", "30 days":
+			known = false
+		}
+		if known && x+1+c.width <= width {
+			text := "No limit"
+			if limit > 0 {
+				text = "Limit " + grouped(limit)
+			}
+			a.limits = append(a.limits, spot{tui.Rect{X: x + 1, Y: y, Width: c.width, Height: 1}, text})
+		}
+		x += c.width + 1
+	}
+}
+
+// largeChangesMany is from how many changes in 30 days on the number stands out.
+const largeChangesMany = 14
+
 // largeValue is a number of an entry, in the color of a warning where it is over its limit.
 func (a *Area) largeValue(e api.OverviewLargeEntry, c largeColumn) string {
 	value, limit, style := e.Lines, e.MaxLines, tui.StyleText
@@ -266,6 +294,9 @@ func (a *Area) largeValue(e api.OverviewLargeEntry, c largeColumn) string {
 	case "Tokens":
 		return a.styles.Render(tui.StyleHint, "~"+short(e.Tokens))
 	case "30 days":
+		if e.Changes > largeChangesMany {
+			return a.styles.Element(tui.ElementOrange).Render(strconv.Itoa(e.Changes) + "×")
+		}
 		return a.styles.Render(tui.StyleHint, strconv.Itoa(e.Changes)+"×")
 	}
 	if limit > 0 && value > limit {

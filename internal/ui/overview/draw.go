@@ -17,6 +17,7 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	a.styles = look.Styles() // the theme may have changed
 	a.width, a.height, a.paged, a.backed, a.bodyY = width, height, false, false, 0
 	a.items, a.hits, a.spots, a.keys, a.bar = nil, a.hits[:0], a.spots[:0], a.keys[:0], look.Scrollbar{}
+	a.limits = a.limits[:0]
 	a.large = false
 	p := a.at
 	if p == nil {

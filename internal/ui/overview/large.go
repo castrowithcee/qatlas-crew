@@ -130,14 +130,8 @@ func (a *Area) fetchLarge() {
 		})
 }
 
-// largeSpace names the folder in the requests for large files: the space or worktree group, so that every place of the
-// client asks under one name, or the tab where its folder is another one.
-func (a *Area) largeSpace(p *place) state.ID {
-	if a.awayDir(p) != "" {
-		return p.tab
-	}
-	return p.space
-}
+// largeSpace names the folder in the requests for large files.
+func (a *Area) largeSpace(p *place) state.ID { return a.client.FolderKeyOf(p.tab, p.space) }
 
 // shown are the entries of the view in its order.
 func (v *largeView) shown() (out []api.OverviewLargeEntry) {

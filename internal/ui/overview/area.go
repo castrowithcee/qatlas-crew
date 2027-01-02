@@ -40,15 +40,18 @@ type Area struct {
 	running int // requests of repositories that are open
 	// counting is set while the one request for code lines is open.
 	counting bool
-	width    int // of the last drawing
-	height   int
-	cmds     []tea.Cmd
-	dragging bool // the thumb of the scrollbar is held
+	// measuring is set while the one request of measure is open.
+	measuring bool
+	width     int // of the last drawing
+	height    int
+	cmds      []tea.Cmd
+	dragging  bool // the thumb of the scrollbar is held
 
 	// of the last drawing
 	items  []target     // what each openable thing opens
 	hits   [][]hit      // the items on each line of the scrolled part
 	spots  []spot       // what else can be clicked
+	limits []spot       // the numbers of large files, id is what their tooltip says
 	keys   []tui.Target // the actions above
 	paged  bool         // the page of one repository is drawn
 	drawn  string       // which
@@ -82,6 +85,7 @@ func (s spot) holds(x, y int) bool {
 type target struct {
 	repo, tree string
 	pane       state.ID
+	large      bool // the large files of repo
 }
 
 // place is what the area shows.
@@ -165,6 +169,7 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		a.gesture(msg)
 	}
 	a.fetchLarge()
+	a.measure()
 	if len(a.cmds) > 0 {
 		cmd, a.cmds = tea.Batch(a.cmds...), nil
 	}
@@ -192,6 +197,7 @@ func (a *Area) show(msg ui.AreaShown) {
 
 // retryLarge lets the large files be asked for again where that has failed.
 func (a *Area) retryLarge() {
+	a.client.RetryLarge()
 	if v := a.at.large; v != nil {
 		v.err = ""
 	}

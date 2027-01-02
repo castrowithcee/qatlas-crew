@@ -1,0 +1,30 @@
+╭──────────────────────────────────────╮
+│ ⌕ filter by name, folder, branch, l… │
+╰──────────────────────────────────────╯
+● all 3  ○ changed 1  ○ to push 1
+○ to pull 1  ○ too large 2
+ ⊞ Cards   ↻ Refresh
+────────────────────────────────────────
+  Name▾                Changes   Remote
+  demo 3 ───────────────────────────────
+  broken  ▲ 40         clean     none
+  code  ▲ 1            clean     none
+  demo                 3         ↑1 ↓2
+  └ worktree tree      clean     none
+  └ worktree far       clean     =
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ‹ Terminal
+ ≡ Switch   demo · ⊞ Overview
+ 0 waiting · 0 working · main

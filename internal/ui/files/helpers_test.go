@@ -36,6 +36,8 @@ type disk struct {
 	marks   map[string]string
 	matches api.FileMatches
 	part    int // entries per answer, 0 for all
+	// large is what overview.large says of the repository the folder is, nil for a folder that is none.
+	large *api.OverviewLarge
 	writable
 	inParts
 }

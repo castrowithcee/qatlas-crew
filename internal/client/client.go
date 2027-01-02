@@ -71,6 +71,7 @@ type Client struct {
 	folders map[state.ID]api.GitFolder
 	paneGit *api.PaneGit // nil until the server has looked
 	large   map[largeKey]largeRecord
+	folder  map[state.ID]folderRecord
 	screens map[state.ID]*screen
 	images  proto.ImageStore
 	view    api.View

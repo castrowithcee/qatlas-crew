@@ -292,6 +292,8 @@ func (a *Area) open(i int) {
 		a.openLarge(i)
 	case a.items[i].pane != "":
 		a.host.FocusPane(a.items[i].pane)
+	case a.items[i].large:
+		a.ShowLarge(a.items[i].repo)
 	case a.paged:
 		a.host.OpenRepo(a.items[i].repo)
 	default:

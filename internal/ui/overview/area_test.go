@@ -35,6 +35,14 @@ type fake struct {
 	silent map[string]bool
 	gate   chan struct{} // holds the answers of repositories back until closed
 	code   map[string]api.OverviewCode
+	large  func(json.RawMessage) (any, string) // of overview.large, switched off without
+}
+
+func (d *fake) measure(raw json.RawMessage) (any, string) {
+	if d.large != nil {
+		return d.large(raw)
+	}
+	return api.OverviewLarge{Off: true, Revision: "off"}, ""
 }
 
 func (d *fake) list(json.RawMessage) (any, string) {
@@ -117,6 +125,7 @@ func start(t testing.TB, width, height int, d *fake, lacks ...string) *fixture {
 	server.Answer(api.MethodGitRepos, d.list)
 	server.Answer(api.MethodOverviewRepo, d.repo)
 	server.Answer(api.MethodOverviewCode, d.lines)
+	server.Answer(api.MethodOverviewLarge, d.measure)
 	server.Answer(api.MethodGitStatus, func(json.RawMessage) (any, string) { return api.GitStatus{Revision: "1", Branch: "main"}, "" })
 	side := &ui.Sidebar{}
 	room := ui.PaneRoom(width, height, side)

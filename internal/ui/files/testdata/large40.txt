@@ -1,0 +1,20 @@
+  demo
+ + New   ⌕ Find   ☐ Select   ⋯ More
+────────────────────────────────────────
+ ⇅ Sort: name   ⇡   ▱   ◉   ⎇   ▦
+    NAME ▲
+    ───────────────────────────────────
+>     ..
+  ▸ ▱ src/
+    ▯ a_very_long_file_name_that_d… ▲
+    ▯ docs.md
+    ▯ huge.go ▲                       M
+    ▯ small.go
+
+
+
+
+
+ ‹ Terminal
+ ≡ Switch   demo · ▱ Files
+ 0 waiting · 0 working

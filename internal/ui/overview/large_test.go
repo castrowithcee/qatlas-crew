@@ -100,8 +100,8 @@ func (r *recorder) OpenFile(at api.FilesAt, spot ui.FileSpot) {
 func showLarge(t testing.TB, width, height int, m *measured, lacks ...string) (*fixture, *recorder) {
 	t.Helper()
 	d := &fake{repos: []string{""}, byName: map[string]api.OverviewRepo{"": simple("main")}}
+	d.large = m.read
 	f := start(t, width, height, d, lacks...)
-	f.server.Answer(api.MethodOverviewLarge, m.read)
 	f.open()
 	r := &recorder{Host: f.area.host}
 	f.area.host = r
