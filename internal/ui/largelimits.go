@@ -229,7 +229,7 @@ func limitItems(m *Model, p *settingsPage) []settingsItem {
 	if d.Problem != "" {
 		return append(out, settingsItem{label: "The limits cannot be changed", hint: clean(d.Problem, false)})
 	}
-	out = append(out, showItem(d, only), settingsItem{label: "Limits", head: true})
+	out = append(out, showItem(d, only), tellItem(m, d, only), settingsItem{label: "Limits", head: true})
 	for _, row := range limitRows {
 		out = append(out, row.item(m, p, d, only))
 	}
@@ -261,26 +261,47 @@ func limitLevels(d *api.OverviewLimits, only bool) []settingsItem {
 
 func showItem(d *api.OverviewLimits, only bool) settingsItem {
 	it := settingsItem{label: "Show large files", hint: "A sign in the status line, in Files and in the overview"}
-	show := func(on *bool) func(*Model, *settingsPage) {
-		return func(m *Model, p *settingsPage) {
-			m.changeLimits(p, api.OverviewLimitsChange{Change: api.LimitsShow, Show: on})
-		}
-	}
-	if !only {
-		it.controls = []settingsControl{switchOf(d.Show, show(new(!d.Show)))}
+	it.controls = levelSwitch(only, d.Show, d.ProjectShow, func(on *bool) api.OverviewLimitsChange {
+		return api.OverviewLimitsChange{Change: api.LimitsShow, Show: on}
+	})
+	return it
+}
+
+// tellItem offers the update where the server cannot tell an agent.
+func tellItem(m *Model, d *api.OverviewLimits, only bool) settingsItem {
+	it := settingsItem{label: "Tell the agent by itself", hint: "When an agent is done and a file in its folder went " +
+		"over the limit, Crew sends it the list. Not while several agents work in that folder. Only with Claude Code and " +
+		"Codex, whose input field Crew can read"}
+	if !m.client.Client.Can(proto.CapLargeTell) {
+		it.hint += ". Needs a newer version of qcrew."
+		it.controls = []settingsControl{{label: "Update", on: true, run: func(m *Model, _ *settingsPage) {
+			m.tellOutdated(m.machine.now.ID, "Telling an agent about large files")
+		}}}
 		return it
 	}
+	it.controls = levelSwitch(only, d.Tell, d.ProjectTell, func(on *bool) api.OverviewLimitsChange {
+		return api.OverviewLimitsChange{Change: api.LimitsTell, Tell: on}
+	})
+	return it
+}
+
+// levelSwitch is a switch for all projects, and in a project also the choice to take the value for all.
+func levelSwitch(only, forAll bool, set *bool, change func(*bool) api.OverviewLimitsChange) []settingsControl {
+	run := func(on *bool) func(*Model, *settingsPage) {
+		return func(m *Model, p *settingsPage) { m.changeLimits(p, change(on)) }
+	}
+	if !only {
+		return []settingsControl{switchOf(forAll, run(new(!forAll)))}
+	}
 	all := "as all: off"
-	if d.Show {
+	if forAll {
 		all = "as all: on"
 	}
-	set := d.ProjectShow
-	it.controls = []settingsControl{
-		{label: all, on: set == nil, run: show(nil)},
-		{label: "on", on: set != nil && *set, run: show(new(true))},
-		{label: "off", on: set != nil && !*set, run: show(new(false))},
+	return []settingsControl{
+		{label: all, on: set == nil, run: run(nil)},
+		{label: "on", on: set != nil && *set, run: run(new(true))},
+		{label: "off", on: set != nil && !*set, run: run(new(false))},
 	}
-	return it
 }
 
 // unitWidths are the longest units of the two limits, so that the fields stand in columns.

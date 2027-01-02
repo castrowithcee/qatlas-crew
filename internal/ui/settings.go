@@ -174,7 +174,7 @@ var settingsSections = []settingsSection{
 		settingRow{"files_show_git", ".git", "Shows only while hidden entries do", onOff},
 	)},
 	{name: largeName, items: limitItems, load: (*Model).loadLimits,
-		find: "limit lines characters tokens size long functions branches folders allowed project"},
+		find: "limit lines characters tokens size long functions branches folders allowed project show tell agent"},
 	{name: "Notifications", items: settingRows(
 		settingRow{"notify_delivery", "Tell about waiting agents", "When an agent waits for an answer or is done", []settingChoice{{"off", config.DeliveryOff},
 			{"in crew", config.DeliveryCrew}, {"terminal", config.DeliveryTerminal}, {"system", config.DeliverySystem}}},

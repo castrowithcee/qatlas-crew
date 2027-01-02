@@ -96,6 +96,26 @@ func TestLimitsShowAndFolders(t *testing.T) {
 	}
 }
 
+func TestLimitsTellAgents(t *testing.T) {
+	c, at, _, _, _ := largeRepo(t)
+	on, off := true, false
+	if got := readLimitsOf(c, at); got.Tell || got.ProjectTell != nil {
+		t.Fatalf("as it comes: %+v", got)
+	}
+	got := change(c, at, api.OverviewLimitsChange{Change: api.LimitsTell, Tell: &on})
+	if !got.Tell || got.ProjectTell != nil || !got.Show {
+		t.Errorf("for all: %+v", got)
+	}
+	got = change(c, at, api.OverviewLimitsChange{Change: api.LimitsTell, Project: true, Tell: &off})
+	if !got.Tell || got.ProjectTell == nil || *got.ProjectTell {
+		t.Errorf("for the project: %+v", got)
+	}
+	change(c, at, api.OverviewLimitsChange{Change: api.LimitsTell})
+	if got = change(c, at, api.OverviewLimitsChange{Change: api.LimitsTell, Project: true}); got.Tell || got.ProjectTell != nil {
+		t.Errorf("as it comes again: %+v", got)
+	}
+}
+
 func TestLimitsAllowASize(t *testing.T) {
 	c, at, repo, _, _ := largeRepo(t)
 	put(t, filepath.Join(repo, "x.go"), withFunction)

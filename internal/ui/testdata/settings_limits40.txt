@@ -6,57 +6,57 @@
 |                                        |
 |  Large files ▾                         |
 | ────────────────────────────────────── |
-|  All projects   Only shop-api          |
-|                                        |
-| What counts where a project says       |
-| nothing else. An empty field means no  |
-| limit. Shared with Qatlas Files and    |
-| Argus on the machine of the project,   |
-| nothing is written into the project.   |
-|                                        |
-| Show large files                       |
-| A sign in the status line, in Files    |
-| and in the overview                    |
-|  ● on                                  |
-|                                        |
-| Limits                                 |
-|                                        |
-| Source files                           |
-| Without tests                          |
-|     600  lines    none  characters     |
-|  ↶ Reset                               |
-|                                        |
-| Tests                                  |
-|    1000  lines    none  characters     |
-|                                        |
-| Markdown                               |
-| Its lines are often long, so           |
-| characters count too                   |
-|     300  lines   20000  characters     |
-|                                        |
-| Other files                            |
-| Such as text and JSON                  |
-|    none  lines    none  characters     |
-|                                        |
-| Functions                              |
-| Each one by itself. Branches say how   |
-| hard it is to follow                   |
-|      60  lines      15  branches       |
-|                                        |
-| Left out                               |
-|                                        |
-| Folders                                |
-| Code of others and generated files.    |
-| What git ignores is left out anyway    |
-|  vendor/ ×   + Add folder              |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
+|  All projects   Only shop-api         ▐|
+|                                       ▐|
+| What counts where a project says      ▐|
+| nothing else. An empty field means no ▐|
+| limit. Shared with Qatlas Files and   ▐|
+| Argus on the machine of the project,  ▐|
+| nothing is written into the project.  ▐|
+|                                       ▐|
+| Show large files                      ▐|
+| A sign in the status line, in Files   ▐|
+| and in the overview                   ▐|
+|  ● on                                 ▐|
+|                                       ▐|
+| Tell the agent by itself              ▐|
+| When an agent is done and a file in   ▐|
+| its folder went over the limit, Crew  ▐|
+| sends it the list. Not while several  ▐|
+| agents work in that folder. Only with ▐|
+| Claude Code and Codex, whose input    ▐|
+| field Crew can read                   ▐|
+|  ○ off                                ▐|
+|                                       ▐|
+| Limits                                ▐|
+|                                       ▐|
+| Source files                          ▐|
+| Without tests                         ▐|
+|     600  lines    none  characters    ▐|
+|  ↶ Reset                              ▐|
+|                                       ▐|
+| Tests                                 ▐|
+|    1000  lines    none  characters    ▐|
+|                                       ▐|
+| Markdown                              ▐|
+| Its lines are often long, so          ▐|
+| characters count too                  ▐|
+|     300  lines   20000  characters    ▐|
+|                                       ▐|
+| Other files                           ▐|
+| Such as text and JSON                 ▐|
+|    none  lines    none  characters    ▐|
+|                                       ▐|
+| Functions                             ▐|
+| Each one by itself. Branches say how  ▐|
+| hard it is to follow                  ▐|
+|      60  lines      15  branches      ▐|
+|                                       ▐|
+| Left out                              ▐|
+|                                       ▐|
+| Folders                               ▐|
+| Code of others and generated files.   ▕|
+| What git ignores is left out anyway   ▕|
 |                                        |
 
 |abbbbbbbbccccccccccccccaaaaaaaaaaaaaaaaa|
@@ -67,57 +67,57 @@
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |agggggggggggggggggggggggggggggggggggggga|
 |acccccccccccccccccccccccccccccccccccccca|
-|ahhhhhhhhhhhhhhagggggggggggggggaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|accccccccccccccccccccccccccccccccaaaaaaa|
-|acccccccccccccccccccccccccccccccccccccaa|
-|acccccccccccccccccccccccccccccccccccaaaa|
-|accccccccccccccccccccccccccccccccccccaaa|
-|accccccccccccccccccccccccccccccccccccaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|abbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaa|
-|acccccccccccccccccccccccccccccccccccaaaa|
-|acccccccccccccccccccaaaaaaaaaaaaaaaaaaaa|
-|aiiiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|ajjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|abbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|acccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|agggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|abbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|abbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|accccccccccccccccccccccccccccaaaaaaaaaaa|
-|accccccccccccccccccccaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|abbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|acccccccccccccccccccccaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|abbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|accccccccccccccccccccccccccccccccccccaaa|
-|accccccccccccccccccccaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|ajjjjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|abbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|acccccccccccccccccccccccccccccccccccaaaa|
-|acccccccccccccccccccccccccccccccccccaaaa|
-|agggggggggggaggggggggggggggaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|ahhhhhhhhhhhhhhagggggggggggggggaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|accccccccccccccccccccccccccccccccaaaaaac|
+|acccccccccccccccccccccccccccccccccccccac|
+|acccccccccccccccccccccccccccccccccccaaac|
+|accccccccccccccccccccccccccccccccccccaac|
+|accccccccccccccccccccccccccccccccccccaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaac|
+|acccccccccccccccccccccccccccccccccccaaac|
+|acccccccccccccccccccaaaaaaaaaaaaaaaaaaac|
+|aiiiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaac|
+|acccccccccccccccccccccccccccccccccccaaac|
+|accccccccccccccccccccccccccccccccccccaac|
+|accccccccccccccccccccccccccccccccccccaac|
+|acccccccccccccccccccccccccccccccccccccac|
+|accccccccccccccccccccccccccccccccccaaaac|
+|acccccccccccccccccccaaaaaaaaaaaaaaaaaaac|
+|acccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|ajjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|acccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|agggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|accccccccccccccccccccccccccccaaaaaaaaaac|
+|accccccccccccccccccccaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|acccccccccccccccccccccaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|accccccccccccccccccccccccccccccccccccaac|
+|accccccccccccccccccccaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|ajjjjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|abbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|acccccccccccccccccccccccccccccccccccaaad|
+|acccccccccccccccccccccccccccccccccccaaad|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[97;40m"

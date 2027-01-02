@@ -124,6 +124,15 @@ func (t *Tracker) ScreenSkipped() (selfReport, hooks bool) {
 	return t.self != nil, t.integration != nil && hookStates[t.status.Agent]
 }
 
+// Resting reports whether something says that the agent is at rest: the program itself, its integration or a sign on its
+// screen. A screen without a sign of work is not enough.
+func (t *Tracker) Resting() bool {
+	return t.status.State == Idle && !t.job.behind && (t.self != nil || t.integration != nil || t.screen.VisibleIdle)
+}
+
+// Process is that of the agent, zero if the system does not tell.
+func (t *Tracker) Process() pty.ProcessID { return t.job.process }
+
 // Detected returns the agent found in the foreground, whose rules judge the
 // screen.
 func (t *Tracker) Detected() string { return t.agent }

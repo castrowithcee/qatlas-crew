@@ -79,6 +79,8 @@ func (s *Server) startWatching() {
 	go s.watchGit()
 	s.paneWork.Add(1)
 	go s.watchLarge()
+	s.paneWork.Add(1)
+	go s.watchWork()
 	if s.opts.RenewNode {
 		s.paneWork.Add(1)
 		go s.renewNodeAtStart()

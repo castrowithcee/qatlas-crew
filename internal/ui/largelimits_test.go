@@ -169,6 +169,57 @@ func TestLargeLimitsOfAnOlderServer(t *testing.T) {
 	f.wantScreen("Limits need a newer version of qcrew.", "Update")
 }
 
+func TestLargeLimitsTell(t *testing.T) {
+	s := someLimits()
+	f := showLimits(t, 100, 60, s)
+	f.pressControl("○ off", 0)
+	if got := s.last(t, f, 1); got.Change != api.LimitsTell || got.Project || !*got.Tell {
+		t.Errorf("on for all: %+v", got)
+	}
+	s.set(func(a *api.OverviewLimits) { a.Tell = true })
+	f.readAgain()
+	f.pressControl("● on", 1)
+	if got := s.last(t, f, 2); *got.Tell {
+		t.Errorf("off for all: %+v", got)
+	}
+	f.pressControl("Only shop-api", 0)
+	f.pressControl("off", 1)
+	if got := s.last(t, f, 3); got.Change != api.LimitsTell || !got.Project || *got.Tell {
+		t.Errorf("off in the project: %+v", got)
+	}
+	f.pressControl("on", 1)
+	if got := s.last(t, f, 4); !got.Project || !*got.Tell {
+		t.Errorf("on in the project: %+v", got)
+	}
+	f.pressControl("as all: on", 1)
+	if got := s.last(t, f, 5); got.Tell != nil {
+		t.Errorf("as all: %+v", got)
+	}
+}
+
+func TestLargeLimitsTellOfAnOlderServer(t *testing.T) {
+	f, _ := startSettings(t, 100, 60, "format: 1\n", proto.CapLargeTell)
+	f.server.Answer(api.MethodOverviewLimits, someLimits().read)
+	f.model.openSettingsAt(limitsSection)
+	f.send(wakeMsg{})
+	f.wantScreen("Tell the agent by itself", "Needs a newer version of qcrew.", "Update")
+	f.pressControl("Update", 0)
+	f.wantScreen("Update needed", "Telling an agent about large files needs")
+}
+
+func TestSettingsSearchFindsTell(t *testing.T) {
+	s := someLimits()
+	f := showLimits(t, 100, 60, s)
+	p := f.model.pop.(*settingsPage)
+	for _, query := range []string{"tell", "agent"} {
+		p.query = newRenaming(query)
+		p.search(f.model)
+		if !p.hits["Large files"] {
+			t.Errorf("%q: %v", query, p.hits)
+		}
+	}
+}
+
 func (s *limitsServer) set(change func(*api.OverviewLimits)) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

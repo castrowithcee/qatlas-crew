@@ -62,11 +62,12 @@ type field struct {
 	columns      int // room for text in a row
 	cursor       int // the row in view that has the cursor, -1 if that is not to be seen
 	menu         bool
-	// Set for Codex only: that the menu is certainly one, the column of the
-	// cursor in the text, and how many rows of the screen are above the field.
-	listed        bool
-	column, space int
-	kind          Kind
+	column       int // of the cursor in the text
+	// Set for Codex only: that the menu is certainly one, and how many rows of
+	// the screen are above the field.
+	listed bool
+	space  int
+	kind   Kind
 }
 
 func (f field) total() int { return f.above + len(f.rows) + f.below }
@@ -130,13 +131,13 @@ func parse(s vt.Screen, kind Kind) (field, error) {
 	for n := len(f.rows); n > 1 && f.rows[n-1].hint && f.rows[n-1].text == ""; n-- {
 		f.rows = f.rows[:n-1]
 	}
-	f.cursor = cursorRow(s.Cursor, inside, top+1)
+	f.cursor, f.column = cursorAt(s.Cursor, inside, top+1)
 	if kind == Codex {
 		// A question takes the place of the field and has no cursor in it.
 		if f.cursor < 0 {
 			return field{}, ErrNoField
 		}
-		f.column, f.space = s.Cursor.X-indent, top
+		f.space = top
 		f.menu, f.listed = f.codexMenu(lines[:top])
 	} else {
 		f.menu = f.menuOpen(lines[:top], lines[bottom+1:])
@@ -162,26 +163,26 @@ func frame(lines []string) (top, bottom int, err error) {
 	return top, bottom, nil
 }
 
-// cursorRow returns the row with the cursor, given the first line of the rows,
-// -1 if that is not clear. Some versions of the agent use the cursor of the
-// terminal, others hide that and draw one inverse.
-func cursorRow(c vt.Cursor, rows [][]vt.Cell, first int) int {
+// cursorAt returns the row with the cursor, given the first line of the rows,
+// -1 if that is not clear, and its column in the text. Some versions of the
+// agent use the cursor of the terminal, others hide that and draw one inverse.
+func cursorAt(c vt.Cursor, rows [][]vt.Cell, first int) (row, column int) {
 	if c.Visible && c.InView && c.Y >= first && c.Y < first+len(rows) {
-		return c.Y - first
+		return c.Y - first, c.X - indent
 	}
-	at, found := -1, 0
+	found := 0
 	for y, cells := range rows {
-		for _, c := range cells {
+		for x, c := range cells {
 			if c.Attr&vt.AttrInverse != 0 && c.Width != 0 {
-				at = y
+				row, column = y, x-indent
 				found++
 			}
 		}
 	}
 	if found != 1 {
-		return -1
+		return -1, 0
 	}
-	return at
+	return row, column
 }
 
 // margins checks the columns before the text and takes the mark from them.

@@ -52,6 +52,7 @@ type Server struct {
 	framing  state.Framing
 	problems []string // the answer to config.reload and config.check
 	popup    state.ID // the pane of a popup, empty without one
+	drafts   *api.PromptDrafts
 
 	background bool // the client is in it
 }
@@ -271,7 +272,7 @@ func (s *Server) serve() {
 		s.sendMu.Lock()
 		s.mu.Lock()
 		switch m.Method {
-		case api.MethodClientAttach, api.MethodStateGet, api.MethodCloseCheck, api.MethodConfigCheck: // not asked for by the user
+		case api.MethodClientAttach, api.MethodStateGet, api.MethodCloseCheck, api.MethodConfigCheck, api.MethodPromptDrafts: // not asked for by the user
 		default:
 			s.requests = append(s.requests, Request{m.Method, string(m.Params)})
 			s.received++
@@ -432,6 +433,9 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 	switch method {
 	case api.MethodClientAttach:
 		return s.attach(p)
+	case api.MethodPromptDrafts:
+		s.drafts = &api.PromptDrafts{}
+		return json.Unmarshal(raw, s.drafts)
 	case api.MethodClientBackground:
 		return s.place(p.Background == true)
 	case api.MethodClientResize:

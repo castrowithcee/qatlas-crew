@@ -14,6 +14,7 @@ const (
 	LimitsSet        = "set"         // the value of the one rule of Rules
 	LimitsReset      = "reset"       // Rules take the value of the level above again
 	LimitsShow       = "show"        // whether long files are shown
+	LimitsTell       = "tell"        // whether an agent is told about them by itself, see proto.CapLargeTell
 	LimitsSkipAdd    = "skip-add"    // leave Folder out
 	LimitsSkipRemove = "skip-remove" // stop leaving Folder out
 	LimitsAllow      = "allow"       // the file or function may stay as large as it is now
@@ -32,6 +33,7 @@ type OverviewLimitsChange struct {
 	Rules    []string `json:"rules,omitempty"`
 	Value    *int     `json:"value,omitempty"`
 	Show     *bool    `json:"show,omitempty"` // left out: as the level above
+	Tell     *bool    `json:"tell,omitempty"` // like Show
 	Folder   string   `json:"folder,omitempty"`
 	Path     string   `json:"path,omitempty"`
 	Function string   `json:"function,omitempty"`
@@ -45,6 +47,8 @@ type OverviewLimits struct {
 	Problem     string              `json:"problem,omitempty"`
 	Show        bool                `json:"show,omitempty"` // for all projects
 	ProjectShow *bool               `json:"project_show,omitempty"`
+	Tell        bool                `json:"tell,omitempty"` // for all projects
+	ProjectTell *bool               `json:"project_tell,omitempty"`
 	Rules       []OverviewLimitRule `json:"rules,omitempty"`
 	Skip        []string            `json:"skip,omitempty"` // for all projects
 	ProjectSkip []string            `json:"project_skip,omitempty"`
@@ -71,4 +75,18 @@ type OverviewAllowed struct {
 type OverviewAllowedLimit struct {
 	Rule  string `json:"rule"`
 	Value int    `json:"value"`
+}
+
+// EventLargeTold tells every attached client that the server has sent the agent in Event.Pane the list of the files and
+// functions that have become too long while it worked. Event.Told says more.
+const EventLargeTold = "client.told"
+
+// LargeTold is a message that an agent got from the server by itself.
+type LargeTold struct {
+	Agent string `json:"agent"`
+	// Files and Functions count what the message names.
+	Files     int `json:"files,omitempty"`
+	Functions int `json:"functions,omitempty"`
+	// Unsent says that the message is in the input field of the agent but was not sent off.
+	Unsent bool `json:"unsent,omitempty"`
 }

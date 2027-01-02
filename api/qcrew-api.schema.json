@@ -165,6 +165,10 @@
       {
         "name": "overview.limits",
         "summary": "the server reads and changes the shared limits of long files"
+      },
+      {
+        "name": "overview.tell",
+        "summary": "the server tells an agent by itself which files have become too long, the client says where it holds text for one"
       }
     ]
   },
@@ -346,6 +350,7 @@
             "command.ended",
             "client.git",
             "client.large",
+            "client.told",
             "terminal.closed",
             "client.notification",
             "server.handover"
@@ -638,6 +643,7 @@
             "prompt.open",
             "prompt.write",
             "prompt.insert",
+            "prompt.drafts",
             "prompt.send",
             "command.run",
             "popup.resize",
@@ -4138,6 +4144,10 @@
             },
             "type": "array"
           },
+          "project_tell": {
+            "description": "what the project says about telling agents",
+            "type": "boolean"
+          },
           "rules": {
             "description": "limit of each rule",
             "items": {
@@ -4177,6 +4187,10 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "tell": {
+            "description": "agents are told about long files by itself where a project says nothing else",
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -4189,7 +4203,7 @@
       "args": {
         "properties": {
           "change": {
-            "description": "set, reset, show, skip-add, skip-remove, allow or disallow",
+            "description": "set, reset, show, tell, skip-add, skip-remove, allow or disallow",
             "type": "string"
           },
           "folder": {
@@ -4230,6 +4244,10 @@
           "space": {
             "description": "space of the repository, or a worktree group or a tab without a terminal",
             "type": "string"
+          },
+          "tell": {
+            "description": "whether an agent is told about long files by itself, left out for the level above",
+            "type": "boolean"
           },
           "value": {
             "description": "limit to set, -1 for none",
@@ -4317,6 +4335,10 @@
             },
             "type": "array"
           },
+          "project_tell": {
+            "description": "what the project says about telling agents",
+            "type": "boolean"
+          },
           "rules": {
             "description": "limit of each rule",
             "items": {
@@ -4356,6 +4378,10 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "tell": {
+            "description": "agents are told about long files by itself where a project says nothing else",
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -16920,6 +16946,38 @@
       }
     },
     {
+      "name": "prompt.drafts",
+      "summary": "Say where the client holds text for an agent",
+      "view": "own",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "before": {
+            "description": "names of clients whose text this one has taken over",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "client": {
+            "description": "name of the client, the same after a new connection",
+            "type": "string"
+          },
+          "panes": {
+            "description": "all panes for which the client holds text in an editor of its own",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "client"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "prompt.send",
       "summary": "Put text into the input field of an agent and send it off",
       "protocol_only": true,
@@ -17644,6 +17702,31 @@
                   "type": "string"
                 },
                 "description": "with space.metadata the values of the space now",
+                "type": "object"
+              },
+              "told": {
+                "description": "what the server told an agent by itself",
+                "properties": {
+                  "agent": {
+                    "description": "the agent",
+                    "type": "string"
+                  },
+                  "files": {
+                    "description": "files the message names",
+                    "type": "integer"
+                  },
+                  "functions": {
+                    "description": "functions the message names",
+                    "type": "integer"
+                  },
+                  "unsent": {
+                    "description": "the message is in the input field of the agent but was not sent off",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "agent"
+                ],
                 "type": "object"
               },
               "view": {
@@ -18423,6 +18506,10 @@
       "summary": "what is over its limits in a repository the client has asked about changed"
     },
     {
+      "name": "client.told",
+      "summary": "the server has told an agent by itself which files have become too long"
+    },
+    {
       "name": "terminal.closed",
       "summary": "the connection to the terminal of a pane ended, text says why"
     },
@@ -18827,6 +18914,31 @@
           "type": "string"
         },
         "description": "with space.metadata the values of the space now",
+        "type": "object"
+      },
+      "told": {
+        "description": "what the server told an agent by itself",
+        "properties": {
+          "agent": {
+            "description": "the agent",
+            "type": "string"
+          },
+          "files": {
+            "description": "files the message names",
+            "type": "integer"
+          },
+          "functions": {
+            "description": "functions the message names",
+            "type": "integer"
+          },
+          "unsent": {
+            "description": "the message is in the input field of the agent but was not sent off",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "agent"
+        ],
         "type": "object"
       },
       "view": {

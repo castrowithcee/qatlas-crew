@@ -98,6 +98,10 @@ func (s *Server) readLimits(ctx context.Context, project string) api.OverviewLim
 	if on, ok := only.Switches[codelimits.Display]; ok {
 		out.ProjectShow = &on
 	}
+	out.Tell = cfg.For("").On(codelimits.NotifyAgents)
+	if on, ok := only.Switches[codelimits.NotifyAgents]; ok {
+		out.ProjectTell = &on
+	}
 	for _, r := range codelimits.Rules() {
 		rule := api.OverviewLimitRule{Rule: string(r), Default: int(r.Default())}
 		if l, ok := cfg.Limits[r]; ok {
@@ -157,10 +161,9 @@ func (s *Server) changeLimits(ctx context.Context, root, project string, p api.O
 		}
 		return nil
 	case api.LimitsShow:
-		if p.Show == nil {
-			return file.ResetSwitch(ctx, level, codelimits.Display)
-		}
-		return file.SetSwitch(ctx, level, codelimits.Display, *p.Show)
+		return changeSwitch(ctx, file, level, codelimits.Display, p.Show)
+	case api.LimitsTell:
+		return changeSwitch(ctx, file, level, codelimits.NotifyAgents, p.Tell)
 	case api.LimitsSkipAdd, api.LimitsSkipRemove:
 		return changeSkip(ctx, file, level, p.Folder, p.Change == api.LimitsSkipAdd)
 	case api.LimitsAllow:
@@ -169,6 +172,14 @@ func (s *Server) changeLimits(ctx context.Context, root, project string, p api.O
 		return file.RemoveException(ctx, project, codelimits.Target{Path: p.Path, Function: p.Function}, "")
 	}
 	return invalid("unknown change")
+}
+
+// changeSwitch takes nil for what the level above says.
+func changeSwitch(ctx context.Context, file *codelimits.Store, level string, name codelimits.Switch, on *bool) error {
+	if on == nil {
+		return file.ResetSwitch(ctx, level, name)
+	}
+	return file.SetSwitch(ctx, level, name, *on)
 }
 
 func changeSkip(ctx context.Context, file *codelimits.Store, level, folder string, add bool) error {

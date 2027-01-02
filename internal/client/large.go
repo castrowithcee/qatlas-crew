@@ -108,3 +108,22 @@ func (c *Client) noteLarge(key largeKey, r largeRecord) {
 	}
 	c.large[key] = r
 }
+
+// maxTold bounds the messages that wait to be shown.
+const maxTold = 8
+
+func (c *Client) hearTold(e api.Event) {
+	if e.Told == nil {
+		return
+	}
+	c.told = append(c.told, e)
+	c.told = c.told[max(len(c.told)-maxTold, 0):]
+}
+
+// LargeTold returns what the server has told agents by itself since the last call, see api.EventLargeTold. Its
+// texts are untrusted.
+func (c *Client) LargeTold() []api.Event {
+	out := c.told
+	c.told = nil
+	return out
+}

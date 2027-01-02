@@ -30,6 +30,7 @@ type heldPrompt struct {
 	Insert    bool     `json:"insert"`
 	Placed    bool     `json:"placed"`
 	Doubted   bool     `json:"doubted"`
+	Owner     string   `json:"owner"` // see draftReports
 }
 
 // holdPrompts keeps the windows with text for the next client. What cannot be kept so is left to keepPrompts.
@@ -47,7 +48,7 @@ func (m *Model) holdPrompts() {
 		text, _ := w.editor.Snapshot()
 		line, column := w.editor.Position()
 		held = append(held, heldPrompt{w.home.id, w.home.target, w.home.sshConfig, w.home.session, w.pane, text, line, column,
-			w.took, w.as, w.insert, w.placed || w.writing, w.doubted})
+			w.took, w.as, w.insert, w.placed || w.writing, w.doubted, m.drafts.owner(w.home.id)})
 		of = append(of, w)
 	}
 	if len(held) == 0 || writeHeld(p.Dir, held) != nil {
@@ -117,6 +118,7 @@ func (m *Model) restorePrompt(h heldPrompt) {
 		w.note = "It is not known whether the text was sent."
 	}
 	m.prompts = append(m.prompts, w)
+	m.adoptDrafts(h.Machine, h.Owner)
 }
 
 // cursorOffset is the byte of text where the cursor at line and column stands.

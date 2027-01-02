@@ -29,18 +29,18 @@
 |│  Machines         │ Show large files                                      as all: on   on   off ▐│|
 |│  Integrations     │ A sign in the status line, in Files and in the                              ▐│|
 |│  Sentinel         │ overview                                                                    ▐│|
-|│  Prompt editor    │                                                                             ▐│|
-|│  Keys             │ Limits                                                                      ▐│|
-|│  Snippets         │                                                                             ▕│|
-|│  Files            │ Source files                        700  lines    none  characters  ↶ Reset ▕│|
-|│  Large files      │ Without tests                                                               ▕│|
-|│  Notifications    │                                                                             ▕│|
-|│  Updates          │ Tests                                        1000  lines    none  characters▕│|
+|│  Prompt editor    │                                                                             ▕│|
+|│  Keys             │ Tell the agent by itself                             as all: off   on   off ▕│|
+|│  Snippets         │ When an agent is done and a file in its folder                              ▕│|
+|│  Files            │ went over the limit, Crew sends it the list. Not                            ▕│|
+|│  Large files      │ while several agents work in that folder. Only                              ▕│|
+|│  Notifications    │ with Claude Code and Codex, whose input field Crew                          ▕│|
+|│  Updates          │ can read                                                                    ▕│|
 |│  Input methods    │                                                                             ▕│|
-|│                   │ Markdown                                      300  lines   20000  characters▕│|
-|│                   │ Its lines are often long, so characters                                     ▕│|
-|│                   │ count too                                                                   ▕│|
+|│                   │ Limits                                                                      ▕│|
 |│                   │                                                                             ▕│|
+|│                   │ Source files                        700  lines    none  characters  ↶ Reset ▕│|
+|│                   │ Without tests                                                               ▕│|
 |│                   │                                                                              │|
 |╰──────────────────────────────────────────────────────────────────────────────────────────────────╯|
 |                         │                                                                          |
@@ -90,18 +90,18 @@
 |hbbbbbbbbbbbbbbbbbbbjbiiiiiiiiiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddddddbccccbcccccjh|
 |hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjh|
 |hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjh|
-|hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjh|
-|hbbbbbbbbbbbbbbbbbbbjbmmmmmmbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjh|
+|hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
+|hbbbbbbbbbbbbbbbbbbbjbiiiiiiiiiiiiiiiiiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddbccccbccccceh|
+|hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
+|hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
+|hbffffffffffffffffffjbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
+|hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
+|hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
+|hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
+|hbbbbbbbbbbbbbbbbbbbjbmmmmmmbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
 |hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
 |hbbbbbbbbbbbbbbbbbbbjbiiiiiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjbbbbbbbbbbbbccccccccceh|
-|hbffffffffffffffffffjbjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
-|hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
-|hbbbbbbbbbbbbbbbbbbbjbiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjbbbbbbbjjjjjjjjbbbbbbbbbbbeh|
-|hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
-|hbbbbbbbbbbbbbbbbbbbjbiiiiiiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjbbbbbbbjjjjjjjjbbbbbbbbbbbeh|
-|hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
-|hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
-|hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
+|hbbbbbbbbbbbbbbbbbbbjbjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeh|
 |hbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbh|
 |hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

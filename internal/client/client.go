@@ -60,6 +60,7 @@ type Client struct {
 	rang     bool            // a program rang the bell, not yet taken
 	cleared  []state.ID      // panes that were cleared, not yet taken
 	ended    []api.Event     // of commands, not yet taken
+	told     []api.Event     // see LargeTold, not yet taken
 
 	notices []api.Notification // to show, not yet taken
 

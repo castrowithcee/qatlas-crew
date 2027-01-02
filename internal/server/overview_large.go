@@ -134,17 +134,26 @@ func (c *client) takeLargeNews() (out []*proto.Message) {
 	return out
 }
 
+// largeConfig is empty without a file with limits.
+func (s *Server) largeConfig(ctx context.Context) (cfg codelimits.Config, err error) {
+	if s.opts.LimitsFile == "" {
+		return cfg, nil
+	}
+	file, err := codelimits.Open(s.opts.LimitsFile)
+	if err == nil {
+		cfg, err = file.Load(ctx)
+	}
+	if err != nil {
+		return cfg, invalid("%s", cleanText(err.Error(), maxGitLine))
+	}
+	return cfg, nil
+}
+
 // largeLook reads the limits in force and the stamp of the repository. It reads no file of the repository.
 func (s *Server) largeLook(ctx context.Context, root, project string) (largeState, error) {
-	var cfg codelimits.Config
-	if s.opts.LimitsFile != "" {
-		file, err := codelimits.Open(s.opts.LimitsFile)
-		if err == nil {
-			cfg, err = file.Load(ctx)
-		}
-		if err != nil {
-			return largeState{}, invalid("%s", cleanText(err.Error(), maxGitLine))
-		}
+	cfg, err := s.largeConfig(ctx)
+	if err != nil {
+		return largeState{}, err
 	}
 	state := largeState{limits: cfg.For(project)}
 	set, err := json.Marshal(cfg)

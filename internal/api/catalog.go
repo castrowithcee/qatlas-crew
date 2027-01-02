@@ -53,6 +53,7 @@ var Events = []Entry{
 	{EventCommandEnded, "a popup closed or a background command failed"},
 	{EventPaneGit, "the git state of the focused pane changed"},
 	{EventLargeFiles, "what is over its limits in a repository the client has asked about changed"},
+	{EventLargeTold, "the server has told an agent by itself which files have become too long"},
 	{EventTerminalClosed, "the connection to the terminal of a pane ended, text says why"},
 	{EventNotification, "a notification for the client to show"},
 	{EventHandover, "another server is about to take over the session"},
@@ -138,4 +139,5 @@ var Capabilities = []Entry{
 	{proto.CapPanePaths, "the server finds the files and folders that the screen of a pane names"},
 	{proto.CapLargeFiles, "the server says which files and functions of a repository are over their limits"},
 	{proto.CapLargeLimits, "the server reads and changes the shared limits of long files"},
+	{proto.CapLargeTell, "the server tells an agent by itself which files have become too long, the client says where it holds text for one"},
 }
