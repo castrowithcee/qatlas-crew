@@ -23,7 +23,7 @@ func iconOf(e tui.FileEntry, _ bool) tui.IconName {
 func (a *base) Icons() map[tui.IconName]uv.Style {
 	theme := look.Current()
 	out := map[tui.IconName]uv.Style{}
-	for _, name := range look.IconNames() {
+	for _, name := range append(look.MessageIcons(), look.IconNames()...) {
 		out[name] = uv.Style{} // they take the style of their button
 	}
 	out[look.IconFolder], out[look.IconFile], out[look.IconCode] = theme.Accent, theme.Quiet, theme.Quiet

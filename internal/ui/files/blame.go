@@ -93,6 +93,7 @@ func (f *File) endBlame() {
 	for f.blame != nil {
 		f.stopBlame()
 		if f.older() {
+			f.version().doc.drop()
 			f.blame.versions = f.blame.versions[:len(f.blame.versions)-1]
 		} else {
 			f.blame = nil
@@ -223,6 +224,7 @@ func (f *File) newer() {
 		return
 	}
 	f.stopBlame()
+	f.version().doc.drop()
 	f.blame.versions = f.blame.versions[:len(f.blame.versions)-1]
 	f.ClearSelection()
 	f.follow(false)

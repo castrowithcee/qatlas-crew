@@ -141,7 +141,7 @@ func TestScrollBarsOfTheMatchesAndTheComparison(t *testing.T) {
 	}
 	file := f.file()
 	file.buf = &buffer{compare: c}
-	file.buf.editor, _ = file.newEditor("")
+	file.buf.editor, _ = file.newEditor(file.life, "")
 	f.send(ui.Wake())
 	f.scrolls("new100", "new159")
 }
