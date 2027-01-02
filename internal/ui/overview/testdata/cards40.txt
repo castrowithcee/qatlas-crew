@@ -2,7 +2,7 @@
 │ ⌕ filter by name, folder, branch, l… │
 ╰──────────────────────────────────────╯
 ● all 15  ○ changed 5  ○ to push 3
-○ to pull 2
+○ to pull 2  ○ too large 0
  ▦ Table   ↻ Refresh   ⇅ Sort: Name
 ────────────────────────────────────────
   Agents 1 ────────────────────────────▐

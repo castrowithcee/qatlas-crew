@@ -37,6 +37,7 @@ func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
 	dressArchives(p, lines, targets, a.styles.Glyph(tui.GlyphExpanded))
 	if p == a.at {
 		a.sayOnlyGit(p, lines, targets, width)
+		targets = append(targets, a.dressLarge(p, lines, targets)...)
 	}
 	for i := range targets {
 		if targets[i].Rect.Y > 0 {

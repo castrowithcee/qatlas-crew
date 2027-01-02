@@ -2,6 +2,7 @@
 │ ⌕ filter by name, folder, branch, language     │
 ╰────────────────────────────────────────────────╯
 ● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
+○ too large 0
  ⊞ Cards   ↻ Refresh
 ──────────────────────────────────────────────────
   Name▾                          Changes   Remote
@@ -11,7 +12,6 @@
   demo                           3         ↑1 ↓2
   └ worktree tree                clean     none
   └ worktree far                 clean     =
-
 
 
 

@@ -120,6 +120,7 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	default:
 		a.answered(msg)
 	}
+	a.askLarge()
 	return a.flush(), done
 }
 

@@ -50,3 +50,8 @@ func (s *Server) SetPaneGit(at api.PaneGit) {
 	s.mu.Unlock()
 	s.send(m)
 }
+
+// Large sends news about what is over its limits in a repository.
+func (s *Server) Large(space state.ID, news api.OverviewLargeNews) {
+	s.aside(api.EventLargeFiles, api.Event{Space: space, Large: &news})
+}

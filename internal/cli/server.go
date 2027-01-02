@@ -57,8 +57,13 @@ func RunServer(args []string, stderr io.Writer) int {
 				log.Warn("own agent rules ignored, see qcrew agent explain", "agent", id)
 			}
 		}
+		limits, err := store.LimitsFile()
+		if err != nil {
+			log.Warn("no shared limits of long files", "err", err)
+		}
 		srv := server.New(server.Options{
-			Holder: s.Holder, Logger: log, Version: buildinfo.Version, Agents: agents,
+			LimitsFile: limits,
+			Holder:     s.Holder, Logger: log, Version: buildinfo.Version, Agents: agents,
 			Session: s.Name(), StateDir: s.StateDir(), SessionsDir: s.SessionsDir(), CacheDir: layout.Cache(), ConfigFile: layout.ConfigFile(),
 			RuleClient: new(http.Client), AgentLink: s.AgentLink(), TempDir: s.TempDir(), RenewNode: true,
 		})

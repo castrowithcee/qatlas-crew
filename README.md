@@ -1033,6 +1033,19 @@ lockfiles, links and submodules do not count. They are counted in the background
 time, and only new file contents are read again. `incomplete`, or `~` in the list, means that a partial clone lacks
 contents, which are not fetched.
 
+#### Large files
+
+`qcrew` shows which files are too long in lines or characters, and which functions in lines or branches, uncommitted
+changes included. A warning sign with their number stands in the status line and beside the repository in the list,
+where `too large` keeps only those. Files puts it behind each such file, and the page of a repository lists the three
+largest. A click on the sign or `Show all`, or `Large files` among the actions, opens the list.
+
+`Copy list` copies the shown entries, or only the checked ones, as text with sizes and limits, to paste into a chat.
+`qcrew` never sends it to an agent.
+
+Measuring runs in the background on the machine of the project, and only changed files are read again. The limits are
+in `~/.qatlas/limits.yaml`, which other Qatlas tools share.
+
 ### Files
 
 The icon of `Files` opens a view with the folder of the space, the one its first terminal is in,

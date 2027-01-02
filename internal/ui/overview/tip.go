@@ -20,6 +20,11 @@ func (a *Area) TipAt(x, y int) (t tui.Target, name string, ok bool) {
 		}
 		return t, name, true
 	}
+	for _, s := range a.limits {
+		if s.holds(x, y) {
+			return tui.Target{Rect: s.rect, Zone: tui.ZoneRows, Item: "large:limit", Tip: s.id}, "", true
+		}
+	}
 	for _, s := range a.spots {
 		if y == s.rect.Y && x >= s.rect.X && x < s.rect.X+s.rect.Width {
 			name, text, key := spotTip(s.id)
@@ -32,7 +37,10 @@ func (a *Area) TipAt(x, y int) (t tui.Target, name string, ok bool) {
 // actionTip explains the action id above the list or the page.
 func (a *Area) actionTip(id string) (name, sentence, key string) {
 	actions := pageActions()
-	if !a.paged {
+	switch {
+	case a.large:
+		actions = a.largeActions()
+	case !a.paged:
 		actions = a.listActions(a.at)
 	}
 	i := slices.IndexFunc(actions, func(x look.Action) bool { return cmp.Or(x.ID, x.Key) == id })
@@ -57,6 +65,15 @@ func spotTip(id string) (name, sentence, key string) {
 	}
 	if id == spotBack {
 		return "Overview", about["Back"], "esc"
+	}
+	if strings.HasPrefix(id, spotLargeView) {
+		return "", "Show these", ""
+	}
+	if strings.HasPrefix(id, spotLargeSort) {
+		return "", "Order by this column", ""
+	}
+	if id == spotLargeAll {
+		return "", "Check all or none", "ctrl+a"
 	}
 	return "", "", ""
 }

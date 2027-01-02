@@ -4,6 +4,7 @@
    main                  ││ ⌕ filter by name, folder, branch, language      │
                          │╰─────────────────────────────────────────────────╯
                          │● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
+                         │○ too large 0
                          │──────────────────────────────────────────────────────────────────────────
                          │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
                          │  Agents 1 ───────────────────────────────────────────────────────────────
@@ -15,7 +16,6 @@
                          │  demo              main        3         ↑1 ↓2    █████████  ~12.3k    3d
                          │  └ worktree tree   feature     clean     none
                          │  └ worktree far    fix         clean     =
-                         │
                          │
                          │
                          │

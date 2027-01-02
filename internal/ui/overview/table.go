@@ -58,6 +58,11 @@ func fit(text string, width int, right bool) string {
 	return text + room
 }
 
+// beside is name with sign behind it in width cells, the name being cut and the sign staying.
+func beside(name, sign string, width int) string {
+	return ansi.Truncate(name, max(width-ansi.StringWidth(sign)-2, 0), "…") + "  " + sign
+}
+
 // tableCells are what the columns of a row hold.
 type tableCells struct{ name, branch, changes, remote, langs, lines, last string }
 
@@ -208,6 +213,9 @@ func (a *Area) codeColumns(r *row, width int) (bar, lines string) {
 func (a *Area) tableRow(p *place, c columns, e entry) string {
 	name := a.styles.Render(tui.StyleTitle, tui.Escape(p.displayName(e)))
 	d := e.data()
+	if sign := a.warning(p, e.repo); sign != "" && d != nil {
+		name = beside(name, sign, c.name)
+	}
 	switch {
 	case e.r != nil && e.r.err != "":
 		// The reason may take the other columns, in a narrow table most of that of the name too.

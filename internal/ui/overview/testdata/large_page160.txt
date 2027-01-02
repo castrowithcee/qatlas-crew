@@ -1,0 +1,40 @@
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                          ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ⊞ Overview ×   +   ◫ Split                                                                                        ⊞   ▱   ⎇
+ · demo                  │  demo                                                                                ⎇ Git   ▱ Files   ❖ Open as space   ❐ Copy path
+   main                  │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                         │  State                                                               Code
+                         │  ───────────────────────────────────────────────────────────────     ───────────────────────────────────────────────────────────────
+                         │  Branch       main                                                   No code yet.
+                         │  Changes      none
+                         │  Upstream     no upstream                                            Recent commits
+                         │                                                                      ───────────────────────────────────────────────────────────────
+                         │  Large files                                                         No commits yet.
+                         │  ───────────────────────────────────────────────────────────────
+                         │  ▲ api.go  1,240 of 500 lines
+                         │  ▲ architecture.md  38,910 of 20,000 characters
+                         │  ▲ model_with_a_very_long_file_name.go  912 of 500 lines
+                         │  Show all 5
+                         │
+                         │  Activity
+                         │  ───────────────────────────────────────────────────────────────
+                         │  No commits yet.
+                         │
+                         │  Agents here
+                         │  ───────────────────────────────────────────────────────────────
+                         │  No agents running.
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse
+                                                                                                                                                            ▲ 5
