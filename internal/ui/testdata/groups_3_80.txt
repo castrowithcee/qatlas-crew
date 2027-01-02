@@ -11,7 +11,7 @@
 |                         │                          │$                          |
 |                         │                          │01234567890123456789012345 |
 |        « Collapse                                  │                           |
-| ◖                                                                              |
+| 🖰                                                                              |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddcccccccccccccccbbbeffffffffccccccbbcccbcccbccc|

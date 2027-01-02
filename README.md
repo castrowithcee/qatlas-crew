@@ -354,11 +354,11 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. At its left end a [mouse](#mouse) tells whether right-clicks in the terminal go to its program, then in
-  violet and with `Right-click to program`. At its right end are the [icons of the snippets](#snippets), `Edit prompt`
-  for a pane with an agent and the version, or `Update VERSION → VERSION` to install a newer one. Where the line is
-  narrow, first the words beside the mouse, then the folder and the version give way. `status_line: false` turns it off.
-  The narrow view has none. Full screen always has the line, in the narrow view too.
+  repositories. At its left end a [mouse](#mouse) tells whether right-clicks in the terminal go to its program: it is
+  violet then. At its right end are the [icons of the snippets](#snippets), `Edit prompt` for a pane with an agent, a
+  globe while a [preview in the browser](#preview-in-the-browser) runs, and the version, or `Update VERSION → VERSION`
+  to install a newer one. Where the line is narrow, the folder and the version give way first. `status_line: false`
+  turns it off. The narrow view has none. Full screen always has the line, in the narrow view too.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
   with more than one group, one to zoom its group.
 - `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or
@@ -477,7 +477,7 @@ the top row of tabs, no full width, and follows the active agent instead of a fo
   group goes into a sidebar at the right, and the other `focus_pane` keys into one on their side. In the sidebar they go
   from group to group, and from the last one back to the terminal, as does `esc`, unless the view uses that itself.
   `full_width` shows a view in full width, and back. `close_tab` closes the view that has the keyboard. The `Here` part
-  of the list of actions is about that view.
+  of the list of actions is about that view, and has `Edit prompt` for an agent in the active tab.
 - A file opened from a view shows in a tab of the space, and so do [diffs and commits](#git) from `Git`. Unsaved work,
   such as a commit message you have begun, stays when its view closes.
 - In little width the actions of a view lose their names and keep their signs.
@@ -563,8 +563,9 @@ you pick.
 - In a command the values are quoted for the shell in front. Where `qcrew` cannot tell it, such as with `ssh` or an
   agent in front, a snippet offered on Windows alone is quoted for PowerShell and every other for `sh`. `cmd.exe`
   cannot take a value apart from the command, and `nu`, `elvish`, `xonsh`, `csh` and `tcsh` read quotes in another way,
-  so such snippets are refused there. `fish` refuses a value with a backslash and a command with `\'`. Snippets with
-  `{}`, which stands for chosen files, cannot be used here.
+  so such snippets are refused there. `fish` refuses a value with a backslash and a command with `\'`. A value with a
+  line break stands in one line, in the quotes `$'...'` of `bash` and `zsh`, which `fish` and `dash` refuse. Snippets
+  with `{}`, which stands for chosen files, cannot be used here.
 - A `{{name}}` of a command may stand in quotes, as in `"https://example.com/{{version}}/file"`, and the value is quoted
   for them. Where a shell could read a value as code, the snippet is refused and the window of `New` and `Edit` says what
   to change, such as quotes around the whole word, or single quotes around text with `!`, which a shell may take for its
@@ -630,7 +631,8 @@ in its room. The editor stays with its agent while you go to other tabs, spaces,
 can have one of its own. A click into the agent gives it the keyboard, and a click into the editor takes it back. `✎` in
 the sidebar marks an agent and its space or worktree while a prompt there has changes. `Cancel` or `esc` drops the text
 and asks first if you have changed it. `Copy all` copies it. The editor has the [keys of desktop apps](#text-fields) and
-starts at the end of the text. `ctrl+space` and `ctrl+b` open the list of actions over it, for a snippet.
+starts at the end of the text. `ctrl+space` and `ctrl+b` open the list of actions over it, for a snippet. `Edit prompt`
+gives the keyboard to an editor that is already open.
 
 Behind an item of a Markdown list, `enter` starts the next one and goes on counting in a numbered list. On an empty item
 it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back.
@@ -1275,6 +1277,9 @@ served; a file in a hidden folder shows with its own folder only.
 - Each window of `qcrew` has one preview. Another folder or the other view replaces it. It ends with `Stop preview`, which
   is also in the list of actions, and when you detach. If the connection to the machine of the file breaks off, the page
   stays as it is.
+- While a preview runs, the status line shows a globe, also in the Files window and in full screen. Its tooltip names the
+  file and the machine, and a click on it offers `Stop preview`. In the narrow view, full screen only shows the globe;
+  stop the preview from the list of actions there.
 - `preview_port` (settings, `Files`) is the port on the machine `qcrew` runs on. `0`, the default, takes a free one, or
   8765 where no browser can be reached. A port that is taken is reported, and no other one is used.
 - Files that your rights are not enough for are not shown. A preview never uses `sudo`.
@@ -1413,10 +1418,12 @@ program. Its menu can [save it as a snippet](#snippets).
 a command where you can read and send it. It is never sent. `qcrew` takes a terminal of the space whose shell waits at
 its prompt, preferably one in the same folder, the pane itself first, else it opens a new tab in the folder of the pane,
 and shows that terminal. A terminal where a program or an agent runs, or where `qcrew` cannot tell, gets nothing.
+On a machine with Windows it always opens a new tab, and puts the text in once the prompt shows there.
 Control characters are removed, and on a single line so are line breaks at its end and a leading `$ `. Several lines go
 in only if the shell takes bracketed pastes, otherwise `qcrew` says why not. As with a snippet, a program that selects
-by itself can be used too: the text it copied last counts, as long as nothing else was copied since. A `qcrew` on the
-machine of the terminal that is older has to be updated first.
+by itself can be used too: the text it copied last counts, as long as nothing else was copied since. Where your own
+machine runs Windows, `qcrew` does not look at the clipboard for that, so it is always the text the program copied last.
+A `qcrew` on the machine of the terminal that is older has to be updated first.
 
 With `copy_on_select: false` letting go copies nothing, and `ctrl+c` (or `cmd+c`) copies the selection. Any other key
 drops it, and in a pane it reaches the program.

@@ -21,7 +21,7 @@
 |   │  Notifications    │                                                                             ▐│   |
 |   │  Updates          │ OpenCode  not found                                                         ▕│   |
 |   │                   │                                                                              │   |
-| ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
+| 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc|
 |dddbeffffffffggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|

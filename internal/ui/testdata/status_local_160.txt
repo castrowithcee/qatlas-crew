@@ -5,7 +5,7 @@
 |                         │                                                                                                                                      |
 |                         │                                                                                                                                      |
 |        « Collapse                                                                                                                                              |
-| ◖  ⎇ topic  1 change +0 −0  ~/repos/shop-api                                                                                                     ✎ Edit prompt |
+| 🖰  ⎇ topic  1 change +0 −0  ~/repos/shop-api                                                                                                     ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbcccbccc|

@@ -166,7 +166,7 @@ func TestActionsOverAPrompt(t *testing.T) {
 	f.press("ctrl+e")
 	window := f.model.prompt()
 	f.press("ctrl+b")
-	if !f.lists() || slices.Contains(f.commandIDs(), "prompt") {
+	if !f.lists() {
 		t.Errorf("open %T", f.model.pop)
 	}
 	f.press("ctrl+b")

@@ -21,7 +21,7 @@
 |                         │╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮                                           |
 |                         │┃ ⌕ one two                         ┃ ×                                         |
 |        « Collapse        ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯                                           |
-| ◖                                                                                                      § |
+| 🖰                                                                                                      § |
 
 |aaaaaaaaaaaaaaabacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdddddddddddddd|
 |eeeeeeeeeeeedddddddddddddfeeeeeeeecdddcdddddddddcccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|

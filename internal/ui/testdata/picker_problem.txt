@@ -21,7 +21,7 @@
 |                    │ │ ⊗ Not possible: refused                                │                    |
 |                    ╰──────────────────────────────────────────────────────────╯                    |
 |        « Collapse                                                                                  |
-| ◖                                                                                                  |
+| 🖰                                                                                                  |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

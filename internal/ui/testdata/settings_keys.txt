@@ -27,7 +27,7 @@
 |   │                   │ Settings  no key                                                    Add key ▕│   |
 |   │                   │ Looks, keys and behavior                                                    ▕│   |
 |   │                   │                                                                              │   |
-| ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
+| 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc|
 |dddbeffffffffggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|

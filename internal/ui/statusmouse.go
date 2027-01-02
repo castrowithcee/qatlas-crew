@@ -12,28 +12,22 @@ import (
 
 const statusMouse = "mouse"
 
-// passText says on the status line that right-clicks go to the program.
-const passText = "Right-click to program"
-
 // statusMousePart says where right-clicks in the terminal of the active tab go, and switches that. It is empty for a tab
-// or a view that shows no terminal. Without words the look of the icon says it, reversed where there are no colors.
-func (m *Model) statusMousePart(words bool) statusPart {
+// or a view that shows no terminal. The color of the icon says it, reversed where there are no colors.
+func (m *Model) statusMousePart() statusPart {
 	id := m.statusTerminal()
 	if id == "" {
 		return statusPart{}
 	}
-	text, style := " "+m.iconStyles().Icon(look.IconMouse)+" ", uv.Style{}
+	style := uv.Style{}
 	if m.client.Pane(id).PassRight {
 		style = look.Current().Element(tui.ElementViolet)
 		style.Attrs |= uv.AttrBold
-		switch {
-		case words:
-			text += passText + " "
-		case style.Fg == nil:
+		if style.Fg == nil {
 			style.Attrs |= uv.AttrReverse
 		}
 	}
-	out := statusPart{action: statusMouse, spans: []span{{text, style}}}
+	out := statusPart{action: statusMouse, spans: []span{{" " + m.iconStyles().Icon(look.IconMouse) + " ", style}}}
 	out.at.Width, out.at.Height = m.spansWidth(out.spans), 1
 	return out
 }

@@ -18,10 +18,10 @@
 |                         │         │ ⌖ Last group                                │                        |
 |                         │         ├─────────────────────────────────────────────┤                        |
 |                         │         │ ⌦ Clear screen                              │                        |
-|                         │         │ ◖ Send right-clicks to pane                 │                        |
+|                         │         │ 🖰 Send right-clicks to pane                 │                        |
 |                         │         ├─────────────────────────────────────────────┤                        |
 |        « Collapse                 │ ✕ Close pane                       ctrl+b x │                        |
-| ◖                                 ╰─────────────────────────────────────────────╯                        |
+| 🖰                                 ╰─────────────────────────────────────────────╯                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccdddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbcccccccccccbccc|
 |eeeeeeeeeeeecccccccccccccfeeeeeeeebdgggggggggggggggggggggggggggggggggggggggggggggdbbbbbbbbbbbbbbbbbbbbbccc|

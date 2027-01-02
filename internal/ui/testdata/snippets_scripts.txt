@@ -27,7 +27,7 @@
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                Run   Insert  │     |
-| ◖   ╰──────────────────────────────────────────────────────────────────────────────────────────────╯   § |
+| 🖰   ╰──────────────────────────────────────────────────────────────────────────────────────────────╯   § |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcdccc|
 |eeeeebdffffffffgggggggggggggggggggggdddddddddddddddddddddddddddddddddcccccccdccccccccdccccccccccddddbddddd|
