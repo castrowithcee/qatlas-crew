@@ -10,7 +10,7 @@
 |                             │exec: "nope":[2J not found    |
 |                             │in PATH                       |
 |                             │                              |
-| ◖                                                          |
+| 🖰                                                          |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbcccccccccccbccc|
 |ddddddddccccccccccccbbbbbbbbbeffffffffccccccccccccbbbbbbbbbb|

@@ -27,7 +27,7 @@
 |   │                   │ Cursor  not protected                                                       ▐│   |
 |   │                   │ Sentinel cannot protect this agent yet.                                     ▕│   |
 |   │                   │                                                                              │   |
-| ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
+| 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc|
 |dddbeffffffffggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|

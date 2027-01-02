@@ -5,7 +5,7 @@
 |                         │                                                                          |
 |                         │                             ⊗ Snippet sync: Your snippets                |
 |        « Collapse                                       Access is missing. See Settings, Snippets. |
-| ◖  ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull  ~/repos/shop-api                         §  ⊗ |
+| 🖰  ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull  ~/repos/shop-api                         §  ⊗ |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbcccbccc|

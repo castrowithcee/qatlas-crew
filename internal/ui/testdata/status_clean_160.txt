@@ -5,7 +5,7 @@
 |                         │                                                                                                                                      |
 |                         │                                                                                                                                      |
 |        « Collapse                                                                                                                                              |
-| ◖  ⎇ feature/round-the-total-only-once  clean  pushed  ~/repos/shop-api                                                                          ✎ Edit prompt |
+| 🖰  ⎇ feature/round-the-total-only-once  clean  pushed  ~/repos/shop-api                                                                          ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbcccbccc|

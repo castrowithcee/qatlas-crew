@@ -28,14 +28,27 @@ var iconChoices = map[string]tui.IconChoice{
 
 // chooseIcons puts the setting in use.
 func (m *Model) chooseIcons() {
+	_ = m.icons.Choose(m.iconChoice()) // only known choices
+}
+
+func (m *Model) iconChoice() tui.IconChoice {
 	name := config.IconsAuto
 	if m.side.Icons != nil {
 		name = m.side.Icons()
 	}
-	_ = m.icons.Choose(iconChoices[name]) // only known choices
+	return iconChoices[name]
 }
 
 func (m *Model) iconStyles() tui.Styles { return look.Current().Kit.WithIcons(m.icons) }
+
+// glyphStyles are iconStyles for a place where no picture shows.
+func (m *Model) glyphStyles() tui.Styles {
+	choice := m.iconChoice()
+	choice.NoPictures = true
+	_ = m.icons.Choose(choice)
+	defer m.chooseIcons()
+	return m.iconStyles()
+}
 
 // noteIcons takes what the terminal tells about drawing pictures.
 func (m *Model) noteIcons(msg tea.Msg) {
@@ -102,14 +115,22 @@ func untinted(placeholder string) (string, bool) {
 // is returned. It is the last step of a frame, so that the picture takes the color the cell ended up in.
 func (m *Model) placeIcons(c *canvas) []tea.Image {
 	var out []tea.Image
-	styles := m.iconStyles()
+	styles, glyphs := m.iconStyles(), m.glyphStyles()
+	// Bubble Tea leaves out a Sixel picture on the last row of the screen, as it would scroll the screen.
+	noPictureRow := -1
+	if m.images.protocol == tea.ImageProtocolSixel {
+		noPictureRow = c.Height() - 1
+	}
 	for _, at := range c.icons {
 		cell := c.CellAt(at.x, at.y)
 		if cell == nil || cell.Content != at.content {
 			continue
 		}
-		drawn := *cell
-		text, images := m.icons.Place(styles, drawn.Style.String()+drawn.Content+ansi.ResetStyle, drawn.Width, 1)
+		drawn, use := *cell, styles
+		if at.y == noPictureRow {
+			use = glyphs
+		}
+		text, images := m.icons.Place(use, drawn.Style.String()+drawn.Content+ansi.ResetStyle, drawn.Width, 1)
 		for _, im := range images {
 			im.X, im.Y = at.x, at.y
 			out = append(out, im)

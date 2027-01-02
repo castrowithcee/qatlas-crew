@@ -21,7 +21,7 @@
 |                         │ line 8                                                             ▐           |
 |                         │ line 9                                                             ▐ ❏   ➤   ✕ |
 |        « Collapse        ────────────────────────────────────────────────────────────────────────────────|
-| ◖                                                                                          ✎ Edit prompt |
+| 🖰                                                                                          ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

@@ -13,7 +13,7 @@
 |                         │                   │                   |
 |                         │                   │                   |
 |        « Collapse                           │                   |
-| ◖                                                 ✎ Edit prompt |
+| 🖰                                                 ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddccccccbbbbbeffffffffccccccbbccc|

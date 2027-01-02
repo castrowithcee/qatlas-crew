@@ -6,7 +6,7 @@
 |│                           ││ ❯ 3  ×  +  ◫ Split ──────────|
 |│                           ││╭────────────────────────────╮|
 |╰───────────────────────────╯│╰────────────────────────────╯|
-| ◖                                                          |
+| 🖰                                                          |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbcccccccccccbccc|
 |ddddddddccccccccccccbbbbbbbbbeffffffffccccccccccccbbbbbbbbbb|

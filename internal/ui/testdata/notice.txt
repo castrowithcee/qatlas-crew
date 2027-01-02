@@ -13,7 +13,7 @@
 |                         │                                    │                                     |
 |                         │                                    │                                     |
 |        « Collapse                                            │                                     |
-| ◖                                                                                                  |
+| 🖰                                                                                                  |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbb|

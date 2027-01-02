@@ -5,7 +5,7 @@
 |                         │                                            |
 |                         │                                            |
 |        « Collapse                                                    |
-| ◖  ⎇ feature/round-the-total-only-once  clean  pushed  ✎ Edit prompt |
+| 🖰  ⎇ feature/round-the-total-only-once  clean  pushed  ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbcccbcccbccc|
