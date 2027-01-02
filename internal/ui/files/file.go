@@ -44,7 +44,9 @@ type File struct {
 	mayAsk  bool // the user has just opened it, so sudo may be asked for
 
 	moves []*move
-	rest  time.Time // until then a large text is not loaded again by itself
+	media *media      // what shows in place of "Binary file.", nil for none
+	pic   *ui.Picture // of the picture, while the file is on the screen
+	rest  time.Time   // until then a large text is not loaded again by itself
 }
 
 // NewFile returns the area of the file path below root.
@@ -61,6 +63,7 @@ func (f *File) at() api.FilesAt { return api.FilesAt{Root: f.root, Path: f.path}
 // Close implements ui.Closer.
 func (f *File) Close() tea.Cmd {
 	f.end()
+	f.dropMedia()
 	return nil
 }
 
@@ -78,6 +81,7 @@ func (f *File) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case ui.AreaHidden:
 		f.hide()
 		f.storeDraft()
+		f.releasePicture()
 	case tickMsg:
 		if f.ticks(msg) {
 			if !time.Now().Before(f.rest) {
@@ -97,6 +101,7 @@ func (f *File) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		f.answered(msg)
 	}
 	f.syncMarkdown()
+	f.syncMedia()
 	f.recolor()
 	return f.flush(), done
 }
@@ -104,6 +109,8 @@ func (f *File) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 // answered takes the answers of its own commands and the choices of the user.
 func (f *File) answered(msg tea.Msg) {
 	switch msg := msg.(type) {
+	case mediaTick:
+		f.mediaTicks(msg)
 	case blameMsg:
 		f.chosen(msg)
 	case draftMsg:
@@ -227,7 +234,7 @@ func (f *File) viewKey(msg tea.KeyPressMsg) (done bool) {
 			f.startEdit()
 		}
 	case f.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
-		return !f.stopMoving() && !f.leaveBlame()
+		return !f.stopMoving() && !f.stopPicture() && !f.leaveBlame()
 	default:
 		f.barKey(msg.String())
 	}
@@ -239,6 +246,8 @@ func (f *File) barKey(key string) {
 	switch {
 	case key == barLoad && f.doc.stopped:
 		f.loadAgain()
+	case key == barLoad && f.media != nil:
+		f.loadPictureAgain()
 	case key == barCopyPath:
 		f.withPath(false)
 	case key == barInsertPath:
@@ -313,7 +322,7 @@ func (f *File) View(width, height int, focused bool) (string, *tea.Cursor) {
 		f.viewText(g, f.shownDoc())
 	}
 	lines, targets := look.Dock(g.lines, g.targets, height, foot, footTargets)
-	f.targets, f.drawn = targets, f.buttons()
+	f.targets, f.drawn = targets, append(f.buttons(), f.mediaActions()...)
 	return strings.Join(lines, "\n"), nil
 }
 
@@ -348,6 +357,8 @@ func (f *File) viewNotes(g *page, d *document) {
 func (f *File) viewText(g *page, d *document) {
 	f.viewNotes(g, d)
 	switch {
+	case f.showsMedia():
+		f.viewMedia(g, f.media)
 	case d.message != "" && (d.stopped || d.content.Status == api.FileTooLarge):
 		f.warn(g, d.message)
 	case d.message != "":

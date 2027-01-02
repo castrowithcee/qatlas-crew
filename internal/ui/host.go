@@ -95,6 +95,7 @@ type Host interface {
 	DownloadZip(at []api.FilesAt, name string, sent tea.Msg)
 	DragHost
 	PreviewHost
+	PictureHost
 	UndoHost
 	RenameHost
 	PermissionsHost

@@ -115,7 +115,7 @@ func (f *File) Actions() []look.Action {
 	if f.blame == nil && !f.Editing() && f.doc.view != nil && !f.client.Blames() {
 		out = append(out, look.Action{ID: doBlame, Label: "Blame"}) // which offers the update
 	}
-	return f.described(out)
+	return f.described(append(out, f.mediaActions()...))
 }
 
 // blameButtons adds what turns the commits of the lines on and off.
@@ -143,6 +143,9 @@ func (f *File) Typing() bool { return f.Editing() || f.searching() }
 
 // do runs an action that has no key.
 func (f *File) do(id string) bool {
+	if f.doPicture(id) {
+		return true
+	}
 	switch id {
 	case doEndSudo:
 		f.stopSudo()
@@ -170,6 +173,11 @@ func (f *File) do(id string) bool {
 		f.stopBlame()
 		return true
 	}
+	return f.doElse(id)
+}
+
+// doElse is do for what depends on the editor or goes to the preview.
+func (f *File) doElse(id string) bool {
 	switch {
 	case f.Editing() && id == doGenerate:
 		f.generate(f.buf)
@@ -186,7 +194,7 @@ func (f *File) do(id string) bool {
 }
 
 func (f *File) previewButtons() (out []look.Action) {
-	if canPreview(f.path) {
+	if canPreview(f.path) || f.showsMedia() {
 		out = append(out, look.Action{ID: doPreview, Label: previewLabels[doPreview]})
 	}
 	if f.host != nil && f.host.Previewing() {
