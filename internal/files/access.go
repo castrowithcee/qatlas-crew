@@ -31,11 +31,8 @@ var device = sync.OnceValues(func() (*local.FS, error) { return local.New(local.
 
 // Access is the way for the operations of the kit into the folder of a Tree. The kit confines no path. Every call for an
 // entry of the folder therefore goes through the open folder, as in the methods of Tree, and no link leads it out, also
-// not one that another program puts in the way at that moment. A path that comes from a request goes through Path
-// before the kit gets it.
-//
-// Only a move between the folder and a trash outside of it or in the home folder names both to the system. It follows a
-// link that replaces a folder on the way right after the check.
+// not one that another program puts in the way at that moment. A move into the trash or out of it goes from one open
+// folder to another. A path that comes from a request goes through Path before the kit gets it.
 //
 // Nothing here replaces the content of a file: that is fsys.ErrUnsupported.
 type Access struct {
