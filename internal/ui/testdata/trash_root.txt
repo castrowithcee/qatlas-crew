@@ -27,7 +27,7 @@
 |     │                                                                                              │     |
 |     │                                                                                       Close  │     |
 |     ╰──────────────────────────────────────────────────────────────────────────────────────────────╯     |
-| ◖                                                                                                        |
+| 🖰                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |dddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbb|

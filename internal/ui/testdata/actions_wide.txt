@@ -27,7 +27,7 @@
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
-| ◖   ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ompt |
+| 🖰   ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ompt |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcdccc|
 |eeeeebdfffffffgdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|

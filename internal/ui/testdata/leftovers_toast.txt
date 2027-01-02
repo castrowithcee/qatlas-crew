@@ -21,7 +21,7 @@
 |                         │                                                                                |
 |                         │                                                        i Processes left behind |
 |        « Collapse                                                                  Click to see them.    |
-| ◖                                                                                                        |
+| 🖰                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccccccccbcccccccccccccccbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

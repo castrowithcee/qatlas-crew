@@ -71,34 +71,17 @@ func (m *Model) statusParts(r Rect) []statusPart {
 	return out
 }
 
-// standParts lays out what the status line says in r, first where right-clicks go. The words for that are the first to go
-// in little room, its icon stays.
+// standParts lays out what the status line says in r, first where right-clicks go.
 func (m *Model) standParts(r Rect) []statusPart {
 	if r.Height == 0 {
 		return nil
 	}
-	mouse := m.statusMousePart(true)
-	if m.standWidth()+mouse.at.Width > r.Width {
-		mouse = m.statusMousePart(false)
-	}
+	mouse := m.statusMousePart()
 	if mouse.at.Width == 0 {
 		return m.gitParts(r)
 	}
 	mouse.at.X, mouse.at.Y = r.X, r.Y
 	return append([]statusPart{mouse}, m.gitParts(Rect{r.X + mouse.at.Width, r.Y, r.Width - mouse.at.Width, 1})...)
-}
-
-// standWidth is the room the parts of gitParts take uncut.
-func (m *Model) standWidth() int {
-	text := m.statusText()
-	width := 2 + m.spansWidth(text.spans) + m.method.StringWidth(text.dir)
-	if len(text.spans) > 0 && text.dir != "" {
-		width += statusGap
-	}
-	for _, p := range append([]statusPart{m.statusVersion(), m.statusTransfer(), m.statusEditPrompt()}, m.statusSnippetParts()...) {
-		width += p.at.Width
-	}
-	return width
 }
 
 // gitParts lays out the rest of the status line in r: the stand of the focused pane on the left, only as wide as its text,

@@ -53,7 +53,7 @@
 |                 │ ✓ ok       temporary files of terminals                             ▕│                 |
 |                 │                                                                      │                 |
 |        « Collaps│                                                         Close   Fix  │                 |
-| ◖               ╰──────────────────────────────────────────────────────────────────────╯               § |
+| 🖰               ╰──────────────────────────────────────────────────────────────────────╯               § |
 
 |aaaaaaaaaaaaaaabaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdddeeeeeeeeeeeeee|
 |ffffffffffffeeeeecdgggggghdddddddddddddddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeddddcddddddddddddddddd|

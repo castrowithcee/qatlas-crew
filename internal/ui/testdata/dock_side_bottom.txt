@@ -27,7 +27,7 @@
 |                         │                                                                   │bold evil                                                         |
 |                         │                                                                   │                                                                  |
 |        « Collapse                                                                      Collapse ⌄                                                              |
-| ◖                                                                                                                                                              |
+| 🖰                                                                                                                                                              |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceffffffffbcccccccccbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

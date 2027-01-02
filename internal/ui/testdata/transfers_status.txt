@@ -21,7 +21,7 @@
 |                         │╭──────────────────────────────────────────────╮                                |
 |                         ││● 4 copied, paste in any folder on any machine│                                |
 |        « Collapse        ╰──────────────────────────────────────────────╯                                |
-| ◖                                                                                           2 copies 0 % |
+| 🖰                                                                                           2 copies 0 % |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddccccccccccccbbbbbbbbbbbbbbbbbbbeffffffffccccccccccccbbbbbbbbbbbbbbbbbccc|

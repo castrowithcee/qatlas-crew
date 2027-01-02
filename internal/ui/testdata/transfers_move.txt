@@ -21,7 +21,7 @@
 |                         │╭───────────────────────────────────────╮         │                             |
 |                         ││● Not all could be moved, see Transfers│         │                             |
 |        « Collapse        ╰───────────────────────────────────────╯         │         Collapse »          |
-| ◖                                                                                                        |
+| 🖰                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceffffffffccccccccccccbbbbeffffffffccccccccccccbbbbbeddddddddddddbbbbbbbbbbcccbccc|

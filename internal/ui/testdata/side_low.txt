@@ -2,7 +2,7 @@
 | ❖ Spaces 3  ⚇ Agents 2  │ ⚇ 1  ×   +   ◫ Split                                 |
 | ● api · 1              ▕│                                                      |
 |        « Collapse                                                              |
-| ◖                                                                ✎ Edit prompt |
+| 🖰                                                                ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ccccccccccccdddddddddddddeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
