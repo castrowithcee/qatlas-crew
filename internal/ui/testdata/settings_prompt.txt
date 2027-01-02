@@ -5,21 +5,21 @@
 |   │ │ ⌕ Search all settings                                                                        │ │   |
 |   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
 |   │                                                                                                  │   |
-|   │  Appearance       │ Key                                                            ctrl+g        │   |
-|   │  Sidebar          │ With ctrl or alt, or f1 to f12. Empty for none                               │   |
-|   │  Tabs             │                                                                              │   |
-|   │  Panes            │ Opens                                                          line       ▾  │   |
-|   │  Mouse            │ Where you last put the editor. The narrow view has the line                  │   |
-|   │  Terminal         │ or the whole screen                                                          │   |
-|   │  Machines         │                                                                              │   |
-|   │  Integrations     │ Always open                                                           ○ off  │   |
-|   │  Sentinel         │ A line under every agent, without the agent's / and @ lists. enter           │   |
-|   │  Prompt editor    │ starts a new line, ctrl+enter sends                                          │   |
-|   │  Keys             │                                                                              │   |
-|   │  Snippets         │                                                                              │   |
-|   │  Files            │                                                                              │   |
-|   │  Notifications    │                                                                              │   |
-|   │  Updates          │                                                                              │   |
+|   │  Tabs            ▕│ Key                                                            ctrl+g        │   |
+|   │  Panes           ▕│ With ctrl or alt, or f1 to f12. Empty for none                               │   |
+|   │  Mouse           ▐│                                                                              │   |
+|   │  Terminal        ▐│ Opens                                                          line       ▾  │   |
+|   │  Machines        ▐│ Where you last put the editor. The narrow view has the line                  │   |
+|   │  Integrations    ▐│ or the whole screen                                                          │   |
+|   │  Sentinel        ▐│                                                                              │   |
+|   │  Prompt editor   ▐│ Always open                                                           ○ off  │   |
+|   │  Keys            ▐│ A line under every agent, without the agent's / and @ lists. enter           │   |
+|   │  Snippets        ▐│ starts a new line, ctrl+enter sends                                          │   |
+|   │  Files           ▐│                                                                              │   |
+|   │  Large files     ▐│                                                                              │   |
+|   │  Notifications   ▐│                                                                              │   |
+|   │  Updates         ▐│                                                                              │   |
+|   │  Input methods   ▐│                                                                              │   |
 |   │                   │                                                                              │   |
 | 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯pt |
 
@@ -30,21 +30,21 @@
 |eeebebeeejjjjjjjjjjjjjjjjjjjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebebeee|
 |eeebebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebeee|
 |eeebeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegggggggebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeebeee|
-|eeebellllllllllllllllllgegggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeigefffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkebeee|
+|eeebeeeeeeeeeeeeeeeeeeigeggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebelllllllllllllllllggefffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegggggggebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |cccbeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeee|
 

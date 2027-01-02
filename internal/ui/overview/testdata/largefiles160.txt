@@ -1,6 +1,6 @@
  ≡ Qatlas Crew ▾   + New space   ▱ Files                                                                                                          ↯ Actions   ⤢
  ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ⊞ Overview ×   +   ◫ Split                                                                                        ⊞   ▱   ⎇
- · demo                  │  ‹ demo  Large files  ● files 3  ○ functions 2  ○ all 40                                                     ❐ Copy list   ↻ Refresh
+ · demo                  │  ‹ demo  Large files  ● files 3  ○ functions 2  ○ all 40                                          ❐ Copy list   ✲ Limits   ↻ Refresh
    main                  │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │ □ File                                                                                             Lines     Chars▾   Tokens  30 days
                          │ □ ▲ api.go  internal/server/                                                                       1,240     48,213   ~12.1k      31×

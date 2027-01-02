@@ -161,6 +161,10 @@
       {
         "name": "overview.large",
         "summary": "the server says which files and functions of a repository are over their limits"
+      },
+      {
+        "name": "overview.limits",
+        "summary": "the server reads and changes the shared limits of long files"
       }
     ]
   },
@@ -442,6 +446,8 @@
             "overview.repo",
             "overview.code",
             "overview.large",
+            "overview.limits",
+            "overview.limits.set",
             "git.status",
             "git.diff",
             "git.log",
@@ -4032,6 +4038,324 @@
           "truncated": {
             "description": "entries were left out",
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "overview.limits",
+      "summary": "Read the shared limits of long files",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "repo": {
+            "description": "repository as git.repos lists it, empty for the folder of the space",
+            "type": "string"
+          },
+          "space": {
+            "description": "space of the repository, or a worktree group or a tab without a terminal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "allowed": {
+            "description": "files and functions of the project with limits of their own",
+            "items": {
+              "properties": {
+                "function": {
+                  "description": "function of the file, empty for the file, untrusted",
+                  "type": "string"
+                },
+                "limits": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "properties": {
+                          "rule": {
+                            "description": "rule of the shared limits",
+                            "type": "string"
+                          },
+                          "value": {
+                            "description": "highest value that is allowed, -1 for any",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "rule",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "limits of its own"
+                },
+                "path": {
+                  "description": "file below the root of the project, untrusted",
+                  "type": "string"
+                },
+                "reason": {
+                  "description": "why it is allowed, untrusted",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "reason",
+                "limits"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "problem": {
+            "description": "why the file of the limits cannot be read",
+            "type": "string"
+          },
+          "project": {
+            "description": "folder of the project, empty without one",
+            "type": "string"
+          },
+          "project_show": {
+            "description": "what the project says about showing them",
+            "type": "boolean"
+          },
+          "project_skip": {
+            "description": "folders left out in the project besides those",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rules": {
+            "description": "limit of each rule",
+            "items": {
+              "properties": {
+                "all": {
+                  "description": "limit for all projects, -1 for none, left out for the built-in one",
+                  "type": "integer"
+                },
+                "default": {
+                  "description": "built-in limit, -1 for none",
+                  "type": "integer"
+                },
+                "project": {
+                  "description": "limit of the project, -1 for none, left out for the one for all projects",
+                  "type": "integer"
+                },
+                "rule": {
+                  "description": "rule of the shared limits",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rule",
+                "default"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "show": {
+            "description": "long files are shown where a project says nothing else",
+            "type": "boolean"
+          },
+          "skip": {
+            "description": "folders left out in all projects",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "overview.limits.set",
+      "summary": "Change the shared limits of long files",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "change": {
+            "description": "set, reset, show, skip-add, skip-remove, allow or disallow",
+            "type": "string"
+          },
+          "folder": {
+            "description": "folder that is left out",
+            "type": "string"
+          },
+          "function": {
+            "description": "function of the file, empty for the file",
+            "type": "string"
+          },
+          "path": {
+            "description": "file to allow or no longer allow, below the root of the repository",
+            "type": "string"
+          },
+          "project": {
+            "description": "change the values of the project, not those for all projects",
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "why the size is fine",
+            "type": "string"
+          },
+          "repo": {
+            "description": "repository as git.repos lists it, empty for the folder of the space",
+            "type": "string"
+          },
+          "rules": {
+            "description": "rules of the shared limits, one for set",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "show": {
+            "description": "whether long files are shown, left out for the level above",
+            "type": "boolean"
+          },
+          "space": {
+            "description": "space of the repository, or a worktree group or a tab without a terminal",
+            "type": "string"
+          },
+          "value": {
+            "description": "limit to set, -1 for none",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "space",
+          "change"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "allowed": {
+            "description": "files and functions of the project with limits of their own",
+            "items": {
+              "properties": {
+                "function": {
+                  "description": "function of the file, empty for the file, untrusted",
+                  "type": "string"
+                },
+                "limits": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "properties": {
+                          "rule": {
+                            "description": "rule of the shared limits",
+                            "type": "string"
+                          },
+                          "value": {
+                            "description": "highest value that is allowed, -1 for any",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "rule",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "limits of its own"
+                },
+                "path": {
+                  "description": "file below the root of the project, untrusted",
+                  "type": "string"
+                },
+                "reason": {
+                  "description": "why it is allowed, untrusted",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "reason",
+                "limits"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "problem": {
+            "description": "why the file of the limits cannot be read",
+            "type": "string"
+          },
+          "project": {
+            "description": "folder of the project, empty without one",
+            "type": "string"
+          },
+          "project_show": {
+            "description": "what the project says about showing them",
+            "type": "boolean"
+          },
+          "project_skip": {
+            "description": "folders left out in the project besides those",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rules": {
+            "description": "limit of each rule",
+            "items": {
+              "properties": {
+                "all": {
+                  "description": "limit for all projects, -1 for none, left out for the built-in one",
+                  "type": "integer"
+                },
+                "default": {
+                  "description": "built-in limit, -1 for none",
+                  "type": "integer"
+                },
+                "project": {
+                  "description": "limit of the project, -1 for none, left out for the one for all projects",
+                  "type": "integer"
+                },
+                "rule": {
+                  "description": "rule of the shared limits",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rule",
+                "default"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "show": {
+            "description": "long files are shown where a project says nothing else",
+            "type": "boolean"
+          },
+          "skip": {
+            "description": "folders left out in all projects",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"

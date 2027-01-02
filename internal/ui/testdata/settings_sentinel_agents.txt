@@ -18,10 +18,10 @@
 |   │  Keys             │ The check runs with it.                                                     ▐│   |
 |   │  Snippets         │                                                                             ▐│   |
 |   │  Files            │ Claude Code  protected                                                      ▐│   |
-|   │  Notifications    │                                                                             ▐│   |
-|   │  Updates          │ Codex  not confirmed                                                        ▐│   |
-|   │  Input methods    │ Crew cannot tell whether Codex trusts the current hook, check /hooks in     ▐│   |
-|   │                   │ Codex. Codex runs a new or changed hook only after you trust it: open /hooks▕│   |
+|   │  Large files      │                                                                             ▐│   |
+|   │  Notifications    │ Codex  not confirmed                                                        ▐│   |
+|   │  Updates          │ Crew cannot tell whether Codex trusts the current hook, check /hooks in     ▐│   |
+|   │  Input methods    │ Codex. Codex runs a new or changed hook only after you trust it: open /hooks▕│   |
 |   │                   │ in Codex.                                                                   ▕│   |
 |   │                   │                                                                             ▕│   |
 |   │                   │ Kimi Code  protected                                                        ▕│   |

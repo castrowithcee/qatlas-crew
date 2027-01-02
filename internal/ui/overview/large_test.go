@@ -12,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
@@ -84,9 +85,15 @@ func overLimits() *measured {
 type recorder struct {
 	ui.Host
 	copied, path, lacks string
+	limits              string
+	asked               ui.Question
 	opened              []string
 }
 
+func (r *recorder) LargeLimits(_ state.ID, repo string) {
+	r.limits = "repo " + repo
+}
+func (r *recorder) Ask(q ui.Question)    { r.asked = q }
 func (r *recorder) Copy(text string)     { r.copied = text }
 func (r *recorder) CopyPath(path string) { r.path = path }
 func (r *recorder) Outdated(lacks string) {
@@ -167,11 +174,11 @@ func TestLargeSelectsAndCopies(t *testing.T) {
 	f.key("ctrl+a")
 	f.has("3 files")
 
-	f.area.largeDo(largeMsg{"line", bigFile("a\x1b[31m\n\u202eb.go", 1, 1, 0)})
+	f.area.largeDo(largeMsg{do: "line", e: bigFile("a\x1b[31m\n\u202eb.go", 1, 1, 0)})
 	if strings.ContainsAny(r.copied, "\x1b\n\u202e") {
 		t.Errorf("control characters in %q", r.copied)
 	}
-	f.area.largeDo(largeMsg{"path", bigFile("go.mod", 1, 1, 0)})
+	f.area.largeDo(largeMsg{do: "path", e: bigFile("go.mod", 1, 1, 0)})
 	if r.path != "go.mod" {
 		t.Errorf("path %q", r.path)
 	}
@@ -288,4 +295,45 @@ func TestLargeFromTheActions(t *testing.T) {
 	}
 	f.send(tea.KeyPressMsg{Code: tea.KeyEnter})
 	f.wait("the list", func() bool { return f.shows("architecture.md") })
+}
+
+func TestLargeLimitsAndAllowing(t *testing.T) {
+	f, r := showLarge(t, 100, 20, overLimits())
+	var sent api.OverviewLimitsChange
+	var mu sync.Mutex
+	f.server.Answer(api.MethodOverviewSetLimits, func(raw json.RawMessage) (any, string) {
+		mu.Lock()
+		defer mu.Unlock()
+		_ = json.Unmarshal(raw, &sent)
+		return api.OverviewLimits{}, ""
+	})
+	f.click("Limits")
+	if r.limits != "repo " {
+		t.Errorf("limits %q", r.limits)
+	}
+	list := f.area.at.large.shown()
+	choices := f.area.largeChoices(0)
+	i := slices.IndexFunc(choices, func(c ui.Choice) bool { return c.Label == "Allow this size…" })
+	if i < 0 {
+		t.Fatalf("no such entry in %+v", choices)
+	}
+	f.area.largeDo(choices[i].Msg.(largeMsg))
+	if r.asked.Title != "Allow this size?" || r.asked.Named == nil {
+		t.Fatalf("asked %+v", r.asked)
+	}
+	f.area.largeDo(r.asked.Named("one document").(largeMsg))
+	f.wait("the change", func() bool { mu.Lock(); defer mu.Unlock(); return sent.Change != "" })
+	mu.Lock()
+	defer mu.Unlock()
+	if sent.Change != api.LimitsAllow || sent.Path != list[0].Path || sent.Reason != "one document" {
+		t.Errorf("sent %+v", sent)
+	}
+}
+
+func TestLargeAllowingOnAnOlderServer(t *testing.T) {
+	f, r := showLarge(t, 100, 20, overLimits(), proto.CapLargeLimits)
+	f.area.largeDo(largeMsg{do: "ask", e: bigFile("a.go", 600, 1, 0)})
+	if r.lacks != "Allowing a size" {
+		t.Errorf("lacks %q", r.lacks)
+	}
 }

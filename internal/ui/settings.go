@@ -43,6 +43,7 @@ type settingsControl struct {
 	choices []settingChoice // of a list
 	run     func(m *Model, p *settingsPage)
 	tip     string // instead of the usual tooltip
+	muted   bool   // a value that is taken from the level above
 }
 
 type controlKind int
@@ -171,6 +172,8 @@ var settingsSections = []settingsSection{
 		settingRow{"files_show_hidden", "Hidden entries", "Those whose name starts with a dot", onOff},
 		settingRow{"files_show_git", ".git", "Shows only while hidden entries do", onOff},
 	)},
+	{name: largeName, items: limitItems, load: (*Model).loadLimits,
+		find: "limit lines characters tokens size long functions branches folders allowed project"},
 	{name: "Notifications", items: settingRows(
 		settingRow{"notify_delivery", "Tell about waiting agents", "When an agent waits for an answer or is done", []settingChoice{{"off", config.DeliveryOff},
 			{"in crew", config.DeliveryCrew}, {"terminal", config.DeliveryTerminal}, {"system", config.DeliverySystem}}},

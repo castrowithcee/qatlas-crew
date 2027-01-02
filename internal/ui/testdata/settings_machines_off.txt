@@ -5,21 +5,21 @@
 | ▾ │ │ ⌕ Search all settings                                                                        │ │   |
 | · │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
 |   │                                                                                                  │   |
-|   │  Appearance       │ Work on another computer from this window. Its spaces stand in the sidebar   │   |
-|   │  Sidebar          │ next to yours.                                                               │   |
-|   │  Tabs             │ Programs you start there run there and go on when you close qcrew or lose    │   |
-|   │  Panes            │ the connection.                                                              │   |
-|   │  Mouse            │                                                                              │   |
-|   │  Terminal         │ ○ one  switched off, not in the sidebar                      ○ off   ⋯ More  │   |
-|   │  Machines         │ one                                                                          │   |
-|   │  Integrations     │                                                                              │   |
-|   │  Sentinel         │ ● two  connected, 1 space                                     ● on   ⋯ More  │   |
-|   │  Prompt editor    │ two                                                                          │   |
-|   │  Keys             │                                                                              │   |
-|   │  Snippets         │ Pick one from your ssh config or enter it once. qcrew asks before it         │   |
-|   │  Files            │ installs itself there.                                                       │   |
-|   │  Notifications    │  + Add machine                                                               │   |
-|   │  Updates          │                                                                              │   |
+|   │  Appearance      ▐│ Work on another computer from this window. Its spaces stand in the sidebar   │   |
+|   │  Sidebar         ▐│ next to yours.                                                               │   |
+|   │  Tabs            ▐│ Programs you start there run there and go on when you close qcrew or lose    │   |
+|   │  Panes           ▐│ the connection.                                                              │   |
+|   │  Mouse           ▐│                                                                              │   |
+|   │  Terminal        ▐│ ○ one  switched off, not in the sidebar                      ○ off   ⋯ More  │   |
+|   │  Machines        ▐│ one                                                                          │   |
+|   │  Integrations    ▐│                                                                              │   |
+|   │  Sentinel        ▐│ ● two  connected, 1 space                                     ● on   ⋯ More  │   |
+|   │  Prompt editor   ▐│ two                                                                          │   |
+|   │  Keys            ▐│                                                                              │   |
+|   │  Snippets        ▐│ Pick one from your ssh config or enter it once. qcrew asks before it         │   |
+|   │  Files           ▐│ installs itself there.                                                       │   |
+|   │  Large files     ▕│  + Add machine                                                               │   |
+|   │  Notifications   ▕│                                                                              │   |
 |   │                   │                                                                              │   |
 | 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -30,21 +30,21 @@
 |ebbbebeeejjjjjjjjjjjjjjjjjjjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebebeee|
 |ehebebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebeee|
 |eeebeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggfffggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeekkkkkkkeccccccccebeee|
-|eeebeiiiiiiiiiiiiiiiiiigegggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegellfffggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeelllllleccccccccebeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeccccccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggfffggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeekkkkkkkeccccccccebeee|
+|eeebeiiiiiiiiiiiiiiiiiggegggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggellfffggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeelllllleccccccccebeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeeggeggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeehgeccccccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeeeeeeeeeeeeeeeeeehgeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |cccbeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeee|
 

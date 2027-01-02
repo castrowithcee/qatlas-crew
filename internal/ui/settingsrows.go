@@ -155,6 +155,8 @@ func (p *settingsPage) controlStyle(c settingsControl) uv.Style {
 		return t.Quiet
 	case c.kind == listControl && c.key == p.list:
 		return t.Selected
+	case c.muted:
+		return uv.Style{Fg: t.Quiet.Fg, Bg: t.Field.Bg}
 	case c.kind == listControl || c.kind == valueControl:
 		return t.Field
 	case c.on:

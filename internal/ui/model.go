@@ -232,6 +232,7 @@ func (m *Model) finish() tea.Cmd {
 		m.dropModal() // it could not be closed
 	}
 	m.askLarge()
+	m.followLimits()
 	m.askTransfers()
 	m.askClones()
 	m.showAddress()

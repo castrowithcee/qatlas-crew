@@ -1,6 +1,6 @@
   ‹ demo  Large files  ● files 3
   ○ functions 2  ○ all 40
- ❐ Copy list   ↻ Refresh
+ ❐ Copy list   ✲ Limits   ↻ Refresh
 ────────────────────────────────────────
  □ File                   Lines   Chars▾
  □ ▲ api.go  internal/…   1,240   48,213

@@ -137,4 +137,5 @@ var Capabilities = []Entry{
 	{proto.CapGitCompare, "the server compares two commits or branches"},
 	{proto.CapPanePaths, "the server finds the files and folders that the screen of a pane names"},
 	{proto.CapLargeFiles, "the server says which files and functions of a repository are over their limits"},
+	{proto.CapLargeLimits, "the server reads and changes the shared limits of long files"},
 }

@@ -130,10 +130,10 @@ type Server struct {
 	gitFolders  map[state.ID]api.GitFolder
 	names       map[state.ID]pendingName // see followNames
 
-	gitWake  chan struct{} // capacity 1: look at git now
-	gitSlots chan struct{} // one held for each repository that is watched right now
-	folders  *folderWatch
-	ruleWake chan struct{} // capacity 1: the settings were read again
+	gitWake, largeNow chan struct{} // capacity 1: look at git, or for long files, now
+	gitSlots          chan struct{} // one held for each repository that is watched right now
+	folders           *folderWatch
+	ruleWake          chan struct{} // capacity 1: the settings were read again
 
 	settings *config.Manager // nil without a settings file
 
@@ -190,7 +190,7 @@ func New(o Options) *Server {
 		clients:    map[*client]struct{}{},
 		eventWaits: map[chan struct{}]struct{}{},
 		git:        map[state.ID]api.Git{},
-		gitWake:    make(chan struct{}, 1),
+		gitWake:    make(chan struct{}, 1), largeNow: make(chan struct{}, 1),
 		gitSlots:   make(chan struct{}, gitParallel),
 		folders:    newFolderWatch(),
 		gitFolders: map[state.ID]api.GitFolder{},
