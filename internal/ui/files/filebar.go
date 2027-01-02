@@ -22,7 +22,11 @@ const (
 )
 
 // headButtons are the actions at the top right: only what applies now.
-func (f *File) headButtons() (out []look.Action) {
+func (f *File) headButtons() []look.Action {
+	return append(f.stopButtons(), f.fileButtons()...)
+}
+
+func (f *File) fileButtons() (out []look.Action) {
 	if f.Editing() {
 		return append(f.viewButtons(), f.secretButtons()...) // the others are below
 	}
@@ -32,7 +36,7 @@ func (f *File) headButtons() (out []look.Action) {
 	if f.editable() {
 		out = append(out, look.Action{Key: "e", Label: "Edit"})
 	}
-	out = append(out, f.viewButtons()...)
+	out = append(append(f.doc.loadButtons(), out...), f.viewButtons()...)
 	if f.needsSudo() {
 		out = append(out, look.Action{Key: barUseSudo, Label: "Use sudo"})
 	}
@@ -139,11 +143,13 @@ func (f *File) Typing() bool { return f.Editing() || f.searching() }
 
 // do runs an action that has no key.
 func (f *File) do(id string) bool {
-	if id == doEndSudo {
+	switch id {
+	case doEndSudo:
 		f.stopSudo()
 		return true
-	}
-	switch id {
+	case doStop, doUpdate:
+		f.doLoading(id)
+		return true
 	case doSource, doFormatted:
 		f.Markdown.SetMarkdownSource(id == doSource)
 		return true

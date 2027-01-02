@@ -101,6 +101,9 @@ const (
 	// CapFilesCopy means that the server copies and moves files within its machine
 	// by itself, see the method "files.copy" of package api.
 	CapFilesCopy = "files.copy"
+	// CapFilesText means that the server reads and saves texts in parts, and keeps
+	// drafts by what has changed, see the methods "files.text" of package api.
+	CapFilesText = "files.text"
 	// CapFilesArchive means that "files.list" and "files.read" lead into archives, see
 	// package api.
 	CapFilesArchive = "files.archive"

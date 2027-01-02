@@ -1064,6 +1064,12 @@ or of the worktree.
   it searches the text and switches wrapping and line numbers. `Copy path` (`c`) and `Insert path` (`i`, into the
   terminal used last in the space) are at the top, the first also in the menu of the tab. [Drag to copy](#copying) from
   it or from the matches of `Find text`.
+- Text files of up to 20 MiB open and can be edited, also on another machine, but have syntax colors only up to 5 MiB.
+  Over 20 MiB only the size shows. A large file shows its progress while it loads or saves, and the rest of
+  `qcrew` goes on meanwhile. `Stop` or `esc` ends it: loading can be started again with `Try again` (`r`), and when
+  saving, the file stays as it was and your changes stay in the editor. Over 1 MiB, the search is only in the editor
+  and `Fill values` is off. If the server there is too old, it opens files of up to 1 MiB, and `qcrew` offers to update
+  it. Files in an archive also open up to 1 MiB.
 - Markdown files (`.md`, `.markdown`) open formatted, with headings, lists and tables drawn and frontmatter as names and
   values, also in the editor: there only the block with the cursor shows its Markdown. `Source`, above the file, shows
   the text as it is and `Formatted` goes back. The menu of a file in the list opens it the other way. `qcrew` remembers

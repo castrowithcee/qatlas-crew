@@ -3,15 +3,14 @@ package files
 import (
 	"bytes"
 	"encoding/binary"
-	"encoding/json"
-	"slices"
+	"strings"
 	"time"
 	"unicode/utf16"
 	"unicode/utf8"
 )
 
 const (
-	// MaxRead is the largest file that is read as text.
+	// MaxRead is the largest file that Read takes as text, and Save writes.
 	MaxRead = 1 << 20
 	// maxEncoded bounds the text as it travels: escaping in JSON makes it longer, and a frame holds 2 MiB.
 	maxEncoded = 3 << 19
@@ -54,22 +53,22 @@ func (t *Tree) Read(rel string) (Content, error) {
 		return Content{}, err
 	}
 	defer func() { _ = f.Close() }()
-	v, err := versionOf(f, info)
+	v, err := versionOf(f, info, whole)
 	if err != nil {
 		return Content{}, err
 	}
-	return v.content(), nil
+	return v.content(whole), nil
 }
 
 // content is the file as Read returns it.
-func (v version) content() Content {
-	c := contentOf(v.data, v.info.Size(), v.info.ModTime(), v.revision)
+func (v version) content(most bounds) Content {
+	c := contentOf(v.data, v.info.Size(), v.info.ModTime(), v.revision, most)
 	c.Owner = foreignOwner(v.info)
 	return c
 }
 
 // contentOf is Content for a file with these bytes, none for one too large to read.
-func contentOf(data []byte, size int64, modified time.Time, revision string) Content {
+func contentOf(data []byte, size int64, modified time.Time, revision string, most bounds) Content {
 	c := Content{Status: StatusTooLarge, Size: size, Modified: modified, Revision: revision}
 	if data == nil {
 		return c
@@ -80,7 +79,7 @@ func contentOf(data []byte, size int64, modified time.Time, revision string) Con
 		c.Status = StatusBinary
 		return c
 	}
-	if wire, _ := json.Marshal(text); len(wire) <= maxEncoded {
+	if most.fits(text) {
 		c.Status, c.Text, c.Encoding, c.EOL = StatusText, text, encoding, eolOf(text)
 	}
 	return c
@@ -107,16 +106,21 @@ func decode(data []byte) (text, encoding string, ok bool) {
 	if len(data)%2 != 0 {
 		return "", "", false
 	}
-	units := make([]uint16, len(data)/2-1)
-	for i := range units {
-		units[i] = order.Uint16(data[2*i+2:])
-		if units[i] == 0 {
+	var out strings.Builder
+	out.Grow(len(data) / 2)
+	for i := 2; i < len(data); i += 2 {
+		r := rune(order.Uint16(data[i:]))
+		if utf16.IsSurrogate(r) && i+2 < len(data) {
+			i += 2
+			r = utf16.DecodeRune(r, rune(order.Uint16(data[i:])))
+			if r == utf8.RuneError {
+				return "", "", false // a lone surrogate: saving would change bytes
+			}
+		}
+		if r == 0 || utf16.IsSurrogate(r) {
 			return "", "", false
 		}
+		out.WriteRune(r)
 	}
-	runes := utf16.Decode(units)
-	if !slices.Equal(utf16.Encode(runes), units) { // a lone surrogate: saving would change bytes
-		return "", "", false
-	}
-	return string(runes), encoding, true
+	return out.String(), encoding, true
 }

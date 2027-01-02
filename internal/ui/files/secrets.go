@@ -42,6 +42,9 @@ type (
 
 // empty are the places of the text that want a value. A text too large to search has none.
 func (b *buffer) empty() []secretfill.Field {
+	if b.large {
+		return nil // not even the text is made for it, which takes its time
+	}
 	if b.places == nil || b.places.changes != b.changes {
 		text, _ := b.editor.Snapshot()
 		fields, _ := secretfill.Find(text)
@@ -82,6 +85,10 @@ func (f *File) insertSecret(msg secretMsg) {
 
 func (f *File) fillValues(b *buffer) {
 	if b.compare != nil {
+		return
+	}
+	if b.large {
+		b.say("Fill values is off: the text is too large to search.", false)
 		return
 	}
 	_, revision := b.editor.Snapshot()
@@ -130,7 +137,7 @@ func (f *File) textMenu(b *buffer, x, y int) {
 		choices = append(choices, ui.Choice{Label: "Copy", Msg: editCopyMsg{b}, Key: keyCopy}, ui.Choice{})
 	}
 	choices = append(choices, ui.Choice{Label: "Generate...", Msg: ui.ActionMsg{ID: doGenerate}})
-	if len(b.empty()) > 0 {
+	if b.large || len(b.empty()) > 0 {
 		choices = append(choices, ui.Choice{Label: "Fill values...", Msg: ui.ActionMsg{ID: doFill}})
 	}
 	f.host.OpenMenu(x, y, choices)

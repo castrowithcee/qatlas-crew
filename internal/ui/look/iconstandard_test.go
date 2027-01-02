@@ -65,7 +65,7 @@ var meanings = map[tui.Meaning][]string{
 	tui.MeaningPull:         {"Pull"},
 	tui.MeaningPush:         {"Push"},
 	tui.MeaningRedo:         {"Redo"},
-	tui.MeaningRefresh:      {"Refresh", "Sync now", "Reconnect", "Read the settings file again", "Another"},
+	tui.MeaningRefresh:      {"Refresh", "Sync now", "Reconnect", "Read the settings file again", "Another", "Try again"},
 	tui.MeaningRename: {"Rename", "Rename the pane", "Rename the tab", "Rename the space", "Rename pane", "Rename tab",
 		"Rename space"},
 	tui.MeaningResize: {"Resize the group", "Resize the group to the left", "Resize the group downwards", "Resize the group upwards",

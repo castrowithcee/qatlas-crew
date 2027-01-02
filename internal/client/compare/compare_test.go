@@ -2,6 +2,7 @@ package compare
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-kit/treediff"
@@ -89,5 +90,34 @@ func TestStoppedBeforeReadabilityIsKnownNothingIsSame(t *testing.T) {
 	some, _ := c.Entries(10, treediff.Same)
 	if s := c.Status(); s.State != Stopped || s.Counts[treediff.Same] != 0 || s.Counts[treediff.Maybe] != 1 || len(some) != 0 {
 		t.Errorf("%+v %v", s, some)
+	}
+}
+
+// sized is a machine whose files have a size.
+type sized struct {
+	machine
+	size int64
+}
+
+func (s sized) List(context.Context, api.TransferList) (api.TransferListed, error) {
+	return api.TransferListed{Entries: []api.TransferEntry{{Kind: api.FileKindFile, Size: s.size, Revision: "r"}}}, nil
+}
+
+func (s sized) Read(_ context.Context, p api.TransferRead) (api.TransferContents, error) {
+	return api.TransferContents{Parts: []api.TransferData{{Status: api.TransferDone, Data: make([]byte, p.Parts[0].Size)}}}, nil
+}
+
+func TestContentKeepsItsLimit(t *testing.T) {
+	for size, want := range map[int64]error{1 << 20: nil, 1<<20 + 1: ErrTooLarge} {
+		one := place("one", "/home/x", machine{entries: []api.FileEntry{{Name: "a", Kind: api.FileKindFile, Size: size}}})
+		one.Open = func(context.Context) (transfer.Side, error) { return sized{size: size}, nil }
+		c := Start(one, one)
+		for !c.Status().State.Over() {
+			<-c.Wake()
+		}
+		if data, err := c.Content(t.Context(), treediff.Left, "a"); !errors.Is(err, want) || err == nil && int64(len(data)) != size {
+			t.Errorf("%d bytes: %d, %v", size, len(data), err)
+		}
+		c.Stop()
 	}
 }

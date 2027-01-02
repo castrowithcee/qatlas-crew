@@ -8,6 +8,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/texts"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -27,13 +28,34 @@ type compare struct {
 	page         int // the rows of the last drawing
 }
 
-// newCompare compares the file as it is now with the text of the editor.
-func (f *File) newCompare(b *buffer) *compare {
-	if b.disk.Status != api.FileText {
+// diskComparedMsg brings what comparing found.
+type diskComparedMsg struct {
+	b     *buffer
+	disk  *texts.File
+	found *compare
+}
+
+// compareWithDisk compares the file as it is now with the text of the editor, outside of the event loop.
+func (f *File) compareWithDisk(b *buffer) {
+	if b.compare == nil {
+		b.compare = &compare{message: "Comparing…"}
+	}
+	disk := b.disk
+	text, _ := b.editor.Snapshot()
+	f.cmds = append(f.cmds, func() tea.Msg { return diskComparedMsg{b, disk, newCompare(disk.FileContent, text)} })
+}
+
+func (f *File) comparedWithDisk(msg diskComparedMsg) {
+	if b := msg.b; b.compare != nil && b.disk == msg.disk {
+		b.compare = msg.found
+	}
+}
+
+func newCompare(disk api.FileContent, text string) *compare {
+	if disk.Status != api.FileText {
 		return &compare{message: "The file on disk is binary or too large to compare."}
 	}
-	text, _ := b.editor.Snapshot()
-	lines := hunks(diffLines(strings.SplitAfter(b.disk.Text, "\n"), strings.SplitAfter(text, "\n")))
+	lines := hunks(diffLines(strings.SplitAfter(disk.Text, "\n"), strings.SplitAfter(text, "\n")))
 	if len(lines) == 0 {
 		return &compare{message: "The texts are the same."}
 	}

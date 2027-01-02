@@ -2,7 +2,7 @@
 // of the state and the screens, and the order of everything the user does. It
 // draws nothing and knows no terminal.
 //
-// All methods belong to one goroutine, usually that of the user interface. It
+// All methods but Request belong to one goroutine, usually that of the user interface. It
 // waits for Wake and then calls Sync. What the server sends stays unread in
 // the connection while that goroutine is busy, and the server sums up what it
 // could not send, so that a flood of output never queues up here.
@@ -46,6 +46,10 @@ type Client struct {
 	failMu sync.Mutex
 	fail   error // why the connection ended
 
+	askMu sync.Mutex
+	asked []func()      // by Request, for the next Sync
+	gone  chan struct{} // closed once no Sync answers any more
+
 	lastID   uint64
 	pending  map[uint64]func(json.RawMessage, error)
 	latest   map[string]*latest
@@ -87,6 +91,9 @@ type Client struct {
 	uploads []*upload // the first one is under way
 
 	Sudo SudoHeld
+
+	// Texts belongs to internal/client/texts, which imports this package.
+	Texts any
 }
 
 type screen struct {
@@ -125,7 +132,7 @@ func start(conn *proto.Conn, params api.ClientAttach, env []api.ClientEnv) (*Cli
 	c := &Client{
 		conn: conn, wake: make(chan struct{}, 1),
 		in: make(chan *proto.Incoming, maxIncoming), out: make(chan *proto.Message, maxOutgoing),
-		sent:    make(chan struct{}),
+		sent: make(chan struct{}), gone: make(chan struct{}),
 		pending: map[uint64]func(json.RawMessage, error){}, latest: map[string]*latest{}, unknown: map[string]bool{},
 		panes: map[state.ID]api.Pane{}, agents: map[state.ID]string{}, git: map[state.ID]api.Git{},
 		folders: map[state.ID]api.GitFolder{},
@@ -190,6 +197,7 @@ func (c *Client) end(err error) {
 		c.fail = err
 	}
 	c.failMu.Unlock()
+	c.forsake()
 	go func() { _ = c.conn.Close() }()
 }
 
@@ -226,7 +234,11 @@ func (c *Client) Close() { c.Leave()() }
 
 // None returns a client without a connection, as if it had been left before it
 // learned anything.
-func None() *Client { return &Client{} }
+func None() *Client {
+	gone := make(chan struct{})
+	close(gone)
+	return &Client{gone: gone}
+}
 
 // Leave is Close for a caller that cannot wait: only the function it returns
 // waits, and may do so in another goroutine. The client still tells what it knew
@@ -238,6 +250,7 @@ func (c *Client) Leave() (wait func()) {
 	}
 	close(c.out)
 	c.out = nil
+	c.forsake()
 	return c.drain
 }
 
@@ -287,6 +300,7 @@ func (c *Client) Sync() error {
 	if c.want > c.seq && c.reading == 0 {
 		c.readState()
 	}
+	c.takeAsked()
 	return nil
 }
 

@@ -98,7 +98,7 @@ func (t translator) Lookup(id tui.TextID, args ...any) string {
 	return fmt.Sprintf(s, args...)
 }
 
-func texts(keys *tui.Keymap) tui.Translator {
+func wording(keys *tui.Keymap) tui.Translator {
 	t, err := tui.NewTranslator(i18n.English, i18n.Catalogs[tui.TextID]{i18n.English: {
 		textColumnMatch: "Match", textColumnText: "Text", textNoMatch: "No match.",
 	}}, keys)

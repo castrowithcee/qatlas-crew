@@ -81,22 +81,31 @@ func (c *client) filesWrite(p api.FilesWrite) (any, error) {
 		if err := files.Writable(root, nil, p.Path); err != nil {
 			return nil, err
 		}
-		var saved files.Saved
 		edit := files.Edit{Text: p.Text, Encoding: p.Encoding, EOL: p.EOL, Revision: p.Revision}
-		elevated, err := c.onFile(root, p.Sudo,
-			func(t *files.Tree) (err error) { saved, err = t.Save(p.Path, edit); return err },
-			func(e *files.Elevated) (err error) { saved, err = e.Save(root, p.Path, edit); return err })
-		if err != nil {
-			return nil, fileFailed(err, elevated, changeFailed)
-		}
-		out := api.FileWritten{Root: root, Status: api.FileSaved, Revision: saved.Revision}
-		if saved.Changed {
-			out.Status = api.FileChanged
-		} else if err := c.s.dropDraft(root, p.Path); err != nil {
-			c.s.log.Warn("a draft could not be removed", "err", cause(err))
-		}
-		return out, nil
+		return c.saveFile(root, p.Path, p.Sudo,
+			func(t *files.Tree) (files.Saved, error) { return t.Save(p.Path, edit) },
+			func(e *files.Elevated) (files.Saved, error) { return e.Save(root, p.Path, edit) })
 	})
+}
+
+// saveFile saves a text with own, or as onFile does with more, and then drops its draft.
+func (c *client) saveFile(root, rel string, sudo bool, own func(*files.Tree) (files.Saved, error),
+	more func(*files.Elevated) (files.Saved, error),
+) (out api.FileWritten, err error) {
+	var saved files.Saved
+	elevated, err := c.onFile(root, sudo,
+		func(t *files.Tree) (err error) { saved, err = own(t); return err },
+		func(e *files.Elevated) (err error) { saved, err = more(e); return err })
+	if err != nil {
+		return out, fileFailed(err, elevated, changeFailed)
+	}
+	out = api.FileWritten{Root: root, Status: api.FileSaved, Revision: saved.Revision}
+	if saved.Changed {
+		out.Status = api.FileChanged
+	} else if err := c.s.dropDraft(root, rel); err != nil {
+		c.s.log.Warn("a draft could not be removed", "err", cause(err))
+	}
+	return out, nil
 }
 
 // noteSudo remembers which files only sudo could read last, also when they are gone.

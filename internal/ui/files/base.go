@@ -44,7 +44,7 @@ type tickMsg struct{ beat int }
 
 func newBase(c *client.Client) base {
 	keys := keymap()
-	return base{client: c, styles: look.Styles(), keys: keys, text: texts(keys), after: tea.Tick,
+	return base{client: c, styles: look.Styles(), keys: keys, text: wording(keys), after: tea.Tick,
 		busy: map[string]func(json.RawMessage, error){}}
 }
 

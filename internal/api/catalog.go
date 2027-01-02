@@ -124,6 +124,7 @@ var Capabilities = []Entry{
 	{proto.CapFilesUsage, "what takes the room in a folder can be counted"},
 	{proto.CapFilesSearches, "a connection can search files several times at once, each search with a name"},
 	{proto.CapFilesRenameMany, "several files can be renamed at once"},
+	{proto.CapFilesText, "text files of up to 20 MiB are read and saved in parts, and drafts by what has changed"},
 	{proto.CapFilesArchive, "archives are listed and read like folders"},
 	{proto.CapFilesCopy, "the server copies and moves files within its machine by itself"},
 	{proto.CapFilesPermissions, "owner, group and permissions of files can be changed, but not on Windows"},

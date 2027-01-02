@@ -1,9 +1,13 @@
 package files
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/texts"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
@@ -29,6 +33,9 @@ func (f *File) write(b *buffer, revision string) {
 	}
 	if b.draft.sending {
 		b.saveWaits, b.saveOver = true, revision
+		if b.draft.stop != nil {
+			b.draft.stop() // it can take long
+		}
 		return
 	}
 	f.put(b, revision, f.sudoOpen(), false)
@@ -40,16 +47,16 @@ func (f *File) put(b *buffer, revision string, sudo, fresh bool) {
 		return
 	}
 	text, snapshot := b.editor.Snapshot()
-	b.saving = true
+	b.saving, b.ignored, b.unsure = true, false, nil
 	b.gen++
+	f.stopWatching(b)
 	b.say("Saving…", false)
-	req := api.FilesWrite{FilesAt: f.at(), Text: text, Revision: revision, Encoding: b.encoding, EOL: b.eol, Sudo: sudo}
-	f.client.Call(api.MethodFilesWrite, req, func(res json.RawMessage, err error) {
+	t := texts.Text{FilesAt: f.at(), Text: text, Revision: revision, Encoding: b.encoding, EOL: b.eol, Sudo: sudo}
+	f.sendText(b, t, func(out api.FileWritten, err error) {
 		b.saving = false
 		b.gen++
-		var out api.FileWritten
-		if err == nil {
-			err = json.Unmarshal(res, &out)
+		if errors.Is(err, client.ErrClosed) {
+			b.unsure = &sentText{text, snapshot}
 		}
 		switch {
 		case b.closed:
@@ -60,21 +67,22 @@ func (f *File) put(b *buffer, revision string, sudo, fresh bool) {
 			f.syncDraft(b)
 		case err != nil:
 			b.closeAfter = false
-			b.say("Could not save: "+reason(err)+".", true)
+			f.notSaved(b, err)
 			f.syncDraft(b)
 		case out.Status == api.FileChanged:
 			f.conflicted(b)
 		default:
-			f.saved(b, out.Revision, snapshot)
+			f.saved(b, out.Revision, sentText{text, snapshot})
 		}
 	})
 }
 
-func (f *File) saved(b *buffer, revision string, snapshot uint64) {
+func (f *File) saved(b *buffer, revision string, sent sentText) {
 	b.base, b.disk, b.gone, b.compare, b.restored = revision, nil, false, nil, false
-	b.editor.MarkSaved(snapshot)
+	b.file, b.stamp, b.large = sent.text, "", large(len(sent.text))
+	b.editor.MarkSaved(sent.snapshot)
 	// The server dropped the draft with the save.
-	b.draft.kept, b.draft.stored, b.draft.tried = false, -1, -1
+	b.draft.kept, b.draft.stored, b.draft.tried, b.draft.known = false, -1, -1, sent.text
 	b.say("Saved.", false)
 	if b.closeAfter && !b.editor.Modified() {
 		f.discard(b)
@@ -90,36 +98,42 @@ func (f *File) conflicted(b *buffer) {
 	ask := func() { f.askConflict(b) }
 	if b.sudo && !f.sudoOpen() {
 		// The user is saving, so sudo may be asked for to see what is there now.
-		f.host.WithSudo(f.bufferUnlock(b, "Compare", func(bool) { f.fetch(b, "", true, ask) }))
+		f.host.WithSudo(f.bufferUnlock(b, "Compare", func(bool) { f.fetch(b, false, true, ask) }))
 	} else {
-		f.fetch(b, "", b.sudo, ask)
+		f.fetch(b, false, b.sudo, ask)
 	}
 	f.syncDraft(b)
 }
 
 // watch looks whether the file is still the one the edits are made on.
 func (f *File) watch(b *buffer) {
-	if b.watching || b.saving || b.closed || b.sudo && !f.sudoOpen() {
+	if b.watching || b.saving || b.closed || b.ignored || b.sudo && !f.sudoOpen() {
 		return
 	}
-	known := b.base
-	if b.disk != nil {
-		known = b.disk.Revision
-	}
-	f.fetch(b, known, b.sudo, nil)
+	f.fetch(b, true, b.sudo, nil)
 }
 
-// fetch takes what the file holds, if it is not of revision known.
-func (f *File) fetch(b *buffer, known string, sudo bool, then func()) {
+// fetch takes what the file holds, with changed only if that is not what was seen last.
+func (f *File) fetch(b *buffer, changed, sudo bool, then func()) {
 	b.watching = true
 	gen := b.gen
-	req := api.FilesRead{FilesAt: f.at(), Revision: known, Sudo: sudo}
-	direct(f, api.MethodFilesRead, req, func(res api.FileContent, err error) {
+	r := reading{of: b, what: "Loading the file on disk", sudo: sudo, large: b.large, waited: then != nil}
+	if changed {
+		r.revision, r.stamp = b.base, b.stamp
+		if b.disk != nil {
+			r.revision, r.stamp, r.large = b.disk.Revision, b.disk.Stamp, large(b.disk.Size) && b.disk.Status == api.FileText
+		}
+	}
+	f.fetchFile(direct[api.FileContent], r, func(res texts.File, err error) {
 		b.watching = false
 		if gen != b.gen || b.closed {
 			return
 		}
 		switch {
+		case errors.Is(err, context.Canceled):
+			b.ignored = true
+			b.say("The file changed on disk and was not loaded: you stopped it.", true)
+			return
 		case codeOf(err) == api.CodeSudoClosed:
 			f.client.Sudo.Open = false
 			return
@@ -131,7 +145,10 @@ func (f *File) fetch(b *buffer, known string, sudo bool, then func()) {
 		case err != nil:
 			b.say("Could not read the file: "+reason(err)+".", true)
 			return
+		case res.Unchanged && b.disk != nil:
+			b.disk.Stamp = res.Stamp
 		case res.Unchanged:
+			b.stamp = res.Stamp
 		default:
 			f.seen(b, res)
 		}
@@ -142,10 +159,14 @@ func (f *File) fetch(b *buffer, known string, sudo bool, then func()) {
 }
 
 // seen takes a new content of the file.
-func (f *File) seen(b *buffer, content api.FileContent) {
+func (f *File) seen(b *buffer, content texts.File) {
 	b.gone = false
-	b.foreign(content)
+	b.foreign(content.FileContent)
+	unsure := b.unsure
+	b.unsure = nil
 	switch {
+	case unsure != nil && content.Status == api.FileText && content.Text == unsure.text && content.Revision != b.base:
+		f.arrived(b, content, *unsure)
 	case content.Revision == b.base:
 		b.disk, b.compare = nil, nil
 	case !b.dirty() && content.Status == api.FileText:
@@ -154,13 +175,13 @@ func (f *File) seen(b *buffer, content api.FileContent) {
 	default:
 		b.disk = &content
 		if b.compare != nil {
-			b.compare = f.newCompare(b)
+			f.compareWithDisk(b)
 		}
 	}
 }
 
 // takeDisk puts the content of the file into the editor.
-func (f *File) takeDisk(b *buffer, content api.FileContent) {
+func (f *File) takeDisk(b *buffer, content texts.File) {
 	if err := b.editor.Load(content.Text); err != nil {
 		b.say("The file is too large to edit.", true)
 		return
@@ -168,6 +189,8 @@ func (f *File) takeDisk(b *buffer, content api.FileContent) {
 	b.note = ""
 	b.base, b.encoding, b.eol = content.Revision, content.Encoding, content.EOL
 	b.disk, b.compare, b.restored = nil, nil, false
+	b.large = false
+	b.holds(content)
 	b.changes++
 	f.syncDraft(b)
 }
@@ -235,7 +258,7 @@ func (f *File) answer(msg conflictMsg) {
 		f.askConflict(b)
 	case msg.what == doCompare:
 		b.closeAfter = false
-		b.compare = f.newCompare(b)
+		f.compareWithDisk(b)
 	case msg.what == doOverwrite && b.disk != nil:
 		f.write(b, b.disk.Revision)
 	case msg.what == doReload && b.disk != nil:
@@ -245,7 +268,7 @@ func (f *File) answer(msg conflictMsg) {
 	}
 }
 
-func (f *File) reload(b *buffer, content api.FileContent) {
+func (f *File) reload(b *buffer, content texts.File) {
 	if content.Status != api.FileText {
 		f.discard(b) // the viewer says what it is
 		return

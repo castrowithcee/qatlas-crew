@@ -2,7 +2,6 @@ package files
 
 import (
 	"encoding/binary"
-	"encoding/json"
 	"errors"
 	"strings"
 	"unicode/utf16"
@@ -40,7 +39,7 @@ func eolOf(text string) string {
 
 // encode turns text into the bytes of a file. With EOLLF or EOLCRLF every line break becomes that one; with
 // EOLMixed or nothing the text stays as it is.
-func encode(text, encoding, eol string) ([]byte, error) {
+func encode(text, encoding, eol string, most bounds) ([]byte, error) {
 	if !utf8.ValidString(text) || strings.ContainsRune(text, 0) {
 		return nil, ErrText
 	}
@@ -53,7 +52,7 @@ func encode(text, encoding, eol string) ([]byte, error) {
 	default:
 		return nil, ErrText
 	}
-	if wire, _ := json.Marshal(text); len(wire) > maxEncoded {
+	if !most.fits(text) {
 		return nil, ErrTooLarge
 	}
 	var data []byte
@@ -69,7 +68,7 @@ func encode(text, encoding, eol string) ([]byte, error) {
 	default:
 		return nil, ErrText
 	}
-	if len(data) > MaxRead {
+	if len(data) > most.file {
 		return nil, ErrTooLarge
 	}
 	return data, nil
