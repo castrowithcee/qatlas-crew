@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"runtime"
 	"strings"
 	"sync"
 	"unsafe"
@@ -202,6 +203,9 @@ func (p *pipeConn) overlapped(start func(*windows.Overlapped) error) (uint32, er
 	}
 	defer windows.CloseHandle(ev)
 	ov := &windows.Overlapped{HEvent: ev}
+	// Windows cancels a call when the thread that began it ends, as one does with a goroutine that was tied to it.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	if err := p.begin(ov, start); err != nil {
 		return 0, err
 	}
