@@ -48,7 +48,7 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 				add(s, t)
 			}
 		case onStatus:
-			if t.action == statusKeys { // as its key does
+			if t.action == statusKeys || t.action == statusPreview { // as its key does, and the end of a preview
 				add(s, t)
 			}
 		}

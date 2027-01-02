@@ -355,10 +355,10 @@ command has no terminal to type into, and what it leaves running ends with it, a
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
   repositories. At its left end a [mouse](#mouse) tells whether right-clicks in the terminal go to its program: it is
-  violet then. At its right end are the [icons of the snippets](#snippets), `Edit prompt`
-  for a pane with an agent and the version, or `Update VERSION → VERSION` to install a newer one. Where the line is
-  narrow, the folder and the version give way first. `status_line: false` turns it off.
-  The narrow view has none. Full screen always has the line, in the narrow view too.
+  violet then. At its right end are the [icons of the snippets](#snippets), `Edit prompt` for a pane with an agent, a
+  globe while a [preview in the browser](#preview-in-the-browser) runs, and the version, or `Update VERSION → VERSION`
+  to install a newer one. Where the line is narrow, the folder and the version give way first. `status_line: false`
+  turns it off. The narrow view has none. Full screen always has the line, in the narrow view too.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
   with more than one group, one to zoom its group.
 - `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or
@@ -1272,6 +1272,9 @@ served; a file in a hidden folder shows with its own folder only.
 - Each window of `qcrew` has one preview. Another folder or the other view replaces it. It ends with `Stop preview`, which
   is also in the list of actions, and when you detach. If the connection to the machine of the file breaks off, the page
   stays as it is.
+- While a preview runs, the status line shows a globe, also in the Files window and in full screen. Its tooltip names the
+  file and the machine, and a click on it offers `Stop preview`. In the narrow view, full screen only shows the globe;
+  stop the preview from the list of actions there.
 - `preview_port` (settings, `Files`) is the port on the machine `qcrew` runs on. `0`, the default, takes a free one, or
   8765 where no browser can be reached. A port that is taken is reported, and no other one is used.
 - Files that your rights are not enough for are not shown. A preview never uses `sudo`.

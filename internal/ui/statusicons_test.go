@@ -19,10 +19,11 @@ func TestStatusLineIconsShowWithEveryProtocol(t *testing.T) {
 		f.agent(f.client.Spaces()[0].Tabs[0], "claude", api.AgentIdle)
 		f.send(tea.ImageSupportMsg{Protocol: protocol, CellWidth: 10, CellHeight: 20})
 		f.model.takeStands(sourceAt(snippetsource.StateUpToDate, "", f.clock.now()))
+		f.startingPreview("")
 		f.model.relayout()
 		f.settle()
 		pictures := protocol == tea.ImageProtocolKitty || protocol == tea.ImageProtocolITerm2
-		ids := []string{"status:mouse", "status:sync", "status:snippets", "status:prompt"}
+		ids := []string{"status:mouse", "status:sync", "status:snippets", "status:prompt", "status:preview"}
 		width := f.model.statusMousePart().at.Width
 		f.wantStatusIcons(protocol, pictures, ids...)
 		f.passRight(f.client.Focused(), api.RightClickPane)
