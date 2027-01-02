@@ -80,6 +80,13 @@ func (s *Selection) Gesture(t Text, g Gesture, x, y int) bool {
 	return true
 }
 
+// Renumber moves the ends of the selection to where their rows are now, after rows came in above them.
+func (s *Selection) Renumber(to func(row int) int) {
+	if s.dragging || s.on {
+		s.anchor.row, s.head.row = to(s.anchor.row), to(s.head.row)
+	}
+}
+
 // SelectedText implements TextSelecter.
 func (s *Selection) SelectedText() string {
 	if s.dragging {

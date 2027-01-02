@@ -25,14 +25,14 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 		a.cmpKey(p, msg)
 	case p.drives != nil:
 		a.driveKey(p, msg)
-	case msg.Keystroke() == keyUndo && p.pick == nil && p.grep == nil && p.usage == nil && p.field() == nil:
+	case msg.Keystroke() == keyUndo && p.pick == nil && !p.inSearchScreen() && p.usage == nil && p.field() == nil:
 		a.host.Undo()
 	case p.pick != nil:
 		a.pickKey(p, msg)
 	case p.usage != nil:
 		a.usageKey(p, msg)
-	case p.grep != nil:
-		a.grepKey(p, msg)
+	case p.inSearchScreen():
+		a.searchKey(p, msg)
 	default:
 		return a.listKey(p, msg)
 	}
@@ -45,6 +45,8 @@ func (p *place) field() kitField {
 	switch {
 	case p.pick != nil:
 		f = p.pick.browser
+	case p.finder != nil:
+		return nil
 	case p.grep != nil:
 		f = p.grep.list
 	case p.browser != nil:
@@ -60,6 +62,20 @@ type kitField interface {
 	Input() tui.InputFocus
 	Paste(text string) bool
 }
+
+// inSearchScreen reports that a search is in place of the list.
+func (p *place) inSearchScreen() bool { return p.grep != nil || p.finder != nil }
+
+func (a *Area) searchKey(p *place, msg tea.KeyPressMsg) {
+	if p.finder != nil {
+		a.finderKey(p, msg)
+		return
+	}
+	a.grepKey(p, msg)
+}
+
+// inFields lets the left button put the cursor into a field of a search and select there.
+func (a *Area) inFields(p *place, g ui.Gesture) bool { return a.findGesture(p, g) || a.inSearch(p, g) }
 
 func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 	g := p.grep
@@ -188,6 +204,8 @@ func (a *Area) paste(text string) {
 	case p.pick != nil:
 		a.pickPaste(p.pick, text)
 	case p.usage != nil:
+	case p.finder != nil:
+		a.findPaste(p, text)
 	case p.grep != nil && p.grep.typing:
 		p.grep.input.Insert(text)
 	case p.field() != nil:
@@ -235,7 +253,7 @@ func (a *Area) gesture(g ui.Gesture) {
 	case a.barClick(g):
 	case p.usage != nil:
 		a.usageClick(p, g)
-	case a.inSearch(p, g) || a.selects(g) || a.drags(p, g):
+	case a.inFields(p, g) || a.selects(g) || a.drags(p, g):
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		a.contextMenu(p, g.LX, g.LY)
 	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
@@ -258,6 +276,8 @@ func (a *Area) wheel(p *place, steps int) {
 		p.usage.cursor = max(min(p.usage.cursor+steps, len(p.usage.entries())-1), 0)
 	case p.grep != nil:
 		p.grep.list.Wheel(steps)
+	case p.finder != nil:
+		p.finder.wheel(steps)
 	case p.drives != nil:
 		p.drives.list.Wheel(steps)
 	case p.browser != nil:
@@ -274,6 +294,8 @@ func (a *Area) click(p *place, g ui.Gesture) {
 		a.cmpClick(p.cmp, r)
 	case p.pick != nil:
 		a.pickClick(p, r)
+	case p.finder != nil:
+		a.findClick(p, r.Item, r.Double)
 	case p.grep != nil:
 		if open, _ := p.grep.list.Click(r); open != "" {
 			a.openMatch(p, open)

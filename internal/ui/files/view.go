@@ -56,6 +56,8 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 		a.viewUsage(g, p)
 	case p.grep != nil:
 		cursor = a.viewGrep(g, p.grep, focused)
+	case p.finder != nil:
+		cursor = a.viewFind(g, p, focused)
 	case p.drives != nil:
 		a.viewDrives(g, p.drives)
 	default:

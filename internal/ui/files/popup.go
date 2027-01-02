@@ -84,7 +84,7 @@ func opensMenu(a look.Action) bool { return a.Key == barMore }
 
 // buttons are all of the head and the foot, the way back first.
 func (a *Area) buttons() (out []look.Action) {
-	if p := a.at; p.cmp != nil || p.pick == nil && (p.grep != nil || p.searching()) {
+	if p := a.at; p.cmp != nil || p.pick == nil && (p.grep != nil || p.finder != nil || p.searching()) {
 		out = append(out, look.Action{Key: "esc", Label: "Back"})
 	}
 	return append(append(append(out, a.navActions()...), a.headButtons()...), a.footButtons()...)
@@ -133,6 +133,8 @@ func (a *Area) Typing() bool {
 		return p.pick.browser.Input() == tui.InputText
 	case p.grep != nil:
 		return p.grep.typing || p.grep.list.Input() == tui.InputText
+	case p.finder != nil:
+		return p.finder.field() != nil
 	}
 	return p.browser != nil && p.browser.Input() == tui.InputText
 }

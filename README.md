@@ -1065,12 +1065,21 @@ or of the worktree.
   of its own. The row above the list switches sorting, folders first, hidden entries, `.git` and columns. `.git`, the
   folder of a repository or the file of a worktree, is off at first and shows only while hidden entries do. Both
   switches are also on the settings page under `Files`, hold in every space and stay after a restart. At the right of a
-  name stands its state in git, which colors the name too, also among the matches of `Find`: `M` changed, `?` new, `S`
+  name stands its state in git, which colors the name too, also among the matches of `Filter`: `M` changed, `?` new, `S`
   staged, `!` conflict. A folder with changes in it has a dot, `•`, in the color of the most urgent one. What git
   ignores is only dimmed.
-- `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A
-  match opens the file at its line, also where it is open already. `Filter` (`/`) looks only through the folders you
-  have opened.
+- `Find` (`ctrl+f`) searches names and `Find text` (`f`, under `More`) the lines of text files, both with the same
+  fields below the search box: `In this folder` or `Whole machine`, `Names` or `Text in files`, and `Regex`. In names `*`
+  stands for any characters and the pattern has to match the whole name, such as `*report*25*.pdf`. Without `*` a part of
+  the name is enough. `Start in`, only with `In this folder`, holds the shown folder and takes any other one, which counts
+  once you press `Enter` or leave the field. Text on the whole machine starts with `Enter`, as it takes long.
+- Hits show while the search runs, in the background and with low priority, on the machine of the tab and with your
+  rights. Above them stands how far it is, how many it found, a reached limit, the network drives left out and folders
+  such as `node_modules` that it does not look into. Double-click a hit or press `Enter` to open it, a line of text at
+  its line. Its menu also has `Show in its folder`. Any new input, `Esc`, `Stop` or leaving the search ends it. A search
+  that is still running when you go to another tab starts again when you come back. Text of PDF files is not searched.
+- With an older server, `Find` searches names below the shown folder and `Find text` the lines of the files, in a screen
+  of its own with results only at the end. `Filter` (`/`) looks only through the folders you have opened.
 - You can have many files open, each once per space or worktree: opening it again goes to its tab. Drag the tab beside an
   agent or another file. Files of the same name show their folder too, the tooltip of a tab the whole path. `●` marks
   unsaved changes. The tabs come back with the session, and one whose file is gone says so.

@@ -22,6 +22,9 @@ func (a *base) TipAt(x, y int) (t tui.Target, name string, ok bool) {
 // TipAt implements ui.Tipper, with the options of the browser, which stand below the path line.
 func (a *Area) TipAt(x, y int) (t tui.Target, name string, ok bool) {
 	t, name, ok = a.base.TipAt(x, y)
+	if ok && t.Item == findRegexp {
+		name, t.Tip = "Regex", regexpTip
+	}
 	if ok && t.Item == optionTarget {
 		name = a.optionNames[t.Action]
 	}

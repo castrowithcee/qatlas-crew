@@ -57,6 +57,7 @@ type place struct {
 	stale      bool // something was read again that the browser does not show yet
 	unsure     bool // the user may have opened or closed a folder
 	grep       *grep
+	finder     *finder    // in place of the list, with a server that searches in the background
 	finding    bool       // a search for names is under way
 	markName   string     // the path of the entry to mark once it is listed
 	openMarked bool       // it is a match, to open then
@@ -95,6 +96,7 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		a.show(msg)
 	case ui.AreaHidden:
 		a.at.path = nil
+		a.pauseFind()
 		a.pauseUsage()
 		a.hide()
 	case ui.AreaSynced:
@@ -133,6 +135,10 @@ func (a *Area) answered(msg tea.Msg) {
 		a.host.CloneRepository()
 	case namedMsg:
 		a.named(msg)
+	case findMsg:
+		if err := a.foundChosen(msg); err != nil {
+			a.tell(a.at, err.Error())
+		}
 	case deleteMsg:
 		a.delete(msg)
 	case compareMsg:
@@ -148,6 +154,7 @@ func (a *Area) show(msg ui.AreaShown) {
 	p.space, p.tab = msg.Place, msg.Tab
 	a.git, _ = a.client.Git(p.space)
 	a.takeWanted(p)
+	a.resumeFind(p)
 	a.resumeUsage(p)
 	if p.cmp != nil {
 		a.compared(comparedMsg{p.cmp}) // what came while the area was away is lost
@@ -188,6 +195,7 @@ func (p *place) markOnce(entry string) {
 func (a *Area) takeWanted(p *place) {
 	if p.wanted != nil {
 		a.closeUsage(p)
+		a.closeFind(p)
 		a.endCompare(p)
 		p.outside, p.root, p.browser, p.grep, p.note, p.pick = "", "", nil, nil, "", nil
 		p.open = nil
@@ -203,7 +211,7 @@ func (a *Area) takeWanted(p *place) {
 // tick asks again for what is on the screen.
 func (a *Area) tick(msg tickMsg) {
 	p := a.at
-	if !a.ticks(msg) || p.grep != nil || p.searching() || p.cmp != nil || p.usage != nil {
+	if !a.ticks(msg) || p.grep != nil || p.finder != nil || p.searching() || p.cmp != nil || p.usage != nil {
 		return
 	}
 	a.refresh(p)
@@ -241,5 +249,6 @@ func (a *Area) endWork(p *place) {
 	if p.finding || p.grep != nil && p.grep.running || p.pick != nil && p.pick.finding {
 		a.cancelSearch()
 	}
+	a.closeFind(p)
 	a.closeUsage(p)
 }
