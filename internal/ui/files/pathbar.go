@@ -176,7 +176,7 @@ func (a *Area) navigates(p *place, id string) bool {
 // navActions are the buttons of the line, for their tooltips and the list of actions.
 func (a *Area) navActions() (out []look.Action) {
 	p := a.at
-	if !p.roams || p.cmp != nil || p.pick != nil || p.usage != nil || p.grep != nil {
+	if !p.roams || p.cmp != nil || p.pick != nil || p.usage != nil || p.grep != nil || p.finder != nil {
 		return nil
 	}
 	add := func(on bool, id, label string) {
@@ -193,7 +193,7 @@ func (a *Area) navActions() (out []look.Action) {
 
 // navKey takes the keys of the line, in the Files window and while nothing else is typed into.
 func (a *Area) navKey(p *place, msg tea.KeyPressMsg) bool {
-	if !p.roams || p.cmp != nil || p.pick != nil || p.usage != nil || p.grep != nil || p.typing() {
+	if !p.roams || p.cmp != nil || p.pick != nil || p.usage != nil || p.grep != nil || p.finder != nil || p.typing() {
 		return false
 	}
 	id := map[string]string{"alt+left": doBack, "alt+right": doForward, "alt+up": doAbove, "ctrl+l": doTypePath}[msg.String()]

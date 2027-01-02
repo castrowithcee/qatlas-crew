@@ -48,6 +48,17 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 // amongLater is amongMachines without the list. The others connect only once the user interface shows, for which before
 // sets up what is remembered.
 func amongLater(t *testing.T, before func(f *abroad), targets ...string) *abroad {
+	t.Helper() // without files.search, for the screens of Find of an older server
+	return amongWith(t, []string{proto.CapFilesSearch}, before, targets...)
+}
+
+// amongSearching is amongMachines before its list, with machines that have files.search.
+func amongSearching(t *testing.T, targets ...string) *abroad {
+	t.Helper()
+	return amongWith(t, nil, nil, targets...)
+}
+
+func amongWith(t *testing.T, lacks []string, before func(f *abroad), targets ...string) *abroad {
 	t.Helper()
 	const width, height = 180, 30
 	f := &abroad{fixture: &fixture{t: t}, disks: map[string]*clienttest.Files{}, ids: map[string]string{}, servers: map[string]*clienttest.Server{},
@@ -64,7 +75,7 @@ func amongLater(t *testing.T, before func(f *abroad), targets ...string) *abroad
 		}
 	}
 	serve := func(target string) *proto.Conn {
-		s, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo "+target, "") })
+		s, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo "+target, "") }, lacks...)
 		f.disks[target].Serve(s)
 		s.Answer(api.MethodFilesMarks, func(json.RawMessage) (any, string) { return api.FileMarks{Root: "/srv"}, "" })
 		f.mu.Lock()

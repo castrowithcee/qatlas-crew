@@ -42,6 +42,8 @@ func (a *Area) headButtons() []look.Action {
 		return nil
 	case p.grep != nil:
 		return a.sudoButtons(p.grep.headButtons())
+	case p.finder != nil:
+		return a.sudoButtons(p.finder.headButtons())
 	}
 	return a.sudoButtons(a.closedButton(p, p.headButtons(a.exchanges(p))))
 }
@@ -84,6 +86,13 @@ func (g *grep) headButtons() []look.Action {
 		return []look.Action{{Key: barStop, Label: "Stop"}}
 	}
 	return []look.Action{{Key: barNewSearch, Label: "New search"}}
+}
+
+func (f *finder) headButtons() []look.Action {
+	if f.run == nil || f.run.done {
+		return nil
+	}
+	return []look.Action{{ID: doStopFind, Label: "Stop"}}
 }
 
 // headButtons are those of the list, with exchanges among them.
@@ -169,13 +178,23 @@ func (a *Area) listBarKey(p *place, msg tea.KeyPressMsg) bool {
 }
 
 func (a *Area) findName(p *place) {
+	if a.searches() {
+		a.openFinder(p, false)
+		return
+	}
 	// A filter that starts with "*" searches below the folder.
 	p.browser.Act(tui.ActionSearch)
 	p.browser.Update(look.Press("ctrl+u")) // drops an older filter
 	p.browser.Update(look.Press("*"))
 }
 
-func (a *Area) findText(p *place) { p.grep = a.newGrep(slices.Clone(p.dir())) }
+func (a *Area) findText(p *place) {
+	if a.searches() {
+		a.openFinder(p, true)
+		return
+	}
+	p.grep = a.newGrep(slices.Clone(p.dir()))
+}
 
 // grepBarKey takes the keys of the bar of a search that is not typed into.
 func (a *Area) grepBarKey(p *place, msg tea.KeyPressMsg) bool {
@@ -200,7 +219,7 @@ func (a *Area) barClick(g ui.Gesture) bool {
 	case key == "":
 		return false
 	case a.do(key):
-	case key == barMore && a.at.grep == nil:
+	case key == barMore && a.at.grep == nil && a.at.finder == nil:
 		a.more(a.at, g.LX, g.LY) // the menu opens at the button
 	default:
 		a.key(look.Press(key))

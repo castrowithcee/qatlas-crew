@@ -26,7 +26,7 @@ var actionIcons = map[string]tui.IconName{
 	"Clone repository": icons.Files, "Clones": icons.Files,
 	// files
 	"New": icons.Plus, "New file": icons.Plus, "New folder": icons.Plus, "Edit": icons.Edit, "Rename": icons.Pencil,
-	"Find": icons.Search, "Find name": icons.Search, "Find text": icons.Search, "New search": icons.Search,
+	"Find": icons.Search, "Show in its folder": icons.ExternalLink, "Find name": icons.Search, "Find text": icons.Search, "New search": icons.Search,
 	"Stop": icons.Stop, "Select": IconSelect, "Done": icons.Check, "Move": IconMove,
 	"Upload": icons.FileUpload, "Upload folder": icons.FileUpload, "Download": icons.Download,
 	"Pack": icons.Archive, "Unpack": icons.Package, "Download as ZIP": icons.Download, "Send to": icons.Send,

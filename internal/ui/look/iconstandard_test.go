@@ -105,6 +105,7 @@ var meanings = map[tui.Meaning][]string{
 // close to one of it.
 var ownLabels = []string{
 	"Large files", "Limits", "Reset", "Allow this size", "Cut", "Two panes", "One pane", "Other pane",
+	"Show in its folder",
 	"Generate", "Generate a password or key", "Fill values", "Disk usage", "Permissions", "Trash", "Restore", "Empty",
 	"Source", "Formatted", "Blame", "Hide blame", "Newer version", "Add to favorites", "Remove from favorites",
 	"Previous folder", "Next folder",

@@ -111,6 +111,10 @@
         "summary": "a connection can search files several times at once, each search with a name"
       },
       {
+        "name": "files.search",
+        "summary": "a folder or the whole machine is searched in the background, with the hits as they are found"
+      },
+      {
         "name": "files.rename.many",
         "summary": "several files can be renamed at once"
       },
@@ -190,6 +194,7 @@
                 "stopping",
                 "busy",
                 "too_large",
+                "invalid_expression",
                 "internal",
                 "timeout",
                 "pane_ended",
@@ -538,6 +543,9 @@
             "files.usage.start",
             "files.usage.read",
             "files.usage.end",
+            "files.search.start",
+            "files.search.read",
+            "files.search.end",
             "files.draft.write",
             "files.draft.patch",
             "files.draft.open",
@@ -699,6 +707,7 @@
                 "stopping",
                 "busy",
                 "too_large",
+                "invalid_expression",
                 "internal",
                 "timeout",
                 "pane_ended",
@@ -10951,6 +10960,202 @@
       }
     },
     {
+      "name": "files.search.start",
+      "summary": "Start searching a folder or the whole machine",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "content": {
+            "description": "search the lines of text files instead of the names",
+            "type": "boolean"
+          },
+          "hidden": {
+            "description": "also hidden files and folders",
+            "type": "boolean"
+          },
+          "machine": {
+            "description": "search the whole machine, without network drives and system folders",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "query": {
+            "description": "what to look for; without regexp a * in a name stands for any characters",
+            "type": "string"
+          },
+          "regexp": {
+            "description": "the query is a regular expression of Go",
+            "type": "boolean"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "search": {
+            "description": "name of what searches; a new search of the same name ends the one before",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "job": {
+            "description": "search to read with files.search.read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.search.read",
+      "summary": "Read what a search has found so far",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "job": {
+            "description": "search of files.search.start on this connection",
+            "type": "string"
+          },
+          "since": {
+            "description": "hits the client already has",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "done": {
+            "description": "the search has ended and no hits are left",
+            "type": "boolean"
+          },
+          "end": {
+            "description": "limit that was reached: entries or matches",
+            "type": "string"
+          },
+          "failed": {
+            "description": "the search could not run",
+            "type": "boolean"
+          },
+          "hits": {
+            "description": "hits after since, in the order they were found",
+            "items": {
+              "properties": {
+                "kind": {
+                  "description": "dir or file, a link counts as file",
+                  "type": "string"
+                },
+                "line": {
+                  "description": "line of a text, from 1",
+                  "type": "integer"
+                },
+                "marks": {
+                  "description": "bytes of text that match, as pairs of beginning and end",
+                  "items": {},
+                  "type": "array"
+                },
+                "path": {
+                  "description": "path below root, with slashes, untrusted",
+                  "type": "string"
+                },
+                "root": {
+                  "description": "folder the path is below",
+                  "type": "string"
+                },
+                "text": {
+                  "description": "part of the line, untrusted",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "root",
+                "path",
+                "kind"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "large": {
+            "description": "files too large to search",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "how many that limit is",
+            "type": "integer"
+          },
+          "network": {
+            "description": "network drives left out",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "next": {
+            "description": "since for the next read",
+            "type": "integer"
+          },
+          "reason": {
+            "description": "why it failed",
+            "type": "string"
+          },
+          "skipped": {
+            "description": "folders not looked into, as names or paths",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "total": {
+            "description": "matches so far, which may be more than the hits",
+            "type": "integer"
+          },
+          "unreadable": {
+            "description": "folders and files that could not be read",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "next"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.search.end",
+      "summary": "Stop a search",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "job": {
+            "description": "search of files.search.start on this connection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "files.draft.write",
       "summary": "Keep the unsaved text of a file",
       "protocol_only": true,
@@ -19031,6 +19236,10 @@
     {
       "name": "too_large",
       "summary": "the answer does not fit into a frame"
+    },
+    {
+      "name": "invalid_expression",
+      "summary": "the regular expression of a search is not valid"
     },
     {
       "name": "internal",

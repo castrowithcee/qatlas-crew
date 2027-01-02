@@ -332,6 +332,7 @@ func (a *Area) leave(p *place, root string) { a.goTo(p, root, nil) }
 // goTo is leave for the folder dir below root.
 func (a *Area) goTo(p *place, root string, dir []string) {
 	a.closeUsage(p)
+	a.closeFind(p)
 	p.outside, p.root, p.browser, p.list, p.grep, p.note = root, "", nil, listing{seq: p.list.seq}, nil, ""
 	p.selecting, p.pick, p.open, p.drives, p.path, p.peek = false, nil, nil, nil, nil, false
 	p.forget()

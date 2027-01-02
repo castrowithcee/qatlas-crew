@@ -2,6 +2,8 @@ package proto
 
 import (
 	"io"
+	"runtime"
+	"sync"
 	"sync/atomic"
 	"testing"
 )
@@ -177,5 +179,59 @@ func TestLocalForeignServerIsRefused(t *testing.T) {
 	if rw, err := dialAs(addr, true); err == nil {
 		rw.Close()
 		t.Error("dialed a server of another user")
+	}
+}
+
+// Threads end with the goroutines tied to them, such as those of a search with low priority. No call of a connection
+// may end with them.
+func TestLocalOutlivesEndingThreads(t *testing.T) {
+	addr := testAddr(t)
+	l, err := Listen(addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	go func() {
+		c, err := l.Accept()
+		if err != nil {
+			return
+		}
+		defer c.Close()
+		_, _ = io.Copy(c, c)
+	}()
+	c, err := Dial(addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	done := make(chan struct{})
+	var threads sync.WaitGroup
+	defer threads.Wait()
+	defer close(done)
+	for range 4 {
+		threads.Go(func() {
+			for {
+				select {
+				case <-done:
+					return
+				default:
+				}
+				ended := make(chan struct{})
+				go func() {
+					defer close(ended)
+					runtime.LockOSThread() // and never unlocked, so the thread ends here
+				}()
+				<-ended
+			}
+		})
+	}
+	for i := range 2000 {
+		sent, got := []byte{byte(i)}, make([]byte, 1)
+		if _, err := c.Write(sent); err != nil {
+			t.Fatalf("write %d: %v", i, err)
+		}
+		if _, err := io.ReadFull(c, got); err != nil || got[0] != sent[0] {
+			t.Fatalf("read %d: %v, %v", i, got, err)
+		}
 	}
 }

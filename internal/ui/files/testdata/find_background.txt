@@ -1,0 +1,30 @@
+ ≡ Qatlas Crew ▾   + New space   ▱ Files                                              ↯ Actions   ⤢
+ ❖ Spaces 1  ⚇ Agents 0  │  ❯ 1     ▱ Files ×   +   ◫ Split                                       ▱
+ · demo                  │‹ Files  Find
+                         │──────────────────────────────────────────────────────────────────────────
+                         │╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮
+                         │┃ ⌕ abc*.pdf                                                             ┃
+                         │╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯
+                         │● In this folder  ○ Whole machine  │  ● Names  ○ Text in files  │  □ Regex
+                         │Start in /work/demo
+                         │Done
+                         ││ ▲ Stopped at 1,000 results. Type more to find less.
+                         │Network drives left out: /mnt/nas
+                         │Folders left out: node_modules
+                         │▯ a.pdf  /work/demo
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+        « Collapse
+

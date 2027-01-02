@@ -205,6 +205,10 @@ func (a *Area) do(id string) bool {
 		a.stopSudo()
 		return true
 	}
+	if id == doStopFind {
+		a.stopFind(p)
+		return true
+	}
 	if a.navigates(p, id) {
 		return true
 	}

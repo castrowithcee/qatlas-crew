@@ -75,6 +75,13 @@ type pictureState struct {
 
 func (p *pictureState) shown() bool { return p.made > len(p.free) }
 
+// scalePictures draws the frame ahead, which asks to scale the images in it.
+func (m *Model) scalePictures() {
+	if m.dirty && m.pictures.shown() {
+		m.View()
+	}
+}
+
 // pictureMessage takes a scaled image and reports whether msg was one.
 func (m *Model) pictureMessage(msg tea.Msg) bool {
 	scaled, ok := msg.(pictureMsg)

@@ -75,7 +75,7 @@ type deleteMsg struct {
 
 // browsing reports that the list shows the entries of a folder, to act on.
 func (p *place) browsing() bool {
-	return p.grep == nil && p.pick == nil && p.cmp == nil && p.usage == nil && p.browser != nil && !p.searching() && p.list.failed == ""
+	return p.grep == nil && p.finder == nil && p.pick == nil && p.cmp == nil && p.usage == nil && p.browser != nil && !p.searching() && p.list.failed == ""
 }
 
 // marked is the marked entry, as far as the server can take its name back.
@@ -197,6 +197,10 @@ func (a *Area) more(p *place, x, y int) {
 
 // contextMenu marks the entry under the pointer and opens the menu for it.
 func (a *Area) contextMenu(p *place, x, y int) {
+	if p.finder != nil {
+		a.findMenu(p, x, y)
+		return
+	}
 	if !p.browsing() {
 		return
 	}

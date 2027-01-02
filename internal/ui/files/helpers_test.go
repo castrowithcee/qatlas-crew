@@ -18,6 +18,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
@@ -38,6 +39,8 @@ type disk struct {
 	part    int // entries per answer, 0 for all
 	// large is what overview.large says of the repository the folder is, nil for a folder that is none.
 	large *api.OverviewLarge
+	// background makes it a server with files.search, which the older tests of Find are without.
+	background bool
 	writable
 	inParts
 }
@@ -211,6 +214,9 @@ func startOn(t *testing.T, os string, width, height int, d *disk, lacks ...strin
 // startWith is startOn with what the client remembers from the last time.
 func startWith(t *testing.T, side *ui.Sidebar, os string, width, height int, d *disk, lacks ...string) *fixture {
 	t.Helper()
+	if !d.background {
+		lacks = append(lacks, proto.CapFilesSearch)
+	}
 	server, conn := clienttest.StartOn(t, os, func(s *state.Session) { s.NewSpace("demo", "") }, lacks...)
 	d.serve(server)
 	quiet := config.Default().Notify

@@ -126,6 +126,7 @@ func (c *comparing) choose(filter int) {
 func (a *Area) startCompare(msg ui.CompareStarted) {
 	p := a.at
 	a.endCompare(p)
+	a.closeFind(p)
 	p.pick, p.grep = nil, nil
 	p.unselect()
 	p.cmp = startComparing(msg.Left, msg.Right)
