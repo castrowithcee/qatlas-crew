@@ -23,6 +23,9 @@ const (
 	putSettle   = 2 * time.Second
 	putPatience = 10 * time.Second
 	putAgain    = 100 * time.Millisecond
+	// putQuiet is how long a prompt has to stay unchanged where the server is
+	// not asked repeatedly.
+	putQuiet = 500 * time.Millisecond
 )
 
 // putting is a text on its way into a free terminal. It stays with the machine
@@ -32,6 +35,7 @@ type putting struct {
 	text  string
 	pane  state.ID // the new terminal, once there is one
 	since time.Time
+	seen  uint64 // the revision of the new screen when it last looked ready
 }
 
 type putRetry struct{ p *putting }
@@ -80,7 +84,14 @@ func (m *Model) putInTerminal(from state.ID) {
 // putCopied takes what the program copied, unless the clipboard says that
 // something else was copied since.
 func (m *Model) putCopied(at *client.Client, from state.ID) {
-	copied, read := unixLines(m.texts.program.in(at, from)), m.texts.reader()
+	copied := unixLines(m.texts.program.in(at, from))
+	// Security software on Windows can take a program that reads the clipboard
+	// and then fills a shell for an attack.
+	if m.host.goos == "windows" {
+		m.putText(at, from, copied)
+		return
+	}
+	read := m.texts.reader()
 	m.later = append(m.later, func() tea.Msg { return putClip{at, from, copied, read()} })
 }
 
@@ -136,7 +147,13 @@ func (m *Model) putText(at *client.Client, from state.ID, raw string) {
 	case len(text) > pasteChunk:
 		m.hintRefused("Not put in: the text is too long")
 	default:
-		m.putIntoFree(&putting{at: at, text: text}, from, freeTerminals(at, sp, tab))
+		var free []state.ID
+		// Asking whether a terminal is free makes the server read processes, which
+		// security software on Windows can take for an attack.
+		if at.ServerOS() != "windows" {
+			free = freeTerminals(at, sp, tab)
+		}
+		m.putIntoFree(&putting{at: at, text: text}, from, free)
 	}
 }
 
@@ -219,6 +236,10 @@ func (m *Model) putIntoTab(p *putting, from state.ID) {
 // putIntoNew waits for the shell of a new tab: until it shows something, then
 // until it takes the text.
 func (m *Model) putIntoNew(p *putting) {
+	if p.at.ServerOS() == "windows" {
+		m.putAtPrompt(p)
+		return
+	}
 	waited := m.now().Sub(p.since)
 	if s := p.at.Screen(p.pane); waited < putSettle && (s == nil || !slices.ContainsFunc(s.Cells, inked)) {
 		m.wait(putAgain, putRetry{p})
@@ -234,6 +255,28 @@ func (m *Model) putIntoNew(p *putting) {
 		default:
 			m.hintRefused("Not put in: " + reasonOf(err))
 		}
+	})
+}
+
+// putAtPrompt tells from the screen alone that the new shell waits: something
+// shows, the cursor stands behind it and nothing changes. Then the server is
+// asked once, and after putPatience whatever shows.
+func (m *Model) putAtPrompt(p *putting) {
+	s := p.at.Screen(p.pane)
+	ready := s != nil && s.Cursor.X > 0 && slices.ContainsFunc(s.Cells, inked)
+	if m.now().Sub(p.since) < putPatience && (!ready || s.Revision != p.seen) {
+		if ready {
+			p.seen = s.Revision
+		}
+		m.wait(putQuiet, putRetry{p})
+		return
+	}
+	p.paste(p.pane, func(err error) {
+		if err != nil {
+			m.hintRefused("Not put in: " + reasonOf(err))
+			return
+		}
+		m.putDone(p.pane)
 	})
 }
 

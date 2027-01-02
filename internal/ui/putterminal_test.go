@@ -48,7 +48,14 @@ type putScene struct {
 
 func putting3(t *testing.T, setup func(*state.Session), lacks ...string) *putScene {
 	t.Helper()
-	s := &putScene{fixture: startSide(t, wide, 24, &Sidebar{Narrow: func() int { return 0 }}, setup, lacks...), free: map[state.ID]bool{}}
+	return puttingOn(t, "", setup, lacks...)
+}
+
+// puttingOn is putting3 with a server that names its operating system.
+func puttingOn(t *testing.T, os string, setup func(*state.Session), lacks ...string) *putScene {
+	t.Helper()
+	side := &Sidebar{Narrow: func() int { return 0 }}
+	s := &putScene{fixture: startOn(t, os, wide, 24, side, setup, lacks...), free: map[state.ID]bool{}}
 	s.ids = s.paneIDs()
 	s.model.after = func(_ time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
 		if r, ok := fn(time.Time{}).(putRetry); ok {
@@ -306,4 +313,66 @@ func TestPutStaysOnItsMachine(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestPutOnWindowsAsksOnceAboutANewTab(t *testing.T) {
+	s := puttingOn(t, "windows", panes)
+	s.free[s.ids[0]], s.free[s.ids[1]], s.free[s.ids[2]] = true, true, true
+	s.putText("make")
+	if got := s.sent(); len(got) != 1 || !strings.HasPrefix(got[0], api.MethodTabCreate) {
+		t.Fatalf("sent %q", got)
+	}
+	pane := s.newTerminal()
+	banner := clienttest.Screen(20, 5, "PowerShell")
+	banner.Cursor.Y = 1
+	s.server.Show(pane, banner)
+	s.settle()
+	s.again(putQuiet)
+	s.again(putQuiet)
+	s.wantPut() // the cursor does not stand behind a prompt
+	prompt := clienttest.Screen(20, 5, "PS> ")
+	prompt.Cursor.X = 4
+	s.server.Show(pane, prompt)
+	s.settle()
+	s.again(putQuiet)
+	s.wantPut() // it may still change
+	s.free[pane] = true
+	s.again(putQuiet)
+	s.wantPut(s.pasteOf(pane, "make"))
+	s.says("Put in, not sent")
+	if s.retry != nil {
+		t.Error("still waits")
+	}
+}
+
+func TestPutOnWindowsGivesUpAfterOneRefusal(t *testing.T) {
+	s := puttingOn(t, "windows", panes)
+	s.putText("make")
+	pane := s.newTerminal()
+	s.sent()
+	s.again(putPatience)
+	s.wantPut(s.pasteOf(pane, "make"))
+	if h := s.model.hint; !h.bad || !strings.Contains(h.text, "Not put in: ") {
+		t.Errorf("says %q", h.text)
+	}
+	if s.retry != nil {
+		t.Error("still waits")
+	}
+}
+
+func TestPutOnWindowsLeavesTheClipboardUnread(t *testing.T) {
+	s := putting3(t, panes)
+	s.model.host.goos = "windows"
+	s.model.texts.read = func() string {
+		t.Error("read the clipboard")
+		return ""
+	}
+	s.free[s.ids[1]] = true
+	s.server.Copy(s.ids[1], "make all")
+	s.settle()
+	s.rightClick("pane:" + string(s.ids[1]))
+	s.requests()
+	s.choose(putLabel)
+	s.settle()
+	s.wantPut(s.pasteOf(s.ids[1], "make all"), s.focus(s.ids[1]))
 }
