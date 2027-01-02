@@ -2,8 +2,9 @@
 | ────────────────────────────────────── |
 |  curl -fsSL https://example.com/'sho   |
 |  p-api'/v{{version}}/install.sh |      |
-|    sh -s -- v{{version}} --dir '~/.l   |
-|  ocal/bin' --channel 'stable'          |
+|    sh -s -- v{{version}} --dir $'\17   |
+|  6\057\056local\057bin' --channel 's   |
+|  table'                                |
 |                                        |
 | project  Name of the repository        |
 |  shop-api                              |
@@ -26,7 +27,6 @@
 |                                        |
 |                                        |
 |                                        |
-|                                        |
 |                 Cancel   Run   Insert  |
 
 |abbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaaaa|
@@ -34,7 +34,8 @@
 |aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffeaa|
 |aeffffffeegggggggggggeeeeeeeeeeeeeeeeeaa|
 |aeeeeeeeeeeeeegggggggggggeeeeeeefffffeaa|
-|aefffffffffeeeeeeeeeeeffffffffeeeeeeeeaa|
+|aeffffffffffffffffffffffeeeeeeeeeeeffeaa|
+|aeffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |ahhhhhhhccccccccccccccccccccccccaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
@@ -57,7 +58,6 @@
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaakkkkkkkkakkkkkalllllllla|
 
 a "\x1b[97;40m"
@@ -72,4 +72,4 @@ i "\x1b[96;40m"
 j "\x1b[1;7;97;40m"
 k "\x1b[2;7;97;40m"
 l "\x1b[1;7;96;40m"
-cursor 10,8 shape 0 blink true
+cursor 10,9 shape 0 blink true

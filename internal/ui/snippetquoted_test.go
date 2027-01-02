@@ -31,25 +31,37 @@ func TestSnippetWithAValueInQuotes(t *testing.T) {
 }
 
 func TestSnippetPreviewOfQuotedValuesIsTheLine(t *testing.T) {
-	values := map[string]string{"a": "it's \"x\" $y `z`"}
-	for _, command := range []string{`echo "{{a}}"`, `echo '{{a}}'`, `echo "x {{a}} y"`, `echo 'x {{a}} y'`, `echo {{a}}`} {
-		for _, shell := range []string{snippets.ShellSh, snippets.ShellPowerShell} {
-			sn := snippets.Snippet{Command: command, Shell: shell}
-			want, err := snippetLine(sn, snippets.Values{Named: values})
-			if err != nil {
-				t.Fatal(command, shell, err)
+	for _, value := range []string{"it's \"x\" $y `z`", "plain-1", "two\nlines"} {
+		for _, command := range []string{`echo "{{a}}"`, `echo '{{a}}'`, `echo "x {{a}} y"`, `echo 'x {{a}} y'`, `echo {{a}}`,
+			`echo 'x'{{a}}'y'`} {
+			for _, end := range []string{"", "\nls"} {
+				previewIsTheLine(t, command+end, map[string]string{"a": value})
 			}
-			parts, err := snippetPreview(snippetUse{sn: sn, shell: shell}, []string{"a"}, values)
-			if err != nil {
-				t.Fatal(command, shell, err)
-			}
-			got := ""
-			for _, p := range parts {
-				got += p.text
-			}
-			if got != want {
-				t.Errorf("%s in %s: shown %q, inserted %q", command, shell, got, want)
-			}
+		}
+	}
+}
+
+func previewIsTheLine(t *testing.T, command string, values map[string]string) {
+	t.Helper()
+	for _, shell := range []string{snippets.ShellSh, snippets.ShellPowerShell} {
+		sn := snippets.Snippet{Command: command, Shell: shell}
+		if shell == snippets.ShellPowerShell && snippetProblem(sn) != "" {
+			continue // a word of several quotes
+		}
+		want, err := snippetLine(sn, snippets.Values{Named: values})
+		if err != nil {
+			t.Fatal(command, shell, err)
+		}
+		parts, err := snippetPreview(snippetUse{sn: sn, shell: shell}, []string{"a"}, values)
+		if err != nil {
+			t.Fatal(command, shell, err)
+		}
+		got := ""
+		for _, p := range parts {
+			got += p.text
+		}
+		if got != want {
+			t.Errorf("%s in %s: shown %q, inserted %q", command, shell, got, want)
 		}
 	}
 }

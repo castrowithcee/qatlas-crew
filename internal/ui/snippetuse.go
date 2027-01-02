@@ -54,9 +54,23 @@ func fishProblem(program, command string) string {
 	return ""
 }
 
+// several reports whether sn is a command of several lines, in which the kit quotes values in another way for sh.
+func several(sn snippets.Snippet) bool {
+	return sn.KindOf() == snippets.KindCommand && sn.ShellOf() != snippets.ShellPowerShell &&
+		strings.ContainsAny(sn.Command, "\n\r")
+}
+
+// escapes reports whether the kit quotes v in $' ', which fish and dash do not read.
+func escapes(v string, several bool) bool {
+	return strings.Contains(v, "\n") || several && strings.ContainsFunc(v, func(r rune) bool {
+		return r >= unicode.MaxASCII || !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '-' && r != '_'
+	})
+}
+
 // valueProblem is why the shell in front would not keep a value apart from the
-// command, although it is quoted as the kit does for sh.
-func valueProblem(program string, values map[string]string) string {
+// command, although it is quoted as the kit does for sh. several is that of the
+// snippet.
+func valueProblem(program string, several bool, values map[string]string) string {
 	for name, v := range values {
 		switch key := programKey(program); key {
 		case "cmd":
@@ -71,16 +85,23 @@ func valueProblem(program string, values map[string]string) string {
 			if strings.Contains(v, `\`) {
 				return "fish cannot keep a value with a backslash apart from the command"
 			}
-			if strings.Contains(v, "\n") {
-				return "fish does not read the quotes that a value with a line break needs"
+			if escapes(v, several) {
+				return key + unreadQuotes(v)
 			}
 		case "dash":
-			if strings.Contains(v, "\n") {
-				return "dash does not read the quotes that a value with a line break needs"
+			if escapes(v, several) {
+				return key + unreadQuotes(v)
 			}
 		}
 	}
 	return ""
+}
+
+func unreadQuotes(v string) string {
+	if strings.Contains(v, "\n") {
+		return " does not read the quotes that a value with a line break needs"
+	}
+	return " does not read the quotes that this value needs in a command of several lines"
 }
 
 // plainPath says whether shell, which reads quotes in another way than sh, takes path in single quotes as it is.
@@ -229,7 +250,7 @@ func (m *Model) lineProblem(u snippetUse) string {
 			}
 		}
 	}
-	return valueProblem(program, words)
+	return valueProblem(program, several(u.sn), words)
 }
 
 const tooOldForLines = "Not inserted: the running session is too old for line breaks"
