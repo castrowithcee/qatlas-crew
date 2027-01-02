@@ -24,6 +24,8 @@ const (
 	statusPrompt = "prompt"
 	statusUnfull = "unfull"
 
+	statusPreview = "preview"
+
 	statusSync     = "sync"
 	statusClone    = "clone"
 	statusSnippets = "snippets"
@@ -71,16 +73,12 @@ func (m *Model) statusParts(r Rect) []statusPart {
 	return out
 }
 
-// standParts lays out what the status line says in r, first where right-clicks go. The words for that are the first to go
-// in little room, its icon stays.
+// standParts lays out what the status line says in r, first where right-clicks go.
 func (m *Model) standParts(r Rect) []statusPart {
 	if r.Height == 0 {
 		return nil
 	}
-	mouse := m.statusMousePart(true)
-	if m.standWidth()+mouse.at.Width > r.Width {
-		mouse = m.statusMousePart(false)
-	}
+	mouse := m.statusMousePart()
 	if mouse.at.Width == 0 {
 		return m.gitParts(r)
 	}
@@ -88,31 +86,20 @@ func (m *Model) standParts(r Rect) []statusPart {
 	return append([]statusPart{mouse}, m.gitParts(Rect{r.X + mouse.at.Width, r.Y, r.Width - mouse.at.Width, 1})...)
 }
 
-// standWidth is the room the parts of gitParts take uncut.
-func (m *Model) standWidth() int {
-	text := m.statusText()
-	width := 2 + m.spansWidth(text.spans) + m.method.StringWidth(text.dir)
-	if len(text.spans) > 0 && text.dir != "" {
-		width += statusGap
-	}
-	for _, p := range append([]statusPart{m.statusVersion(), m.statusTransfer(), m.statusEditPrompt()}, m.statusSnippetParts()...) {
-		width += p.at.Width
-	}
-	return width
-}
-
-// gitParts lays out the rest of the status line in r: the stand of the focused pane on the left, only as wide as its text,
-// the icons of the snippets, "Edit prompt", what is being copied and the version or the update on the right. In little
-// room the folder is cut first, then the version goes, then the icons of the snippets, then the branch is cut. The
-// others stay.
+// gitParts lays out the rest of the status line in r: the stand of the focused pane on the left, only as wide as its
+// text, the icons of the snippets, "Edit prompt", the globe of a preview, what is being copied and the version or the
+// update on the right. In little room the folder is cut first, then the version goes, then the icons of the snippets,
+// then the branch is cut. The others stay.
 func (m *Model) gitParts(r Rect) []statusPart {
 	text := m.statusText()
 	right, transfers, prompt := m.statusVersion(), m.statusTransfer(), m.statusEditPrompt()
-	clone := m.statusCloning()
+	clone, globe := m.statusCloning(), m.statusGlobe()
 	// The blanks around the text.
-	all := max(r.Width-transfers.at.Width-clone.at.Width-prompt.at.Width-2, 0)
+	copies := transfers.at.Width + clone.at.Width
+	all := max(r.Width-copies-globe.at.Width-prompt.at.Width-2, 0)
 	room := max(all-right.at.Width, 0)
-	if right.at.Width > r.Width || right.action == "" && m.spansWidth(text.spans) > room {
+	over := globe.at.Width > 0 && right.at.Width+copies+globe.at.Width > r.Width // the globe stays
+	if right.at.Width > r.Width || over || right.action == "" && m.spansWidth(text.spans) > room {
 		right, room = statusPart{}, all
 	}
 	var snippets []statusPart
@@ -127,7 +114,7 @@ func (m *Model) gitParts(r Rect) []statusPart {
 	left.at = Rect{r.X + 1, r.Y, min(m.spansWidth(left.spans), room), 1}
 	out := []statusPart{left}
 	end := r.X + r.Width
-	for _, p := range append([]statusPart{right, transfers, clone, prompt}, snippets...) {
+	for _, p := range append([]statusPart{right, transfers, clone, globe, prompt}, snippets...) {
 		if p.at.Width > 0 {
 			end -= p.at.Width
 			p.at.X, p.at.Y = end, r.Y
@@ -290,6 +277,8 @@ func (m *Model) drawStatusLine(c *canvas, r Rect) {
 			m.markIcons(c, p.at, look.IconMouse)
 		case statusPrompt:
 			m.markIcons(c, p.at, look.IconPrompt)
+		case statusPreview:
+			m.markIcons(c, p.at, icons.Globe)
 		case statusSync, statusSnippets:
 			m.markIcons(c, p.at, icons.Check, icons.Warning, icons.CircleCross, look.IconSnippet)
 		}
@@ -340,6 +329,8 @@ func (m *Model) statusClick(action string) {
 		m.openPrompt(m.client.Focused(), nil)
 	case statusTransfers:
 		m.showTransfers()
+	case statusPreview:
+		m.previewMenu()
 	case statusClone:
 		m.showClones()
 	case statusSync:

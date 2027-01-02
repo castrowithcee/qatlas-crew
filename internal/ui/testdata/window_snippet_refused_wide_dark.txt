@@ -21,7 +21,7 @@
 |           │ {{name}} asks for a value when you use it                                        │           |
 |           │                                                                                  │           |
 |        « C│ Ctrl+S saves                                                      Cancel   Save  │           |
-| ◖         ╰──────────────────────────────────────────────────────────────────────────────────╯         § |
+| 🖰         ╰──────────────────────────────────────────────────────────────────────────────────╯         § |
 
 |aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccc|
 |dddddddddddbefffffffffffgeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeeeeeeeeee|

@@ -5,7 +5,7 @@
 |                         │                                                                                                                                      |
 |                         │                                                                                                                                      |
 |        « Collapse                                                                                                                                              |
-| ◖  ~/repos/shop-api                                                                                                                              ✎ Edit prompt |
+| 🖰  ~/repos/shop-api                                                                                                                              ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbcccbccc|

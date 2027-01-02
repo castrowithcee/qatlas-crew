@@ -9,7 +9,7 @@
 |   │  Mouse            │ Colors a program sets itself stay as they are. A                            ▕│   |
 |   │  Terminal         │ background picture or transparency of your terminal                         ▕│   |
 |   │                   │                                                                              │   |
-| ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
+| 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc|
 |dddbeffffffffggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|

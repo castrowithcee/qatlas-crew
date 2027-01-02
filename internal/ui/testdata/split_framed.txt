@@ -10,7 +10,7 @@
 |│                           │││This program could not      │|
 |│                           │││start: exec: "nope":[2J not │|
 |╰───────────────────────────╯│╰────────────────────────────╯|
-| ◖                                                          |
+| 🖰                                                          |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbcccccccccccbccc|
 |ddddddddccccccccccccbbbbbbbbbeffffffffccccccccccccbbbbbbbbbb|

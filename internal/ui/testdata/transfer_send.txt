@@ -21,7 +21,7 @@
 |                       │                                           Cancel   Send  │                       |
 |                       ╰──────────────────────────────────────────────────────────╯                       |
 |        « Collapse                                │                         │         Collapse »          |
-| ◖                                                                                                        |
+| 🖰                                                                                                        |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceffffffffccccccccccccbbbbeffffffffccccccccccccbbbbbeddddddddddddbbbbbbbbbbcccbccc|

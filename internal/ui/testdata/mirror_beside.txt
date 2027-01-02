@@ -21,7 +21,7 @@
 |                         │                                                           │                                                            |
 |                         │                                                           │                                                            |
 |        « Collapse                                                                   │                                                            |
-| ◖                                                                                                                                  ✎ Edit prompt |
+| 🖰                                                                                                                                  ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ccccccccccccdddddddddddddeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbedddddddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

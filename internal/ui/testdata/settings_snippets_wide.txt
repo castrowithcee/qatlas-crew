@@ -27,7 +27,7 @@
 |   │                   │ Off: a snippet is only put in, you send it yourself                          │   |
 |   │                   │                                                                              │   |
 |   │                   │                                                                              │   |
-| ◖ ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯ § |
+| 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯ § |
 
 |aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc|
 |dddbeffffffffggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|

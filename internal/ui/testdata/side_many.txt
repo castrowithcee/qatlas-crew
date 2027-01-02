@@ -18,7 +18,7 @@
 |   claude               ▕│                                                      |
 |                        ▕│                                                      |
 |        « Collapse                                                              |
-| ◖                                                                ✎ Edit prompt |
+| 🖰                                                                ✎ Edit prompt |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |dddddddbbbbbbbbbbbbbbbbbbeffffffffbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

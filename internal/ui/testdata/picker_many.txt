@@ -21,7 +21,7 @@
 |                    │ │ i This folder has more folders than are listed         │                    |
 |                    ╰──────────────────────────────────────────────────────────╯                    |
 |        « Collapse                                                                                  |
-| ◖                                                                                                  |
+| 🖰                                                                                                  |
 
 |aaaaaaaaaaaaaaaaabcccccccccccccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccbccc|
 |ddddddddddddccccccccccccceddddddddbcccbcccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

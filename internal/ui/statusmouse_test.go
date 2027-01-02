@@ -16,13 +16,24 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-const passOff, passOn = " ◖ ", " ◖ " + passText + " "
+const mouseIcon = " 🖰 "
 
-func (f *fixture) wantMouse(want string) {
+// wantMouse checks that the line shows the icon of the mouse alone, violet if right-clicks go to the program.
+func (f *fixture) wantMouse(pass bool) {
 	f.t.Helper()
 	f.settle()
-	if got := f.textOf("status:mouse"); got != want {
-		f.t.Errorf("mouse %q, want %q\n%s", got, want, f.statusRow())
+	if got := f.textOf("status:mouse"); got != mouseIcon {
+		f.t.Errorf("mouse %q, want %q\n%s", got, mouseIcon, f.statusRow())
+	}
+	x, y := f.find("status:mouse")
+	violet := look.Current().Element(tui.ElementViolet).Fg
+	if got := f.frame().CellAt(x+1, y).Style.Fg; violet != nil && sameColor(got, violet) != pass {
+		f.t.Errorf("mouse in %v, to the program %v", got, pass)
+	}
+	name, tip, _ := f.model.statusTip(statusMouse)
+	stand := map[bool]string{false: "open the menu", true: "go to the program"}[pass]
+	if name != "Mouse" || !strings.Contains(tip, stand) || !strings.Contains(tip, "Click") {
+		f.t.Errorf("tooltip %q: %q", name, tip)
 	}
 }
 
@@ -34,11 +45,11 @@ func (f *fixture) passRight(pane state.ID, to string) {
 func TestStatusLineSaysWhereRightClicksGo(t *testing.T) {
 	f := start(t, wide, 12, twoTabs)
 	tabs := f.tabIDs()
-	f.wantMouse(passOff)
+	f.wantMouse(false)
 	first := f.client.Focused()
 	f.on("status:mouse")
 	f.want(fmt.Sprintf(`pane.input.set {"pane":%q,"right_click":"pane"}`, first))
-	f.wantMouse(passOn)
+	f.wantMouse(true)
 
 	for _, tab := range tabs { // the other terminal has a stand of its own
 		if _, now := f.client.Tab(); now.ID != tab {
@@ -46,11 +57,11 @@ func TestStatusLineSaysWhereRightClicksGo(t *testing.T) {
 			break
 		}
 	}
-	f.wantMouse(passOff)
+	f.wantMouse(false)
 	f.passRight(f.client.Focused(), api.RightClickPane) // by a script or another window
-	f.wantMouse(passOn)
+	f.wantMouse(true)
 	f.on("status:mouse")
-	f.wantMouse(passOff)
+	f.wantMouse(false)
 	if !f.client.Pane(first).PassRight {
 		t.Error("the click switched the other terminal too")
 	}
@@ -95,16 +106,16 @@ func TestMouseOfTheStatusLineInFullScreenAndLittleRoom(t *testing.T) {
 	f.passRight(f.client.Focused(), api.RightClickPane)
 	f.model.do("fullscreen")
 	f.settle()
-	f.wantMouse(passOn)
+	f.wantMouse(true)
 	_, after, _ := strings.Cut(f.statusRow(), "Exit full screen")
-	if icon, rest, ok := strings.Cut(after, passText); !ok || ansi.StringWidth(icon) != 4 || !strings.HasPrefix(rest, "  ⎇ main") {
+	if icon, _, ok := strings.Cut(after, "⎇ main"); !ok || ansi.StringWidth(icon) != 5 {
 		t.Errorf("full screen %q", after)
 	}
-	for width, want := range map[int]string{160: passOn, 70: passOff} {
+	for _, width := range []int{160, 70} {
 		f, _, _ := startStatus(t, width)
 		f.stand(statusStands["dirty"])
 		f.passRight(f.client.Focused(), api.RightClickPane)
-		f.wantMouse(want)
+		f.wantMouse(true)
 		if row := f.statusRow(); !strings.Contains(row, "to pull") {
 			t.Errorf("%d: %q", width, row)
 		}

@@ -4,7 +4,7 @@
 |漢漢漢漢 │          |
 |         │ 3  +  ◫ ─|
 |         │          |
-| ◖                  |
+| 🖰                  |
 
 |aaabcccbcccbbcccbccc|
 |dddcccccceffffcccccc|
