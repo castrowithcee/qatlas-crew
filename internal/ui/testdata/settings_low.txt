@@ -2,12 +2,12 @@
 | ❖ │ Settings saved at once                                                                         × │   |
 | · │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
 |   │  ⌕ Search all settings                                                                           │   |
-|   │  Appearance       │ Theme                                                          auto       ▾ ▐│   |
-|   │  Sidebar          │ auto follows light and dark of the terminal                                 ▕│   |
-|   │  Tabs             │                                                                             ▕│   |
-|   │  Panes            │ Terminal colors                                            like the theme ▾ ▕│   |
-|   │  Mouse            │ Colors a program sets itself stay as they are. A                            ▕│   |
-|   │  Terminal         │ background picture or transparency of your terminal                         ▕│   |
+|   │  Appearance      ▐│ Theme                                                          auto       ▾ ▐│   |
+|   │  Sidebar         ▐│ auto follows light and dark of the terminal                                 ▕│   |
+|   │  Tabs            ▕│                                                                             ▕│   |
+|   │  Panes           ▕│ Terminal colors                                            like the theme ▾ ▕│   |
+|   │  Mouse           ▕│ Colors a program sets itself stay as they are. A                            ▕│   |
+|   │  Terminal        ▕│ background picture or transparency of your terminal                         ▕│   |
 |   │                   │                                                                              │   |
 | 🖰 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -15,12 +15,12 @@
 |dddbeffffffffggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |hhhbeiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiebeee|
 |eeebeeeejjjjjjjjjjjjjjjjjjjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
-|eeebehhhhhhhhhhhhhhhhhhgefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkgbeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
-|eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
-|eeebeeeeeeeeeeeeeeeeeeegefffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
-|eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
-|eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebehhhhhhhhhhhhhhhhhggefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeekkkkkkkkkkkkkkgbeee|
+|eeebeeeeeeeeeeeeeeeeeeggegggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeigeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeigefffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeigeggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
+|eeebeeeeeeeeeeeeeeeeeeigegggggggggggggggggggggggggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeibeee|
 |cccbeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeee|
 

@@ -109,8 +109,10 @@ type Model struct {
 	hereNow   hereState
 	files     filesWindow
 	favorite  favoritesState
-	sessions  sessionsState
-	installs  map[installKey]bool // the installations of agents that are followed
+	// limitsWatching says that the next read of the open section of the limits is due.
+	limitsWatching bool
+	sessions       sessionsState
+	installs       map[installKey]bool // the installations of agents that are followed
 
 	// snippetList is the list of snippets that was opened last, watched the one that follows the folder.
 	snippetList, watched *snippetWindow
@@ -232,6 +234,7 @@ func (m *Model) finish() tea.Cmd {
 		m.dropModal() // it could not be closed
 	}
 	m.askLarge()
+	m.followLimits()
 	m.askTransfers()
 	m.askClones()
 	m.showAddress()

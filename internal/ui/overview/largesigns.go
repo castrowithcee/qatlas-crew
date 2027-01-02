@@ -97,8 +97,8 @@ func (a *Area) largeSection(p *place, repo string, width int) []cell {
 		}
 		value, limit, unit := excess(e)
 		sign := a.styles.Render(tui.StyleWarn, a.warnSign()) + " "
-		numbers := "  " + a.styles.Render(tui.StyleWarn, grouped(value)) + " " +
-			a.styles.Render(tui.StyleHint, "of "+grouped(limit)+" "+unit)
+		numbers := "  " + a.styles.Render(tui.StyleWarn, look.Grouped(value)) + " " +
+			a.styles.Render(tui.StyleHint, "of "+look.Grouped(limit)+" "+unit)
 		// The name is cut before the numbers are. 2 is the margin of the line.
 		room := max(width-2-ansi.StringWidth(sign+numbers), largeLeastName)
 		entry(sign + ansi.Truncate(tui.Escape(name), room, "…") + numbers)

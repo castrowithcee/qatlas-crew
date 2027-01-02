@@ -25,6 +25,8 @@ type Host interface {
 	OpenMenu(x, y int, choices []Choice)
 	// Ask opens a question.
 	Ask(q Question)
+	// LargeLimits opens the settings of the limits of long files for the project of a repository.
+	LargeLimits(space state.ID, repo string)
 	// Outdated says that the server of the machine is too old for lacks and offers the update.
 	Outdated(lacks string)
 	// Copy puts text on the clipboard.
@@ -254,6 +256,12 @@ func (h areaHost) Ask(q Question) {
 		d.picks[0] = func(m *Model) { h.sending(q.Named(strings.TrimSpace(input.String())))(m) }
 	}
 	h.m.show(d)
+}
+
+func (h areaHost) LargeLimits(space state.ID, repo string) {
+	if !h.gone() {
+		h.m.openLimits(space, repo)
+	}
 }
 
 func (h areaHost) Outdated(lacks string) {

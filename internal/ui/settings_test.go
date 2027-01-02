@@ -14,7 +14,7 @@ import (
 )
 
 // startSettings is a user interface with a settings file, which its client reads as the program does.
-func startSettings(t *testing.T, width, height int, content string) (*fixture, string) {
+func startSettings(t *testing.T, width, height int, content string, lacks ...string) (*fixture, string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "config.yaml")
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
@@ -39,7 +39,7 @@ func startSettings(t *testing.T, width, height int, content string) (*fixture, s
 		Alerts: &Alerts{Settings: func() config.Notify { return settings.Config().Notify },
 			Reload: func() { settings.Reload() }},
 	}
-	return startSide(t, width, height, side, onePane), path
+	return startSide(t, width, height, side, onePane, lacks...), path
 }
 
 func (f *fixture) wantFile(path, want string) {
@@ -67,6 +67,10 @@ func (f *fixture) section(name string) {
 	f.t.Helper()
 	for i, s := range settingsSections {
 		if s.name == name {
+			if p, ok := f.model.pop.(*settingsPage); ok && !f.model.narrow() {
+				p.scrollNav(f.model, i) // a low window shows only a part of the sections
+				f.send(wakeMsg{})
+			}
 			f.on("section:" + strconv.Itoa(i))
 			f.settle()
 			return

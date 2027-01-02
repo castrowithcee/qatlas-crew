@@ -18,8 +18,8 @@
 |   │  Keys             │ two                                                                          │   |
 |   │  Snippets         │ no route                                                          ╭─────────────╮|
 |   │  Files            │                                                                   │ ↻ Reconnect │|
-|   │  Notifications    │ ● three  connected, 1 space                                   ● on│ ✐ Rename    │|
-|   │  Updates          │ three                                                             ├─────────────┤|
+|   │  Large files      │ ● three  connected, 1 space                                   ● on│ ✐ Rename    │|
+|   │  Notifications    │ three                                                             ├─────────────┤|
 |   │                   │                                                                   │ ⌫ Remove    │|
 | 🖰 ╰───────────────────────────────────────────────────────────────────────────────────────╰─────────────╯|
 
@@ -36,7 +36,7 @@
 |eeebeeeeeeeeeeeeeeeeeeegegggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebeeeeeeeeeeeeeeeeeeegekkfffggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeedddddddddddelllllleccccccccebeee|
-|eeebeiiiiiiiiiiiiiiiiiigegggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
+|eeebeiiiiiiiiiiiiiiiiiegegggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebeeeeeeeeeeeeeeeeeeegeggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebeeeeeeeeeeeeeeeeeeegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeee|
 |eeebeeeeeeeeeeeeeeeeeeegeggfffgggggggggggggggggggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeelllllleccccccccebeee|

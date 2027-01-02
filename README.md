@@ -1043,8 +1043,10 @@ largest. A click on the sign or `Show all`, or `Large files` among the actions, 
 `Copy list` copies the shown entries, or only the checked ones, as text with sizes and limits, to paste into a chat.
 `qcrew` never sends it to an agent.
 
-Measuring runs in the background on the machine of the project, and only changed files are read again. The limits are
-in `~/.qatlas/limits.yaml`, which other Qatlas tools share.
+`Allow this size…` in the menu of an entry asks why and lets the file or function stay as large as it is now; it shows up
+again when it grows. `Limits` opens the [settings](#settings-and-data) of the limits for the project.
+
+Measuring runs in the background on the machine of the project, and only changed files are read again.
 
 ### Files
 
@@ -1901,6 +1903,13 @@ page under `Terminal`, turns the folders off for new panes. `qcrew doctor` warns
 The field on top of the settings page searches all sections by name, explanation and value. A match is changed right
 there; a section with its own content, such as `Machines`, has a button that opens it. `ctrl+f` jumps into the field,
 and `esc` clears it before it closes the page.
+
+`Large files` holds the limits of [long files and functions](#large-files): for all projects, or only for the one you
+work in. There you set lines, characters and branches, the folders to leave out, whether anything is shown at all, and
+remove allowed sizes. An empty field means no limit for all projects and the value for all projects in a project, where
+`0` means no limit. `Reset` goes back one level. The values are not in `config.yaml` but in `~/.qatlas/limits.yaml` on
+the machine of the project, which other Qatlas tools share. Nothing is written into the project, and a file that is
+damaged or newer is left as it is.
 
 `files_show_hidden` and `files_show_git` say whether `Files` shows hidden entries and `.git`, both `false` at first.
 

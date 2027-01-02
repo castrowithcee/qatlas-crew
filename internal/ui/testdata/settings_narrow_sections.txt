@@ -5,22 +5,22 @@
 | ╰────────────────────────────────────╯ |
 |                                        |
 |  Appearance ▴                          |
-|  Appearance                            |
-|  Sidebar                               |
-|  Tabs                                  |
-|  Panes                                 |
-|  Mouse                                 |
-|  Terminal                              |
-|  Machines                              |
-|  Integrations                          |
-|  Sentinel                              |
-|  Prompt editor                         |
-|  Keys                                  |
-|  Snippets                              |
-|  Files                                 |
-|  Notifications                         |
-|  Updates                               |
-|  Input methods                         |
+|  Appearance                          ▐ |
+|  Sidebar                             ▐ |
+|  Tabs                                ▐ |
+|  Panes                               ▐ |
+|  Mouse                               ▐ |
+|  Terminal                            ▐ |
+|  Machines                            ▐ |
+|  Integrations                        ▐ |
+|  Sentinel                            ▐ |
+|  Prompt editor                       ▐ |
+|  Keys                                ▐ |
+|  Snippets                            ▐ |
+|  Files                               ▐ |
+|  Large files                         ▐ |
+|  Notifications                       ▐ |
+|  Updates                             ▕ |
 |                                        |
 
 |abbbbbbbbccccccccccccccaaaaaaaaaaaaaaaaa|
@@ -30,22 +30,22 @@
 |aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |agggggggggggggggggggggggggggggggggggggga|
-|ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhha|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaada|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[97;40m"

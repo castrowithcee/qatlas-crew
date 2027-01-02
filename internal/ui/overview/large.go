@@ -2,8 +2,11 @@ package overview
 
 import (
 	"cmp"
+	"encoding/json"
 	"slices"
 	"strings"
+
+	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -24,6 +27,7 @@ const (
 const (
 	spotLargeList   = "large:copy"
 	spotLargeAll    = "large:all"
+	spotLargeLimits = "large:limits"
 	spotLargeUpdate = "large:update"
 	spotLargeView   = "large:view:" // followed by a view
 	spotLargeSort   = "large:sort:" // followed by an order
@@ -251,10 +255,19 @@ func (a *Area) openLarge(i int) {
 	}
 }
 
+// LargeShown implements ui.LargeSubject.
+func (a *Area) LargeShown() (state.ID, string, bool) {
+	if p := a.at; p != nil && p.large != nil && !p.large.pick && !p.large.none {
+		return a.largeSpace(p), p.large.repo, true
+	}
+	return "", "", false
+}
+
 // largeMsg is an entry picked in the menu of a row.
 type largeMsg struct {
-	do string
-	e  api.OverviewLargeEntry
+	do     string
+	e      api.OverviewLargeEntry
+	reason string
 }
 
 func (a *Area) largeChoices(i int) []ui.Choice {
@@ -263,12 +276,16 @@ func (a *Area) largeChoices(i int) []ui.Choice {
 		return nil
 	}
 	e := list[i]
-	return []ui.Choice{
-		{Label: "Open", Msg: largeMsg{"open", e}, Key: "enter", As: "Open entry"},
+	out := []ui.Choice{
+		{Label: "Open", Msg: largeMsg{do: "open", e: e}, Key: "enter", As: "Open entry"},
 		{},
-		{Label: "Copy this line", Msg: largeMsg{"line", e}},
-		{Label: "Copy path", Msg: largeMsg{"path", e}},
+		{Label: "Copy this line", Msg: largeMsg{do: "line", e: e}},
+		{Label: "Copy path", Msg: largeMsg{do: "path", e: e}},
 	}
+	if len(e.Over) > 0 {
+		out = append(out, ui.Choice{}, ui.Choice{Label: "Allow this size…", Msg: largeMsg{do: "ask", e: e}})
+	}
+	return out
 }
 
 func (a *Area) largeDo(msg largeMsg) {
@@ -283,7 +300,43 @@ func (a *Area) largeDo(msg largeMsg) {
 		a.host.Copy(printable(msg.e.Text))
 	case "path":
 		a.host.CopyPath(msg.e.Path)
+	case "ask":
+		a.askAllow(msg.e)
+	case "allow":
+		a.allow(msg.e, msg.reason)
 	}
+}
+
+// askAllow asks why a file or function may stay as large as it is.
+func (a *Area) askAllow(e api.OverviewLargeEntry) {
+	if !a.client.Can(proto.CapLargeLimits) {
+		a.host.Outdated("Allowing a size")
+		return
+	}
+	name := e.Path
+	if e.Function != "" {
+		name += ": " + e.Function
+	}
+	a.host.Ask(ui.Question{Title: "Allow this size?",
+		Lines: []string{printable(name) + " may stay as large as it is now. It shows up again when it grows. Why is it fine?"},
+		// The first choice takes what Named makes of the text.
+		Choices: []ui.Choice{{Label: "Allow"}, {Label: "Cancel"}},
+		Named:   func(reason string) tea.Msg { return largeMsg{do: "allow", e: e, reason: reason} },
+	})
+}
+
+// allow has the server note the size in the shared limits. It tells of the new list by itself.
+func (a *Area) allow(e api.OverviewLargeEntry, reason string) {
+	v := a.at.large
+	a.client.Call(api.MethodOverviewSetLimits, api.OverviewLimitsChange{
+		GitAt: api.GitAt{Space: a.largeSpace(a.at), Repo: v.repo}, Change: api.LimitsAllow,
+		Path: e.Path, Function: e.Function, Reason: reason,
+	}, func(_ json.RawMessage, err error) {
+		if err != nil {
+			a.host.Ask(ui.Question{Title: "Not allowed", Lines: []string{look.Reason(err)},
+				Choices: []ui.Choice{{Label: "OK"}}})
+		}
+	})
 }
 
 // largeActions are those above the page of large files.
@@ -291,7 +344,8 @@ func (a *Area) largeActions() []look.Action {
 	if !a.client.Can(proto.CapLargeFiles) {
 		return []look.Action{{ID: spotLargeUpdate, Key: "u", Label: "Update"}}
 	}
-	return []look.Action{{ID: spotLargeList, Key: "y", Label: "Copy list"}, {ID: spotRefresh, Key: "r", Label: "Refresh"}}
+	return []look.Action{{ID: spotLargeList, Key: "y", Label: "Copy list"}, {ID: spotLargeLimits, Key: "l", Label: "Limits"},
+		{ID: spotRefresh, Key: "r", Label: "Refresh"}}
 }
 
 // pressLarge does what a button or title of the page of large files names, and reports whether it did.
@@ -314,6 +368,8 @@ func (a *Area) pressLarge(id string) bool {
 		a.copyList()
 	case spotLargeAll:
 		v.checkAll()
+	case spotLargeLimits:
+		a.host.LargeLimits(a.largeSpace(a.at), v.repo)
 	case spotLargeUpdate:
 		a.host.Outdated("Listing large files")
 	default:

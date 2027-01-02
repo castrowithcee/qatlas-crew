@@ -12,6 +12,7 @@ var sidebarSection int
 
 // Set up here because the sections lead back to the menu that opens this one.
 func init() {
+	limitsSection = slices.IndexFunc(settingsSections, func(s settingsSection) bool { return s.name == largeName })
 	sidebarSection = slices.IndexFunc(settingsSections, func(s settingsSection) bool { return s.name == sectionSidebar })
 }
 
