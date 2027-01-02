@@ -199,7 +199,7 @@ func TestSnippetInsertNeverSends(t *testing.T) {
 	f.press("enter")
 	f.send(tea.PasteMsg{Content: "a'b\r\n\x1b[201~c\x03\n"})
 	f.press("enter")
-	f.wantSent(pasted(t, id, "journalctl -fu 'a'\\''b\n[201~c\n'"))
+	f.wantSent(pasted(t, id, `journalctl -fu $'a\047b\012\133201\176c\012'`))
 }
 
 func TestSnippetRunSendsOnce(t *testing.T) {
@@ -284,6 +284,18 @@ func TestSnippetRefusals(t *testing.T) {
 	f.wantSent()
 	f.press("backspace", "enter")
 	f.wantSent(pasted(t, id, "journalctl -fu 'a'"))
+
+	for _, shell := range []string{"fish", "dash"} {
+		f.program(id, shell)
+		f.searchSnippets("follow")
+		f.press("enter")
+		f.send(tea.PasteMsg{Content: "a\nb"})
+		f.says("a line break")
+		f.press("enter")
+		f.wantSent()
+		f.press("backspace", "backspace", "enter")
+		f.wantSent(pasted(t, id, "journalctl -fu 'a'"))
+	}
 }
 
 func TestSnippetValuesRefusedByOddShells(t *testing.T) {
