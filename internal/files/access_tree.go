@@ -167,7 +167,12 @@ func (l *listing) Next(ctx context.Context) ([]fsys.Info, error) {
 		entries, err := l.dir.ReadDir(partSize)
 		part := make([]fsys.Info, 0, len(entries))
 		for _, e := range entries {
-			info, err := l.a.tree.lstat(path.Join(l.name, e.Name()), path.Join(l.rel, e.Name()))
+			name := path.Join(l.name, e.Name())
+			if fsys.WithNameOnly(ctx, name) {
+				part = append(part, fsys.Info{Name: e.Name(), Mode: e.Type(), NameOnly: true})
+				continue
+			}
+			info, err := l.a.tree.lstat(name, path.Join(l.rel, e.Name()))
 			switch {
 			case err == nil:
 				part = append(part, info)

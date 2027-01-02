@@ -2,10 +2,16 @@ package files
 
 import (
 	"context"
+	"errors"
+	"os"
+	"path"
+	"path/filepath"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 
+	"github.com/castrowithcee/qatlas-kit/fsys"
 	"github.com/castrowithcee/qatlas-kit/fsys/memfs"
 )
 
@@ -46,12 +52,23 @@ func TestScanOfWindowsDrives(t *testing.T) {
 		}
 	}
 	for _, content := range []bool{false, true} {
+		var open atomic.Int32
 		scan, err := NewScan(ScanQuery{Text: "note", Content: content})
 		if err != nil {
 			t.Fatal(err)
 		}
-		scan.Run(ctx, ScanTree{Files: pruned{FS: m, goos: "windows", root: "/"}, Root: "/", GOOS: "windows",
+		all := &drives{names: m.List, opened: map[string]*drive{}, open: func(_ context.Context, name string) (fsys.FS, func() error, error) {
+			if name == "Z:" {
+				t.Error("opened the drive in the network")
+			}
+			open.Add(1)
+			return m, func() error { open.Add(-1); return nil }, nil
+		}}
+		scan.Run(ctx, ScanTree{Files: pruned{FS: all, goos: "windows", root: "/"}, Root: "/", GOOS: "windows",
 			Network: func(context.Context, string) []string { return []string{"Z:"} }})
+		if open.Load() < 2 || all.close() != nil || open.Load() != 0 {
+			t.Errorf("content %v: %d drives open", content, open.Load())
+		}
 		got := scan.Since(0)
 		var hits []string
 		for _, h := range got.Hits {
@@ -67,5 +84,31 @@ func TestScanOfWindowsDrives(t *testing.T) {
 func TestSameBytes(t *testing.T) {
 	if got := sameBytes("a\xffä\xc3"); got != "a?ä?" {
 		t.Errorf("%q", got)
+	}
+}
+
+// Nothing leads out of the folder that stands for the machine, and a drive in the network is not asked about.
+func TestMachineStaysBelowItsRoot(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "note"), []byte("note"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := fsys.AbsPath(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	at, err := MachineTree(ctx, "linux", root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = at.Close() }()
+	bound := at.Files.(pruned).FS.(*Access)
+	if _, err := at.Files.Open(ctx, path.Join(path.Dir(bound.root), "other")); !errors.Is(err, fsys.ErrInvalid) {
+		t.Errorf("outside: %v", err)
+	}
+	all, err := fsys.Entries(fsys.NameOnly(ctx, path.Join(bound.root, "note")), at.Files, bound.root)
+	if err != nil || !all["note"].NameOnly {
+		t.Errorf("%+v, %v", all, err)
 	}
 }

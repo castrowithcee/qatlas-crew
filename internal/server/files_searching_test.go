@@ -67,8 +67,8 @@ func fakeMachine(t *testing.T, dir string, change func(*files.ScanTree), network
 		t.Fatal(err)
 	}
 	old := machineTree
-	machineTree = func() (files.ScanTree, error) {
-		at, err := files.MachineTree("linux", root)
+	machineTree = func(ctx context.Context) (files.ScanTree, error) {
+		at, err := files.MachineTree(ctx, "linux", root)
 		at.Network = func(context.Context, string) []string { return network }
 		if change != nil {
 			change(&at)

@@ -38,6 +38,8 @@ type ScanTree struct {
 	Network   func(ctx context.Context, root string) []string
 	// MaxMatches and MaxEntries are for tests, 0 takes MaxMatches and maxScanned.
 	MaxMatches, MaxEntries int
+
+	close func() error
 }
 
 // ScanHit is a name or a line that matches.

@@ -23,7 +23,7 @@ var errExpression = errors.New("invalid regular expression")
 
 // machineTree and scanFiles let a test put its own folders in place of the machine, and itself into the way.
 var (
-	machineTree = func() (files.ScanTree, error) { return files.MachineTree(runtime.GOOS, "/") }
+	machineTree = func(ctx context.Context) (files.ScanTree, error) { return files.MachineTree(ctx, runtime.GOOS, "/") }
 	scanFiles   = func(f fsys.FS) fsys.FS { return f }
 )
 
@@ -86,7 +86,9 @@ func scanTree(ctx context.Context, scan *files.Scan, root string, p api.FileSear
 	var at files.ScanTree
 	var err error
 	if p.Machine {
-		at, err = machineTree()
+		if at, err = machineTree(ctx); err == nil {
+			defer func() { _ = at.Close() }()
+		}
 	} else {
 		var tree *files.Tree
 		if tree, err = files.Open(root); err == nil {
