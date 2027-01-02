@@ -596,6 +596,20 @@ func TestSnippetsOfSeveralLinesInOtherShells(t *testing.T) {
 	}
 }
 
+func TestSnippetValuesForSh(t *testing.T) {
+	values := map[string]string{"value dir": "/tmp"}
+	for system, refused := range map[string]bool{"": true, snippets.OSLinux: true, snippets.OSMacOS: false, snippets.OSWindows: false} {
+		u := snippetUse{system: system, sn: snippets.Snippet{Command: "cd {{dir}}\nls"}}
+		if why := u.valueProblem("sh", values); (why != "") != refused {
+			t.Errorf("several lines on %q: %q", system, why)
+		}
+		u.sn.Command = "cd {{dir}}"
+		if why := u.valueProblem("sh", values); why != "" {
+			t.Errorf("one line on %q: %q", system, why)
+		}
+	}
+}
+
 func TestSnippetsCleanNames(t *testing.T) {
 	f, _, _ := snipping(t, wide, 30, "snippets:\n  - name: \"a\\u202eb\"\n    command: echo\n")
 	f.press("ctrl+b", "&")
