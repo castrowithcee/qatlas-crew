@@ -1,27 +1,24 @@
 package files
 
 import (
+	"context"
 	"fmt"
 	"strconv"
 	"strings"
 
-	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 )
 
-const (
-	// maxColored is the longest text that gets syntax colors.
-	maxColored = 256 << 10
-	maxLines   = 100_000
-)
+const maxLines = 100_000
 
 // document is what was read of the file.
 type document struct {
 	revision string
-	view     *tui.TextView // nil until a text has come
+	view     *tui.TextView      // nil until a text has come
+	stop     context.CancelFunc // ends the coloring of view
 	text     string
 	md       *tui.MarkdownView // the formatted view of a Markdown file, while it shows
 	message  string            // instead of the text
@@ -38,11 +35,11 @@ type document struct {
 	content api.FileContent
 }
 
-type highlightedMsg struct {
-	doc      *document
-	revision string
-	text     string
-	spans    [][]tui.TextSpan
+// drop ends what is still done for a document that does not show again.
+func (d *document) drop() {
+	if d.stop != nil {
+		d.stop()
+	}
 }
 
 func (f *File) read() {
@@ -101,31 +98,19 @@ func (f *File) took(d *document, res api.FileContent, err error) {
 		d.message, d.view = "Binary file.", nil
 	case res.Status == api.FileTooLarge:
 		d.message, d.view = fmt.Sprintf("Too large to show: %d KiB.", res.Size>>10), nil
-	case len(res.Text) > maxColored:
-		f.setText(d, res.Text, nil)
 	default:
-		// Finding the colors can take seconds, which must not hold up a key.
-		syntax, path, revision := f.syntax, f.path, res.Revision
-		f.cmds = append(f.cmds, func() tea.Msg {
-			return highlightedMsg{d, revision, res.Text, syntax.Highlight(path, res.Text)}
-		})
+		f.setText(d, res.Text)
 	}
 }
 
-func (f *File) highlighted(msg highlightedMsg) {
-	if msg.revision == msg.doc.revision {
-		f.setText(msg.doc, msg.text, msg.spans)
-	}
-}
-
-func (f *File) newView() *tui.TextView {
+func (f *File) newView(life context.Context) *tui.TextView {
 	v, err := tui.NewTextView(tui.TextViewSpec{
 		Keys: tui.TextViewKeys{
 			Up: keyUp, Down: keyDown, PageUp: keyPageUp, PageDown: keyPageDown, First: keyFirst, Last: keyLast,
 			Search: tui.ActionSearch, Enter: keyEnter, Back: tui.ActionBack, NextMatch: tui.ActionLogNextMatch,
 			PrevMatch: tui.ActionLogPrevMatch, Wrap: tui.ActionLogWrap, Numbers: tui.ActionTextNumbers,
 		},
-		MaxLines: maxLines, Numbers: true,
+		MaxLines: maxLines, Numbers: true, HighlightParts: f.colorer(life),
 	}, f.keys, f.text)
 	if err != nil {
 		panic("the text view: " + err.Error())
@@ -133,8 +118,8 @@ func (f *File) newView() *tui.TextView {
 	return v
 }
 
-// setText shows the text where the one before it was read.
-func (f *File) setText(d *document, text string, spans [][]tui.TextSpan) {
+// setText shows the text where the one before it was read. The colors follow.
+func (f *File) setText(d *document, text string) {
 	d.text = text
 	if d.md != nil { // formatted it stays at the line it was
 		if d.line == 0 && f.blame == nil {
@@ -148,8 +133,10 @@ func (f *File) setText(d *document, text string, spans [][]tui.TextSpan) {
 		}
 	}()
 	if d.view == nil {
-		d.view = f.newView()
-		d.view.SetText(text, spans)
+		d.drop() // the view before a message took its place
+		life, stop := context.WithCancel(f.life)
+		d.view, d.stop = f.newView(life), stop
+		d.view.SetText(text, nil)
 		if d.edit && f.doc == d {
 			d.edit = false
 			f.startEdit()
@@ -158,7 +145,7 @@ func (f *File) setText(d *document, text string, spans [][]tui.TextSpan) {
 	}
 	f.ClearSelection() // the text it was made in is gone
 	top := f.topLine(d.view)
-	d.view.SetText(text, spans)
+	d.view.SetText(text, nil)
 	scrollTo(d.view, top)
 }
 

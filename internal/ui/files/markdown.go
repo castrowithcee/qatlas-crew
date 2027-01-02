@@ -13,6 +13,9 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
+// maxFormatted is the longest Markdown text that shows formatted.
+const maxFormatted = 256 << 10
+
 // Markdown files show formatted unless the user last chose their source.
 
 // MarkdownChoice remembers which of the two views of Markdown the user chose last.
@@ -77,11 +80,11 @@ func (f *File) reader() reader {
 	return d.view
 }
 
-// formattable reports a Markdown text that can show formatted. A text too long
-// for colors stays source, and so do blame and the versions it goes back to.
+// formattable reports a Markdown text that can show formatted. A text over
+// maxFormatted stays source, and so do blame and the versions it goes back to.
 func (f *File) formattable() bool {
 	d := f.doc
-	return isMarkdown(f.path) && d.view != nil && d.message == "" && len(d.text) <= maxColored && f.blame == nil
+	return isMarkdown(f.path) && d.view != nil && d.message == "" && len(d.text) <= maxFormatted && f.blame == nil
 }
 
 // syncMarkdown makes or drops the formatted view as the file and the choice of
