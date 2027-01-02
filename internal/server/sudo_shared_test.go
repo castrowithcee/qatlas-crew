@@ -71,6 +71,9 @@ func sharedActions() map[string]sharedAction {
 		"save": {sudoAction{method: api.MethodFilesWrite, gone: true, params: func(at api.FilesAt, sudo bool) any {
 			return api.FilesWrite{FilesAt: below(at, "etc/service.conf"), Text: "new\n", Revision: hex.EncodeToString(sum[:16]), Encoding: "utf-8", EOL: api.EOLLF, Sudo: sudo}
 		}}, []string{"etc"}},
+		"save a text": {sudoAction{method: api.MethodTextSave, gone: true, params: func(at api.FilesAt, sudo bool) any {
+			return api.FilesTextSave{FilesAt: below(at, "etc/service.conf"), Size: 4, Data: []byte("new\n"), Revision: hex.EncodeToString(sum[:16]), Encoding: "utf-8", EOL: api.EOLLF, Sudo: sudo}
+		}}, []string{"etc"}},
 		"permissions": {sudoAction{method: api.MethodFilesPermissionsSet, gone: true, params: func(at api.FilesAt, sudo bool) any {
 			return api.FilesPermissionsSet{FilesAt: at, Paths: []string{"locked/a"}, Files: &api.ModeChange{Set: 0o001}, Sudo: sudo}
 		}}, []string{"locked"}},
@@ -134,7 +137,7 @@ func TestSudoAsksForSharedFolders(t *testing.T) {
 				t.Fatalf("%q, %+v", code, out)
 			}
 			c.waitClosed()
-			if h.tree(t) == before && name != "create a folder" && name != "save" {
+			if h.tree(t) == before && name != "create a folder" && !strings.HasPrefix(name, "save") {
 				t.Error("nothing has changed")
 			}
 			if out.Undo != "" {
@@ -255,7 +258,7 @@ func TestEveryMethodWithSudoAsksForSharedFolders(t *testing.T) {
 	tested := map[string]bool{
 		api.MethodFilesUndo: true, api.MethodFilesJobAgain: true, api.MethodTrashErase: true, api.MethodTrashRestore: true,
 		// These change nothing.
-		api.MethodFilesList: true, api.MethodFilesRead: true, api.MethodTrashList: true,
+		api.MethodFilesList: true, api.MethodFilesRead: true, api.MethodTrashList: true, api.MethodTextOpen: true,
 	}
 	for _, a := range sharedActions() {
 		tested[a.method] = true

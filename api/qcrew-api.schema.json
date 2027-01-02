@@ -115,6 +115,10 @@
         "summary": "several files can be renamed at once"
       },
       {
+        "name": "files.text",
+        "summary": "text files of up to 20 MiB are read and saved in parts, and drafts by what has changed"
+      },
+      {
         "name": "files.archive",
         "summary": "archives are listed and read like folders"
       },
@@ -470,6 +474,12 @@
             "git.job.read",
             "git.job.cancel",
             "files.write",
+            "files.text.open",
+            "files.text.read",
+            "files.text.save",
+            "files.text.write",
+            "files.text.commit",
+            "files.text.close",
             "files.sudo.start",
             "files.sudo.answer",
             "files.sudo.state",
@@ -512,6 +522,8 @@
             "files.usage.read",
             "files.usage.end",
             "files.draft.write",
+            "files.draft.patch",
+            "files.draft.open",
             "files.draft.read",
             "files.draft.drop",
             "files.edit",
@@ -6877,6 +6889,374 @@
       }
     },
     {
+      "name": "files.text.open",
+      "summary": "Read a text file of up to 20 MiB, or its first part",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "first": {
+            "description": "how many bytes of the text the answer may hold, 512 KiB at most",
+            "type": "integer"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "revision": {
+            "description": "revision last seen, to learn only that nothing changed",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          },
+          "stamp": {
+            "description": "stamp last seen with that revision, so that a large file need not be read for that",
+            "type": "string"
+          },
+          "sudo": {
+            "description": "use the sudo opened on this connection if the rights of the server are not enough",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "bytes": {
+            "description": "bytes of the whole text as UTF-8",
+            "type": "integer"
+          },
+          "changed": {
+            "description": "the file was written to while it was read, ask again; nothing else is set",
+            "type": "boolean"
+          },
+          "data": {
+            "description": "first part of the text as UTF-8, base64, untrusted; it may end within a character",
+            "type": "string"
+          },
+          "encoding": {
+            "description": "utf-8, utf-8-bom, utf-16le or utf-16be",
+            "type": "string"
+          },
+          "eol": {
+            "description": "line endings of the text: lf, crlf or mixed, none without a line break",
+            "enum": [
+              "lf",
+              "crlf",
+              "mixed"
+            ],
+            "type": "string"
+          },
+          "modified": {
+            "description": "last change, Unix time in milliseconds",
+            "type": "integer"
+          },
+          "owner": {
+            "description": "user the file belongs to, none for the one of the server, untrusted",
+            "type": "string"
+          },
+          "read_only": {
+            "description": "the file lies in an archive and cannot be changed",
+            "type": "boolean"
+          },
+          "revision": {
+            "description": "changes with the content",
+            "type": "string"
+          },
+          "root": {
+            "description": "the root that was used",
+            "type": "string"
+          },
+          "size": {
+            "description": "bytes of the file",
+            "type": "integer"
+          },
+          "stamp": {
+            "description": "changes whenever the file is written, only of a large file",
+            "type": "string"
+          },
+          "status": {
+            "description": "text, binary or too_large",
+            "enum": [
+              "text",
+              "binary",
+              "too_large"
+            ],
+            "type": "string"
+          },
+          "sudo": {
+            "description": "only sudo could read the file, no draft of it is kept",
+            "type": "boolean"
+          },
+          "text": {
+            "description": "content as UTF-8, untrusted",
+            "type": "string"
+          },
+          "transfer": {
+            "description": "text to read the rest of, none if this was all",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unchanged": {
+            "description": "the file is as at the revision given",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "root",
+          "revision"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.text.read",
+      "summary": "Read a part of an opened text",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "offset": {
+            "description": "where the part starts",
+            "type": "integer"
+          },
+          "size": {
+            "description": "bytes to read, 512 KiB at most",
+            "type": "integer"
+          },
+          "transfer": {
+            "description": "text as opened on this connection",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "transfer",
+          "offset",
+          "size"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "changed": {
+            "description": "the file is another one by now, the part is still of the one that was opened",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "bytes of the text as UTF-8, base64, untrusted"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.text.save",
+      "summary": "Save the text of a file of up to 20 MiB, or start to",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "data": {
+            "description": "the whole text as UTF-8, base64, if it fits a part, or none",
+            "type": "string"
+          },
+          "draft": {
+            "description": "collect the bytes for files.draft.patch instead",
+            "type": "boolean"
+          },
+          "encoding": {
+            "description": "encoding of the file, as read",
+            "type": "string"
+          },
+          "eol": {
+            "description": "line endings as read: lf, crlf, mixed or none; mixed writes the text as it is",
+            "enum": [
+              "lf",
+              "crlf",
+              "mixed"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "revision": {
+            "description": "revision the text replaces",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "size": {
+            "description": "bytes of the whole text as UTF-8",
+            "type": "integer"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          },
+          "sudo": {
+            "description": "use the sudo opened on this connection if the rights of the server are not enough",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "size"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "revision": {
+            "description": "revision of the file now, none if it is gone",
+            "type": "string"
+          },
+          "root": {
+            "description": "folder the path is relative to",
+            "type": "string"
+          },
+          "status": {
+            "description": "saved, changed, which wrote nothing, or open if the text has to follow",
+            "enum": [
+              "saved",
+              "changed",
+              "open"
+            ],
+            "type": "string"
+          },
+          "transfer": {
+            "description": "text to send the parts of, with the status open",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "root",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.text.write",
+      "summary": "Send a part of a text to save",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "bytes of the text as UTF-8, base64, 512 KiB at most"
+          },
+          "offset": {
+            "description": "where the part starts, which is where the one before ended",
+            "type": "integer"
+          },
+          "transfer": {
+            "description": "text as opened on this connection",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "transfer",
+          "offset",
+          "data"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.text.commit",
+      "summary": "Save a text that has arrived in parts",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "transfer": {
+            "description": "text as opened on this connection",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "transfer"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "revision": {
+            "description": "revision of the file now, none if it is gone",
+            "type": "string"
+          },
+          "root": {
+            "description": "folder the path is relative to",
+            "type": "string"
+          },
+          "status": {
+            "description": "saved, changed, which wrote nothing, or open if the text has to follow",
+            "enum": [
+              "saved",
+              "changed",
+              "open"
+            ],
+            "type": "string"
+          },
+          "transfer": {
+            "description": "text to send the parts of, with the status open",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "root",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.text.close",
+      "summary": "Give up a text that is read or saved in parts",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "transfer": {
+            "description": "text as opened on this connection",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "transfer"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "files.sudo.start",
       "summary": "Ask sudo for the rights of root, only for files on this connection",
       "view": "own",
@@ -10120,6 +10500,199 @@
           "available": {
             "description": "the session keeps drafts",
             "type": "boolean"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.draft.patch",
+      "summary": "Keep the unsaved text of a file by what has changed",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "base": {
+            "description": "checksum of the text before the edits, which is the last draft or the file, none for the empty text",
+            "type": "string"
+          },
+          "data": {
+            "description": "all bytes that the edits add, one after the other, base64, 512 KiB at most",
+            "type": "string"
+          },
+          "edits": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "add": {
+                      "description": "how many of the bytes that come along to put there",
+                      "type": "integer"
+                    },
+                    "at": {
+                      "description": "where the edit starts, in bytes of the text before all edits",
+                      "type": "integer"
+                    },
+                    "drop": {
+                      "description": "how many bytes to leave out there",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "changes in their order, none in the way of another, 1000 at most"
+          },
+          "encoding": {
+            "description": "encoding of the file, as read",
+            "type": "string"
+          },
+          "eol": {
+            "description": "line endings, as read",
+            "enum": [
+              "lf",
+              "crlf",
+              "mixed"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "revision": {
+            "description": "revision the editing started from",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          },
+          "sum": {
+            "description": "checksum of the text after the edits: half of its SHA-256 in hexadecimal digits",
+            "type": "string"
+          },
+          "transfer": {
+            "description": "text with these bytes instead, opened with draft",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sum",
+          "edits",
+          "revision",
+          "encoding"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "available": {
+            "description": "the session keeps drafts",
+            "type": "boolean"
+          },
+          "unknown": {
+            "description": "neither the draft nor the file has the base, nothing was kept",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.draft.open",
+      "summary": "Read the unsaved text of a file, or its first part",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "first": {
+            "description": "how many bytes of the text the answer may hold, 512 KiB at most",
+            "type": "integer"
+          },
+          "look": {
+            "description": "only say whether there is a draft",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "available": {
+            "description": "the session keeps drafts",
+            "type": "boolean"
+          },
+          "bytes": {
+            "description": "bytes of the whole text as UTF-8",
+            "type": "integer"
+          },
+          "data": {
+            "description": "first part of the text as UTF-8, base64, untrusted; it may end within a character",
+            "type": "string"
+          },
+          "encoding": {
+            "description": "encoding of the file",
+            "type": "string"
+          },
+          "eol": {
+            "description": "line endings",
+            "enum": [
+              "lf",
+              "crlf",
+              "mixed"
+            ],
+            "type": "string"
+          },
+          "found": {
+            "description": "there is a draft of the file",
+            "type": "boolean"
+          },
+          "revision": {
+            "description": "revision the editing started from",
+            "type": "string"
+          },
+          "text": {
+            "description": "unsaved text",
+            "type": "string"
+          },
+          "time": {
+            "description": "when it was kept, Unix time in milliseconds",
+            "type": "integer"
+          },
+          "transfer": {
+            "description": "text to read the rest of, none if this was all",
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [

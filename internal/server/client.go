@@ -35,6 +35,7 @@ type client struct {
 	waits    atomic.Int32
 	files    fileWork
 	exchange exchange.Files
+	texts    texts
 	undo     fileUndo
 	sudo     sudo
 	copying  state.ID // the pane in copy mode, only the goroutine that reads requests uses it
@@ -135,6 +136,7 @@ func (c *client) handshake() error {
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
 			proto.CapFilesSudo,
 			proto.CapFilesArchive,
+			proto.CapFilesText,
 			proto.CapFilesPermissions,
 			proto.CapFilesSecurity,
 			proto.CapFilesCopy,
@@ -157,6 +159,7 @@ func (c *client) handshake() error {
 func (c *client) leave() {
 	c.close()
 	_ = c.exchange.Close()
+	c.texts.close()
 	c.s.dropJobs(c)
 	c.endUsage()
 	c.takeSudo()()

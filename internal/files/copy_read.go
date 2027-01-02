@@ -211,8 +211,10 @@ func (t *Tree) names(rel string) ([]string, error) {
 }
 
 // sizeAndTime changes with every change of the file that the system tells apart.
-func sizeAndTime(info fs.FileInfo) string {
-	return fmt.Sprintf("%d-%d", info.Size(), info.ModTime().UnixNano())
+func sizeAndTime(info fs.FileInfo) string { return stamp(info.Size(), info.ModTime()) }
+
+func stamp(size int64, modified time.Time) string {
+	return fmt.Sprintf("%d-%d", size, modified.UnixNano())
 }
 
 // ReadPart reads size bytes from offset on of the file rel, which Walk has found with this revision. If it is no

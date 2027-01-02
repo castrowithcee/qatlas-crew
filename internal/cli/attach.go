@@ -296,6 +296,7 @@ func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
 	proto.CapFilesSudo,
 	proto.CapFilesArchive,
+	proto.CapFilesText,
 	proto.CapFilesPermissions,
 	proto.CapFilesSecurity,
 	proto.CapFilesCopy,

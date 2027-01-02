@@ -16,13 +16,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
-)
-
-const (
-	draftFormat = 1
-	// maxDrafts bounds the drafts of a session, each at most files.MaxRead of text.
-	maxDrafts = 64
 )
 
 var draftMu sync.Mutex
@@ -35,6 +30,9 @@ type draft struct {
 	Encoding string    `json:"encoding"`
 	EOL      string    `json:"eol,omitempty"`
 	Time     time.Time `json:"time"`
+	// Of a large draft, in place of Text.
+	TextFile string `json:"text_file,omitempty"` // beside the draft file
+	Sum      string `json:"sum,omitempty"`
 }
 
 func init() {
@@ -64,10 +62,14 @@ func (s *Server) dropDraft(root, rel string) error {
 	draftMu.Lock()
 	defer draftMu.Unlock()
 	var fe *store.FormatError
-	if err := store.ReadState(file, draftFormat, &draft{}); errors.As(err, &fe) || errors.Is(err, fs.ErrNotExist) {
+	if err := store.ReadState(file, draftFormat, &draft{}, largeDraftFormat); errors.As(err, &fe) || errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
-	return os.Remove(file)
+	if err := os.Remove(file); err != nil {
+		return err
+	}
+	clearTexts(file, "")
+	return nil
 }
 
 // draftLater runs fn for the file a request names, which need not exist any more.
@@ -99,18 +101,9 @@ func (c *client) draftWrite(p api.DraftWrite) (any, error) {
 		}
 		draftMu.Lock()
 		defer draftMu.Unlock()
-		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
-			return nil, invalid("cannot keep the draft")
-		}
-		if _, err := os.Lstat(file); errors.Is(err, fs.ErrNotExist) {
-			if kept, _ := filepath.Glob(filepath.Join(globEscape(filepath.Dir(file)), "*.json")); len(kept) >= maxDrafts {
-				return nil, invalid("too many drafts, save or discard one first")
-			}
-		}
 		d := draft{Path: abs, Text: p.Text, Revision: p.Revision, Encoding: p.Encoding, EOL: p.EOL, Time: time.Now()}
-		if err := store.WriteState(file, draftFormat, d); err != nil {
-			c.s.log.Warn("a draft could not be written", "err", cause(err))
-			return nil, invalid("cannot keep the draft")
+		if err := c.s.keepDraft(file, d); err != nil {
+			return nil, err
 		}
 		return api.DraftStored{Available: true}, nil
 	})
@@ -121,8 +114,7 @@ func checkDraft(p api.DraftWrite) error {
 	if !utf8.ValidString(p.Text) || strings.ContainsRune(p.Text, 0) {
 		return invalid("%v", files.ErrText)
 	}
-	wire, _ := json.Marshal(p.Text)
-	if len(p.Text) > files.MaxRead || len(wire) > maxFilePart {
+	if !fitsDraft(p.Text) {
 		return invalid("%v", files.ErrTooLarge)
 	}
 	if len(p.Revision) > maxName || len(p.Encoding) > maxName || len(p.EOL) > maxName {
@@ -131,12 +123,12 @@ func checkDraft(p api.DraftWrite) error {
 	return nil
 }
 
-// globEscape keeps a folder name from being read as a pattern. Windows has no escape character.
-func globEscape(dir string) string {
-	if filepath.Separator == '\\' {
-		return strings.NewReplacer("[", "[[]").Replace(dir)
+func fitsDraft(text string) bool {
+	if len(text) > files.MaxRead {
+		return false
 	}
-	return strings.NewReplacer(`\`, `\\`, "[", `\[`, "*", `\*`, "?", `\?`).Replace(dir)
+	wire, _ := json.Marshal(text)
+	return len(wire) <= maxFilePart
 }
 
 func (c *client) draftRead(p api.FilesAt) (any, error) {
@@ -147,21 +139,22 @@ func (c *client) draftRead(p api.FilesAt) (any, error) {
 		}
 		draftMu.Lock()
 		defer draftMu.Unlock()
-		var d draft
-		var fe *store.FormatError
-		switch err := store.ReadState(file, draftFormat, &d); {
-		case errors.Is(err, fs.ErrNotExist):
-			return api.Draft{Available: true}, nil
-		case errors.As(err, &fe):
-			return nil, invalid("the draft is of an unknown format %d", fe.Got)
-		case err != nil || d.Path != abs:
-			return nil, invalid("cannot read the draft")
+		d, found, err := readDraft(file, abs)
+		if err != nil || !found {
+			return api.Draft{Available: true}, err
 		}
-		return api.Draft{
-			Available: true, Found: true, Text: d.Text, Revision: d.Revision, Encoding: d.Encoding, EOL: d.EOL,
-			Time: millis(d.Time),
-		}, nil
+		if !fitsDraft(d.Text) {
+			return nil, because{proto.ErrFrameTooLarge, "the draft is too large for this version of qcrew"}
+		}
+		return d.wire(), nil
 	})
+}
+
+func (d draft) wire() api.Draft {
+	return api.Draft{
+		Available: true, Found: true, Text: d.Text, Revision: d.Revision, Encoding: d.Encoding, EOL: d.EOL,
+		Time: millis(d.Time),
+	}
 }
 
 func (c *client) draftDrop(p api.FilesAt) (any, error) {

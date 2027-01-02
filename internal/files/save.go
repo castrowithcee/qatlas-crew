@@ -56,24 +56,24 @@ type Saved struct {
 
 // target is where save writes.
 type target interface {
-	look(rel string) (string, version, error)
+	look(rel string, most bounds) (string, version, error)
 	writable(name string, info fs.FileInfo) error
-	replace(rel, name string, data []byte, old fs.FileInfo, revision string) error
+	replace(rel, name string, data []byte, old fs.FileInfo, revision string, most bounds) error
 }
 
 // Save replaces the content of the file rel, if it still has the revision of e. The new content goes to a file
 // of its own in the same folder that then takes the name, so the old or the new file is there, never a part of
 // one. A link stays a link, and what it leads to below the root is written.
-func (t *Tree) Save(rel string, e Edit) (Saved, error) { return save(t, rel, e) }
+func (t *Tree) Save(rel string, e Edit) (Saved, error) { return save(t, rel, e, whole) }
 
-func save(t target, rel string, e Edit) (Saved, error) {
-	data, err := encode(e.Text, e.Encoding, e.EOL)
+func save(t target, rel string, e Edit, most bounds) (Saved, error) {
+	data, err := encode(e.Text, e.Encoding, e.EOL, most)
 	if err != nil {
 		return Saved{}, err
 	}
 	writes.Lock()
 	defer writes.Unlock()
-	name, now, err := t.look(rel)
+	name, now, err := t.look(rel, most)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		return Saved{Changed: true}, nil
@@ -87,8 +87,9 @@ func save(t target, rel string, e Edit) (Saved, error) {
 	if err := t.writable(name, now.info); err != nil {
 		return Saved{}, err
 	}
-	if err := t.replace(rel, name, data, now.info, e.Revision); errors.Is(err, errChanged) {
-		_, now, err = t.look(rel)
+	now.data = nil // it may be large, and the file is read once more
+	if err := t.replace(rel, name, data, now.info, e.Revision, most); errors.Is(err, errChanged) {
+		_, now, err = t.look(rel, most)
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return Saved{}, err
 		}
@@ -109,10 +110,11 @@ type version struct {
 	info     fs.FileInfo
 	data     []byte // nil for a file too large to read
 	revision string // as Content.Revision
+	torn     bool   // it was written to while it was read, so the revision is that of no content
 }
 
 // look follows the links of rel and reads the file it leads to.
-func (t *Tree) look(rel string) (string, version, error) {
+func (t *Tree) look(rel string, most bounds) (string, version, error) {
 	name, err := t.resolve(rel)
 	if err != nil {
 		return "", version{}, err
@@ -122,22 +124,43 @@ func (t *Tree) look(rel string) (string, version, error) {
 		return "", version{}, err
 	}
 	defer func() { _ = f.Close() }()
-	v, err := versionOf(f, info)
+	v, err := versionOf(f, info, most)
 	return name, v, err
 }
 
+// statFile is a file that can say how it is now.
+type statFile interface {
+	io.Reader
+	Stat() (fs.FileInfo, error)
+}
+
 // versionOf reads the file f, which info describes.
-func versionOf(f io.Reader, info fs.FileInfo) (version, error) {
+func versionOf(f statFile, info fs.FileInfo, most bounds) (version, error) {
 	v := version{info: info, revision: sizeAndTime(info)}
-	if info.Size() > MaxRead {
+	if info.Size() > int64(most.file) {
 		return v, nil
 	}
-	data, err := io.ReadAll(io.LimitReader(f, MaxRead+1))
-	if err != nil {
+	data := bytes.NewBuffer(make([]byte, 0, info.Size()+bytes.MinRead))
+	if _, err := data.ReadFrom(io.LimitReader(f, int64(most.file)+1)); err != nil {
 		return version{}, err
 	}
-	if len(data) <= MaxRead { // else it grew meanwhile
-		v.data, v.revision = data, hashOf(data)
+	if most.steady {
+		if err := fault("read text"); err != nil {
+			return version{}, err
+		}
+		now, err := f.Stat()
+		if err != nil {
+			return version{}, err
+		}
+		// The system gives no size for files that it makes up, such as those of /proc.
+		sized := info.Size() > 0 || now.Size() > 0
+		if sized && (sizeAndTime(now) != v.revision || int64(data.Len()) != now.Size()) {
+			v.info, v.revision, v.torn = now, sizeAndTime(now), true
+			return v, nil
+		}
+	}
+	if data.Len() <= most.file { // else it grew meanwhile
+		v.data, v.revision = data.Bytes(), hashOf(data.Bytes())
 	}
 	return v, nil
 }
@@ -217,7 +240,7 @@ func (t *Tree) writable(name string, info fs.FileInfo) error {
 }
 
 // replace writes data beside name and renames it over name, if rel still is the file of revision.
-func (t *Tree) replace(rel, name string, data []byte, old fs.FileInfo, revision string) (err error) {
+func (t *Tree) replace(rel, name string, data []byte, old fs.FileInfo, revision string, most bounds) (err error) {
 	tmp := path.Join(path.Dir(name), ".qcrew-save-"+rand.Text()+".tmp")
 	if err := fault("create"); err != nil {
 		return err
@@ -249,7 +272,7 @@ func (t *Tree) replace(rel, name string, data []byte, old fs.FileInfo, revision 
 		if err := fault("check"); err != nil {
 			return err
 		}
-		again, now, err := t.look(rel)
+		again, now, err := t.look(rel, most)
 		if errors.Is(err, fs.ErrNotExist) || err == nil && (again != name || now.revision != revision) {
 			return errChanged
 		}

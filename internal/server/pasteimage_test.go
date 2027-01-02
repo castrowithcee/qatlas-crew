@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -204,4 +205,12 @@ func TestPastedImagesAndTheNextServer(t *testing.T) {
 	if files := pastedIn(t, h.dir); len(files) != 0 {
 		t.Errorf("the next session has %q", files)
 	}
+}
+
+// globEscape keeps a folder name from being read as a pattern. Windows has no escape character.
+func globEscape(dir string) string {
+	if filepath.Separator == '\\' {
+		return strings.NewReplacer("[", "[[]").Replace(dir)
+	}
+	return strings.NewReplacer(`\`, `\\`, "[", `\[`, "*", `\*`, "?", `\?`).Replace(dir)
 }

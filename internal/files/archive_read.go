@@ -22,6 +22,9 @@ import (
 // archiveTime bounds one call that reads an archive.
 const archiveTime = 2 * time.Minute
 
+// maxArchived is the largest file in an archive that is read as text. Its content has to be unpacked at once.
+const maxArchived = 1 << 20
+
 // maxArchiveWays bounds the folders whose archives are remembered.
 const maxArchiveWays = 4
 
@@ -177,16 +180,16 @@ func (t *Tree) readArchive(rel, inner string) (out Content, err error) {
 			return err
 		}
 		revision := fmt.Sprintf("%d-%d", info.Size, info.ModTime.UnixNano())
-		if info.Size > MaxRead {
-			out = contentOf(nil, info.Size, info.ModTime, revision)
+		if info.Size > maxArchived {
+			out = contentOf(nil, info.Size, info.ModTime, revision, whole)
 			return nil
 		}
 		// Only the whole entry tells whether the archive has changed meanwhile.
-		data, err := io.ReadAll(io.NewSectionReader(readerAt{ctx, f}, 0, MaxRead+1))
+		data, err := io.ReadAll(io.NewSectionReader(readerAt{ctx, f}, 0, maxArchived+1))
 		if err != nil {
 			return err
 		}
-		out = contentOf(append([]byte{}, data...), info.Size, info.ModTime, hashOf(data))
+		out = contentOf(append([]byte{}, data...), info.Size, info.ModTime, hashOf(data), whole)
 		return nil
 	})
 	return out, err

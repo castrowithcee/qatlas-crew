@@ -13,6 +13,7 @@ func capabilities(lacks []string) []string {
 		proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
 		proto.CapFilesSudo,
 		proto.CapFilesArchive,
+		proto.CapFilesText,
 		proto.CapFilesPermissions,
 		proto.CapFilesSecurity,
 		proto.CapFilesCopy,

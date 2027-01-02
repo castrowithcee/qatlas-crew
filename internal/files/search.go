@@ -20,6 +20,9 @@ const (
 	MaxTime    = 10 * time.Second
 )
 
+// maxSearched is the largest file whose content is searched.
+const maxSearched = 1 << 20
+
 // maxLine is how much of a matching line is kept, in runes.
 const maxLine = 200
 
@@ -189,10 +192,10 @@ func (s *search) content(m Match) {
 		return
 	}
 	defer func() { _ = f.Close() }()
-	if info.Size() > MaxRead {
+	if info.Size() > maxSearched {
 		return
 	}
-	data, err := io.ReadAll(io.LimitReader(f, MaxRead))
+	data, err := io.ReadAll(io.LimitReader(f, maxSearched))
 	if err != nil {
 		return
 	}

@@ -20,7 +20,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
-	"github.com/castrowithcee/qatlas-crew/internal/files"
 )
 
 var (
@@ -33,7 +32,7 @@ var (
 )
 
 // MaxContent is the largest file that Content reads.
-const MaxContent = files.MaxRead
+const MaxContent = 1 << 20
 
 // Error is about one of the two sides. It matches transfer.ErrLost, ErrOutdated and the errors of package fsys.
 type Error struct {

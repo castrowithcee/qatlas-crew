@@ -48,20 +48,31 @@ func (e *Elevated) Wait() { _ = e.client.Wait() }
 
 // Read is Tree.Read below the folder root.
 func (e *Elevated) Read(root, rel string) (Content, error) {
-	_, v, err := elevatedTree{e.client, root}.look(rel)
+	return e.read(root, rel, whole)
+}
+
+func (e *Elevated) read(root, rel string, most bounds) (Content, error) {
+	_, v, err := elevatedTree{e.client, root}.look(rel, most)
 	if err != nil {
 		return Content{}, serviceError(err)
 	}
-	return v.content(), nil
+	if v.torn {
+		return Content{}, ErrChanged
+	}
+	return v.content(most), nil
 }
 
 // Save is Tree.Save below the folder root. It fails with ErrRights for a file with an access list or attributes,
 // which the service cannot keep, and for one this process cannot look at to know. A SharedError has saved nothing.
 func (e *Elevated) Save(root, rel string, edit Edit) (Saved, error) {
+	return e.save(root, rel, edit, whole)
+}
+
+func (e *Elevated) save(root, rel string, edit Edit, most bounds) (Saved, error) {
 	if err := e.Guard(context.Background(), Way{Path: path.Join(root, rel), Follow: true}); err != nil {
 		return Saved{}, err
 	}
-	saved, err := save(elevatedTree{e.client, root}, rel, edit)
+	saved, err := save(elevatedTree{e.client, root}, rel, edit, most)
 	return saved, serviceError(err)
 }
 
@@ -89,7 +100,7 @@ func (t elevatedTree) Lstat(name string) (fs.FileInfo, error) { return t.client.
 
 func (t elevatedTree) Readlink(name string) (string, error) { return t.client.ReadLink(t.at(name)) }
 
-func (t elevatedTree) look(rel string) (string, version, error) {
+func (t elevatedTree) look(rel string, most bounds) (string, version, error) {
 	name, err := resolve(t, rel)
 	if err != nil {
 		return "", version{}, err
@@ -110,7 +121,7 @@ func (t elevatedTree) look(rel string) (string, version, error) {
 	if info, err = f.Stat(); err != nil || !info.Mode().IsRegular() {
 		return "", version{}, errors.Join(ErrKind, err)
 	}
-	v, err := versionOf(f, info)
+	v, err := versionOf(f, info, most)
 	return name, v, err
 }
 
@@ -122,7 +133,7 @@ func (t elevatedTree) writable(name string, info fs.FileInfo) error {
 	return replaceable(t.at(name))
 }
 
-func (t elevatedTree) replace(rel, name string, data []byte, old fs.FileInfo, revision string) (err error) {
+func (t elevatedTree) replace(rel, name string, data []byte, old fs.FileInfo, revision string, most bounds) (err error) {
 	// The service creates files that others may open. In a closed folder nobody can before the rights are set.
 	folder := path.Join(path.Dir(t.at(name)), ".qcrew-save-"+rand.Text()+".tmp")
 	tmp := path.Join(folder, "new")
@@ -144,7 +155,7 @@ func (t elevatedTree) replace(rel, name string, data []byte, old fs.FileInfo, re
 	if err := fault("check"); err != nil {
 		return err
 	}
-	again, now, err := t.look(rel)
+	again, now, err := t.look(rel, most)
 	if errors.Is(err, fs.ErrNotExist) || err == nil && (again != name || now.revision != revision) {
 		return errChanged
 	}

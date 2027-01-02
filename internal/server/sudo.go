@@ -297,6 +297,7 @@ func (c *client) sudoStop(none) (any, error) {
 	spent := slices.Collect(maps.Keys(c.sudo.spent))
 	c.sudo.mu.Unlock()
 	return deferred(func() (any, error) {
+		c.texts.dropElevated()
 		end()
 		for _, g := range spent {
 			c.endSudo(g)
@@ -349,6 +350,9 @@ func (c *client) endSudo(g *sudoGrant) {
 	}
 	delete(c.sudo.spent, g)
 	c.sudo.mu.Unlock()
+	if g.keep != api.SudoOnce { // else what it was opened for may still be on its way
+		c.texts.dropElevated()
+	}
 	g.end()
 	g.once.Do(func() {
 		if g.timer != nil {
