@@ -1,6 +1,7 @@
 package files
 
 import (
+	"context"
 	"errors"
 	"path"
 	"strings"
@@ -24,6 +25,7 @@ const (
 // leaves the screen.
 type buffer struct {
 	editor *tui.Editor
+	stop   context.CancelFunc // ends the coloring of editor
 	// base is the revision the edits are made on, encoding and eol those of its
 	// content, which saving keeps.
 	base, encoding, eol string
@@ -58,17 +60,15 @@ func (b *buffer) dirty() bool { return !b.closed && (b.restored || b.editor.Modi
 
 func (b *buffer) say(note string, failed bool) { b.note, b.failed = note, failed }
 
-func (f *File) newEditor(text string) (*tui.Editor, error) {
+func (f *File) newEditor(life context.Context, text string) (*tui.Editor, error) {
 	keys, ids := look.EditorKeys()
 	translator, err := tui.NewTranslator(i18n.English, i18n.Catalogs[tui.TextID]{}, keys)
 	if err != nil {
 		return nil, err
 	}
-	spec := tui.EditorSpec{Keys: ids, MaxBytes: maxEdit, Numbers: true, Lists: isMarkdown(f.path)}
-	if len(text) <= maxColored {
-		syntax, path := f.syntax, f.path
-		spec.Highlight = func(s string) [][]tui.TextSpan { return syntax.Highlight(path, s) }
-		spec.HighlightCode, spec.MaxFormatBytes = syntax.Highlight, maxColored
+	spec := tui.EditorSpec{
+		Keys: ids, MaxBytes: maxEdit, Numbers: true, Lists: isMarkdown(f.path),
+		HighlightParts: f.colorer(life), HighlightCode: f.syntax.Highlight, MaxFormatBytes: maxFormatted,
 	}
 	e, err := tui.NewEditor(spec, keys, translator)
 	if err != nil {
@@ -265,19 +265,20 @@ func (f *File) openDraft(d *document, draft api.Draft) *buffer {
 
 // openBuffer puts the editor on the screen.
 func (f *File) openBuffer(d *document, text string) *buffer {
-	e, err := f.newEditor(text)
-	if errors.Is(err, tui.ErrEditorTooLarge) {
-		d.note = "Too large to edit."
-		return nil
-	}
+	life, stop := context.WithCancel(f.life)
+	e, err := f.newEditor(life, text)
 	if err != nil {
+		stop()
 		d.note = "Could not open the editor: " + err.Error()
+		if errors.Is(err, tui.ErrEditorTooLarge) {
+			d.note = "Too large to edit."
+		}
 		return nil
 	}
 	if d.view != nil {
 		goToLine(e, f.firstLine(d)) // before it is formatted, where the keys skip lines
 	}
-	b := &buffer{editor: e, formattable: isMarkdown(f.path) && len(text) <= maxColored}
+	b := &buffer{editor: e, stop: stop, formattable: isMarkdown(f.path) && len(text) <= maxFormatted}
 	b.draft.stored, b.draft.tried = -1, -1
 	f.buf, f.kept = b, false
 	return b
@@ -322,6 +323,7 @@ func (f *File) remove(b *buffer) {
 
 // discard drops the changes and the draft, and shows the file again.
 func (f *File) discard(b *buffer) {
+	b.stop()
 	b.closed, b.restored, b.closeAfter, b.saveWaits = true, false, false, false
 	if f.buf == b {
 		f.read()

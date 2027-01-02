@@ -148,6 +148,7 @@ func (d *disk) search(raw json.RawMessage) (any, string) {
 
 // fixture is the user interface with the area of the files.
 type fixture struct {
+	parts  colorParts // stands in for the highlighter of the files opened, if set
 	t      *testing.T
 	server *clienttest.Server
 	client *client.Client
@@ -259,6 +260,9 @@ func (f *fixture) newFile(c *client.Client, tab *state.Tab) ui.Area {
 	file := NewFile(c, tab.Dir, tab.Path)
 	file.after = f.after
 	file.Markdown = f.side
+	if f.parts != nil {
+		file.parts = f.parts
+	}
 	f.opened = append(f.opened, file)
 	return pacedFile{file, f}
 }

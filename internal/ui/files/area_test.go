@@ -240,23 +240,6 @@ func TestMouseSortsScrollsAndWraps(t *testing.T) {
 	}
 }
 
-func TestColorsAreFoundOutsideTheUpdate(t *testing.T) {
-	small := NewFile(nil, "/r", "a.go")
-	small.took(small.doc, api.FileContent{Revision: "1", Status: api.FileText, Text: "package a\n"}, nil)
-	if small.doc.view != nil || len(small.cmds) != 1 {
-		t.Fatalf("colors were found at once: %d commands", len(small.cmds))
-	}
-	small.highlighted(small.cmds[0]().(highlightedMsg))
-	if small.doc.view == nil || small.doc.view.Len() != 1 {
-		t.Fatal("no text")
-	}
-	big := NewFile(nil, "/r", "b.go")
-	big.took(big.doc, api.FileContent{Revision: "1", Status: api.FileText, Text: strings.Repeat("x", maxColored+1)}, nil)
-	if big.doc.view == nil || len(big.cmds) != 0 {
-		t.Error("a large text waits for colors")
-	}
-}
-
 func TestFoldersAboveARoot(t *testing.T) {
 	for root, want := range map[string][2]string{
 		"/":        {"", "/"},

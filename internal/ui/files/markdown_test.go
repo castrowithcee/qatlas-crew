@@ -16,7 +16,7 @@ func mdDisk(content string) *disk {
 	d.folders[key(d.root, "")] = append(d.folders[key(d.root, "")], file("README.MD"), file("big.md"))
 	d.files[key(d.root, "README.MD")] = text(content)
 	d.files[key(d.root, "docs/guide.md")] = text(content)
-	d.files[key(d.root, "big.md")] = text("# Big\n\n" + strings.Repeat("x\n", maxColored/2+1))
+	d.files[key(d.root, "big.md")] = text("# Big\n\n" + strings.Repeat("x\n", maxFormatted/2+1))
 	return d
 }
 

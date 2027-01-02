@@ -1,6 +1,7 @@
 package files
 
 import (
+	"context"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -18,6 +19,9 @@ import (
 type File struct {
 	base
 	syntax     *code.Highlighter
+	parts      colorParts
+	life       context.Context // of the area, which every coloring ends with
+	end        context.CancelFunc
 	root, path string
 	space      state.ID // of the tab, or its worktree group, "" in the Files window
 
@@ -42,11 +46,19 @@ type File struct {
 // NewFile returns the area of the file path below root.
 func NewFile(c *client.Client, root, path string) *File {
 	f := &File{base: newBase(c), syntax: code.New(), root: root, path: path, doc: &document{}, Markdown: &ownChoice{}}
+	f.parts = f.syntax.Parts
+	f.life, f.end = context.WithCancel(context.Background())
 	f.base.area = f
 	return f
 }
 
 func (f *File) at() api.FilesAt { return api.FilesAt{Root: f.root, Path: f.path} }
+
+// Close implements ui.Closer.
+func (f *File) Close() tea.Cmd {
+	f.end()
+	return nil
+}
 
 // Editing implements ui.FileShower.
 func (f *File) Editing() bool { return f.buf != nil && !f.buf.closed }
@@ -79,19 +91,13 @@ func (f *File) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		f.answered(msg)
 	}
 	f.syncMarkdown()
-	if f.Editing() {
-		if recolor := f.buf.editor.Recolor(); recolor != nil {
-			f.cmds = append(f.cmds, recolor)
-		}
-	}
+	f.recolor()
 	return f.flush(), done
 }
 
 // answered takes the answers of its own commands and the choices of the user.
 func (f *File) answered(msg tea.Msg) {
 	switch msg := msg.(type) {
-	case highlightedMsg:
-		f.highlighted(msg)
 	case blameMsg:
 		f.chosen(msg)
 	case draftMsg:
@@ -117,6 +123,11 @@ func (f *File) answered(msg tea.Msg) {
 	default:
 		if md := f.doc.md; md != nil && md.Handle(msg) {
 			return
+		}
+		for _, d := range f.docs() {
+			if d.view != nil && d.view.Handle(msg) {
+				return
+			}
 		}
 		if f.buf != nil {
 			f.buf.editor.Handle(msg)
@@ -151,6 +162,7 @@ func (f *File) take() {
 			goToLine(f.buf.editor, s.Line)
 		}
 	case s.Line > 0: // in a new view, where nothing is searched for yet
+		f.doc.drop()
 		f.doc = &document{line: s.Line, query: s.Query, edit: s.Edit}
 	case s.Edit && f.doc.view != nil:
 		f.startEdit()
@@ -289,6 +301,9 @@ func (f *File) viewText(g *page, d *document) {
 	}
 	if f.blame != nil && d.message == "" {
 		f.blameNote(g)
+	}
+	if d.message == "" && d.view != nil && (d.md == nil || f.blame != nil) {
+		f.colorNote(g, d.view.HighlightError())
 	}
 	switch {
 	case d.message != "":
