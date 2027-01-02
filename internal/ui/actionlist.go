@@ -64,6 +64,7 @@ type command struct {
 type commandScope struct {
 	on      viewed
 	pane    state.ID
+	agent   state.ID   // whose prompt can be edited, "" for none
 	mirror  state.ID   // the tab it was seen in, if that is a mirror
 	area    *areaTab   // that has the keyboard, nil for a pane
 	view    state.Kind // of the second sidebar that has it, "" for none
@@ -76,6 +77,9 @@ type commandScope struct {
 func (m *Model) commandScope() commandScope {
 	s := commandScope{on: m.client, pane: m.keyPane(), area: m.activeArea(), view: m.viewInUse(),
 		settings: m.settingCommands()}
+	if m.promptButton() {
+		s.agent = m.client.Focused()
+	}
 	if s.view == "" && !m.inFiles() {
 		s.mirror = m.mirror()
 	}
@@ -92,8 +96,8 @@ func (m *Model) commandScope() commandScope {
 func (m *Model) commands(s commandScope) []command {
 	out := slices.Clone(s.actions)
 	if m.editable(s) {
-		out = []command{m.promptCommand(s)}
-		if w := m.prompt(); w != nil {
+		out = append(out, m.promptCommand(s))
+		if w := m.prompt(); w != nil && w.stays {
 			out = append(out, handCommand(w))
 		}
 	}
@@ -115,15 +119,15 @@ func (m *Model) commands(s commandScope) []command {
 	return append(out, s.settings...)
 }
 
-// editable reports that the prompt of the pane can be edited, and nobody is at it but in a line that stays.
+// editable reports that the active tab still has the agent that the button "Edit prompt" was for, whatever has the
+// keyboard.
 func (m *Model) editable(s commandScope) bool {
-	w := m.prompt()
-	return s.area == nil && s.pane != "" && (w == nil || w.stays) && editsPrompt(m.client.Pane(s.pane).Agent)
+	return s.agent != "" && editsPrompt(m.client.Pane(s.agent).Agent)
 }
 
 func (m *Model) promptCommand(s commandScope) command {
 	return command{id: "prompt", name: "Edit prompt", desc: "In the editor of Crew", key: m.promptKey(),
-		icon: look.ActionIcon("Edit prompt"), here: true, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
+		icon: look.ActionIcon("Edit prompt"), here: true, run: func(m *Model) { m.openPrompt(s.agent, nil) }}
 }
 
 // handCommand gives the keyboard from a line that stays to its agent.
