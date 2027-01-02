@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -10,10 +11,12 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/browser"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client/preview"
 	"github.com/castrowithcee/qatlas-crew/internal/client/transfer"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // PreviewHost is the part of Host for the preview in the browser.
@@ -70,6 +73,7 @@ func (m *Model) startPreview(machine string, at api.FilesAt, o preview.Order) {
 		o.Show = m.open
 	}
 	answer := m.previews.all.Start(o)
+	m.relayout() // for the globe in the status line
 	m.later = append(m.later, func() tea.Msg { return previewMsg{<-answer, o} })
 }
 
@@ -85,6 +89,7 @@ func (m *Model) previewPort() int {
 }
 
 func (p previewMsg) fire(m *Model) {
+	m.relayout() // the globe goes with a preview that did not start
 	switch {
 	case errors.Is(p.Err, preview.ErrReplaced):
 	case errors.Is(p.Err, transfer.ErrOutdated) && m.free():
@@ -173,6 +178,45 @@ func (m *Model) stopPreview() {
 		m.previews.all.Stop()
 		m.hintSay("Preview stopped")
 		m.relayout()
+	}
+}
+
+// statusGlobe is the part of the status line that shows a preview and leads to its end.
+func (m *Model) statusGlobe() statusPart {
+	if !m.previewing() {
+		return statusPart{}
+	}
+	label := " " + cmp.Or(m.iconStyles().Icon(icons.Globe), "Preview") + " "
+	out := statusPart{action: statusPreview, spans: []span{{label, look.Current().Accent}}}
+	out.at = Rect{Width: m.spansWidth(out.spans), Height: 1}
+	return out
+}
+
+// previewTip says what the preview shows, never its address, which is a secret.
+func (m *Model) previewTip() string {
+	now, ok := m.previews.all.Current()
+	if !ok {
+		return ""
+	}
+	out := "Preview"
+	if now.Safe {
+		out = "Safe preview"
+	}
+	out += " in the browser runs: " + clean(now.File, false)
+	if v, ok := m.viewOf(now.Machine); ok {
+		out += " on " + clean(m.placeName(v), false)
+	}
+	return out
+}
+
+// previewMenu opens at the globe. A menu, so that a stray click ends nothing.
+func (m *Model) previewMenu() {
+	for _, p := range m.statusParts(m.layout().status) {
+		if p.action == statusPreview {
+			m.openMenu(p.at.X, p.at.Y, func(m *Model) bool { return !m.previewing() },
+				[]entry{{label: stopPreview, run: (*Model).stopPreview}})
+			return
+		}
 	}
 }
 

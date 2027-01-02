@@ -275,6 +275,8 @@ func (m *Model) statusTip(action string) (name, text, key string) {
 		return "Update", "Get the newest version", m.boundKey("update", 0)
 	case statusClone:
 		return m.cloneLabel(), "Repositories being cloned", m.boundKey("clones", 0)
+	case statusPreview:
+		return "Preview", m.previewTip(), ""
 	case statusTransfers:
 		return m.transfers.label, "Files being copied between folders and machines", m.boundKey("transfers", 0)
 	}

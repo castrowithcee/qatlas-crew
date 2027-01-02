@@ -81,14 +81,15 @@ type kind struct {
 
 type running struct {
 	kind
+	file   string // the newest one that was asked for
 	server *kit.Server
 	files  *remotefs.FS
 	cancel context.CancelFunc
 }
 
 type attempt struct {
-	machine string
-	cancel  context.CancelFunc
+	shown  Shown
+	cancel context.CancelFunc
 }
 
 // Runner has at most one preview. The zero value is ready.
@@ -102,7 +103,7 @@ type Runner struct {
 // Start shows a file, in the running preview if that has the same folder and view. The channel gets one result.
 func (r *Runner) Start(o Order) <-chan Result {
 	ctx, cancel := context.WithCancel(context.Background())
-	a := &attempt{o.From.Machine, cancel}
+	a := &attempt{Shown{o.From.Machine, o.File, o.Safe}, cancel}
 	r.mu.Lock()
 	r.giveUp()
 	r.next = a
@@ -124,7 +125,7 @@ func (r *Runner) Start(o Order) <-chan Result {
 func (r *Runner) install(a *attempt, o Order, found folder, err error) (*Page, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	run := &running{kind{o.From.Machine, found.path, o.Safe, o.Port}, nil, found.files, a.cancel}
+	run := &running{kind: kind{o.From.Machine, found.path, o.Safe, o.Port}, file: o.File, files: found.files, cancel: a.cancel}
 	switch {
 	case r.next != a:
 		r.drop(run)
@@ -137,7 +138,11 @@ func (r *Runner) install(a *attempt, o Order, found folder, err error) (*Page, e
 	r.next = nil
 	if r.now != nil && r.now.kind == run.kind {
 		r.drop(run)
-		return r.page(r.now, found.name)
+		page, err := r.page(r.now, found.name)
+		if err == nil {
+			r.now.file = o.File
+		}
+		return page, err
 	}
 	r.end() // first, the new one may want the same port
 	view := kit.Normal
@@ -205,6 +210,25 @@ func (r *Runner) Close() {
 	r.work.Wait()
 }
 
+// Shown names what a preview shows, or is about to show.
+type Shown struct {
+	Machine, File string
+	Safe          bool
+}
+
+// Current is the file of the running preview, else that of the one that starts. It is false if there is none.
+func (r *Runner) Current() (Shown, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	switch {
+	case r.now != nil:
+		return Shown{r.now.machine, r.now.file, r.now.safe}, true
+	case r.next != nil:
+		return r.next.shown, true
+	}
+	return Shown{}, false
+}
+
 // Machines lists those whose files are or will be shown, none if there is no preview.
 func (r *Runner) Machines() (out []string) {
 	r.mu.Lock()
@@ -213,7 +237,7 @@ func (r *Runner) Machines() (out []string) {
 		out = append(out, r.now.machine)
 	}
 	if r.next != nil {
-		out = append(out, r.next.machine)
+		out = append(out, r.next.shown.Machine)
 	}
 	return out
 }
