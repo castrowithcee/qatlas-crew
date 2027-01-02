@@ -121,17 +121,22 @@ func (f *File) answered(msg tea.Msg) {
 	case editCopyMsg:
 		f.copyEdited(msg.b)
 	default:
-		if md := f.doc.md; md != nil && md.Handle(msg) {
+		f.handled(msg)
+	}
+}
+
+// handled gives msg to the view or editor it is for.
+func (f *File) handled(msg tea.Msg) {
+	if md := f.doc.md; md != nil && md.Handle(msg) {
+		return
+	}
+	for _, d := range f.docs() {
+		if d.view != nil && d.view.Handle(msg) {
 			return
 		}
-		for _, d := range f.docs() {
-			if d.view != nil && d.view.Handle(msg) {
-				return
-			}
-		}
-		if f.buf != nil {
-			f.buf.editor.Handle(msg)
-		}
+	}
+	if f.buf != nil {
+		f.buf.editor.Handle(msg)
 	}
 }
 
@@ -287,6 +292,27 @@ func (f *File) View(width, height int, focused bool) (string, *tea.Cursor) {
 }
 
 func (f *File) viewText(g *page, d *document) {
+	f.textNotes(g, d)
+	switch {
+	case d.message != "":
+		g.text(f.styles, tui.StyleHint, d.message)
+	case d.view == nil:
+		g.text(f.styles, tui.StyleHint, "Loading…")
+	case f.blame != nil:
+		f.viewBlame(g, d, f.iconStyles())
+	default:
+		f.textWidth, f.textHeight = g.width, g.room()
+		styles, v := f.iconStyles(), f.reader()
+		out, targets := v.View(styles, g.width, g.room())
+		if d.md != nil && f.jumpMarkdown(d) || d.md == nil && d.jump() {
+			out, targets = v.View(styles, g.width, g.room())
+		}
+		g.body(look.Restyle(out, targets), targets)
+	}
+}
+
+// textNotes says what the reader should know of the text.
+func (f *File) textNotes(g *page, d *document) {
 	if d.content.ReadOnly {
 		g.text(f.styles, tui.StyleHint, "Read only: the file is in an archive.")
 	}
@@ -304,22 +330,6 @@ func (f *File) viewText(g *page, d *document) {
 	}
 	if d.message == "" && d.view != nil && (d.md == nil || f.blame != nil) {
 		f.colorNote(g, d.view.HighlightError())
-	}
-	switch {
-	case d.message != "":
-		g.text(f.styles, tui.StyleHint, d.message)
-	case d.view == nil:
-		g.text(f.styles, tui.StyleHint, "Loading…")
-	case f.blame != nil:
-		f.viewBlame(g, d, f.iconStyles())
-	default:
-		f.textWidth, f.textHeight = g.width, g.room()
-		styles, v := f.iconStyles(), f.reader()
-		out, targets := v.View(styles, g.width, g.room())
-		if d.md != nil && f.jumpMarkdown(d) || d.md == nil && d.jump() {
-			out, targets = v.View(styles, g.width, g.room())
-		}
-		g.body(look.Restyle(out, targets), targets)
 	}
 }
 
