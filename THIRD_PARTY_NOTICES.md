@@ -69,11 +69,18 @@ Command line of the control commands, through `qatlas-kit`, versions v1.10.2, v1
 
 ## github.com/ncruces/zenity and golang.org/x/image
 
-File dialogs of Windows, macOS and Linux, versions v0.10.15 and v0.44.0. On Linux they come from `zenity`, `matedialog`
+File dialogs of Windows, macOS and Linux, versions v0.10.15 and v0.49.0. On Linux they come from `zenity`, `matedialog`
 or `qarma`, which are not part of this program.
 
 - Source: <https://github.com/ncruces/zenity>, <https://cs.opensource.google/go/x/image>
 - License: MIT, Copyright (c) 2019-2026 Nuno Cruces (zenity); BSD-3-Clause, Copyright 2009 The Go Authors (image)
+
+## mvdan.cc/sh/v3
+
+Shell syntax, used by `qatlas-kit`, version v3.15.0.
+
+- Source: <https://github.com/mvdan/sh>
+- License: BSD-3-Clause, Copyright (c) 2016, Daniel Martí
 
 ## golang.org/x/term
 
@@ -421,4 +428,4 @@ and Windows consoles (`windows` v0.2.2).
 - <https://github.com/muesli/cancelreader> v0.2.2: MIT, Copyright (c) 2022 Erik Geiser and Christian Muehlhaeuser
 - <https://github.com/rivo/uniseg> v0.4.7: MIT, Copyright (c) 2019 Oliver Kuederle
 - <https://github.com/xo/terminfo> v1.0.0: MIT, Copyright (c) 2016 Anmol Sethi
-- <https://cs.opensource.google/go/x/sync> v0.24.0: BSD-3-Clause, Copyright 2009 The Go Authors
+- <https://cs.opensource.google/go/x/sync> v0.25.0: BSD-3-Clause, Copyright 2009 The Go Authors
