@@ -5,7 +5,7 @@ go 1.26.8
 require (
 	charm.land/bubbletea/v2 v2.4.1
 	charm.land/lipgloss/v2 v2.1.1
-	github.com/castrowithcee/qatlas-kit v0.70.0
+	github.com/castrowithcee/qatlas-kit v0.71.0
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/charmbracelet/ultraviolet v0.0.0-20261204153200-39a299002c94
 	github.com/charmbracelet/x/ansi v0.12.2
@@ -42,9 +42,10 @@ require (
 	github.com/randall77/makefat v0.0.0-20260406194835-1b91746796b7 // indirect
 	github.com/xo/terminfo v1.0.0 // indirect
 	github.com/yuin/goldmark v1.8.8 // indirect
-	golang.org/x/image v0.44.0 // indirect
-	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/image v0.49.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/term v0.49.0 // indirect
+	mvdan.cc/sh/v3 v3.15.0 // indirect
 )
 
 tool github.com/castrowithcee/qatlas-kit/cmd/releasebuild
