@@ -6,6 +6,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-crew/internal/client/texts"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -139,7 +140,7 @@ func (p *place) editableEntry() (tui.FileEntry, bool) {
 	}
 	e, ok := p.browser.Selected()
 	_, gone := p.browser.Vanished()
-	return e, ok && !gone && e.Kind == tui.FileRegular && !e.Unreadable && e.Size <= maxEdit
+	return e, ok && !gone && e.Kind == tui.FileRegular && !e.Unreadable && e.Size <= texts.MaxText
 }
 
 // listBarKey takes the keys of the bar that the list itself does not know.

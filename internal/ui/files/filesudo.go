@@ -2,6 +2,7 @@ package files
 
 import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/texts"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
@@ -30,15 +31,17 @@ func (f *File) openWithSudo(d *document) {
 }
 
 func (f *File) readWithSudo(d *document, fresh bool) {
-	req := api.FilesRead{FilesAt: f.at(), Sudo: true}
-	direct(f, api.MethodFilesRead, req, func(res api.FileContent, err error) {
+	r := reading{of: d, what: "Loading", sudo: true, large: d.large, waited: true, show: d}
+	f.fetchFile(direct[api.FileContent], r, func(res texts.File, err error) {
 		switch {
 		case f.doc != d:
+			d.drop()
+		case f.keepsOld(d, err):
 		case !fresh && codeOf(err) == api.CodeSudoClosed:
 			f.client.Sudo.Open = false
 			f.openWithSudo(d)
 		default:
-			f.took(d, res, err)
+			f.tookFile(d, res, err)
 		}
 	})
 }

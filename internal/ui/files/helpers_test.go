@@ -37,6 +37,7 @@ type disk struct {
 	matches api.FileMatches
 	part    int // entries per answer, 0 for all
 	writable
+	inParts
 }
 
 func newDisk() *disk {
@@ -112,7 +113,10 @@ func (d *disk) read(raw json.RawMessage) (any, string) {
 	if !ok {
 		return nil, api.CodeNotFound
 	}
-	c.Root, c.Revision = root, fmt.Sprintf("%d %s", c.Size, c.Text[:min(len(c.Text), 100)])
+	c.Root, c.Revision = root, revisionOf(c)
+	if large(len(c.Text)) {
+		c.Status, c.Text, c.Revision = api.FileTooLarge, "", "too large "+c.Revision
+	}
 	if c.Revision == p.Revision {
 		return api.FileContent{Root: root, Revision: c.Revision, Unchanged: true}, ""
 	}
@@ -351,7 +355,7 @@ func (f *fixture) settle() {
 			f.wake()
 			busy := len(f.area.busy)
 			for _, file := range f.opened {
-				busy += len(file.busy)
+				busy += len(file.busy) + len(file.moves)
 			}
 			return answered && busy == 0
 		})

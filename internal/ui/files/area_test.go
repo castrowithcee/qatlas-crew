@@ -27,7 +27,7 @@ func demo() *disk {
 	d.files[key(d.root, "main.go")] = text("package main\n\nfunc main() {\n\tprintln(\"hi\")\n}\n")
 	d.files[key(d.root, "docs/guide.md")] = text("# Guide\n")
 	d.files[key(d.root, "logo.png")] = api.FileContent{Status: api.FileBinary, Size: 4}
-	d.files[key(d.root, "notes.txt")] = api.FileContent{Status: api.FileTooLarge, Size: 5 << 20}
+	d.files[key(d.root, "notes.txt")] = api.FileContent{Status: api.FileTooLarge, Size: 25 << 20}
 	d.files[key("/work", "outside.txt")] = text("outside\n")
 	d.marks = map[string]string{"main.go": api.MarkModified, "docs": api.MarkNew}
 	return d
@@ -148,7 +148,7 @@ func TestOpenFiles(t *testing.T) {
 	f.see("Binary file.")
 	f.listed()
 	f.open("notes.txt")
-	f.see("Too large to show: 5120 KiB.")
+	f.see("Too large to show: 25.0 MiB. A text opens up to 20.0 MiB.")
 }
 
 func TestSearchInAFile(t *testing.T) {

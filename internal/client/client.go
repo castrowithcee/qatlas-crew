@@ -91,6 +91,9 @@ type Client struct {
 	uploads []*upload // the first one is under way
 
 	Sudo SudoHeld
+
+	// Texts belongs to internal/client/texts, which imports this package.
+	Texts any
 }
 
 type screen struct {

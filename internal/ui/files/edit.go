@@ -5,20 +5,17 @@ import (
 	"errors"
 	"path"
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/texts"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
-)
-
-const (
-	// maxEdit is the largest text the editor takes: a file of UTF-16 grows as UTF-8.
-	maxEdit = 2 << 20
 )
 
 // buffer is what is edited of a file. It stays until it is closed, whatever
@@ -31,16 +28,22 @@ type buffer struct {
 	base, encoding, eol string
 	restored            bool // a draft differs from the file and was not saved yet
 
-	disk    *api.FileContent // what the file holds now, if not base
-	gone    bool             // the file is not there
-	compare *compare         // the comparison on the screen, nil for the editor
-	note    string           // the last thing to tell
-	failed  bool             // the note is bad news
+	file  string // what the file held at base
+	stamp string // for reading it again
+	large bool   // the file or the text does not go as a whole
+
+	disk    *texts.File // what the file holds now, if not base
+	ignored bool        // the user stopped loading what it holds now
+	gone    bool        // the file is not there
+	compare *compare    // the comparison on the screen, nil for the editor
+	note    string      // the last thing to tell
+	failed  bool        // the note is bad news
 
 	owner string // of a file of somebody else
 	sudo  bool   // only sudo can read it, so no draft of it is sent
 
 	saving     bool
+	unsure     *sentText
 	saveWaits  bool   // for the draft under way
 	saveOver   string // the revision it saves over
 	closeAfter bool   // close once saved
@@ -67,7 +70,7 @@ func (f *File) newEditor(life context.Context, text string) (*tui.Editor, error)
 		return nil, err
 	}
 	spec := tui.EditorSpec{
-		Keys: ids, MaxBytes: maxEdit, Numbers: true, Lists: isMarkdown(f.path),
+		Keys: ids, MaxBytes: texts.MaxLen, Numbers: true, Lists: isMarkdown(f.path),
 		HighlightParts: f.colorer(life), HighlightCode: f.syntax.Highlight, MaxFormatBytes: maxFormatted,
 	}
 	e, err := tui.NewEditor(spec, keys, translator)
@@ -103,7 +106,7 @@ func (f *File) startEdit() {
 		return
 	case d.sudo:
 		// No external editor is started with sudo, and no draft is read or kept.
-		f.offer(d, d.content, api.Draft{Available: true}, nil)
+		f.offer(d, texts.File{FileContent: d.content, Stamp: d.stamp}, api.Draft{Available: true}, nil)
 		return
 	case f.space == "":
 		f.load(d) // an external editor needs a space for its terminal
@@ -142,7 +145,11 @@ func (f *File) load(d *document) {
 		return
 	}
 	f.opening = true
-	direct(f, api.MethodFilesRead, api.FilesRead{FilesAt: f.at()}, func(content api.FileContent, err error) {
+	r := reading{of: f, what: "Loading", large: d.large, waited: true}
+	if d.large {
+		r.revision, r.stamp, r.have = d.revision, d.stamp, &d.content
+	}
+	f.fetchFile(direct[api.FileContent], r, func(content texts.File, err error) {
 		if err != nil || content.Status != api.FileText {
 			f.opening = false
 			why := "it is no longer a text file of a size to edit"
@@ -150,25 +157,36 @@ func (f *File) load(d *document) {
 				why = reason(err)
 			}
 			d.note = "Could not open the file in the editor: " + why
+			if errors.Is(err, context.Canceled) {
+				d.note = editStopped
+			}
 			return
 		}
-		direct(f, api.MethodDraftRead, f.at(), func(draft api.Draft, draftErr error) {
+		f.readDraft(func(draft api.Draft, draftErr error) {
 			f.opening = false
-			if f.doc == d && f.shown {
+			switch {
+			case f.doc != d || !f.shown:
+			case errors.Is(draftErr, context.Canceled):
+				d.note = editStopped
+			default:
 				f.offer(d, content, draft, draftErr)
 			}
 		})
 	})
 }
 
+const editStopped = "Not opened in the editor: you stopped it."
+
 // editLost opens the draft of a file that is gone.
 func (f *File) editLost() {
 	d := f.doc
 	f.opening = true
-	direct(f, api.MethodDraftRead, f.at(), func(draft api.Draft, err error) {
+	f.readDraft(func(draft api.Draft, err error) {
 		f.opening = false
 		switch {
 		case f.doc != d || !d.gone:
+		case errors.Is(err, context.Canceled):
+			d.note = editStopped
 		case err != nil:
 			d.note = "The draft cannot be read: " + reason(err) + "."
 		case !draft.Found:
@@ -183,7 +201,7 @@ func (f *File) editLost() {
 
 type offered struct {
 	doc     *document
-	content api.FileContent
+	content texts.File
 	draft   api.Draft
 }
 
@@ -193,7 +211,7 @@ type restoreMsg struct {
 }
 
 // offer asks about a draft that was found, and else opens the editor.
-func (f *File) offer(d *document, content api.FileContent, draft api.Draft, err error) {
+func (f *File) offer(d *document, content texts.File, draft api.Draft, err error) {
 	var note string
 	switch {
 	case err != nil:
@@ -235,7 +253,7 @@ func (f *File) restore(msg restoreMsg) {
 	if b == nil {
 		return
 	}
-	b.foreign(c)
+	b.holds(c)
 	b.restored = d.Text != c.Text || d.Revision != c.Revision
 	if d.Revision != c.Revision {
 		b.disk = &c
@@ -244,13 +262,23 @@ func (f *File) restore(msg restoreMsg) {
 }
 
 // openFile edits what the file holds.
-func (f *File) openFile(d *document, c api.FileContent) *buffer {
+func (f *File) openFile(d *document, c texts.File) *buffer {
 	b := f.openBuffer(d, c.Text)
 	if b != nil {
 		b.base, b.encoding, b.eol = c.Revision, c.Encoding, c.EOL
-		b.foreign(c)
+		b.holds(c)
 	}
 	return b
+}
+
+// holds takes the file the edits are made on.
+func (b *buffer) holds(c texts.File) {
+	b.file, b.stamp = c.Text, c.Stamp
+	b.large = b.large || large(c.Size)
+	if !b.draft.kept {
+		b.draft.known = c.Text
+	}
+	b.foreign(c.FileContent)
 }
 
 // openDraft goes on with a draft, which the server has already.
@@ -258,7 +286,7 @@ func (f *File) openDraft(d *document, draft api.Draft) *buffer {
 	b := f.openBuffer(d, draft.Text)
 	if b != nil {
 		b.base, b.encoding, b.eol = draft.Revision, draft.Encoding, draft.EOL
-		b.restored, b.draft.kept, b.draft.stored = true, true, b.changes
+		b.restored, b.draft.kept, b.draft.stored, b.draft.known = true, true, b.changes, draft.Text
 	}
 	return b
 }
@@ -276,9 +304,9 @@ func (f *File) openBuffer(d *document, text string) *buffer {
 		return nil
 	}
 	if d.view != nil {
-		goToLine(e, f.firstLine(d)) // before it is formatted, where the keys skip lines
+		goToLine(e, f.firstLine(d), large(len(text))) // before it is formatted, where the keys skip lines
 	}
-	b := &buffer{editor: e, stop: stop, formattable: isMarkdown(f.path) && len(text) <= maxFormatted}
+	b := &buffer{editor: e, stop: stop, large: large(len(text)), formattable: isMarkdown(f.path) && len(text) <= maxFormatted}
 	b.draft.stored, b.draft.tried = -1, -1
 	f.buf, f.kept = b, false
 	return b
@@ -292,20 +320,39 @@ func (b *buffer) foreign(content api.FileContent) {
 	}
 }
 
-// maxSteps bounds the way of the cursor to the line that was read.
-const maxSteps = 20_000
+const (
+	// maxLines bounds the way of the cursor to the line that was read, from the nearer end of the text.
+	maxLines = 20_000
+	// pagesFrom is a distance that a page shortens.
+	pagesFrom = 500
+	// longestWay ends the way in a large text, where a line can take the editor longer than most.
+	longestWay = 100 * time.Millisecond
+)
 
-// goToLine moves the cursor of an editor, which only its keys can.
-func goToLine(e *tui.Editor, line int) {
-	line = min(line, maxSteps)
-	for {
+// goToLine moves the cursor of an editor, which only its keys can. In a large text it may stop before the line.
+func goToLine(e *tui.Editor, line int, isLarge bool) {
+	if line > maxLines {
+		e.Update(tea.KeyPressMsg{Code: tea.KeyEnd, Mod: tea.ModCtrl})
+		if last, _ := e.Position(); last-line > maxLines {
+			e.Update(tea.KeyPressMsg{Code: tea.KeyHome, Mod: tea.ModCtrl})
+			line = maxLines
+		}
+	}
+	for began := time.Now(); ; {
 		at, column := e.Position()
 		key := tea.KeyDown
 		switch {
 		case at == line:
 			return
+		case at > line+pagesFrom:
+			key = tea.KeyPgUp
 		case at > line:
 			key = tea.KeyUp
+		case at < line-pagesFrom:
+			key = tea.KeyPgDown
+		}
+		if isLarge && time.Since(began) > longestWay {
+			return
 		}
 		e.Update(tea.KeyPressMsg{Code: key})
 		if next, col := e.Position(); next == at && col == column {
@@ -326,7 +373,7 @@ func (f *File) discard(b *buffer) {
 	b.stop()
 	b.closed, b.restored, b.closeAfter, b.saveWaits = true, false, false, false
 	if f.buf == b {
-		f.read()
+		f.readAfter(b)
 	}
 	f.syncDraft(b)
 }

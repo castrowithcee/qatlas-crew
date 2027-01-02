@@ -32,6 +32,10 @@ var (
 const (
 	// MaxText is the largest file that Read and Save take.
 	MaxText = files.MaxText
+	// MaxLen is the longest text of such a file, as UTF-16 grows.
+	MaxLen = files.MaxTextUTF8
+	// MaxWhole is the largest file that files.read and files.write take.
+	MaxWhole = files.MaxRead
 
 	// maxRunning is below what a server lets one connection have on their way.
 	maxRunning = 3
@@ -50,6 +54,16 @@ type Texts struct {
 	c       *client.Client
 	line    chan struct{} // held by the one request under way
 	running chan struct{} // holds one for each text on its way
+}
+
+// Of returns the texts of the machine of c, always the same ones. Call it where c is synced.
+func Of(c *client.Client) *Texts {
+	t, ok := c.Texts.(*Texts)
+	if !ok {
+		t = New(c)
+		c.Texts = t
+	}
+	return t
 }
 
 // New returns the texts of the machine of c.

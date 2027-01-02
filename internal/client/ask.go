@@ -38,6 +38,31 @@ func (c *Client) Request(method string, params any) (json.RawMessage, error) {
 	}
 }
 
+// Do runs work, which may wait for Request, in a goroutine of its own. A later Sync calls done with its error, and GiveUp
+// with ErrClosed, as it does for a request. What work made counts only without an error.
+func (c *Client) Do(work func() error, done func(error)) {
+	if c.out == nil {
+		done(ErrClosed)
+		return
+	}
+	c.lastID++
+	id := c.lastID
+	c.pending[id] = func(_ json.RawMessage, err error) { done(err) }
+	go func() {
+		defer c.guard()
+		err := work()
+		c.askMu.Lock()
+		c.asked = append(c.asked, func() {
+			if done := c.pending[id]; done != nil {
+				delete(c.pending, id)
+				done(nil, err)
+			}
+		})
+		c.askMu.Unlock()
+		c.poke()
+	}()
+}
+
 func (c *Client) takeAsked() {
 	c.askMu.Lock()
 	asked := c.asked

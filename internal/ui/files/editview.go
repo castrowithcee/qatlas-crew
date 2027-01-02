@@ -25,7 +25,9 @@ func (f *File) viewEdit(g *page, b *buffer, focused bool) {
 		}
 		g.text(f.styles, tui.StyleWarn, what)
 	}
-	if b.note != "" {
+	if m := f.moving(); m != nil {
+		g.text(f.styles, tui.StyleHint, m.line())
+	} else if b.note != "" {
 		style := tui.StyleHint
 		if b.failed {
 			style = tui.StyleWarn
@@ -57,7 +59,7 @@ func (f *File) editKey(b *buffer, msg tea.KeyPressMsg) {
 		switch {
 		case handled:
 			f.editResult(b, res)
-		case back:
+		case back && !f.stopMoving():
 			f.close(b)
 		}
 	}

@@ -96,6 +96,7 @@ func (d *disk) serve(s *clienttest.Server) {
 	s.Answer(api.MethodDraftWrite, d.draftWrite)
 	s.Answer(api.MethodDraftRead, d.draftRead)
 	s.Answer(api.MethodDraftDrop, d.draftDrop)
+	d.serveParts(s)
 }
 
 func revisionOf(c api.FileContent) string {
@@ -212,6 +213,9 @@ func (d *disk) draftRead(raw json.RawMessage) (any, string) {
 		return api.Draft{}, ""
 	}
 	w, ok := d.drafts[key(d.rootOf(p), p.Path)]
+	if large(len(w.Text)) {
+		return nil, api.CodeInvalid
+	}
 	return api.Draft{Available: true, Found: ok, Text: w.Text, Revision: w.Revision, Encoding: w.Encoding, EOL: w.EOL}, ""
 }
 

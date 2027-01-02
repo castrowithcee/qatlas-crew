@@ -2,7 +2,7 @@ package files
 
 import (
 	"context"
-	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -10,9 +10,8 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/texts"
 )
-
-const maxLines = 100_000
 
 // document is what was read of the file.
 type document struct {
@@ -33,6 +32,15 @@ type document struct {
 	denied  bool   // it could be read with sudo
 	gone    bool
 	content api.FileContent
+
+	// Of a text that came in parts.
+	large    bool
+	stamp    string
+	stopped  bool               // the user ended the loading, so it does not start by itself
+	old      string             // why the text is not the newest
+	next     *tui.TextView      // has the text already
+	stopNext context.CancelFunc // ends the coloring of next
+	outdated bool               // a newer server could show it
 }
 
 // drop ends what is still done for a document that does not show again.
@@ -40,26 +48,50 @@ func (d *document) drop() {
 	if d.stop != nil {
 		d.stop()
 	}
+	if d.next != nil {
+		d.stopNext()
+	}
 }
 
-func (f *File) read() {
+func (f *File) read() { f.readAgain(nil) }
+
+// readAgain is read for a caller that has the content the file should hold by now.
+func (f *File) readAgain(have *api.FileContent) {
 	d := f.doc
-	req := api.FilesRead{FilesAt: f.at(), Revision: d.revision}
+	if d.stopped || slices.ContainsFunc(f.moves, func(m *move) bool { return m.of == d }) {
+		return
+	}
+	r := reading{of: d, what: "Loading", revision: d.revision, stamp: d.stamp, large: d.large, waited: d.view == nil, show: d}
+	if have != nil {
+		r.revision, r.stamp, r.have, r.large = have.Revision, "", have, true
+	}
 	if d.sudo {
 		if !f.sudoOpen() {
 			return // what was read with sudo stays
 		}
-		req.Sudo = true
+		r.sudo = true
 	}
-	ask(f, api.MethodFilesRead, req, func(res api.FileContent, err error) {
+	f.fetchFile(ask[api.FileContent], r, func(res texts.File, err error) {
 		if f.doc != d {
+			d.drop()
 			return
 		}
-		f.took(d, res, err)
+		if f.keepsOld(d, err) {
+			return
+		}
+		f.tookFile(d, res, err)
 		if (err == nil || d.gone) && !res.Sudo && !d.content.ReadOnly && (!f.looked || err == nil && !res.Unchanged) {
 			f.lookForDraft()
 		}
 	})
+}
+
+// tookFile is took for a text that may have come in parts.
+func (f *File) tookFile(d *document, res texts.File, err error) {
+	f.took(d, res.FileContent, err)
+	if err == nil {
+		d.stamp = res.Stamp
+	}
 }
 
 func (f *File) took(d *document, res api.FileContent, err error) {
@@ -75,7 +107,7 @@ func (f *File) took(d *document, res api.FileContent, err error) {
 	}
 	f.mayAsk = false
 	if d.gone = isGone(err); err != nil {
-		d.message, d.revision, d.view = "Could not read the file: "+reason(err), "", nil
+		d.message, d.revision, d.view, d.large = "Could not read the file: "+reason(err), "", nil, false
 		if d.gone {
 			d.message = "This file is gone. It was deleted, moved or renamed."
 		}
@@ -85,7 +117,8 @@ func (f *File) took(d *document, res api.FileContent, err error) {
 	if res.Unchanged {
 		return
 	}
-	d.revision, d.message = res.Revision, ""
+	d.revision, d.message, d.outdated = res.Revision, "", false
+	d.large = res.Status == api.FileText && large(res.Size)
 	d.owner, d.sudo, d.content = res.Owner, res.Sudo, res
 	if res.ReadOnly {
 		d.edit = false
@@ -97,7 +130,8 @@ func (f *File) took(d *document, res api.FileContent, err error) {
 	case res.Status == api.FileBinary:
 		d.message, d.view = "Binary file.", nil
 	case res.Status == api.FileTooLarge:
-		d.message, d.view = fmt.Sprintf("Too large to show: %d KiB.", res.Size>>10), nil
+		d.view = nil
+		d.message, d.outdated = f.tooLarge(res)
 	default:
 		f.setText(d, res.Text)
 	}
@@ -110,7 +144,7 @@ func (f *File) newView(life context.Context) *tui.TextView {
 			Search: tui.ActionSearch, Enter: keyEnter, Back: tui.ActionBack, NextMatch: tui.ActionLogNextMatch,
 			PrevMatch: tui.ActionLogPrevMatch, Wrap: tui.ActionLogWrap, Numbers: tui.ActionTextNumbers,
 		},
-		MaxLines: maxLines, Numbers: true, HighlightParts: f.colorer(life),
+		MaxLines: tui.TextViewMaxLines, Numbers: true, HighlightParts: f.colorer(life),
 	}, f.keys, f.text)
 	if err != nil {
 		panic("the text view: " + err.Error())
@@ -132,21 +166,45 @@ func (f *File) setText(d *document, text string) {
 			f.askBlame(f.version())
 		}
 	}()
-	if d.view == nil {
+	fresh := d.view == nil
+	switch {
+	case d.next != nil:
+		f.showNext(d)
+	case fresh:
 		d.drop() // the view before a message took its place
 		life, stop := context.WithCancel(f.life)
 		d.view, d.stop = f.newView(life), stop
 		d.view.SetText(text, nil)
-		if d.edit && f.doc == d {
-			d.edit = false
-			f.startEdit()
-		}
-		return
+	default:
+		f.ClearSelection() // the text it was made in is gone
+		top := f.topLine(d.view)
+		d.view.SetText(text, nil)
+		scrollTo(d.view, top)
 	}
-	f.ClearSelection() // the text it was made in is gone
-	top := f.topLine(d.view)
-	d.view.SetText(text, nil)
-	scrollTo(d.view, top)
+	if fresh && d.edit && f.doc == d {
+		d.edit = false
+		f.startEdit()
+	}
+}
+
+// showNext puts the view that has the new text already in the place of the one that shows.
+func (f *File) showNext(d *document) {
+	next, stop := d.next, d.stopNext
+	d.next, d.stopNext = nil, nil
+	if was := d.view; was != nil {
+		f.ClearSelection()
+		if d.line == 0 {
+			d.line, d.query = f.topLine(was)+1, ""
+		}
+		if was.Wrapping() != next.Wrapping() {
+			next.Act(tui.ActionLogWrap)
+		}
+		if was.LineNumbers() != next.LineNumbers() {
+			next.Act(tui.ActionTextNumbers)
+		}
+	}
+	d.drop()
+	d.view, d.stop = next, stop
 }
 
 // topLine is the index of the first line on the screen, which the view only
@@ -180,7 +238,7 @@ func (d *document) jump() bool {
 		return false
 	}
 	scrollTo(d.view, d.line-1)
-	if d.query != "" {
+	if d.query != "" && !d.large {
 		d.view.Act(tui.ActionSearch)
 		d.view.Paste(d.query)
 		d.view.Act(keyEnter)

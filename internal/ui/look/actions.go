@@ -41,7 +41,7 @@ var actionIcons = map[string]tui.IconName{
 	// the options below the list of files
 	"Ascending": IconUp, "Descending": IconDown, "Folders first": IconFiles, "Hidden": icons.Eye,
 	"git":     IconGit, // of ".git", as ActionIcon drops the dot
-	"Columns": icons.Table,
+	"Columns": icons.Table, "Try again": IconRefresh,
 	// git
 	"Stage": icons.Plus, "Stage file": icons.Plus, "Unstage": IconUndo, "Unstage file": IconUndo,
 	"Stage line": icons.CirclePlus, "Stage lines": icons.CirclePlus, "Stage marked lines": icons.CirclePlus,

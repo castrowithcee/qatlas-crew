@@ -3,6 +3,7 @@ package files
 import (
 	"context"
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/highlight/code"
@@ -41,6 +42,9 @@ type File struct {
 
 	opening bool // the editor is on the way
 	mayAsk  bool // the user has just opened it, so sudo may be asked for
+
+	moves []*move
+	rest  time.Time // until then a large text is not loaded again by itself
 }
 
 // NewFile returns the area of the file path below root.
@@ -76,7 +80,9 @@ func (f *File) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		f.storeDraft()
 	case tickMsg:
 		if f.ticks(msg) {
-			f.lookAgain()
+			if !time.Now().Before(f.rest) {
+				f.lookAgain()
+			}
 			f.follow(f.beats%blameRefresh == 0)
 		}
 	case tea.KeyPressMsg:
@@ -102,6 +108,8 @@ func (f *File) answered(msg tea.Msg) {
 		f.chosen(msg)
 	case draftMsg:
 		f.draftDue(msg)
+	case diskComparedMsg:
+		f.comparedWithDisk(msg)
 	case editHereMsg:
 		f.load(msg.doc)
 	case restoreMsg:
@@ -121,17 +129,22 @@ func (f *File) answered(msg tea.Msg) {
 	case editCopyMsg:
 		f.copyEdited(msg.b)
 	default:
-		if md := f.doc.md; md != nil && md.Handle(msg) {
+		f.answeredText(msg)
+	}
+}
+
+// answeredText hands a message to the view or editor it is for.
+func (f *File) answeredText(msg tea.Msg) {
+	if md := f.doc.md; md != nil && md.Handle(msg) {
+		return
+	}
+	for _, d := range f.docs() {
+		if d.view != nil && d.view.Handle(msg) {
 			return
 		}
-		for _, d := range f.docs() {
-			if d.view != nil && d.view.Handle(msg) {
-				return
-			}
-		}
-		if f.buf != nil {
-			f.buf.editor.Handle(msg)
-		}
+	}
+	if f.buf != nil {
+		f.buf.editor.Handle(msg)
 	}
 }
 
@@ -159,7 +172,7 @@ func (f *File) take() {
 	case f.Editing():
 		if s.Line > 0 {
 			f.buf.compare = nil
-			goToLine(f.buf.editor, s.Line)
+			goToLine(f.buf.editor, s.Line, f.buf.large)
 		}
 	case s.Line > 0: // in a new view, where nothing is searched for yet
 		f.doc.drop()
@@ -204,23 +217,35 @@ func (f *File) viewKey(msg tea.KeyPressMsg) (done bool) {
 	v := f.reader()
 	defer f.tookLink(false) // Enter does not follow a link
 	switch {
-	case v != nil && msg.Keystroke() == "ctrl+f" && !f.searching():
-		v.Act(tui.ActionSearch)
+	case v != nil && !f.searching() && (msg.Keystroke() == "ctrl+f" || f.keys.Is(msg, tui.ActionSearch, tui.InputNavigation)):
+		if f.searchable() {
+			v.Act(tui.ActionSearch)
+		}
 	case v != nil && v.Update(msg):
 	case f.keys.Is(msg, tui.ActionEdit, tui.InputNavigation):
 		if !f.older() {
 			f.startEdit()
 		}
 	case f.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
-		return !f.leaveBlame()
-	case msg.String() == barCopyPath:
-		f.withPath(false)
-	case msg.String() == barInsertPath:
-		f.withPath(true)
-	case msg.String() == barUseSudo && f.needsSudo():
-		f.openWithSudo(f.doc)
+		return !f.stopMoving() && !f.leaveBlame()
+	default:
+		f.barKey(msg.String())
 	}
 	return false
+}
+
+// barKey does what the key of a button above the text says.
+func (f *File) barKey(key string) {
+	switch {
+	case key == barLoad && f.doc.stopped:
+		f.loadAgain()
+	case key == barCopyPath:
+		f.withPath(false)
+	case key == barInsertPath:
+		f.withPath(true)
+	case key == barUseSudo && f.needsSudo():
+		f.openWithSudo(f.doc)
+	}
 }
 
 func (f *File) paste(text string) {
@@ -246,11 +271,17 @@ func (f *File) gesture(g ui.Gesture) {
 	case f.Editing():
 		f.editGesture(f.buf, g)
 	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left && f.reader() != nil:
-		r := f.mouseMap().Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: g.LX, Y: g.LY})
-		r.Double = g.Kind == ui.DoubleClick // the map is new for each click and knows none
-		f.reader().Click(r)
-		f.tookLink(g.Mods&api.ModCtrl != 0)
+		f.clickText(g)
 	}
+}
+
+func (f *File) clickText(g ui.Gesture) {
+	r := f.mouseMap().Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: g.LX, Y: g.LY})
+	r.Double = g.Kind == ui.DoubleClick // the map is new for each click and knows none
+	if r.Action != tui.ActionSearch || f.searchable() {
+		f.reader().Click(r)
+	}
+	f.tookLink(g.Mods&api.ModCtrl != 0)
 }
 
 func (f *File) wheel(steps int) {
@@ -286,7 +317,8 @@ func (f *File) View(width, height int, focused bool) (string, *tea.Cursor) {
 	return strings.Join(lines, "\n"), nil
 }
 
-func (f *File) viewText(g *page, d *document) {
+// viewNotes draws what there is to know about d above its text.
+func (f *File) viewNotes(g *page, d *document) {
 	if d.content.ReadOnly {
 		g.text(f.styles, tui.StyleHint, "Read only: the file is in an archive.")
 	}
@@ -299,17 +331,33 @@ func (f *File) viewText(g *page, d *document) {
 	if d.note != "" {
 		g.text(f.styles, tui.StyleHint, d.note)
 	}
+	if d.old != "" {
+		f.warn(g, d.old)
+	}
+	if m := f.moving(); m != nil && d.view != nil {
+		g.text(f.styles, tui.StyleHint, m.line())
+	}
 	if f.blame != nil && d.message == "" {
 		f.blameNote(g)
 	}
 	if d.message == "" && d.view != nil && (d.md == nil || f.blame != nil) {
 		f.colorNote(g, d.view.HighlightError())
 	}
+}
+
+func (f *File) viewText(g *page, d *document) {
+	f.viewNotes(g, d)
 	switch {
+	case d.message != "" && (d.stopped || d.content.Status == api.FileTooLarge):
+		f.warn(g, d.message)
 	case d.message != "":
 		g.text(f.styles, tui.StyleHint, d.message)
 	case d.view == nil:
-		g.text(f.styles, tui.StyleHint, "Loading…")
+		line := "Loading…"
+		if m := f.moving(); m != nil {
+			line = m.line()
+		}
+		g.text(f.styles, tui.StyleHint, line)
 	case f.blame != nil:
 		f.viewBlame(g, d, f.iconStyles())
 	default:
@@ -320,6 +368,13 @@ func (f *File) viewText(g *page, d *document) {
 			out, targets = v.View(styles, g.width, g.room())
 		}
 		g.body(look.Restyle(out, targets), targets)
+	}
+}
+
+// warn says what keeps the text from showing as it is.
+func (f *File) warn(g *page, text string) {
+	for _, row := range look.LevelWarning.Lines(f.iconStyles(), text, g.width) {
+		g.body(row, nil)
 	}
 }
 
